@@ -2,7 +2,7 @@
 from common import *
 
 P1 = np.array([0.5, 0.3, 0.2])             # Nizami: low, medium, heavy withdrawals
-P2 = np.array([0.6, 0.3, 0.1])             # Khatai
+P2 = np.array([0.6, 0.3, 0.1])             # Xətayi
 IND = np.outer(P1, P2)
 DEP = np.array([[0.40, 0.08, 0.02],
                 [0.15, 0.12, 0.03],
@@ -11,14 +11,14 @@ LEV = ("low", "medium", "heavy")
 S = 1.2
 
 
-class Lecture25(IntuitionScene):
-    parts = ("hook", "slices", "product", "shapes", "closing")
+class Lecture25(IntuitionScene, ThreeDScene):
+    parts = ("hook", "slices", "product", "surface", "shapes", "closing")
 
     def hook(self):
         q = T("Two branches, one cash van.", 40)
-        q2 = T("Is a heavy day in Nizami a warning for Khatai?", 36, YELLOW_).next_to(q, DOWN, buff=0.5)
-        with self.say("A bank refills the cash machines of two branches, Nizami and Khatai, from a single "
-                      "cash centre. Does a heavy day of withdrawals in Nizami make a heavy day in Khatai more "
+        q2 = T("Is a heavy day in Nizami a warning for Xətayi?", 36, YELLOW_).next_to(q, DOWN, buff=0.5)
+        with self.say("A bank refills the cash machines of two branches, Nizami and Khetayi, from a single "
+                      "cash centre. Does a heavy day of withdrawals in Nizami make a heavy day in Khetayi more "
                       "likely? If not, the treasury can plan each branch from its own history. If so, both "
                       "running dry on the same day is a bigger risk than it looks.") as tr:
             self.play(FadeIn(q))
@@ -52,17 +52,17 @@ class Lecture25(IntuitionScene):
         rl = VGroup(*[T(v, 24, GREY_).next_to(cells[3 * i], LEFT, buff=0.2) for i, v in enumerate(LEV)])
         cl = VGroup(*[T(v, 22, GREY_).move_to(cells[j].get_top() + UP * 0.28) for j, v in enumerate(LEV)])
         rt = T("Nizami  Y₁", 26, GREY_).next_to(rl, UP, buff=0.9).align_to(rl, RIGHT)
-        ct = T("Khatai  Y₂", 26, GREY_).next_to(cl, UP, buff=0.15)
+        ct = T("Xətayi  Y₂", 26, GREY_).next_to(cl, UP, buff=0.15)
         prof = self._prof(IND, cells, TEAL_)
-        ph = T("Khatai, given each Nizami row", 24, TEAL_).next_to(prof, UP, buff=0.9).align_to(prof, LEFT)
+        ph = T("Xətayi, given each Nizami row", 24, TEAL_).next_to(prof, UP, buff=0.9).align_to(prof, LEFT)
         with self.say("Here is one possible joint table for the two branches, each having a low, medium or "
-                      "heavy day. Next to every row, draw the conditional distribution of Khatai: the row, "
+                      "heavy day. Next to every row, draw the conditional distribution of Khetayi: the row, "
                       "rescaled to total one.") as tr:
             self.play(FadeIn(cells), FadeIn(rl), FadeIn(cl), FadeIn(rt), FadeIn(ct))
             self.play(LaggedStart(*[GrowFromEdge(r, DOWN) for r in prof], lag_ratio=0.3), FadeIn(ph), run_time=2)
             self.fill(tr, 3)
         same = T("same shape in every row", 28, TEAL_).next_to(prof, DOWN, buff=0.5)
-        with self.say("All three profiles are identical. Whatever happened in Nizami, Khatai's chances stay "
+        with self.say("All three profiles are identical. Whatever happened in Nizami, Khetayi's chances stay "
                       "sixty, thirty, ten. Knowing one branch tells you nothing about the other. That is "
                       "independence.") as tr:
             self.play(*[Indicate(r, color=YELLOW_) for r in prof], run_time=1.5)
@@ -72,8 +72,8 @@ class Lecture25(IntuitionScene):
         dprof = self._prof(DEP, dcells, RED_)
         diff = T("the shape tilts with Nizami", 28, RED_).move_to(same)
         with self.say("Now a second table with exactly the same row and column totals, but a different "
-                      "inside. The profiles tilt: after a heavy day in Nizami, a heavy day in Khatai is five "
-                      "times as likely as after a quiet one. These branches are dependent, perhaps because "
+                      "inside. The profiles tilt: after a heavy day in Nizami, a heavy day in Khetayi is about "
+                      "six times as likely as after a quiet one. These branches are dependent, perhaps because "
                       "salaries and holidays hit both.") as tr:
             self.play(Transform(cells, dcells), Transform(prof, dprof), Transform(same, diff), run_time=2)
             self.fill(tr, 2)
@@ -115,6 +115,72 @@ class Lecture25(IntuitionScene):
             self.play(Write(e2), run_time=1.5)
             self.fill(tr, 2.5)
 
+    def surface(self):
+        self.set_camera_orientation(phi=0, theta=-90 * DEGREES)
+        ax = ThreeDAxes(x_range=[0, 1.1, 0.5], y_range=[0, 1.1, 0.5], z_range=[0, 6.5, 2],
+                        x_length=4.2, y_length=4.2, z_length=3.0,
+                        axis_config={"color": GREY_, "include_tip": False}).shift(DOWN * 0.3)
+        sq = Surface(lambda u, v: ax.c2p(u, v, 6 * u * v * v), u_range=[0, 1], v_range=[0, 1], resolution=(20, 20),
+                     fill_opacity=0.75, checkerboard_colors=[BLUE_, "#2F7F96"], stroke_width=0.3, stroke_color=GREY_)
+        tri = Surface(lambda u, v: ax.c2p(u, u * v, 2), u_range=[0, 1], v_range=[0, 1], resolution=(12, 12),
+                      fill_opacity=0.75, checkerboard_colors=[RED_, "#B04540"], stroke_width=0.3, stroke_color=GREY_)
+        t1 = MathTex(r"f(y_1,y_2)=6y_1y_2^2\ \text{ on the unit square}", font_size=36, color=BLUE_).to_edge(UP, buff=0.4)
+        self.add_fixed_in_frame_mobjects(t1)
+        self.remove(t1)
+        with self.say("A density is a surface above the plane. Here is six y one y two squared over the "
+                      "unit square: it rises like a ramp in y one, and curves up in y two.") as tr:
+            self.play(Create(ax), run_time=1.2)
+            self.move_camera(phi=65 * DEGREES, theta=-55 * DEGREES, zoom=1.05, added_anims=[FadeIn(sq)], run_time=2.5)
+            lab = VGroup(MathTex("y_1", font_size=34, color=GREY_).move_to(ax.c2p(1.25, 0, 0)),
+                         MathTex("y_2", font_size=34, color=GREY_).move_to(ax.c2p(0, 1.25, 0)),
+                         MathTex("f", font_size=34, color=GREY_).move_to(ax.c2p(0, 0, 7.1)))
+            self.add_fixed_orientation_mobjects(*lab)
+            self.play(FadeIn(t1), FadeIn(lab))
+            self.fill(tr, 4)
+        t = ValueTracker(0.35)
+        slice_curve = always_redraw(lambda: ParametricFunction(
+            lambda s: ax.c2p(t.get_value(), s, 6 * t.get_value() * s * s), t_range=[0, 1], color=YELLOW_, stroke_width=6))
+        slice_fill = always_redraw(lambda: Surface(
+            lambda u, v: ax.c2p(t.get_value(), u, v * 6 * t.get_value() * u * u), u_range=[0, 1], v_range=[0, 1],
+            resolution=(14, 4), fill_opacity=0.35, checkerboard_colors=[YELLOW_, YELLOW_], stroke_width=0))
+        with self.say("Cut the surface with a vertical plane at a fixed y one. The cut is a curve in y two. "
+                      "Slide the plane along: the curve grows taller, but its shape never changes. Every "
+                      "slice is the same curve, scaled. That is a product: a function of y one, times a "
+                      "function of y two.") as tr:
+            self.add(slice_curve, slice_fill)
+            self.play(t.animate.set_value(0.95), run_time=3.5, rate_func=smooth)
+            self.play(t.animate.set_value(0.5), run_time=1.5)
+            self.fill(tr, 6)
+        walls = VGroup(
+            Surface(lambda u, v: ax.c2p(u, 0, v * 2), u_range=[0, 1], v_range=[0, 1], resolution=(6, 2),
+                    fill_opacity=0.35, checkerboard_colors=[RED_, RED_], stroke_width=0),
+            Surface(lambda u, v: ax.c2p(1, u, v * 2), u_range=[0, 1], v_range=[0, 1], resolution=(6, 2),
+                    fill_opacity=0.35, checkerboard_colors=[RED_, RED_], stroke_width=0),
+            Surface(lambda u, v: ax.c2p(u, u, v * 2), u_range=[0, 1], v_range=[0, 1], resolution=(6, 2),
+                    fill_opacity=0.35, checkerboard_colors=[RED_, RED_], stroke_width=0))
+        t2 = MathTex(r"f(y_1,y_2)=2\ \text{ on the triangle } y_2\le y_1", font_size=36, color=RED_).to_edge(UP, buff=0.4)
+        self.add_fixed_in_frame_mobjects(t2)
+        self.remove(t2)
+        with self.say("Now the triangle. The density is a flat slab of height two, but only above the "
+                      "triangle where y two is below y one.") as tr:
+            self.remove(slice_curve, slice_fill)
+            self.play(FadeOut(sq), FadeOut(t1), FadeIn(tri), FadeIn(walls), FadeIn(t2), run_time=1.5)
+            self.fill(tr, 1.5)
+        s_len = always_redraw(lambda: Line(ax.c2p(t.get_value(), 0, 2), ax.c2p(t.get_value(), t.get_value(), 2),
+                                           color=YELLOW_, stroke_width=8))
+        s_wall = always_redraw(lambda: Surface(
+            lambda u, v: ax.c2p(t.get_value(), u * t.get_value(), v * 2), u_range=[0, 1], v_range=[0, 1],
+            resolution=(6, 2), fill_opacity=0.35, checkerboard_colors=[YELLOW_, YELLOW_], stroke_width=0))
+        with self.say("Slide a plane through it. The slice is a rectangle whose width is y one. It is wider "
+                      "when y one is large and narrower when it is small, so the slices do not share a shape. Knowing "
+                      "y one changes what y two can be, and that is dependence.") as tr:
+            self.add(s_len, s_wall)
+            self.play(t.animate.set_value(0.95), run_time=3, rate_func=smooth)
+            self.play(t.animate.set_value(0.3), run_time=2)
+            self.fill(tr, 5)
+        self.play(FadeOut(s_len), FadeOut(s_wall), FadeOut(tri), FadeOut(walls), FadeOut(t2), FadeOut(ax), FadeOut(lab), run_time=0.8)
+        self.move_camera(phi=0, theta=-90 * DEGREES, zoom=1, run_time=1.0)
+
     def shapes(self):
         ax = Axes(x_range=[0, 1.05, 0.5], y_range=[0, 1.05, 0.5], x_length=3.4, y_length=3.4, tips=False,
                   axis_config={"color": GREY_, "include_numbers": True, "font_size": 20})
@@ -127,9 +193,8 @@ class Lecture25(IntuitionScene):
         l2 = MathTex(r"2,\ \ y_2\le y_1", font_size=32, color=RED_).next_to(ax2, UP, buff=0.25)
         lab = VGroup(MathTex("y_1", font_size=26, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.45),
                      MathTex("y_1", font_size=26, color=GREY_).next_to(ax2.x_axis, DOWN, buff=0.45))
-        with self.say("For densities, the picture is the same: slice at a value of y one, and ask whether the "
-                      "slice has the same shape every time. Compare a density on a square with one on a "
-                      "triangle.") as tr:
+        with self.say("Now look at the same two densities from above, as flat pictures: one on a square, one on "
+                      "a triangle. We will slice them again at a value of y one.") as tr:
             self.play(Create(ax), Create(ax2), FadeIn(lab))
             self.play(FadeIn(sq), FadeIn(tri), Write(l1), Write(l2))
             self.fill(tr, 2)

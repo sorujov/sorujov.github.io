@@ -59,15 +59,13 @@ library(ggplot2)
 theme_set(theme_minimal(base_size = 18))
 ```
 
-## 🎬 The Idea in 3 Minutes
+## 🎬 The Idea in 4 Minutes
 
 ::: {style="text-align:center"}
 ```{=html}
-<video controls preload="metadata" style="width:880px;max-width:100%" src="video/lecture25_intuition.mp4"><track kind="captions" src="video/lecture25_intuition.vtt" srclang="en" label="English"><track kind="captions" src="video/lecture25_intuition.az.vtt" srclang="az" label="Azərbaycanca"></video>
+<video controls preload="metadata" style="width:760px;max-width:100%" src="video/lecture25_intuition.mp4"><track kind="captions" src="video/lecture25_intuition.vtt" srclang="en" label="English"><track kind="captions" src="video/lecture25_intuition.az.vtt" srclang="az" label="Azərbaycanca"></video>
 ```
-[⬅ Previous lecture: 24 · Marginal and Conditional Probability Distributions](../24-marginal-conditional/marginal_conditional_lecture24.html){style="font-size:28px"}
-
-[Watch this short intuition video before (or after) the slides. Captions (English / Azərbaycanca): CC button. [▶ Watch on YouTube](https://youtu.be/1UT0984HfCg){target="_blank"}]{style="font-size:28px"}
+[[⬅ Previous lecture: 24 · Marginal and Conditional Probability Distributions](../24-marginal-conditional/marginal_conditional_lecture24.html) · Captions (English / Azərbaycanca): CC button]{style="font-size:24px"}
 :::
 
 ---
@@ -119,7 +117,7 @@ We ended on the question for today: what does it mean when conditioning on one v
 
 ::: {.callout-important}
 ## Two branches, one cash van
-A Baku bank refills the ATMs of two branches, one in Nizami and one in Khatai, from a single cash centre. Does a heavy day of withdrawals in Nizami make a heavy day in Khatai more likely?
+A Baku bank refills the ATMs of two branches, one in Nizami and one in Xətayi, from a single cash centre. Does a heavy day of withdrawals in Nizami make a heavy day in Xətayi more likely?
 :::
 
 ::: {style="font-size: 30px"}
@@ -164,7 +162,7 @@ $$f(y_1, y_2) = f_1(y_1)\,f_2(y_2) \quad \text{for all pairs } (y_1, y_2).$$
 ## 🏦 Two Branches: Large Withdrawals
 
 ::: {style="font-size: 28px"}
-$Y_1$, $Y_2$ = number of withdrawals above 20,000 AZN before noon at Nizami and at Khatai.
+$Y_1$, $Y_2$ = number of withdrawals above 20,000 AZN before noon at Nizami and at Xətayi.
 
 | | $y_2 = 0$ | $y_2 = 1$ | $y_2 = 2$ | $p_1(y_1)$ |
 |---|---|---|---|---|
@@ -219,6 +217,49 @@ Ratios above 1 on the diagonal: outages **cluster** on the same days.
 
 ---
 
+## 🧊 The Joint Table as 3D Bars
+
+::: {style="font-size: 24px"}
+Bar height = $p(y_1, y_2)$. Gold frames = $p_1(y_1)\,p_2(y_2)$: they sit on the bar tops exactly when the variables are independent.
+:::
+
+```{ojs}
+//| echo: false
+Plotly = require(new URL("lib/plotly-gl3d.min.js", document.baseURI).href)
+viewof tbl = Inputs.select(["Branches (independent)", "Branches, same totals (dependent)", "Towers (dependent)"], {label: "Table"})
+{
+  const k = ["Branches (independent)", "Branches, same totals (dependent)", "Towers (dependent)"].indexOf(tbl);
+  const P = [[[.30, .15, .05], [.18, .09, .03], [.12, .06, .02]],
+             [[.40, .08, .02], [.15, .12, .03], [.05, .10, .05]],
+             [[.40, .08, .02], [.08, .14, .08], [.02, .08, .10]]][k];
+  const r = P.map(row => row.reduce((a, b) => a + b, 0));
+  const c = [0, 1, 2].map(j => P.reduce((a, row) => a + row[j], 0));
+  const w = .36;
+  const mk = (h, x0, y0, color) => ({type: "mesh3d", color, opacity: k === 0 ? 1 : 0.6, flatshading: true, hoverinfo: "skip",
+    x: [x0 - w, x0 + w, x0 + w, x0 - w, x0 - w, x0 + w, x0 + w, x0 - w],
+    y: [y0 - w, y0 - w, y0 + w, y0 + w, y0 - w, y0 - w, y0 + w, y0 + w],
+    z: [0, 0, 0, 0, h, h, h, h],
+    i: [0, 0, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3], j: [1, 2, 5, 6, 1, 5, 2, 6, 3, 7, 0, 4], k: [2, 3, 6, 7, 5, 4, 6, 5, 7, 6, 4, 7]});
+  const tr = [];
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+    tr.push(mk(P[a][b], b, a, k === 0 ? "#1f6f8b" : "#8b2635"));
+    tr.push({type: "scatter3d", mode: "lines", x: [b - w, b + w, b + w, b - w, b - w], y: [a - w, a - w, a + w, a + w, a - w],
+             z: Array(5).fill(r[a] * c[b]), line: {color: "#e0a800", width: 9}, showlegend: false, hoverinfo: "skip"});
+  }
+  const ax = (title, extra) => Object.assign({title: {text: title, font: {size: 24}}, tickfont: {size: 16}}, extra || {});
+  const div = html`<div style="width:900px;height:450px;margin:0 auto"></div>`;
+  Plotly.newPlot(div, tr, {
+    width: 900, height: 450, autosize: false, margin: {l: 0, r: 0, t: 0, b: 0},
+    scene: {xaxis: ax("y₂", {tickvals: [0, 1, 2]}), yaxis: ax("y₁", {tickvals: [0, 1, 2]}), zaxis: ax("p", {range: [0, .45], nticks: 4}),
+            camera: {eye: {x: 1.4, y: -1.75, z: 0.9}, center: {x: 0, y: 0, z: -0.3}},
+            aspectmode: "manual", aspectratio: {x: 1.3, y: 1.3, z: 0.8}}
+  }, {displayModeBar: false});
+  return div;
+}
+```
+
+---
+
 ## 📈 Continuous: A Density That Splits
 
 ::: {style="font-size: 28px"}
@@ -252,6 +293,68 @@ $f_1(y_1) = \int_0^{y_1} 2\,dy_2 = 2y_1$ and $f_2(y_2) = \int_{y_2}^{1} 2\,dy_1 
 At $(0.25, 0.75)$: $f = 0$, but $f_1(0.25)f_2(0.75) = 0.5 \times 0.5 = 0.25$. **Dependent.** The limits of integration depended on the other variable, and that was the warning.
 :::
 :::
+
+---
+
+## 🧊 The Density as a Surface
+
+::: {style="font-size: 24px"}
+Move the slice. Right panel: the slice divided by its area, which is $f(y_2 \mid y_1)$. **Square:** it never changes. **Triangle:** it does.
+:::
+
+```{ojs}
+//| echo: false
+viewof ctl = {
+  const a = Inputs.select(["Square: 6·y₁·y₂²", "Triangle: 2, y₂ ≤ y₁"], {label: "Density"});
+  const b = Inputs.range([0.1, 1], {value: 0.5, step: 0.01, label: "Slice at y₁ ="});
+  const root = html`<div style="display:flex;gap:2.5em;align-items:flex-end;font-size:22px"></div>`;
+  root.append(a, b);
+  const upd = () => { root.value = {shape: a.value, t: +b.value}; root.dispatchEvent(new Event("input", {bubbles: true})); };
+  for (const x of [a, b]) x.addEventListener("input", e => { if (e.target !== root) { e.stopPropagation(); upd(); } });
+  root.value = {shape: a.value, t: +b.value};
+  return root;
+}
+shape = ctl.shape
+t = ctl.t
+{
+  const sq = shape.startsWith("Square");
+  const n = 41, g = Array.from({length: n}, (_, i) => i / (n - 1));
+  const f = sq ? (a, b) => 6 * a * b * b : (a, b) => (b <= a + 1e-9 ? 2 : NaN);
+  const z = g.map(b => g.map(a => f(a, b)));          // rows: y2, columns: y1
+  const top = sq ? 1 : t, m = 30, yy = Array.from({length: m}, (_, i) => top * i / (m - 1));
+  const fs = y => sq ? 6 * t * y * y : 2;
+  const col = sq ? "#1f6f8b" : "#8b2635";
+  const surf = {type: "surface", x: g, y: g, z, showscale: false, opacity: 0.8, hoverinfo: "skip",
+                colorscale: sq ? [[0, "#cfe6ee"], [1, "#1f6f8b"]] : [[0, "#e9b3b9"], [1, "#8b2635"]], cmin: 0, cmax: sq ? 6 : 2.4};
+  // the cut: a filled vertical panel from 0 up to f, plus its top edge
+  const X = [], Y = [], Z = [], I = [], J = [], K = [];
+  yy.forEach((y, i) => { X.push(t, t); Y.push(y, y); Z.push(0, fs(y)); });
+  for (let i = 0; i < m - 1; i++) { I.push(2 * i, 2 * i + 1); J.push(2 * i + 1, 2 * i + 3); K.push(2 * i + 2, 2 * i + 2); }
+  const panel = {type: "mesh3d", x: X, y: Y, z: Z, i: I, j: J, k: K, color: "#e0a800", opacity: 0.55, hoverinfo: "skip"};
+  const edge = {type: "scatter3d", mode: "lines", x: yy.map(() => t), y: yy, z: yy.map(fs),
+                line: {color: "#e0a800", width: 12}, showlegend: false, hoverinfo: "skip"};
+  const foot = {type: "scatter3d", mode: "lines", showlegend: false, hoverinfo: "skip", line: {color: col, width: 6},
+                x: sq ? [0, 1, 1, 0, 0] : [0, 1, 1, 0], y: sq ? [0, 0, 1, 1, 0] : [0, 0, 1, 0], z: sq ? [0, 0, 0, 0, 0] : [0, 0, 0, 0]};
+  const ax = (title, extra) => Object.assign({title: {text: title, font: {size: 24}}, tickfont: {size: 16}}, extra || {});
+  const d3 = html`<div style="width:700px;height:430px"></div>`;
+  Plotly.newPlot(d3, [surf, panel, edge, foot], {
+    width: 700, height: 430, autosize: false, margin: {l: 0, r: 0, t: 0, b: 0},
+    scene: {xaxis: ax("y₁", {range: [0, 1], nticks: 3}), yaxis: ax("y₂", {range: [0, 1], nticks: 3}), zaxis: ax("f", {range: [0, sq ? 6.2 : 2.6], nticks: 4}),
+            camera: {eye: {x: 1.45, y: -1.8, z: 0.85}, center: {x: 0, y: 0, z: -0.3}},
+            aspectmode: "manual", aspectratio: {x: 1.3, y: 1.3, z: 0.85}}
+  }, {displayModeBar: false});
+  // normalised slice = conditional density of y2 given y1 = t
+  const cx = sq ? g : [0, 0, t, t], cy = sq ? g.map(y => 3 * y * y) : [0, 1 / t, 1 / t, 0];
+  const d2 = html`<div style="width:400px;height:430px"></div>`;
+  Plotly.newPlot(d2, [{type: "scatter", mode: "lines", x: cx, y: cy, line: {color: "#e0a800", width: 5}, fill: "tozeroy", fillcolor: "rgba(224,168,0,0.25)", hoverinfo: "skip"}], {
+    width: 400, height: 430, autosize: false, margin: {l: 55, r: 15, t: 50, b: 60}, showlegend: false,
+    title: {text: "f(y₂ | y₁ = " + t.toFixed(2) + ")", font: {size: 22}},
+    xaxis: {title: {text: "y₂", font: {size: 22}}, range: [0, 1.02], tickfont: {size: 16}, dtick: 0.5},
+    yaxis: {range: [0, sq ? 3.2 : 10.5], tickfont: {size: 16}}
+  }, {displayModeBar: false, staticPlot: true});
+  return html`<div style="display:flex;justify-content:center;align-items:center;gap:10px">${d3}${d2}</div>`;
+}
+```
 
 ---
 
@@ -291,7 +394,7 @@ Row 3 is the trap. The formula factors, the support does not; at $(0.25, 0.75)$,
 ## 💵 Worked Example: Cash Demand
 
 ::: {style="font-size: 28px"}
-Daily cash withdrawn (units of 100,000 AZN): $Y_1$ at Nizami, $Y_2$ at Khatai, with
+Daily cash withdrawn (units of 100,000 AZN): $Y_1$ at Nizami, $Y_2$ at Xətayi, with
 $$f(y_1, y_2) = \tfrac12\, y_1 e^{-y_1} e^{-y_2/2}, \qquad y_1 > 0,\ y_2 > 0.$$
 
 ::: {.fragment}
@@ -312,7 +415,7 @@ $$P(Y_1 > 2,\ Y_2 > 2) = 3e^{-2} \times e^{-1} = 0.406 \times 0.368 = 3e^{-3} = 
 #| label: cash-sim
 n  <- 100000
 y1 <- rgamma(n, shape = 2, rate = 1)   # Nizami, mean 2 (200,000 AZN)
-y2 <- rexp(n, rate = 1/2)              # Khatai, mean 2
+y2 <- rexp(n, rate = 1/2)              # Xətayi, mean 2
 c(P_Y1_gt2  = pgamma(2, 2, 1, lower.tail = FALSE),
   P_Y2_gt2  = pexp(2, 1/2, lower.tail = FALSE),
   product   = 3 * exp(-3),
@@ -350,7 +453,7 @@ ggplot(df, aes(brent, bond)) +
 ```
 
 ::: {style="font-size: 28px"}
-Same marginals in both panels. When Brent falls more than 2% (left of the dashes), the bond falls with probability 0.50 on the left but **0.86** on the right.
+Same marginals in both panels. When Brent falls more than 2% (left of the dashes), the bond falls with probability 0.50 in the independent panel but **0.86** in the co-moving panel (theoretical values).
 :::
 
 ---
@@ -467,7 +570,7 @@ Compare each cell of the two tables above: they sit within 0.02 of each other.
 #| label: case-indep-fig
 #| echo: false
 #| fig-width: 10
-#| fig-height: 3.9
+#| fig-height: 3.4
 df <- data.frame(
   cell = rep(c("(down, down)", "(down, up)", "(up, down)", "(up, up)"), 2),
   prob = c(as.vector(t(joint)), as.vector(t(product))),
@@ -481,7 +584,7 @@ ggplot(df, aes(cell, prob, fill = src)) +
 ```
 
 ::: {style="font-size: 28px"}
-**What the data say:** the bars are close, so a trader pricing joint moves off the product of the marginals is not far wrong. The model fails at the (up, up) and (down, down) cells, which sit above the product — a small positive correlation ($r \approx 0.11$) that a strictly independent model would miss entirely.
+**What the data say:** the bars are close, so a trader pricing joint moves off the product of the marginals is not far wrong. The model fails at the (up, up) and (down, down) cells, which sit above the product — a small positive correlation between the returns ($r \approx 0.11$) that a strictly independent model would miss entirely.
 :::
 
 ---
@@ -545,7 +648,7 @@ Daily losses $Y_1$, $Y_2$ (in million AZN) on two unrelated trading books are in
 
 - A support that is not a rectangle proves dependence, however neatly the formula factors
 
-- A common factor (oil, a storm) makes variables co-move; at correlation 0.6, $P(\text{both fall}) = 0.352$, not $0.5 \times 0.5 = 0.25$
+- A common factor (oil, a storm) makes variables co-move: after a large fall in Brent, the bond falls with probability 0.86, not 0.50
 :::
 
 ---
