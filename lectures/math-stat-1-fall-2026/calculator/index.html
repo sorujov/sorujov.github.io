@@ -128,15 +128,20 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
     <div>
       <div class="course">STAT-2311 · Mathematical Statistics I · ADA University</div>
       <h1>Math Stat I Calculator</h1>
-      <p class="lede">The long arithmetic from Chapters 1–3, done exactly, in the notation of Wackerly, Mendenhall &amp; Scheaffer. Every answer comes with six decimals and the R command that gives the same number.</p>
+      <p class="lede">The long arithmetic of Chapters 1–5, in the notation of Wackerly, Mendenhall &amp; Scheaffer: discrete and continuous distributions, densities, joint distributions and linear functions. Every answer comes with six decimals and the R command that gives the same number.</p>
     </div>
-    <p class="scope">Any box accepts an expression: <code>1/3</code>, <code>0.6^19</code>, <code>C(10,4)</code>, <code>5!</code>.<br>Midterm I covers Chapters 1–2 and §§3.1–3.6; <b>hypergeometric</b> and <b>Poisson</b> come after it.<br><a class="guide-link" href="guide.html">▶ Video guide and a worked example</a></p>
+    <p class="scope">Any box accepts an expression: <code>1/3</code>, <code>0.6^19</code>, <code>C(10,4)</code>, <code>5!</code>.<br>Quiz II: <b>Chapter 4</b> and <b>§§5.1–5.8</b>. Midterm II: <b>Chapters 1–5</b>, mostly 4–5.<br><a class="guide-link" href="guide.html">▶ Video guide and a worked example</a></p>
   </div>
 </header>
 
 <nav class="tabs" aria-label="Calculator sections">
   <div class="wrap" role="tablist">
-    <button role="tab" data-tab="dist">Distributions</button>
+    <button role="tab" data-tab="dist">Discrete</button>
+    <button role="tab" data-tab="cont">Continuous</button>
+    <button role="tab" data-tab="dens">Any density</button>
+    <button role="tab" data-tab="joint">Joint</button>
+    <button role="tab" data-tab="lin">Linear functions</button>
+    <button role="tab" data-tab="mvn">Multinomial · bivariate normal</button>
     <button role="tab" data-tab="events">Two or three events</button>
     <button role="tab" data-tab="bayes">Bayes’ rule</button>
     <button role="tab" data-tab="indep">Independent events</button>
@@ -206,6 +211,266 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
       </div></details>
     </form>
     <div class="out" id="d-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ CONTINUOUS DISTRIBUTIONS ============ -->
+<section id="p-cont" data-panel="cont" hidden>
+  <div class="panel-head"><h2>Continuous distributions</h2><p>Areas under the density, percentiles and critical values, mean and variance, expected payoffs, and Tchebysheff’s bound against the exact probability (Chapter 4).</p></div>
+  <div class="grid">
+    <form class="card inputs" id="k-form" autocomplete="off">
+      <div class="seg" id="k-fam" role="group" aria-label="Continuous distribution">
+        <button type="button" data-v="unif">Uniform</button>
+        <button type="button" data-v="norm">Normal</button>
+        <button type="button" data-v="exp">Exponential</button>
+        <button type="button" data-v="gamma">Gamma</button>
+        <button type="button" data-v="chisq">Chi-square</button>
+        <button type="button" data-v="beta">Beta</button>
+      </div>
+      <p class="note" id="k-def"></p>
+      <div class="row">
+        <label class="f" data-show="unif"><span>θ₁ (lower end)</span><input id="k-t1" value="0" inputmode="decimal"></label>
+        <label class="f" data-show="unif"><span>θ₂ (upper end)</span><input id="k-t2" value="10" inputmode="decimal"></label>
+        <label class="f" data-show="norm"><span>μ (mean)</span><input id="k-mu" value="100" inputmode="decimal"></label>
+        <label class="f" data-show="norm"><span>σ (standard deviation)</span><input id="k-s" value="15" inputmode="decimal"></label>
+        <label class="f" data-show="gamma"><span>α (shape)</span><input id="k-al" value="3" inputmode="decimal"></label>
+        <label class="f" data-show="exp gamma"><span>β (scale = mean of the exponential)</span><input id="k-be" value="2" inputmode="decimal"></label>
+        <label class="f" data-show="chisq"><span>ν (degrees of freedom)</span><input id="k-nu" value="5" inputmode="decimal"></label>
+        <label class="f" data-show="beta"><span>α</span><input id="k-ba" value="2" inputmode="decimal"></label>
+        <label class="f" data-show="beta"><span>β</span><input id="k-bb" value="3" inputmode="decimal"></label>
+      </div>
+      <p class="note" data-show="norm">Given the variance σ², type <code>sqrt(σ²)</code> in the σ box, e.g. <code>sqrt(225)</code>.</p>
+      <hr class="sep">
+      <label class="f"><span>What do you want?</span>
+        <select id="k-q">
+          <option value="le" selected>P(Y ≤ a)   = P(Y &lt; a)</option>
+          <option value="ge">P(Y ≥ a)   = P(Y &gt; a)</option>
+          <option value="between">P(a ≤ Y ≤ b)</option>
+          <option value="cond">P(event A | event B)</option>
+          <option value="pct">Percentile: y with P(Y ≤ y) = p</option>
+          <option value="upper">Critical value: y with P(Y &gt; y) = α   (z_α, χ²_α)</option>
+        </select></label>
+      <div class="row" id="k-ab">
+        <label class="f"><span id="k-a-lab">a</span><input id="k-a" value="3" inputmode="decimal"></label>
+        <label class="f" id="k-b-wrap"><span>b</span><input id="k-b" value="8" inputmode="decimal"></label>
+      </div>
+      <div id="k-cond" hidden>
+        <p class="note">Leave a box empty for “no limit”. Memoryless check for the exponential: P(Y &gt; 5 | Y &gt; 2) is A from 5, B from 2.</p>
+        <div class="row">
+          <label class="f"><span>A: from</span><input id="k-a1" value="5"></label>
+          <label class="f"><span>A: to</span><input id="k-a2" value=""></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>B: from</span><input id="k-b1" value="2"></label>
+          <label class="f"><span>B: to</span><input id="k-b2" value=""></label>
+        </div>
+      </div>
+      <details id="k-more"><summary>Expected payoff, Tchebysheff</summary><div class="inputs" style="margin-top:12px">
+        <label class="f"><span>Payoff g(y)</span><input id="k-g" placeholder="e.g. max(y-4,0) or 50+3*y^2">
+          <span class="hint">Gives E[g(Y)] and V[g(Y)] by integrating g(y) f(y) over the support.</span></label>
+        <label class="f"><span>Tchebysheff k</span><input id="k-k" placeholder="e.g. 2" inputmode="decimal">
+          <span class="hint">Compares the exact P(|Y − μ| &lt; kσ) with the guaranteed 1 − 1/k².</span></label>
+      </div></details>
+    </form>
+    <div class="out" id="k-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ ANY DENSITY ============ -->
+<section id="p-dens" data-panel="dens" hidden>
+  <div class="panel-head"><h2>A density f(y) of your own</h2><p>Type f(y), in pieces if needed. A constant <code>k</code> is found from ∫f = 1; then F(y), probabilities, mean, variance, median, percentiles and E[g(Y)].</p></div>
+  <div class="grid">
+    <form class="card inputs" autocomplete="off">
+      <div class="tw"><table class="t" id="f-tab"><thead><tr><th>from</th><th>to</th><th style="text-align:left">f(y)</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="flex-wrap:nowrap"><button type="button" class="btn" id="f-add">Add piece</button></div>
+      <p class="note">f(y) is 0 outside the pieces. Write the constant as <code>k</code> with a star: <code>k*(2-y)</code>, <code>k*y^2*(1-y)</code>. Use <code>inf</code> for ∞, <code>exp(-y/2)</code> or <code>e^(-y/2)</code>, <code>sqrt</code>, <code>ln</code>.</p>
+      <div class="chips" id="f-ex">
+        <button type="button" class="chip" data-ex="0|2|k*y^2">k·y² on [0, 2]</button>
+        <button type="button" class="chip" data-ex="0|1|y;1|2|2-y">triangle on [0, 2]</button>
+        <button type="button" class="chip" data-ex="0|inf|k*y*exp(-y/2)">k·y·e^(−y/2), y &gt; 0</button>
+        <button type="button" class="chip" data-ex="1|inf|k/y^4">k/y⁴, y ≥ 1</button>
+      </div>
+      <hr class="sep">
+      <label class="f"><span>What do you want?</span>
+        <select id="f-q">
+          <option value="le" selected>F(a) = P(Y ≤ a)</option>
+          <option value="ge">P(Y ≥ a)</option>
+          <option value="between">P(a ≤ Y ≤ b)</option>
+          <option value="cond">P(event A | event B)</option>
+          <option value="pct">Percentile: y with F(y) = p</option>
+        </select></label>
+      <div class="row" id="f-ab">
+        <label class="f"><span id="f-a-lab">a</span><input id="f-a" value="1"></label>
+        <label class="f" id="f-b-wrap"><span>b</span><input id="f-b" value="1.5"></label>
+      </div>
+      <div id="f-cond" hidden>
+        <p class="note">Leave a box empty for “no limit”.</p>
+        <div class="row"><label class="f"><span>A: from</span><input id="f-a1" value=""></label><label class="f"><span>A: to</span><input id="f-a2" value="1.5"></label></div>
+        <div class="row"><label class="f"><span>B: from</span><input id="f-b1" value="1"></label><label class="f"><span>B: to</span><input id="f-b2" value=""></label></div>
+      </div>
+      <details><summary>Expected payoff, Tchebysheff</summary><div class="inputs" style="margin-top:12px">
+        <label class="f"><span>g(y)</span><input id="f-g" placeholder="e.g. 3*y + 1 or max(y-1,0)"></label>
+        <label class="f"><span>Tchebysheff k</span><input id="f-k" placeholder="e.g. 2"></label>
+      </div></details>
+    </form>
+    <div class="out" id="f-out" aria-live="polite"></div>
+  </div>
+</section>
+<!-- ============ JOINT DISTRIBUTIONS ============ -->
+<section id="p-joint" data-panel="joint" hidden>
+  <div class="panel-head"><h2>Joint distributions</h2><p>Two random variables at once: marginals, conditionals, E, V, covariance and correlation, independence, and the probability of any event (§§5.2–5.7, 5.11). Here x plays Wackerly’s Y₁ and y plays Y₂.</p></div>
+  <div class="seg" id="j-mode" role="group" aria-label="Kind of joint distribution" style="margin-bottom:14px">
+    <button type="button" data-v="disc">Discrete: a table p(x, y)</button>
+    <button type="button" data-v="cont">Continuous: a density f(x, y)</button>
+  </div>
+  <div class="grid" id="j-disc">
+    <form class="card inputs" autocomplete="off">
+      <div class="row">
+        <label class="f"><span>Values of x (columns)</span><select id="j-nc"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label class="f"><span>Values of y (rows)</span><select id="j-nr"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      </div>
+      <div class="tw"><table class="t" id="j-tab"></table></div>
+      <p class="note">Edit the x and y values in the header row and column. Cells take expressions such as <code>1/9</code>; an unknown constant <code>k</code> (e.g. <code>k*(x+y)</code>, where x and y are the cell’s values) is solved from Σ p = 1.</p>
+      <hr class="sep">
+      <label class="f"><span>Event A</span><input id="j-ev" value="x + y <= 1"><span class="hint">Use x, y, &lt;, &lt;=, &gt;, &gt;=, ==, !=, and, or. Examples: <code>x &gt; y</code>, <code>x == 1</code>, <code>x + y == 2 and y &gt;= 1</code>.</span></label>
+      <label class="f"><span>Given event B (optional)</span><input id="j-gv" placeholder="e.g. y >= 1"></label>
+      <div class="row">
+        <label class="f"><span>Condition on</span><select id="j-cv"><option value="x">X = …</option><option value="y">Y = …</option></select></label>
+        <label class="f"><span>the value</span><select id="j-cval"></select></label>
+      </div>
+      <label class="f"><span>g(x, y), optional</span><input id="j-g" placeholder="e.g. x*y, 3*x - 2*y, max(x, y)"></label>
+    </form>
+    <div class="out" id="j-out" aria-live="polite"></div>
+  </div>
+  <div class="grid" id="j-cont" hidden>
+    <form class="card inputs" autocomplete="off">
+      <label class="f"><span>f(x, y) on its support</span><input id="q-f" value="k*x"><span class="hint">Write the constant as <code>k</code> with a star, e.g. <code>k*(1 - y)</code>, <code>k*x*y</code>, <code>k*exp(-(x+y))</code>.</span></label>
+      <p class="sub">Support: a ≤ x ≤ b and g₁(x) ≤ y ≤ g₂(x)</p>
+      <div class="row">
+        <label class="f"><span>x from a</span><input id="q-xa" value="0"></label>
+        <label class="f"><span>to b</span><input id="q-xb" value="1"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>y from g₁(x)</span><input id="q-ya" value="0"></label>
+        <label class="f"><span>to g₂(x)</span><input id="q-yb" value="x"></label>
+      </div>
+      <p class="note">A triangle 0 ≤ y ≤ x ≤ 1 is x from 0 to 1, y from 0 to x. A rectangle has numbers in all four boxes. Use <code>inf</code> for ∞.</p>
+      <div class="chips" id="q-ex">
+        <button type="button" class="chip" data-ex="k*x|0|1|0|x">3x on 0 ≤ y ≤ x ≤ 1</button>
+        <button type="button" class="chip" data-ex="k*(1-y)|0|1|x|1">k(1 − y) on 0 ≤ x ≤ y ≤ 1</button>
+        <button type="button" class="chip" data-ex="k*x*y|0|1|0|1">kxy on the unit square</button>
+        <button type="button" class="chip" data-ex="k|0|1|0|1-x">uniform on a triangle</button>
+        <button type="button" class="chip" data-ex="k*exp(-(x+y))|0|inf|0|inf">k e^(−(x+y)), x, y &gt; 0</button>
+      </div>
+      <hr class="sep">
+      <p class="sub">Event A: c ≤ x ≤ d and h₁(x) ≤ y ≤ h₂(x) — empty box = no limit</p>
+      <div class="row">
+        <label class="f"><span>x from</span><input id="q-a1" value=""></label>
+        <label class="f"><span>x to</span><input id="q-a2" value="3/4"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>y from h₁(x)</span><input id="q-a3" value="1/2"></label>
+        <label class="f"><span>y to h₂(x)</span><input id="q-a4" value=""></label>
+      </div>
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="q-useB" style="width:auto"> Given event B, P(A | B)</label>
+      <div id="q-B" hidden>
+        <div class="row">
+          <label class="f"><span>B: x from</span><input id="q-b1" value=""></label>
+          <label class="f"><span>x to</span><input id="q-b2" value=""></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>B: y from h₁(x)</span><input id="q-b3" value=""></label>
+          <label class="f"><span>y to h₂(x)</span><input id="q-b4" value="1/2"></label>
+        </div>
+      </div>
+      <p class="note">P(X ≤ x₀, Y ≤ y₀) = F(x₀, y₀): x to x₀, y to y₀. P(X &gt; Y): y to <code>x</code>. P(X + Y ≤ 1): y to <code>1 - x</code>.</p>
+      <hr class="sep">
+      <p class="sub">Conditioning on a point</p>
+      <div class="row">
+        <label class="f"><span>x₀</span><input id="q-x0" value="1/2"></label>
+        <label class="f"><span>y₀</span><input id="q-y0" value="1/4"></label>
+        <label class="f"><span>P(Y ≤ b | X = x₀): b</span><input id="q-cb" value="1/4"></label>
+      </div>
+      <label class="f"><span>g(x, y), optional</span><input id="q-g" placeholder="e.g. x - y, x*y"></label>
+    </form>
+    <div class="out" id="q-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ LINEAR FUNCTIONS ============ -->
+<section id="p-lin" data-panel="lin" hidden>
+  <div class="panel-head"><h2>Linear functions of random variables</h2><p>U₁ = Σ aᵢYᵢ and U₂ = Σ bᵢYᵢ: means, variances, the covariance between them, and the two-asset portfolio (§5.8).</p></div>
+  <div class="grid">
+    <form class="card inputs" autocomplete="off">
+      <div class="row">
+        <label class="f"><span>Number of variables</span><select id="l-n"><option selected>3</option><option>2</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label class="f"><span>Spread given as</span><select id="l-sd"><option value="var" selected>variances V(Yᵢ)</option><option value="sd">standard deviations σᵢ</option></select></label>
+      </div>
+      <div class="tw"><table class="t" id="l-tab"></table></div>
+      <div class="seg" id="l-cm" role="group" aria-label="How the variables are related">
+        <button type="button" data-v="cov">Covariances</button>
+        <button type="button" data-v="corr">Correlations ρ</button>
+        <button type="button" data-v="ind">Independent</button>
+      </div>
+      <div class="tw" id="l-covwrap"><table class="t" id="l-cov"></table></div>
+      <div class="chips" id="l-ex">
+        <button type="button" class="chip" data-ex="ex525">Wackerly Example 5.25</button>
+        <button type="button" class="chip" data-ex="port">Two-asset portfolio</button>
+        <button type="button" class="chip" data-ex="mean">Sample mean of n independent</button>
+      </div>
+    </form>
+    <div class="out" id="l-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ MULTINOMIAL & BIVARIATE NORMAL ============ -->
+<section id="p-mvn" data-panel="mvn" hidden>
+  <div class="panel-head"><h2>Multinomial and bivariate normal</h2><p>The multinomial probability, kept exact, with its means and covariances (§5.9); the bivariate normal’s conditional distributions, joint probabilities and linear combinations (§5.10).</p></div>
+  <div class="seg" id="n-mode" role="group" aria-label="Distribution" style="margin-bottom:14px">
+    <button type="button" data-v="multi">Multinomial</button>
+    <button type="button" data-v="bvn">Bivariate normal</button>
+  </div>
+  <div class="grid" id="n-multi">
+    <form class="card inputs" autocomplete="off">
+      <label class="f"><span>n (trials)</span><input id="n-n" value="5"></label>
+      <label class="f"><span>Category probabilities p₁, …, p_k</span><textarea id="n-ps" style="min-height:52px">0.3, 0.5, 0.2</textarea><span class="hint">They must add up to 1. Fractions such as 1/6 are fine.</span></label>
+      <label class="f"><span>Counts y₁, …, y_k</span><textarea id="n-ys" style="min-height:52px">1, 3, 1</textarea><span class="hint">They must add up to n.</span></label>
+    </form>
+    <div class="out" id="n-mout" aria-live="polite"></div>
+  </div>
+  <div class="grid" id="n-bvn" hidden>
+    <form class="card inputs" autocomplete="off">
+      <div class="row">
+        <label class="f"><span>μ_X</span><input id="v-mx" value="0"></label>
+        <label class="f"><span>σ_X</span><input id="v-sx" value="1"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>μ_Y</span><input id="v-my" value="0"></label>
+        <label class="f"><span>σ_Y</span><input id="v-sy" value="1"></label>
+      </div>
+      <label class="f"><span>ρ (correlation)</span><input id="v-r" value="0.6"></label>
+      <hr class="sep">
+      <div class="row">
+        <label class="f"><span>x₀ (for Y | X = x₀)</span><input id="v-x0" value="1"></label>
+        <label class="f"><span>P(Y ≤ b | X = x₀): b</span><input id="v-b" value="1"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>y₀ (for X | Y = y₀)</span><input id="v-y0" value="1"></label>
+        <label class="f"><span>P(X ≤ a | Y = y₀): a</span><input id="v-a0" value="0"></label>
+      </div>
+      <p class="sub">P(X ≤ a, Y ≤ b)</p>
+      <div class="row">
+        <label class="f"><span>a</span><input id="v-ja" value="0"></label>
+        <label class="f"><span>b</span><input id="v-jb" value="0"></label>
+      </div>
+      <p class="sub">W = cX + dY, and P(W ≤ w)</p>
+      <div class="row">
+        <label class="f"><span>c</span><input id="v-c" value="1"></label>
+        <label class="f"><span>d</span><input id="v-d" value="-1"></label>
+        <label class="f"><span>w</span><input id="v-w" value="0.5"></label>
+      </div>
+    </form>
+    <div class="out" id="n-bout" aria-live="polite"></div>
   </div>
 </section>
 
@@ -517,7 +782,14 @@ function tokenize(src) {
     const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
     if (m) { out.push({ t: 'num', v: m[0] }); i += m[0].length; continue; }
     const id = s.slice(i).match(/^[A-Za-z_][A-Za-z_0-9]*/);
-    if (id) { out.push({ t: 'id', v: id[0] }); i += id[0].length; continue; }
+    if (id) { const w = id[0].toLowerCase(); out.push(w === 'and' || w === 'or' ? { t: w } : { t: 'id', v: id[0] }); i += id[0].length; continue; }
+    const two = s.slice(i, i + 2);
+    if (['<=', '>=', '==', '!=', '&&', '||'].includes(two)) { out.push({ t: two === '&&' ? 'and' : two === '||' ? 'or' : two }); i += 2; continue; }
+    if (c === '≤' || c === '≥' || c === '≠') { out.push({ t: c === '≤' ? '<=' : c === '≥' ? '>=' : '!=' }); i++; continue; }
+    if (c === '<' || c === '>') { out.push({ t: c }); i++; continue; }
+    if (c === '=') { out.push({ t: '==' }); i++; continue; }
+    if (c === '&') { out.push({ t: 'and' }); i++; continue; }
+    if (c === '|') { out.push({ t: 'or' }); i++; continue; }
     if ('+-*/^(),!%'.includes(c)) { out.push({ t: c }); i++; continue; }
     throw new Error('Unexpected character "' + c + '"');
   }
@@ -526,6 +798,10 @@ function tokenize(src) {
 function parseExpr(src) {
   const T = tokenize(src); let k = 0;
   const peek = () => T[k], eat = t => { if (T[k] && T[k].t === t) return T[k++]; throw new Error(t === ')' ? 'Missing closing bracket' : 'Expected "' + t + '"'); };
+  const CMP = ['<', '<=', '>', '>=', '==', '!='];
+  function top() { let a = andE(); while (peek() && peek().t === 'or') { k++; a = { t: 'log', op: 'or', a, b: andE() }; } return a; }
+  function andE() { let a = cmpE(); while (peek() && peek().t === 'and') { k++; a = { t: 'log', op: 'and', a, b: cmpE() }; } return a; }
+  function cmpE() { let a = expr(); while (peek() && CMP.includes(peek().t)) { const op = T[k++].t; a = { t: 'cmp', op, a, b: expr() }; } return a; }
   function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = T[k++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
   function term() { let a = unary(); while (peek() && (peek().t === '*' || peek().t === '/' || peek().t === '(' || peek().t === 'id' || peek().t === 'num')) { let op = '*'; if (peek().t === '*' || peek().t === '/') op = T[k++].t; a = { t: 'bin', op, a, b: unary() }; } return a; }
   function unary() { if (peek() && peek().t === '-') { k++; return { t: 'neg', a: unary() }; } if (peek() && peek().t === '+') { k++; return unary(); } return power(); }
@@ -534,15 +810,15 @@ function parseExpr(src) {
   function primary() {
     const tk = peek(); if (!tk) throw new Error('The expression ends too early');
     if (tk.t === 'num') { k++; return { t: 'num', v: tk.v }; }
-    if (tk.t === '(') { k++; const e = expr(); eat(')'); return e; }
+    if (tk.t === '(') { k++; const e = top(); eat(')'); return e; }
     if (tk.t === 'id') {
       k++;
-      if (peek() && peek().t === '(') { k++; const args = []; if (peek() && peek().t !== ')') { args.push(expr()); while (peek() && peek().t === ',') { k++; args.push(expr()); } } eat(')'); return { t: 'call', n: tk.v, args }; }
+      if (peek() && peek().t === '(') { k++; const args = []; if (peek() && peek().t !== ')') { args.push(top()); while (peek() && peek().t === ',') { k++; args.push(top()); } } eat(')'); return { t: 'call', n: tk.v, args }; }
       return { t: 'var', n: tk.v };
     }
     throw new Error('Unexpected "' + tk.t + '"');
   }
-  const e = expr(); if (k < T.length) throw new Error('Unexpected "' + (T[k].v || T[k].t) + '"'); return e;
+  const e = top(); if (k < T.length) throw new Error('Unexpected "' + (T[k].v || T[k].t) + '"'); return e;
 }
 const FN = {
   c: (n, k) => chooseF(n, k), choose: (n, k) => chooseF(n, k), ncr: (n, k) => chooseF(n, k),
@@ -550,12 +826,16 @@ const FN = {
   fact: n => factF(n), factorial: n => factF(n),
   exp: Math.exp, ln: Math.log, log: Math.log, log10: Math.log10, sqrt: Math.sqrt, abs: Math.abs,
   min: (...a) => Math.min(...a), max: (...a) => Math.max(...a), floor: Math.floor, ceil: Math.ceil, round: Math.round,
-  ind: x => (x ? 1 : 0)
+  ind: x => (x ? 1 : 0),
+  gamma: x => Math.exp(lgam(x)) * (x < 0 && Math.floor(-x) % 2 === 0 ? -1 : 1), beta: (a, b) => Math.exp(lgam(a) + lgam(b) - lgam(a + b)),
+  pnorm: (x, m = 0, s = 1) => normCdf((x - m) / s), qnorm: (p, m = 0, s = 1) => m + s * normQ(p), dnorm: (x, m = 0, s = 1) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI))
 };
 function evalF(node, env = {}) {
   switch (node.t) {
     case 'num': return parseFloat(node.v);
-    case 'var': { const n = node.n; if (n in env) return env[n]; const l = n.toLowerCase(); if (l === 'e') return Math.E; if (l === 'pi') return Math.PI; throw new Error('Unknown name "' + n + '"'); }
+    case 'cmp': { const a = evalF(node.a, env), b = evalF(node.b, env), t = 1e-12 * Math.max(1, Math.abs(a), Math.abs(b)); switch (node.op) { case '<': return a < b - t ? 1 : 0; case '<=': return a <= b + t ? 1 : 0; case '>': return a > b + t ? 1 : 0; case '>=': return a >= b - t ? 1 : 0; case '==': return Math.abs(a - b) <= t ? 1 : 0; case '!=': return Math.abs(a - b) > t ? 1 : 0; } }
+    case 'log': { const a = evalF(node.a, env); if (node.op === 'and') return a && evalF(node.b, env) ? 1 : 0; return a || evalF(node.b, env) ? 1 : 0; }
+    case 'var': { const n = node.n; if (n in env) return env[n]; const l = n.toLowerCase(); if (l === 'e') return Math.E; if (l === 'pi') return Math.PI; if (l === 'inf' || l === 'infinity') return Infinity; throw new Error('Unknown name "' + n + '"'); }
     case 'neg': return -evalF(node.a, env);
     case 'fact': { const v = evalF(node.a, env); if (!Number.isInteger(v) || v < 0) throw new Error('Factorial needs a whole number'); return factF(v); }
     case 'bin': { const a = evalF(node.a, env), b = evalF(node.b, env); switch (node.op) { case '+': return a + b; case '-': return a - b; case '*': return a * b; case '/': return a / b; case '^': return Math.pow(a, b); } }
@@ -580,7 +860,7 @@ function asInt(r, what) { if (r.d !== 1n) throw new Error(what + ' needs whole n
 function evalR(node) {
   switch (node.t) {
     case 'num': return rDec(node.v);
-    case 'var': throw { inexact: true };
+    case 'var': case 'cmp': case 'log': throw { inexact: true };
     case 'neg': { const a = evalR(node.a); return { n: -a.n, d: a.d }; }
     case 'fact': return R(bfact(asInt(evalR(node.a), 'Factorial')));
     case 'bin': {
@@ -682,7 +962,7 @@ function seg(id, onChange) {
 const toR = s => s.replace(/\bmin\s*\(/g, 'pmin(').replace(/\bmax\s*\(/g, 'pmax(').replace(/\bC\s*\(/g, 'choose(').replace(/\bln\s*\(/g, 'log(');
 
 /* ---------- tabs ---------- */
-const TABS = ['dist', 'events', 'bayes', 'indep', 'pmf', 'count', 'twoway', 'data'];
+const TABS = ['dist', 'cont', 'dens', 'joint', 'lin', 'mvn', 'events', 'bayes', 'indep', 'pmf', 'count', 'twoway', 'data'];
 function showTab(t, push) {
   if (!TABS.includes(t)) t = 'dist';
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
@@ -697,8 +977,8 @@ const DEF = {
   binom: 'Y = number of successes in n independent trials, each a success with probability p. y = 0, 1, …, n.',
   geom: 'Y = the number of the trial on which the first success occurs, y = 1, 2, … (Wackerly). R counts failures before it, so R uses y − 1.',
   nbinom: 'Y = the number of the trial on which the r-th success occurs, y = r, r+1, … (Wackerly). R counts failures, so R uses y − r.',
-  hyper: 'Y = number of successes in n items drawn without replacement from N items, r of which are successes. After Midterm I.',
-  pois: 'Y = number of events in a fixed interval when they occur at mean rate λ. After Midterm I.'
+  hyper: 'Y = number of successes in n items drawn without replacement from N items, r of which are successes.',
+  pois: 'Y = number of events in a fixed interval when they occur at mean rate λ.'
 };
 let fam = 'binom';
 const setFam = seg('d-fam', v => { fam = v; famUI(); calcDist(); });
@@ -1103,11 +1383,799 @@ function calcSums() {
 }
 ['s-n2', 's-sy', 's-syy'].forEach(id => $(id).addEventListener('input', calcSums));
 
+/* ---------- special functions (Chapters 4–5) ---------- */
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+function lgam(x) { // log|Γ(x)|
+  if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgam(1 - x);
+  if (Number.isInteger(x) && x <= 5001) return LF[x - 1];
+  x -= 1; let a = LANCZOS[0]; const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += LANCZOS[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+// regularised incomplete gamma: returns [P(a,x), Q(a,x)]
+function gammaPQ(a, x) {
+  if (!(x > 0)) return [0, 1];
+  if (x === Infinity) return [1, 0];
+  const lpre = a * Math.log(x) - x - lgam(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 0; n < 100000; n++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-17) break; }
+    const P = sum * Math.exp(lpre); return [P, 1 - P];
+  }
+  const FP = 1e-300; let b = x + 1 - a, c = 1 / FP, d = 1 / b, h = d;
+  for (let i = 1; i < 100000; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < FP) d = FP; c = b + an / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+  const Q = Math.exp(lpre) * h; return [1 - Q, Q];
+}
+function betacf(a, b, x) {
+  const FP = 1e-300; let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FP) d = FP; d = 1 / d; let h = d;
+  for (let m = 1; m < 100000; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return h;
+}
+// regularised incomplete beta: returns [I_x(a,b), 1 - I_x(a,b)]
+function betaPQ(x, a, b) {
+  if (x <= 0) return [0, 1]; if (x >= 1) return [1, 0];
+  const lbt = lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log1p(-x);
+  if (x < (a + 1) / (a + b + 2)) { const I = Math.exp(lbt) * betacf(a, b, x) / a; return [I, 1 - I]; }
+  const J = Math.exp(lbt) * betacf(b, a, 1 - x) / b; return [1 - J, J];
+}
+// standard normal: Φ(z) via erf(x) = P(1/2, x²)
+function normCdf(z) {
+  if (Number.isNaN(z)) return NaN; if (z === Infinity) return 1; if (z === -Infinity) return 0;
+  const [P, Q] = gammaPQ(0.5, z * z / 2);
+  return z >= 0 ? 0.5 + 0.5 * P : 0.5 * Q;
+}
+const normSf = z => normCdf(-z);
+const normPdf = z => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+function normQ(p) { // Acklam's rational start, then Newton on Φ
+  if (!(p > 0 && p < 1)) return p === 0 ? -Infinity : p === 1 ? Infinity : NaN;
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  let x; const pl = 0.02425;
+  if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  else if (p <= 1 - pl) { const q = p - 0.5, r = q * q; x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+  else { const q = Math.sqrt(-2 * Math.log1p(-p)); x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  for (let i = 0; i < 3; i++) { const e = p < 0.5 ? normCdf(x) - p : (1 - p) - normSf(x); const u = e / normPdf(x); if (!Number.isFinite(u) || u === 0) break; x -= u / (1 + x * u / 2); }
+  return x;
+}
+
+/* ---------- integration: adaptive Gauss–Kronrod 7/15, vector valued ---------- */
+const XGK = [0.991455371120812639, 0.949107912342758525, 0.864864423359769073, 0.741531185599394440, 0.586087235467691130, 0.405845151377397167, 0.207784955007898468, 0];
+const WGK = [0.022935322010529225, 0.063092092629978553, 0.104790010322250184, 0.140653259715525919, 0.169004726639267903, 0.190350578064785410, 0.204432940075298892, 0.209482141084727828];
+const WG = [0.129484966168869693, 0.279705391489276668, 0.381830050505118945, 0.417959183673469388];
+function gk15(f, a, b, m) {
+  const c = (a + b) / 2, h = (b - a) / 2; const K = new Array(m).fill(0), G = new Array(m).fill(0);
+  for (let j = 0; j < 8; j++) {
+    const pts = j === 7 ? [c] : [c - h * XGK[j], c + h * XGK[j]];
+    for (const x of pts) { const v = f(x); for (let i = 0; i < m; i++) { K[i] += WGK[j] * v[i]; if (j % 2 === 1) G[i] += WG[(j - 1) / 2] * v[i]; } }
+  }
+  return { v: K.map(k => k * h), e: K.map((k, i) => Math.abs((k - G[i]) * h)) };
+}
+// ∫_a^b f, f returns an array of length m; limits may be ±Infinity
+function integrateV(f, a, b, m, { tol = 1e-10, maxIt = 2000 } = {}) {
+  if (a === b) return new Array(m).fill(0);
+  if (a > b) return integrateV(f, b, a, m, { tol, maxIt }).map(v => -v);
+  let g = f, A = a, B = b;
+  if (a === -Infinity && b === Infinity) { g = t => { const x = t / (1 - t * t), w = (1 + t * t) / ((1 - t * t) ** 2); return f(x).map(v => v * w); }; A = -1; B = 1; }
+  else if (b === Infinity) { g = t => { const x = a + t / (1 - t), w = 1 / ((1 - t) ** 2); return f(x).map(v => v * w); }; A = 0; B = 1; }
+  else if (a === -Infinity) { g = t => { const x = b - (1 - t) / t, w = 1 / (t * t); return f(x).map(v => v * w); }; A = 0; B = 1; }
+  const safe = x => { const v = g(x); for (let i = 0; i < m; i++) if (!Number.isFinite(v[i])) { if (v[i] === 0 || Number.isNaN(v[i])) v[i] = Number.isNaN(v[i]) ? NaN : 0; } return v; };
+  const first = gk15(safe, A, B, m); const heap = [{ a: A, b: B, ...first }];
+  let tot = first.v.slice(), err = first.e.slice();
+  for (let it = 0; it < maxIt; it++) {
+    const scale = Math.max(1e-300, ...tot.map(Math.abs));
+    const emax = Math.max(...err);
+    if (emax <= tol * Math.max(scale, 1e-3) || emax < 1e-15) break;
+    // split the interval with the largest error
+    let bi = 0, bv = -1; for (let i = 0; i < heap.length; i++) { const e = Math.max(...heap[i].e); if (e > bv) { bv = e; bi = i; } }
+    const s = heap[bi]; const mid = (s.a + s.b) / 2; if (!(mid > s.a && mid < s.b)) break;
+    const L = gk15(safe, s.a, mid, m), Rr = gk15(safe, mid, s.b, m);
+    for (let i = 0; i < m; i++) { tot[i] += L.v[i] + Rr.v[i] - s.v[i]; err[i] += L.e[i] + Rr.e[i] - s.e[i]; }
+    heap.splice(bi, 1, { a: s.a, b: mid, ...L }, { a: mid, b: s.b, ...Rr });
+  }
+  // recompute the totals from the pieces to remove drift
+  tot = new Array(m).fill(0); heap.forEach(s => { for (let i = 0; i < m; i++) tot[i] += s.v[i]; });
+  return tot;
+}
+const integrate = (f, a, b, o) => integrateV(x => [f(x)], a, b, 1, o)[0];
+// generic quantile: smallest y with F(y) >= p, by bracketing and bisection
+function solveQuantile(F, p, lo, hi, guess) {
+  let a = lo, b = hi;
+  if (!Number.isFinite(a)) { a = Number.isFinite(guess) ? guess - 1 : -1; let s = 1; while (F(a) > p && s < 1e12) { a -= s; s *= 2; } }
+  if (!Number.isFinite(b)) { b = Number.isFinite(guess) ? guess + 1 : Math.max(a + 1, 1); let s = 1; while (F(b) < p && s < 1e12) { b += s; s *= 2; } }
+  for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (m === a || m === b) break; if (F(m) < p) a = m; else b = m; }
+  return (a + b) / 2;
+}
+// the x-intervals inside [a, b] where pred(x) holds (pred piecewise constant with few switches)
+function intervalsWhere(pred, a, b, n = 800) {
+  const T = t => (a === -Infinity && b === Infinity) ? t / (1 - t * t) : b === Infinity ? a + t / (1 - t) : a === -Infinity ? b - (1 - t) / t : a + (b - a) * t;
+  const t0 = a === -Infinity && b === Infinity ? -1 : 0, t1 = 1;
+  const ok = t => { const x = T(t); return Number.isFinite(x) && pred(x); };
+  const refine = (lo, hi, loState) => { for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (ok(m) === loState) lo = m; else hi = m; } return T((lo + hi) / 2); };
+  const out = []; let start = null, prev = null, prevT = t0;
+  for (let i = 0; i <= n; i++) {
+    const t = t0 + (t1 - t0) * (i === 0 ? 1e-9 : i === n ? 1 - 1e-9 : i / n); const s = ok(t);
+    if (i === 0) { if (s) start = a; }
+    else if (s !== prev) { const xb = refine(prevT, t, prev); if (s) start = xb; else { out.push([start, xb]); start = null; } }
+    prev = s; prevT = t;
+  }
+  if (prev) out.push([start, b]);
+  return out;
+}
+
+/* ---------- continuous families in Wackerly's parameterisation ---------- */
+function makeCont(fam, P) {
+  const d = { fam, P };
+  if (fam === 'unif') {
+    const { t1, t2 } = P; d.lo = t1; d.hi = t2;
+    d.pdf = y => (y >= t1 && y <= t2) ? 1 / (t2 - t1) : 0;
+    d.cdf = y => y <= t1 ? 0 : y >= t2 ? 1 : (y - t1) / (t2 - t1); d.sf = y => 1 - d.cdf(y);
+    d.mean = (t1 + t2) / 2; d.var = (t2 - t1) ** 2 / 12;
+  } else if (fam === 'norm') {
+    const { mu, s } = P; d.lo = -Infinity; d.hi = Infinity;
+    d.pdf = y => normPdf((y - mu) / s) / s; d.cdf = y => normCdf((y - mu) / s); d.sf = y => normSf((y - mu) / s);
+    d.q = p => mu + s * normQ(p); d.mean = mu; d.var = s * s;
+  } else if (fam === 'exp' || fam === 'gamma' || fam === 'chisq') {
+    const al = fam === 'exp' ? 1 : fam === 'chisq' ? P.nu / 2 : P.al, be = fam === 'chisq' ? 2 : P.be;
+    d.al = al; d.be = be; d.lo = 0; d.hi = Infinity;
+    const lc = -lgam(al) - al * Math.log(be);
+    d.pdf = y => y < 0 ? 0 : y === 0 ? (al < 1 ? Infinity : al === 1 ? 1 / be : 0) : Math.exp(lc + (al - 1) * Math.log(y) - y / be);
+    d.cdf = y => gammaPQ(al, y / be)[0]; d.sf = y => gammaPQ(al, y / be)[1];
+    d.mean = al * be; d.var = al * be * be;
+  } else if (fam === 'beta') {
+    const { al, be } = P; d.lo = 0; d.hi = 1;
+    const lc = lgam(al + be) - lgam(al) - lgam(be);
+    d.pdf = y => (y < 0 || y > 1) ? 0 : (y === 0 ? (al < 1 ? Infinity : al === 1 ? be : 0) : y === 1 ? (be < 1 ? Infinity : be === 1 ? al : 0) : Math.exp(lc + (al - 1) * Math.log(y) + (be - 1) * Math.log1p(-y)));
+    d.cdf = y => betaPQ(y, al, be)[0]; d.sf = y => betaPQ(y, al, be)[1];
+    d.mean = al / (al + be); d.var = al * be / ((al + be) ** 2 * (al + be + 1));
+  }
+  d.sd = Math.sqrt(d.var);
+  d.prob = (a, b) => { // P(a <= Y <= b), using the more accurate tail
+    if (b < a) return 0; const A = Math.max(a, d.lo), B = Math.min(b, d.hi); if (B < A) return 0;
+    if (A === d.lo || A === -Infinity) return d.cdf(B);
+    if (B === d.hi || B === Infinity) return d.sf(A);
+    const fa = d.cdf(A); return fa < 0.5 ? d.cdf(B) - fa : d.sf(A) - d.sf(B);
+  };
+  if (!d.q) d.q = p => p <= 0 ? d.lo : p >= 1 ? d.hi : solveQuantile(p < 0.5 ? d.cdf : (y => 1 - d.sf(y)), p, d.lo, d.hi, d.mean);
+  d.qUpper = a => { // y with P(Y > y) = a, solved on the upper tail for accuracy
+    if (d.fam === 'norm') return d.P.mu - d.P.s * normQ(a);
+    if (a >= 0.5) return d.q(1 - a);
+    return solveQuantile(y => -d.sf(y), -a, d.lo, d.hi, d.mean);
+  };
+  return d;
+}
+
+/* ---------- shared helpers for Chapters 4–5 ---------- */
+function answerV(q, x, extra = '') {
+  return `<div class="answer"><div class="q">${q}</div><div class="v">${fN(x, 6)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
+}
+function evStrC(lo, hi, v = 'Y') {
+  if (lo === -Infinity && hi === Infinity) return 'all ' + v.toLowerCase();
+  if (lo === -Infinity) return `${v} ≤ ${fN(hi)}`;
+  if (hi === Infinity) return `${v} ≥ ${fN(lo)}`;
+  return `${fN(lo)} ≤ ${v} ≤ ${fN(hi)}`;
+}
+function ratApprox(x, maxDen = 2000) {
+  if (!Number.isFinite(x)) return null;
+  for (let d = 1; d <= maxDen; d++) { const n = Math.round(x * d); if (Math.abs(x * d - n) < 1e-9 * Math.max(1, Math.abs(n))) return d === 1 ? String(n) : `${n}/${d}`; }
+  return null;
+}
+function usesVar(ast, name) {
+  if (!ast || typeof ast !== 'object') return false;
+  if (ast.t === 'var' && ast.n === name) return true;
+  return ['a', 'b'].some(k => usesVar(ast[k], name)) || (ast.args || []).some(x => usesVar(x, name));
+}
+const toR2 = s => toR(s).replace(/\binf\b/gi, 'Inf').replace(/\be\b(?!\s*\()/g, 'exp(1)').replace(/\band\b/gi, '&').replace(/\bor\b/gi, '|').replace(/(^|[^<>=!])=(?!=)/g, '$1==');
+function niceStep(range, n = 5) { const raw = range / n; const e = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; }
+// density curve with up to two shaded intervals; shades: [{lo, hi, strong}]
+function densitySVG(pdf, x0, x1, shades = [], label = 'Density with the event shaded') {
+  const W = 640, H = 210, L = 46, Rr = 10, T = 12, B = 28, N = 280;
+  const xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N; xs.push(x); const v = pdf(x); ys.push(Number.isFinite(v) ? v : NaN); }
+  const fin = ys.filter(Number.isFinite).sort((a, b) => a - b); if (!fin.length) return '';
+  let ymax = fin[fin.length - 1]; const ref = fin[Math.floor(0.9 * (fin.length - 1))];
+  if (ymax > 4 * ref && ref > 0) ymax = 1.6 * ref; if (!(ymax > 0)) ymax = 1;
+  const sx = x => L + (W - L - Rr) * (x - x0) / (x1 - x0), sy = v => T + (H - T - B) * (1 - Math.min(Math.max(v, 0), ymax) / ymax);
+  let g = '';
+  [0, 0.5, 1].forEach(f => { const y = sy(ymax * f); g += `<line x1="${L}" x2="${W - Rr}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${+(ymax * f).toPrecision(3)}</text>`; });
+  shades.forEach(s => {
+    const lo = Math.max(s.lo, x0), hi = Math.min(s.hi, x1); if (!(hi > lo)) return;
+    const pts = [[lo, pdf(lo)]]; xs.forEach((x, i) => { if (x > lo && x < hi) pts.push([x, ys[i]]); }); pts.push([hi, pdf(hi)]);
+    const poly = pts.filter(p => Number.isFinite(p[1])).map(([x, v]) => `${sx(x).toFixed(1)},${sy(v).toFixed(1)}`);
+    g += `<polygon points="${sx(lo).toFixed(1)},${sy(0)} ${poly.join(' ')} ${sx(hi).toFixed(1)},${sy(0)}" fill="var(--bar-hi)" opacity="${s.strong ? 0.55 : 0.2}"/>`;
+  });
+  let path = '', pen = false; xs.forEach((x, i) => { if (!Number.isFinite(ys[i])) { pen = false; return; } path += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`; pen = true; });
+  g += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  const st = niceStep(x1 - x0); for (let t = Math.ceil(x0 / st) * st; t <= x1 + 1e-9; t += st) g += `<line x1="${sx(t)}" x2="${sx(t)}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--muted)"/><text x="${sx(t)}" y="${H - 10}" text-anchor="middle">${+t.toPrecision(6)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${g}</svg>`;
+}
+const rNum = x => x === Infinity ? 'Inf' : x === -Infinity ? '-Inf' : fN(x, 12);
+function readLimits(ids) { // blank = no limit; returns [lo, hi] or null on a bad box
+  const g = (id, dflt) => { const s = $(id).value.trim(); if (s === '') { $(id).classList.remove('err'); return dflt; } return val(id); };
+  const lo = g(ids[0], -Infinity), hi = g(ids[1], Infinity); if (Number.isNaN(lo) || Number.isNaN(hi)) return null; return [lo, hi];
+}
+
+/* ================= CONTINUOUS DISTRIBUTIONS ================= */
+const KDEF = {
+  unif: 'f(y) = 1/(θ₂ − θ₁) for θ₁ ≤ y ≤ θ₂. Every interval of the same length inside [θ₁, θ₂] has the same probability.',
+  norm: 'f(y) = e^(−(y−μ)²/(2σ²)) / (σ√(2π)), −∞ < y < ∞. Standardise with Z = (Y − μ)/σ.',
+  exp: 'f(y) = e^(−y/β)/β for y > 0, with mean β (Wackerly). R uses the rate 1/β.',
+  gamma: 'f(y) = y^(α−1) e^(−y/β) / (β^α Γ(α)) for y > 0: shape α, scale β, mean αβ (Wackerly). R: shape = α, scale = β.',
+  chisq: 'A gamma with α = ν/2 and β = 2: mean ν, variance 2ν. Wackerly’s table gives χ²_α, the point with area α to its right.',
+  beta: 'f(y) = y^(α−1) (1−y)^(β−1) / B(α, β) for 0 ≤ y ≤ 1. Proportions and fractions of a whole.'
+};
+const KDEFAULT = { unif: ['3', '8'], norm: ['120', '130'], exp: ['3', '5'], gamma: ['4', '8'], chisq: ['11.07', '15'], beta: ['0.2', '0.5'] };
+let kfam = 'norm';
+const setKFam = seg('k-fam', v => { kfam = v; const [a, b] = KDEFAULT[v]; if (!['pct', 'upper'].includes($('k-q').value)) { $('k-a').value = a; $('k-b').value = b; } kfamUI(); calcCont(); });
+function kfamUI() {
+  document.querySelectorAll('#k-form [data-show]').forEach(el => el.hidden = !el.dataset.show.split(' ').includes(kfam));
+  $('k-def').textContent = KDEF[kfam];
+}
+function readKParams() {
+  const bad = m => ({ err: m });
+  if (kfam === 'unif') { const t1 = val('k-t1'), t2 = val('k-t2'); if (!(Number.isFinite(t1) && t2 > t1)) return bad('Need θ₁ < θ₂.'); return { t1, t2 }; }
+  if (kfam === 'norm') { const mu = val('k-mu'), s = val('k-s'); if (!Number.isFinite(mu)) return bad('Enter μ.'); if (!(s > 0)) return bad('σ must be positive (σ, not σ²).'); return { mu, s }; }
+  if (kfam === 'exp') { const be = val('k-be'); if (!(be > 0)) return bad('β must be positive.'); return { be }; }
+  if (kfam === 'gamma') { const al = val('k-al'), be = val('k-be'); if (!(al > 0 && be > 0)) return bad('α and β must be positive.'); return { al, be }; }
+  if (kfam === 'chisq') { const nu = val('k-nu'); if (!(nu > 0)) return bad('ν must be positive.'); return { nu }; }
+  if (kfam === 'beta') { const al = val('k-ba'), be = val('k-bb'); if (!(al > 0 && be > 0)) return bad('α and β must be positive.'); return { al, be }; }
+}
+function rCont(P) {
+  const f = x => fN(x, 10);
+  const A = { unif: `${f(P.t1)}, ${f(P.t2)}`, norm: `${f(P.mu)}, ${f(P.s)}`, exp: `rate = 1/${f(P.be)}`, gamma: `shape = ${f(P.al)}, scale = ${f(P.be)}`, chisq: `${f(P.nu)}`, beta: `${f(P.al)}, ${f(P.be)}` }[kfam];
+  const n = { unif: 'unif', norm: 'norm', exp: 'exp', gamma: 'gamma', chisq: 'chisq', beta: 'beta' }[kfam];
+  return { p: (y, up) => `p${n}(${f(y)}, ${A}${up ? ', lower.tail = FALSE' : ''})`, q: (p, up) => `q${n}(${f(p)}, ${A}${up ? ', lower.tail = FALSE' : ''})`, d: v => `d${n}(${v}, ${A})` };
+}
+function rIntervalC(Rf, d, lo, hi) {
+  lo = Math.max(lo, d.lo); hi = Math.min(hi, d.hi);
+  if (hi <= lo) return '0';
+  if (lo <= d.lo && hi >= d.hi) return '1';
+  if (lo <= d.lo) return Rf.p(hi);
+  if (hi >= d.hi) return Rf.p(lo, true);
+  return `${Rf.p(hi)} - ${Rf.p(lo)}`;
+}
+function contFormula(d, P, q, lo, hi) {
+  const f = x => fN(x);
+  const L = [];
+  if (kfam === 'unif') { L.push(`f(y) = 1/(${f(P.t2)} − ${f(P.t1)}) = ${f(1 / (P.t2 - P.t1))} on [${f(P.t1)}, ${f(P.t2)}];   F(y) = (y − ${f(P.t1)})/${f(P.t2 - P.t1)}`); L.push(`E(Y) = (θ₁+θ₂)/2,  V(Y) = (θ₂−θ₁)²/12;   m(t) = (e^(tθ₂) − e^(tθ₁)) / (t(θ₂−θ₁))`); }
+  if (kfam === 'norm') {
+    L.push(`Z = (Y − μ)/σ = (Y − ${f(P.mu)})/${f(P.s)};   m(t) = exp(μt + σ²t²/2)`);
+    [lo, hi].forEach(v => { if (Number.isFinite(v)) L.push(`y = ${f(v)}  →  z = (${f(v)} − ${f(P.mu)})/${f(P.s)} = ${fN((v - P.mu) / P.s, 4)},   P(Z ≤ z) = ${fP(normCdf((v - P.mu) / P.s))}`); });
+  }
+  if (kfam === 'exp') { L.push(`F(y) = 1 − e^(−y/${f(P.be)}),   P(Y > a) = e^(−a/${f(P.be)});   m(t) = 1/(1 − ${f(P.be)}t)`); L.push(`Memoryless: P(Y > a + b | Y > a) = P(Y > b) = e^(−b/β).`); }
+  if (kfam === 'gamma' || kfam === 'chisq') {
+    const al = d.al, be = d.be;
+    L.push(`f(y) = y^(${f(al - 1)}) e^(−y/${f(be)}) / (${f(be)}^${f(al)} Γ(${f(al)}))${kfam === 'chisq' ? `   (gamma with α = ${f(al)}, β = 2)` : ''};   m(t) = (1 − ${f(be)}t)^(−${f(al)})`);
+    if (Number.isInteger(al) && al <= 60) {
+      const a = Number.isFinite(hi) ? hi : lo;
+      if (Number.isFinite(a) && a > 0) {
+        const m = a / be; let s = 0, t = Math.exp(-m); for (let x = 0; x < al; x++) { s += t; t *= m / (x + 1); }
+        L.push(`Integer α: P(Y > a) = P(X ≤ ${al - 1}) with X ~ Poisson(a/β).  For a = ${f(a)}: λ = ${fN(m, 6)}, Σ_{x=0}^{${al - 1}} e^(−λ) λ^x / x! = ${fP(s)}`);
+      }
+    }
+  }
+  if (kfam === 'beta') { const al = P.al, be = P.be; L.push(`f(y) = y^(${f(al - 1)}) (1−y)^(${f(be - 1)}) / B(${f(al)}, ${f(be)}),   B(α,β) = Γ(α)Γ(β)/Γ(α+β) = ${fN(Math.exp(lgam(al) + lgam(be) - lgam(al + be)), 8)}`); if (Number.isInteger(al) && Number.isInteger(be) && al + be < 60) L.push(`Integer α, β: F(y) = Σ_{i=α}^{n} C(n, i) yⁱ (1−y)^(n−i) with n = α+β−1 = ${al + be - 1} (a binomial tail).`); }
+  return L.join('\n');
+}
+function calcCont() {
+  const out = $('k-out'); const P = readKParams();
+  if (P.err) { out.innerHTML = errBox(P.err); return; }
+  const d = makeCont(kfam, P), Rf = rCont(P), q = $('k-q').value;
+  const cond = q === 'cond', isQ = q === 'pct' || q === 'upper';
+  $('k-cond').hidden = !cond; $('k-ab').hidden = cond; $('k-b-wrap').hidden = q !== 'between';
+  $('k-a-lab').textContent = q === 'pct' ? 'p (e.g. 0.95 for the 95th percentile)' : q === 'upper' ? 'α (area to the right, e.g. 0.05)' : 'a';
+  let html = '', lo = -Infinity, hi = Infinity, shades = [], rExpr = '';
+  if (isQ) {
+    const p = val('k-a'); if (!(p > 0 && p < 1)) { out.innerHTML = errBox((q === 'pct' ? 'p' : 'α') + ' must lie strictly between 0 and 1.'); return; }
+    const y = q === 'pct' ? d.q(p) : d.qUpper(p);
+    const lab = q === 'pct' ? `φ with P(Y ≤ φ) = ${fN(p)}` : `y with P(Y > y) = ${fN(p)}` + (kfam === 'chisq' ? `   (χ²_${fN(p)}, ν = ${fN(P.nu)})` : '');
+    let extra = ''; if (kfam === 'norm') { const z = q === 'pct' ? normQ(p) : -normQ(p); extra = `<span>z = ${fN(z, 6)}; y = μ + zσ</span>`; }
+    html += answerV(lab, y, extra);
+    if (q === 'pct') { lo = -Infinity; hi = y; } else { lo = y; hi = Infinity; }
+    shades.push({ lo, hi, strong: true });
+    rExpr = q === 'pct' ? Rf.q(p) : Rf.q(p, true);
+  } else if (!cond) {
+    const a = val('k-a'), b = q === 'between' ? val('k-b') : NaN;
+    if (!Number.isFinite(a) || (q === 'between' && !Number.isFinite(b))) { out.innerHTML = errBox('Enter the value(s) of a' + (q === 'between' ? ' and b.' : '.')); return; }
+    if (q === 'le') { hi = a; } if (q === 'ge') { lo = a; } if (q === 'between') { lo = a; hi = b; }
+    const pr = d.prob(lo, hi);
+    html += answer(`P(${evStrC(lo, hi)})`, pr, `<span>complement: ${fP(1 - pr)}</span>`);
+    shades.push({ lo, hi, strong: true }); rExpr = rIntervalC(Rf, d, lo, hi);
+  } else {
+    const A = readLimits(['k-a1', 'k-a2']), Bv = readLimits(['k-b1', 'k-b2']);
+    if (!A || !Bv) { out.innerHTML = errBox('Check the limits of A and B.'); return; }
+    lo = Math.max(A[0], Bv[0]); hi = Math.min(A[1], Bv[1]);
+    const pB = d.prob(Bv[0], Bv[1]), pAB = lo <= hi ? d.prob(lo, hi) : 0;
+    if (!(pB > 0)) { out.innerHTML = errBox('P(B) = 0, so the conditional probability is not defined.'); return; }
+    html += answer(`P(${evStrC(A[0], A[1])} | ${evStrC(Bv[0], Bv[1])})`, pAB / pB, `<span>P(A ∩ B) = ${fP(pAB)}, P(B) = ${fP(pB)}</span>`);
+    shades.push({ lo: Bv[0], hi: Bv[1], strong: false }, { lo, hi, strong: true });
+    rExpr = `(${rIntervalC(Rf, d, lo, hi)}) / (${rIntervalC(Rf, d, Bv[0], Bv[1])})`;
+  }
+  const med = d.q(0.5);
+  const mf = { unif: ['(θ₁+θ₂)/2', '(θ₂−θ₁)²/12'], norm: ['μ', 'σ²'], exp: ['β', 'β²'], gamma: ['αβ', 'αβ²'], chisq: ['ν', '2ν'], beta: ['α/(α+β)', 'αβ/((α+β)²(α+β+1))'] }[kfam];
+  html += `<div class="stats">${stat('E(Y) = ' + mf[0], fN(d.mean))}${stat('V(Y) = ' + mf[1], fN(d.var))}${stat('σ', fN(d.sd))}${stat('Median φ.₅', fN(med))}</div>`;
+  let x0 = Number.isFinite(d.lo) ? d.lo : d.q(0.0005), x1 = Number.isFinite(d.hi) ? d.hi : d.q(0.9995);
+  if (kfam === 'unif') { const w = d.hi - d.lo; x0 -= 0.15 * w; x1 += 0.15 * w; }
+  [lo, hi].forEach(v => { if (Number.isFinite(v) && Math.abs(v - d.mean) < 8 * d.sd) { x0 = Math.min(x0, v); x1 = Math.max(x1, v); } });
+  html += `<div class="block chart"><p class="sub">f(y), the event shaded</p>${densitySVG(d.pdf, x0, x1, shades)}</div>`;
+  html += `<div class="block"><p class="sub">The formula</p><div class="formula">${esc(contFormula(d, P, q, lo, hi))}</div></div>`;
+  html += `<div class="block"><p class="sub">Same number in R</p><pre class="r">${esc(rExpr)}\n<span class="c"># mean ${esc(fN(d.mean))}, variance ${esc(fN(d.var))}</span></pre></div>`;
+  // payoff
+  const gs = $('k-g').value.trim();
+  if (gs) {
+    try {
+      const g = compileG(gs); $('k-g').classList.remove('err');
+      const [e1, e2] = integrateV(y => { const pv = d.pdf(y); if (!(pv > 0)) return [0, 0]; const v = g(y); return [v * pv, v * v * pv]; }, d.lo, d.hi, 2);
+      const v = Math.max(0, e2 - e1 * e1);
+      html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = ∫ g(y) f(y) dy', fN(e1)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fN(v)], ['σ of g(Y)', fN(Math.sqrt(v))]])}<pre class="r">g &lt;- function(y) ${esc(toR2(gs))}\nintegrate(function(y) g(y) * ${esc(Rf.d('y'))}, ${rNum(d.lo)}, ${rNum(d.hi)})</pre></div>`;
+    } catch (e) { $('k-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }
+  } else $('k-g').classList.remove('err');
+  const k = val('k-k', { blankOk: true });
+  if (Number.isFinite(k)) {
+    if (!(k > 0)) html += errBox('Tchebysheff’s k must be positive.');
+    else { const ex = d.prob(d.mean - k * d.sd, d.mean + k * d.sd); html += `<div class="block"><p class="sub">Tchebysheff with k = ${fN(k)}</p>${kv([[`Interval μ ± kσ`, `(${fN(d.mean - k * d.sd)}, ${fN(d.mean + k * d.sd)})`], ['Exact P(|Y − μ| < kσ)', fP(ex)], ['Tchebysheff: at least 1 − 1/k²', fP(Math.max(0, 1 - 1 / (k * k)))], ['Exact P(|Y − μ| ≥ kσ)', fP(1 - ex)], ['Tchebysheff: at most 1/k²', fP(Math.min(1, 1 / (k * k)))]])}</div>`; }
+  }
+  out.innerHTML = html;
+}
+['k-t1', 'k-t2', 'k-mu', 'k-s', 'k-al', 'k-be', 'k-nu', 'k-ba', 'k-bb', 'k-a', 'k-b', 'k-a1', 'k-a2', 'k-b1', 'k-b2', 'k-g', 'k-k'].forEach(id => $(id).addEventListener('input', calcCont));
+$('k-q').addEventListener('change', () => { const q = $('k-q').value; if (q === 'pct' && !(numOf($('k-a').value) > 0 && numOf($('k-a').value) < 1)) $('k-a').value = '0.95'; if (q === 'upper' && !(numOf($('k-a').value) > 0 && numOf($('k-a').value) < 1)) $('k-a').value = '0.05'; if (!['pct', 'upper'].includes(q) && numOf($('k-a').value) > 0 && numOf($('k-a').value) < 1 && kfam !== 'beta') { const [a, b] = KDEFAULT[kfam]; $('k-a').value = a; $('k-b').value = b; } calcCont(); });
+
+/* ================= ANY DENSITY ================= */
+let fPieces = [['0', '2', 'k*y^2']];
+function drawDens() {
+  $('f-tab').querySelector('tbody').innerHTML = fPieces.map((r, i) => `<tr><td><input data-i="${i}" data-j="0" value="${esc(r[0])}" style="width:70px"></td><td><input data-i="${i}" data-j="1" value="${esc(r[1])}" style="width:70px"></td><td><input data-i="${i}" data-j="2" value="${esc(r[2])}" style="min-width:150px;text-align:left"></td><td>${fPieces.length > 1 ? `<button type="button" class="btn small" data-del="${i}" aria-label="Remove piece">×</button>` : ''}</td></tr>`).join('');
+  calcDens();
+}
+$('f-tab').addEventListener('input', e => { const t = e.target; if (t.dataset.i !== undefined) { fPieces[+t.dataset.i][+t.dataset.j] = t.value; calcDens(); } });
+$('f-tab').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { fPieces.splice(+b.dataset.del, 1); drawDens(); } });
+$('f-add').addEventListener('click', () => { const last = fPieces[fPieces.length - 1]; fPieces.push([last[1], '', '']); drawDens(); });
+$('f-ex').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; fPieces = b.dataset.ex.split(';').map(p => p.split('|')); drawDens(); });
+function buildDensity() { // returns {pdf, lo, hi, k, pieces, mass(u,v)} or {err}
+  const pcs = [];
+  for (const [i, r] of fPieces.entries()) {
+    if (!r[0].trim() && !r[1].trim() && !r[2].trim()) continue;
+    const A = numOf(r[0]), b = numOf(r[1]);
+    if (Number.isNaN(A) || Number.isNaN(b)) return { err: `Piece ${i + 1}: enter both limits (use inf for ∞).` };
+    if (!(b > A)) return { err: `Piece ${i + 1}: “to” must exceed “from”.` };
+    let ast; try { ast = parseExpr(r[2]); } catch (e) { return { err: `Piece ${i + 1}: ${esc(e.message)}` }; }
+    pcs.push({ a: A, b, ast, src: r[2] });
+  }
+  if (!pcs.length) return { err: 'Enter at least one piece.' };
+  pcs.sort((u, v) => u.a - v.a);
+  for (let i = 1; i < pcs.length; i++) if (pcs[i].a < pcs[i - 1].b - 1e-12) return { err: 'The pieces overlap.' };
+  const hasK = pcs.some(p => usesVar(p.ast, 'k'));
+  const fk = (p, y, k) => evalF(p.ast, { y, Y: y, k });
+  const massK = k => pcs.reduce((s, p) => s + integrate(y => fk(p, y, k), p.a, p.b), 0);
+  let k = 1;
+  try {
+    if (hasK) {
+      const I0 = massK(0), I1 = massK(1), I2 = massK(2);
+      if (Math.abs(I2 - 2 * I1 + I0) <= 1e-9 * Math.max(1, Math.abs(I2))) k = (1 - I0) / (I1 - I0);
+      else { let k0 = 1, k1 = 2, f0 = I1 - 1, f1 = I2 - 1; for (let i = 0; i < 60 && Math.abs(f1) > 1e-13; i++) { const k2 = k1 - f1 * (k1 - k0) / (f1 - f0); k0 = k1; f0 = f1; k1 = k2; f1 = massK(k1) - 1; } k = k1; }
+      if (!Number.isFinite(k)) return { err: 'Cannot find k: the integral of the formula does not depend on k, or is infinite.' };
+    }
+  } catch (e) { return { err: esc(e.message) }; }
+  const pdf = y => { for (const p of pcs) if (y >= p.a && (y < p.b || (y === p.b && p === pcs[pcs.length - 1]))) return fk(p, y, k); return 0; };
+  const mass = (u, v) => pcs.reduce((s, p) => { const A = Math.max(u, p.a), B = Math.min(v, p.b); return B > A ? s + integrate(y => fk(p, y, k), A, B) : s; }, 0);
+  const moments = (g) => pcs.reduce((s, p) => { const r = integrateV(y => { const f = fk(p, y, k); const gv = g ? g(y) : y; return [f, gv * f, gv * gv * f]; }, p.a, p.b, 3); return s.map((x, i) => x + r[i]); }, [0, 0, 0]);
+  return { pcs, hasK, k, pdf, mass, moments, lo: pcs[0].a, hi: pcs[pcs.length - 1].b };
+}
+function calcDens() {
+  const out = $('f-out'); const D = buildDensity();
+  if (D.err) { out.innerHTML = errBox(D.err); return; }
+  const q = $('f-q').value, cond = q === 'cond';
+  $('f-cond').hidden = !cond; $('f-ab').hidden = cond; $('f-b-wrap').hidden = q !== 'between';
+  $('f-a-lab').textContent = q === 'pct' ? 'p (e.g. 0.5 for the median)' : 'a';
+  let html = '', warn = '';
+  const total = D.mass(D.lo, D.hi);
+  // negative density?
+  let neg = false; D.pcs.forEach(p => { for (let i = 1; i < 60; i++) { const y = Number.isFinite(p.b) && Number.isFinite(p.a) ? p.a + (p.b - p.a) * i / 60 : (Number.isFinite(p.a) ? p.a + i : p.b - i); if (D.pdf(y) < -1e-12) neg = true; } });
+  if (neg) warn += errBox('f(y) is negative somewhere, so it is not a density.');
+  if (!D.hasK && Math.abs(total - 1) > 1e-6) warn += errBox(`∫ f(y) dy = ${fN(total, 8)}, not 1. Put the unknown constant as k (e.g. k*y^2) to have it found.`);
+  const F = y => D.mass(D.lo, y);
+  let lo = -Infinity, hi = Infinity, shades = [];
+  try {
+    if (q === 'pct') {
+      const p = val('f-a'); if (!(p > 0 && p < 1)) { out.innerHTML = errBox('p must lie strictly between 0 and 1.'); return; }
+      const y = solveQuantile(F, p, D.lo, D.hi, Number.isFinite(D.lo) ? D.lo + 1 : 0);
+      html += answerV(`φ with F(φ) = ${fN(p)}`, y); hi = y; shades.push({ lo: -Infinity, hi: y, strong: true });
+    } else if (!cond) {
+      const a = val('f-a'), b = q === 'between' ? val('f-b') : NaN;
+      if (!Number.isFinite(a) || (q === 'between' && !Number.isFinite(b))) { out.innerHTML = errBox('Enter the value(s) of a' + (q === 'between' ? ' and b.' : '.')); return; }
+      if (q === 'le') hi = a; if (q === 'ge') lo = a; if (q === 'between') { lo = a; hi = b; }
+      const pr = hi >= lo ? D.mass(lo, hi) : 0;
+      html += answer(q === 'le' ? `F(${fN(a)}) = P(Y ≤ ${fN(a)})` : `P(${evStrC(lo, hi)})`, pr, `<span>complement: ${fP(1 - pr)}</span>`);
+      shades.push({ lo, hi, strong: true });
+    } else {
+      const A = readLimits(['f-a1', 'f-a2']), Bv = readLimits(['f-b1', 'f-b2']);
+      if (!A || !Bv) { out.innerHTML = errBox('Check the limits of A and B.'); return; }
+      lo = Math.max(A[0], Bv[0]); hi = Math.min(A[1], Bv[1]);
+      const pB = D.mass(Bv[0], Bv[1]), pAB = hi > lo ? D.mass(lo, hi) : 0;
+      if (!(pB > 0)) { out.innerHTML = errBox('P(B) = 0, so the conditional probability is not defined.'); return; }
+      html += answer(`P(${evStrC(A[0], A[1])} | ${evStrC(Bv[0], Bv[1])})`, pAB / pB, `<span>P(A ∩ B) = ${fP(pAB)}, P(B) = ${fP(pB)}</span>`);
+      shades.push({ lo: Bv[0], hi: Bv[1], strong: false }, { lo, hi, strong: true });
+    }
+    const [m0, m1, m2] = D.moments(); const mean = m1 / m0, vr = Math.max(0, m2 / m0 - mean * mean), sd = Math.sqrt(vr);
+    const med = solveQuantile(F, 0.5, D.lo, D.hi, Number.isFinite(mean) ? mean : 0);
+    const kr = D.hasK ? ratApprox(D.k) : null;
+    html = warn + (D.hasK ? `<div class="answer"><div class="q">k, from ∫ f(y) dy = 1</div><div class="v">${fN(D.k, 6)}${kr && kr.includes('/') ? ` <span style="font-size:.55em;color:var(--muted)">= ${kr}</span>` : ''}</div><div class="full"><span>12 digits: ${full(D.k)}</span>${copyBtn(full(D.k))}</div></div>` : '') + html;
+    html += `<div class="stats">${stat('E(Y) = ∫ y f(y) dy', fN(mean))}${stat('E(Y²)', fN(m2 / m0))}${stat('V(Y) = E(Y²) − μ²', fN(vr))}${stat('σ', fN(sd))}${stat('Median', fN(med))}</div>`;
+    let x0 = Number.isFinite(D.lo) ? D.lo : solveQuantile(F, 0.001, D.lo, D.hi, 0), x1 = Number.isFinite(D.hi) ? D.hi : solveQuantile(F, 0.995, D.lo, D.hi, mean);
+    const w = x1 - x0; x0 -= 0.06 * w; x1 += 0.06 * w;
+    html += `<div class="block chart"><p class="sub">f(y), the event shaded</p>${densitySVG(D.pdf, x0, x1, shades)}</div>`;
+    // F(y) piecewise in words and R
+    const kv0 = fN(D.k, 12);
+    const sub = s => s.replace(/\bk\b/g, `(${kv0})`);
+    const rf = D.pcs.reduceRight((acc, p) => `ifelse(y >= ${rNum(p.a)} & y ${p === D.pcs[D.pcs.length - 1] ? '<=' : '<'} ${rNum(p.b)}, ${toR2(sub(p.src))}, ${acc})`, '0');
+    const rInt = (g, u, v) => { u = Math.max(u, D.lo); v = Math.min(v, D.hi); const cuts = [u, ...D.pcs.slice(1).map(p => p.a).filter(x => x > u && x < v), v]; const parts = []; for (let i = 0; i + 1 < cuts.length; i++) parts.push(`integrate(${g}, ${rNum(cuts[i])}, ${rNum(cuts[i + 1])})$value`); return parts.join(' +\n  '); };
+    html += `<div class="block"><p class="sub">The formulas</p><div class="formula">${esc(`F(y) = ∫ from ${fN(D.lo)} to y of f(t) dt;   P(a ≤ Y ≤ b) = F(b) − F(a)\nE(Y) = ∫ y f(y) dy,   V(Y) = ∫ y² f(y) dy − [E(Y)]²${D.pcs.length > 1 ? '\nSplit each integral at the joins: ' + D.pcs.slice(1).map(p => fN(p.a)).join(', ') + '.' : ''}`)}</div></div>`;
+    html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">f &lt;- function(y) ${esc(rf)}\n${q === 'pct' ? `<span class="c"># percentile: solve F(y) = p</span>\nuniroot(function(t) integrate(f, ${rNum(D.lo)}, t)$value - ${esc(fN(numOf($('f-a').value)))}, c(${esc(Number.isFinite(D.lo) ? fN(D.lo, 12) : '-100')}, ${esc(Number.isFinite(D.hi) ? fN(D.hi, 12) : '100')}))$root` : esc(rInt('f', lo, hi))}\n${esc(rInt('function(y) y * f(y)', D.lo, D.hi))}   <span class="c"># E(Y)</span></pre></div>`;
+    const gs = $('f-g').value.trim();
+    if (gs) {
+      try { const g = compileG(gs); $('f-g').classList.remove('err'); const [, e1, e2] = D.moments(g); const vv = Math.max(0, e2 - e1 * e1); html += `<div class="block"><p class="sub">g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)]', fN(e1)], ['V[g(Y)]', fN(vv)], ['σ of g(Y)', fN(Math.sqrt(vv))]])}</div>`; }
+      catch (e) { $('f-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }
+    } else $('f-g').classList.remove('err');
+    const kk = val('f-k', { blankOk: true });
+    if (kk > 0) { const ex = D.mass(mean - kk * sd, mean + kk * sd); html += `<div class="block"><p class="sub">Tchebysheff with k = ${fN(kk)}</p>${kv([['Interval μ ± kσ', `(${fN(mean - kk * sd)}, ${fN(mean + kk * sd)})`], ['Exact P(|Y − μ| < kσ)', fP(ex)], ['Tchebysheff: at least 1 − 1/k²', fP(Math.max(0, 1 - 1 / (kk * kk)))]])}</div>`; }
+  } catch (e) { html = errBox(esc(e.message || String(e))); }
+  out.innerHTML = html;
+}
+['f-a', 'f-b', 'f-a1', 'f-a2', 'f-b1', 'f-b2', 'f-g', 'f-k'].forEach(id => $(id).addEventListener('input', calcDens));
+$('f-q').addEventListener('change', () => { const q = $('f-q').value, a = numOf($('f-a').value); if (q === 'pct' && !(a > 0 && a < 1)) $('f-a').value = '0.5'; calcDens(); });
+
+/* ================= JOINT DISTRIBUTIONS ================= */
+const debounce = (fn, ms = 250) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
+const setJMode = seg('j-mode', v => { $('j-disc').hidden = v !== 'disc'; $('j-cont').hidden = v !== 'cont'; v === 'disc' ? calcJD() : calcJC(); });
+let JX = ['0', '1', '2'], JY = ['0', '1', '2'];
+let JP = [['1/9', '2/9', '1/9'], ['2/9', '2/9', '0'], ['1/9', '0', '0']];
+function drawJD() {
+  const nc = +$('j-nc').value, nr = +$('j-nr').value;
+  while (JX.length < nc) JX.push(String((+JX[JX.length - 1] || 0) + 1)); JX.length = nc;
+  while (JY.length < nr) JY.push(String((+JY[JY.length - 1] || 0) + 1)); JY.length = nr;
+  for (let i = 0; i < nr; i++) { JP[i] = JP[i] || []; while (JP[i].length < nc) JP[i].push('0'); JP[i].length = nc; } JP.length = nr;
+  let h = `<thead><tr><th style="text-align:left">y \\ x</th>${JX.map((x, j) => `<th><input data-x="${j}" value="${esc(x)}"></th>`).join('')}</tr></thead><tbody>`;
+  JY.forEach((y, i) => { h += `<tr><td><input data-y="${i}" value="${esc(y)}"></td>${JX.map((_, j) => `<td><input data-r="${i}" data-c="${j}" value="${esc(JP[i][j])}"></td>`).join('')}</tr>`; });
+  $('j-tab').innerHTML = h + '</tbody>';
+  fillJCond(); calcJD();
+}
+function fillJCond() {
+  const v = $('j-cv').value, list = v === 'x' ? JX : JY, old = $('j-cval').value;
+  $('j-cval').innerHTML = list.map((s, i) => `<option value="${i}">${esc(s)}</option>`).join('');
+  if (old !== '' && +old < list.length) $('j-cval').value = old;
+}
+$('j-tab').addEventListener('input', e => { const t = e.target; if (t.dataset.x !== undefined) { JX[+t.dataset.x] = t.value; fillJCond(); } else if (t.dataset.y !== undefined) { JY[+t.dataset.y] = t.value; fillJCond(); } else if (t.dataset.r !== undefined) JP[+t.dataset.r][+t.dataset.c] = t.value; calcJD(); });
+['j-nc', 'j-nr'].forEach(id => $(id).addEventListener('change', drawJD));
+$('j-cv').addEventListener('change', () => { $('j-cval').value = '0'; fillJCond(); calcJD(); });
+$('j-cval').addEventListener('change', calcJD);
+['j-ev', 'j-gv', 'j-g'].forEach(id => $(id).addEventListener('input', calcJD));
+function calcJD() {
+  const out = $('j-out');
+  const xs = JX.map(numOf), ys = JY.map(numOf);
+  document.querySelectorAll('#j-tab input[data-x], #j-tab input[data-y]').forEach(inp => inp.classList.toggle('err', !Number.isFinite(numOf(inp.value))));
+  if (xs.some(v => !Number.isFinite(v)) || ys.some(v => !Number.isFinite(v))) { out.innerHTML = errBox('Every x and y value must be a number.'); return; }
+  if (new Set(xs).size < xs.length || new Set(ys).size < ys.length) { out.innerHTML = errBox('The x values, and the y values, must all be different.'); return; }
+  let asts; try { asts = JP.map(r => r.map(s => s.trim() === '' ? parseExpr('0') : parseExpr(s))); } catch (e) { out.innerHTML = errBox('A cell: ' + esc(e.message)); return; }
+  const hasK = asts.some(r => r.some(a => usesVar(a, 'k')));
+  const cell = (i, j, k) => evalF(asts[i][j], { x: xs[j], y: ys[i], X: xs[j], Y: ys[i], k });
+  let k = 1, P;
+  try {
+    const tot = k => { let s = 0; for (let i = 0; i < ys.length; i++) for (let j = 0; j < xs.length; j++) s += cell(i, j, k); return s; };
+    if (hasK) { const t0 = tot(0), t1 = tot(1); k = (1 - t0) / (t1 - t0); if (!Number.isFinite(k)) throw new Error('Cannot find k: the table does not depend on k.'); }
+    P = ys.map((_, i) => xs.map((_, j) => cell(i, j, k)));
+  } catch (e) { out.innerHTML = errBox(esc(e.message)); return; }
+  document.querySelectorAll('#j-tab input[data-r]').forEach(inp => { const v = P[+inp.dataset.r][+inp.dataset.c]; inp.classList.toggle('err', !(v >= -1e-12 && Number.isFinite(v))); });
+  const total = P.flat().reduce((a, b) => a + b, 0);
+  let html = '';
+  if (P.flat().some(v => !(v >= -1e-12))) { out.innerHTML = errBox('Every p(x, y) must be a number ≥ 0.'); return; }
+  if (Math.abs(total - 1) > 1e-9) html += errBox(`The probabilities add up to ${fN(total, 8)}, not 1.${hasK ? '' : ' Write an unknown constant as k to have it found.'}`);
+  const px = xs.map((_, j) => P.reduce((s, r) => s + r[j], 0)), py = P.map(r => r.reduce((a, b) => a + b, 0));
+  const E = g => { let s = 0; P.forEach((r, i) => r.forEach((p, j) => { if (p) s += p * g(xs[j], ys[i]); })); return s; };
+  const EX = E(x => x), EY = E((x, y) => y), EX2 = E(x => x * x), EY2 = E((x, y) => y * y), EXY = E((x, y) => x * y);
+  const VX = EX2 - EX * EX, VY = EY2 - EY * EY, CV = EXY - EX * EY, rho = CV / Math.sqrt(VX * VY);
+  if (hasK) { const kr = ratApprox(k); html += `<div class="answer"><div class="q">k, from Σ p(x, y) = 1</div><div class="v">${fN(k, 6)}${kr && kr.includes('/') ? ` <span style="font-size:.55em;color:var(--muted)">= ${kr}</span>` : ''}</div><div class="full"><span>12 digits: ${full(k)}</span>${copyBtn(full(k))}</div></div>`; }
+  // event
+  const evs = $('j-ev').value.trim(), gvs = $('j-gv').value.trim();
+  let inA = () => false, inB = () => true;
+  if (evs) {
+    let A = null, B = null;
+    try { A = parseExpr(evs); $('j-ev').classList.remove('err'); } catch (e) { $('j-ev').classList.add('err'); html += errBox('Event A: ' + esc(e.message)); }
+    try { B = gvs ? parseExpr(gvs) : null; $('j-gv').classList.remove('err'); } catch (e) { $('j-gv').classList.add('err'); html += errBox('Event B: ' + esc(e.message)); A = null; }
+    if (A) {
+      try {
+        inA = (x, y) => !!evalF(A, { x, y, X: x, Y: y });
+        if (B) inB = (x, y) => !!evalF(B, { x, y, X: x, Y: y });
+        const pB = B ? E((x, y) => inB(x, y) ? 1 : 0) : 1, pAB = E((x, y) => inA(x, y) && inB(x, y) ? 1 : 0);
+        html += pB > 0 ? answer(esc(B ? `P(${evs} | ${gvs})` : `P(${evs})`), pAB / pB, B ? `<span>P(A ∩ B) = ${fP(pAB)}, P(B) = ${fP(pB)}</span>` : `<span>complement: ${fP(1 - pAB)}</span>`) : errBox('P(B) = 0, so the conditional probability is not defined.');
+      } catch (e) { inA = () => false; inB = () => true; html += errBox('Event: ' + esc(e.message)); }
+    }
+  } else { $('j-ev').classList.remove('err'); }
+  // joint table with marginals
+  let t = `<div class="tw"><table class="t"><thead><tr><th>y \\ x</th>${xs.map(x => `<th>${fN(x)}</th>`).join('')}<th class="tot">p₂(y)</th></tr></thead><tbody>`;
+  P.forEach((r, i) => { t += `<tr><td>${fN(ys[i])}</td>${r.map((p, j) => `<td style="${inA(xs[j], ys[i]) && inB(xs[j], ys[i]) ? 'background:var(--accent-soft)' : ''}">${fP(p)}</td>`).join('')}<td class="tot">${fP(py[i])}</td></tr>`; });
+  t += `<tr><td class="tot">p₁(x)</td>${px.map(p => `<td class="tot">${fP(p)}</td>`).join('')}<td class="tot">${fP(total)}</td></tr></tbody></table></div>`;
+  html += `<div class="block"><p class="sub">Joint and marginal probabilities${evs ? ' (cells in the event shaded)' : ''}</p>${t}</div>`;
+  html += `<div class="stats">${stat('E(X)', fN(EX))}${stat('E(Y)', fN(EY))}${stat('V(X)', fN(VX))}${stat('V(Y)', fN(VY))}${stat('E(XY)', fN(EXY))}${stat('Cov(X,Y) = E(XY) − E(X)E(Y)', fN(CV))}${stat('ρ = Cov/(σ_X σ_Y)', fN(rho))}${stat('E(X²), E(Y²)', fN(EX2) + ', ' + fN(EY2))}</div>`;
+  // independence
+  let bad = null; P.forEach((r, i) => r.forEach((p, j) => { if (!bad && Math.abs(p - px[j] * py[i]) > 1e-10) bad = [i, j]; }));
+  html += `<div class="block"><p>${bad ? '<span class="pill no">Not independent</span>' : '<span class="pill ok">Independent</span>'} &nbsp;${bad ? `p(${fN(xs[bad[1]])}, ${fN(ys[bad[0]])}) = ${fP(P[bad[0]][bad[1]])} ≠ p₁(${fN(xs[bad[1]])})·p₂(${fN(ys[bad[0]])}) = ${fP(px[bad[1]] * py[bad[0]])}` : 'p(x, y) = p₁(x)·p₂(y) in every cell.'}</p>${!bad || Math.abs(CV) > 1e-12 ? '' : '<p class="note">Cov = 0 but X and Y are dependent: zero covariance does not imply independence.</p>'}</div>`;
+  // conditional
+  const cv = $('j-cv').value, ci = +$('j-cval').value || 0;
+  if (cv === 'x') {
+    const j = Math.min(ci, xs.length - 1), m = px[j];
+    if (m > 0) {
+      const cp = ys.map((_, i) => P[i][j] / m); const ce = cp.reduce((s, p, i) => s + p * ys[i], 0), ce2 = cp.reduce((s, p, i) => s + p * ys[i] ** 2, 0);
+      html += `<div class="block"><p class="sub">Conditional distribution of Y given X = ${fN(xs[j])}: p(y | x) = p(x, y)/p₁(x)</p><div class="tw"><table class="t"><thead><tr><th>y</th>${ys.map(y => `<th>${fN(y)}</th>`).join('')}</tr></thead><tbody><tr><td>p(y | x = ${fN(xs[j])})</td>${cp.map(p => `<td>${fP(p)}</td>`).join('')}</tr></tbody></table></div>${kv([[`E(Y | X = ${fN(xs[j])})`, fN(ce)], [`V(Y | X = ${fN(xs[j])})`, fN(ce2 - ce * ce)]])}</div>`;
+    } else html += errBox(`p₁(${fN(xs[j])}) = 0, so Y given X = ${fN(xs[j])} is not defined.`);
+  } else {
+    const i = Math.min(ci, ys.length - 1), m = py[i];
+    if (m > 0) {
+      const cp = xs.map((_, j) => P[i][j] / m); const ce = cp.reduce((s, p, j) => s + p * xs[j], 0), ce2 = cp.reduce((s, p, j) => s + p * xs[j] ** 2, 0);
+      html += `<div class="block"><p class="sub">Conditional distribution of X given Y = ${fN(ys[i])}: p(x | y) = p(x, y)/p₂(y)</p><div class="tw"><table class="t"><thead><tr><th>x</th>${xs.map(x => `<th>${fN(x)}</th>`).join('')}</tr></thead><tbody><tr><td>p(x | y = ${fN(ys[i])})</td>${cp.map(p => `<td>${fP(p)}</td>`).join('')}</tr></tbody></table></div>${kv([[`E(X | Y = ${fN(ys[i])})`, fN(ce)], [`V(X | Y = ${fN(ys[i])})`, fN(ce2 - ce * ce)]])}</div>`;
+    } else html += errBox(`p₂(${fN(ys[i])}) = 0, so X given Y = ${fN(ys[i])} is not defined.`);
+  }
+  // iterated expectations for Y given X
+  const rowsIE = xs.map((x, j) => { if (!(px[j] > 0)) return null; const m = ys.reduce((s, y, i) => s + y * P[i][j], 0) / px[j]; const m2 = ys.reduce((s, y, i) => s + y * y * P[i][j], 0) / px[j]; return [x, px[j], m, m2 - m * m]; }).filter(Boolean);
+  const EEV = rowsIE.reduce((s, r) => s + r[1] * r[3], 0), Em = rowsIE.reduce((s, r) => s + r[1] * r[2], 0), VE = rowsIE.reduce((s, r) => s + r[1] * (r[2] - Em) ** 2, 0);
+  html += `<details class="block"><summary>E(Y | X = x) for every x, and V(Y) = E[V(Y | X)] + V[E(Y | X)]</summary><div class="tw"><table class="t"><thead><tr><th>x</th><th>p₁(x)</th><th>E(Y | x)</th><th>V(Y | x)</th></tr></thead><tbody>${rowsIE.map(r => `<tr><td>${fN(r[0])}</td><td>${fP(r[1])}</td><td>${fN(r[2])}</td><td>${fN(r[3])}</td></tr>`).join('')}</tbody></table></div>${kv([['E[E(Y | X)] = E(Y)', fN(Em)], ['E[V(Y | X)]', fN(EEV)], ['V[E(Y | X)]', fN(VE)], ['sum = V(Y)', fN(EEV + VE)]])}</details>`;
+  // g(x, y)
+  const gs = $('j-g').value.trim();
+  if (gs) { try { const G = parseExpr(gs); $('j-g').classList.remove('err'); const g = (x, y) => evalF(G, { x, y, X: x, Y: y }); const e1 = E(g), e2 = E((x, y) => g(x, y) ** 2); html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = Σ Σ g(x, y) p(x, y)', fN(e1)], ['V[g(X, Y)]', fN(Math.max(0, e2 - e1 * e1))]])}</div>`; } catch (e) { $('j-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('j-g').classList.remove('err');
+  const rv = a => a.map(v => fN(v, 12)).join(', ');
+  html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">x &lt;- c(${rv(xs)}); y &lt;- c(${rv(ys)})\np &lt;- matrix(c(${(hasK ? P.map(r => rv(r)) : JP.map(r => r.map(c => toR2(c.trim() || '0')).join(', '))).join(',\n              ')}), nrow = ${ys.length}, byrow = TRUE)   <span class="c"># rows are y</span>\npx &lt;- colSums(p); py &lt;- rowSums(p)\nEX &lt;- sum(x * px); EY &lt;- sum(y * py)\nEXY &lt;- sum(outer(y, x) * p); EXY - EX * EY   <span class="c"># covariance</span>${evs ? `\nX &lt;- matrix(x, ${ys.length}, ${xs.length}, byrow = TRUE); Y &lt;- matrix(y, ${ys.length}, ${xs.length})\nsum(p[${esc(toR2(evs).replace(/\bx\b/g, 'X').replace(/\by\b/g, 'Y'))}])` : ''}</pre></div>`;
+  out.innerHTML = html;
+}
+
+/* ---------- continuous joint density on a region a ≤ x ≤ b, g1(x) ≤ y ≤ g2(x) ---------- */
+function compileXY(src) { const a = parseExpr(src); return { ast: a, f: (x, y, k) => evalF(a, { x, y, X: x, Y: y, k }) }; }
+function compileX(src, dflt) { const s = String(src).trim(); if (s === '') return { f: () => dflt, blank: true, src: '' }; const a = parseExpr(s); return { f: x => evalF(a, { x, X: x }), src: s, ast: a, usesX: usesVar(a, 'x') || usesVar(a, 'X') }; }
+// ∫∫ h(x, y) over xlo ≤ x ≤ xhi, ylo(x) ≤ y ≤ yhi(x); h returns an array of length m
+function integ2(h, xlo, xhi, ylo, yhi, m, tol = 1e-11) {
+  if (!(xhi > xlo)) return new Array(m).fill(0);
+  return integrateV(x => { const a = ylo(x), b = yhi(x); if (!(b > a)) return new Array(m).fill(0); return integrateV(y => h(x, y), a, b, m, { tol: tol / 10, maxIt: 150 }); }, xlo, xhi, m, { tol, maxIt: 300 });
+}
+function readJC() {
+  const xa = numOf($('q-xa').value), xb = numOf($('q-xb').value);
+  ['q-xa', 'q-xb'].forEach(id => $(id).classList.toggle('err', Number.isNaN(numOf($(id).value))));
+  if (Number.isNaN(xa) || Number.isNaN(xb) || !(xb > xa)) return { err: 'The x-range of the support needs a < b.' };
+  let F, ya, yb; try { F = compileXY($('q-f').value); $('q-f').classList.remove('err'); } catch (e) { $('q-f').classList.add('err'); return { err: 'f(x, y): ' + esc(e.message) }; }
+  try { ya = compileX($('q-ya').value, -Infinity); yb = compileX($('q-yb').value, Infinity); } catch (e) { return { err: 'Limits for y: ' + esc(e.message) }; }
+  const hasK = usesVar(F.ast, 'k');
+  let k = 1;
+  if (hasK) { const I1 = integ2((x, y) => [F.f(x, y, 1)], xa, xb, ya.f, yb.f, 1)[0], I0 = integ2((x, y) => [F.f(x, y, 0)], xa, xb, ya.f, yb.f, 1)[0]; k = (1 - I0) / (I1 - I0); if (!Number.isFinite(k)) return { err: 'Cannot find k: the integral is 0, infinite or does not depend on k.' }; }
+  const f = (x, y) => F.f(x, y, k);
+  return { xa, xb, ya, yb, f, k, hasK, src: $('q-f').value };
+}
+function calcJC() {
+  const out = $('q-out'); let J;
+  try { J = readJC(); } catch (e) { J = { err: esc(e.message) }; }
+  if (J.err) { out.innerHTML = errBox(J.err); return; }
+  $('q-B').hidden = !$('q-useB').checked;
+  let html = '';
+  try {
+    const { xa, xb, ya, yb, f } = J;
+    const M = integ2((x, y) => { const v = f(x, y); return [v, x * v, y * v, x * x * v, y * y * v, x * y * v]; }, xa, xb, ya.f, yb.f, 6);
+    const [m0, mx, my, mxx, myy, mxy] = M;
+    const EX = mx / m0, EY = my / m0, VX = mxx / m0 - EX * EX, VY = myy / m0 - EY * EY, CV = mxy / m0 - EX * EY, rho = CV / Math.sqrt(VX * VY);
+    if (J.hasK) { const kr = ratApprox(J.k, 500); html += `<div class="answer"><div class="q">k, from ∫∫ f(x, y) dy dx = 1</div><div class="v">${fN(J.k, 6)}${kr && kr.includes('/') ? ` <span style="font-size:.55em;color:var(--muted)">= ${kr}</span>` : ''}</div><div class="full"><span>12 digits: ${full(J.k)}</span>${copyBtn(full(J.k))}</div></div>`; }
+    else if (Math.abs(m0 - 1) > 1e-6) html += errBox(`∫∫ f = ${fN(m0, 8)}, not 1. Write the unknown constant as k to have it found.`);
+    // events
+    const region = ids => { const c = readLimits([ids[0], ids[1]]); if (!c) throw new Error('Check the x-limits of the event.'); const h1 = compileX($(ids[2]).value, -Infinity), h2 = compileX($(ids[3]).value, Infinity); return { x1: c[0], x2: c[1], h1, h2 }; };
+    const probOf = (R1, R2) => { // P(support ∩ R1 ∩ R2)
+      const lo = Math.max(xa, R1.x1, R2 ? R2.x1 : -Infinity), hi = Math.min(xb, R1.x2, R2 ? R2.x2 : Infinity);
+      const ylo = x => Math.max(ya.f(x), R1.h1.f(x), R2 ? R2.h1.f(x) : -Infinity), yhi = x => Math.min(yb.f(x), R1.h2.f(x), R2 ? R2.h2.f(x) : Infinity);
+      return integ2((x, y) => [f(x, y)], lo, hi, ylo, yhi, 1)[0] / m0;
+    };
+    const A = region(['q-a1', 'q-a2', 'q-a3', 'q-a4']);
+    const desc = R => { const p = []; if (R.x1 > -Infinity || R.x2 < Infinity) p.push(evStrC(R.x1, R.x2, 'X')); const l = R.h1.blank ? '' : R.h1.src, u = R.h2.blank ? '' : R.h2.src; if (l && u) p.push(`${l} ≤ Y ≤ ${u}`); else if (l) p.push(`Y ≥ ${l}`); else if (u) p.push(`Y ≤ ${u}`); return p.join(', ') || 'everything'; };
+    if ($('q-useB').checked) {
+      const B = region(['q-b1', 'q-b2', 'q-b3', 'q-b4']); const pB = probOf(B), pAB = probOf(A, B);
+      html += pB > 0 ? answer(esc(`P(${desc(A)} | ${desc(B)})`), pAB / pB, `<span>P(A ∩ B) = ${fP(pAB)}, P(B) = ${fP(pB)}</span>`) : errBox('P(B) = 0, so the conditional probability is not defined.');
+    } else { const pA = probOf(A); html += answer(esc(`P(${desc(A)})`), pA, `<span>complement: ${fP(1 - pA)}</span>`); }
+    html += `<div class="stats">${stat('E(X)', fN(EX))}${stat('E(Y)', fN(EY))}${stat('V(X)', fN(VX))}${stat('V(Y)', fN(VY))}${stat('E(XY)', fN(mxy / m0))}${stat('Cov(X,Y)', fN(CV))}${stat('ρ', fN(rho))}${stat('E(X²), E(Y²)', fN(mxx / m0) + ', ' + fN(myy / m0))}</div>`;
+    // point conditionals
+    const x0 = numOf($('q-x0').value), y0 = numOf($('q-y0').value), cb = numOf($('q-cb').value);
+    const rows = [];
+    if (Number.isFinite(x0)) {
+      if (x0 >= xa && x0 <= xb && yb.f(x0) > ya.f(x0)) {
+        const [g0, g1, g2] = integrateV(y => { const v = f(x0, y); return [v, y * v, y * y * v]; }, ya.f(x0), yb.f(x0), 3).map(v => v / m0);
+        rows.push([`f₁(${fN(x0)}) = ∫ f(${fN(x0)}, y) dy over ${fN(ya.f(x0))} ≤ y ≤ ${fN(yb.f(x0))}`, fN(g0)]);
+        if (g0 > 0) {
+          rows.push([`E(Y | X = ${fN(x0)})`, fN(g1 / g0)], [`V(Y | X = ${fN(x0)})`, fN(g2 / g0 - (g1 / g0) ** 2)]);
+          if (Number.isFinite(cb)) { const up = Math.min(cb, yb.f(x0)); const pc = up > ya.f(x0) ? integrate(y => f(x0, y), ya.f(x0), up) / m0 / g0 : 0; rows.push([`P(Y ≤ ${fN(cb)} | X = ${fN(x0)}) = ∫ f(${fN(x0)}, y) dy / f₁(${fN(x0)})`, fP(pc)]); }
+        }
+      } else rows.push([`f₁(${fN(x0)})`, '0 (outside the support)']);
+    }
+    let xset = [];
+    if (Number.isFinite(y0)) {
+      xset = intervalsWhere(x => ya.f(x) <= y0 && y0 <= yb.f(x), xa, xb);
+      let g0 = 0, g1 = 0, g2 = 0; xset.forEach(([u, v]) => { const r = integrateV(x => { const w = f(x, y0); return [w, x * w, x * x * w]; }, u, v, 3); g0 += r[0]; g1 += r[1]; g2 += r[2]; });
+      g0 /= m0; g1 /= m0; g2 /= m0;
+      rows.push([`f₂(${fN(y0)}) = ∫ f(x, ${fN(y0)}) dx over ${xset.length ? xset.map(([u, v]) => `${fN(u, 6)} ≤ x ≤ ${fN(v, 6)}`).join(', ') : 'nothing'}`, fN(g0)]);
+      if (g0 > 0) rows.push([`E(X | Y = ${fN(y0)})`, fN(g1 / g0)], [`V(X | Y = ${fN(y0)})`, fN(g2 / g0 - (g1 / g0) ** 2)]);
+    }
+    if (rows.length) html += `<div class="block"><p class="sub">Marginal and conditional at a point</p>${kv(rows)}<p class="note">f(y | x) = f(x, y)/f₁(x) for f₁(x) &gt; 0; f(x | y) = f(x, y)/f₂(y).</p></div>`;
+    // independence
+    const xsS = [0.2, 0.5, 0.8].map(t => Number.isFinite(xa) && Number.isFinite(xb) ? xa + (xb - xa) * t : Number.isFinite(xa) ? xa + t * 3 : (Number.isFinite(xb) ? xb - 3 + t * 3 : -1.5 + 3 * t));
+    const rect = [ya, yb].every(L => L.blank || !L.usesX);
+    let indHtml;
+    if (!rect) indHtml = `<span class="pill no">Not independent</span> &nbsp;The support is not a rectangle: the limits for y depend on x, so f(x, y) cannot equal f₁(x) f₂(y) everywhere.`;
+    else {
+      const f1 = x => integrate(y => f(x, y), ya.f(x), yb.f(x)) / m0, f2 = y => { let s = 0; intervalsWhere(x => ya.f(x) <= y && y <= yb.f(x), xa, xb, 50).forEach(([u, v]) => { s += integrate(x => f(x, y), u, v); }); return s / m0; };
+      const y1 = ya.f(xsS[1]), y2 = yb.f(xsS[1]);
+      const ysS = [0.2, 0.5, 0.8].map(t => Number.isFinite(y1) && Number.isFinite(y2) ? y1 + (y2 - y1) * t : Number.isFinite(y1) ? y1 + t * 3 : (Number.isFinite(y2) ? y2 - 3 + 3 * t : -1.5 + 3 * t));
+      let worst = 0, at = null; xsS.forEach(x => ysS.forEach(y => { const a = f(x, y) / m0, b = f1(x) * f2(y); const e = Math.abs(a - b) / Math.max(1e-12, Math.abs(a), Math.abs(b)); if (e > worst) { worst = e; at = [x, y, a, b]; } }));
+      indHtml = worst < 1e-6 ? `<span class="pill ok">Independent</span> &nbsp;Rectangular support, and f(x, y) = f₁(x) f₂(y) at the points checked: f factors as g(x)·h(y).` : `<span class="pill no">Not independent</span> &nbsp;f(${fN(at[0], 4)}, ${fN(at[1], 4)}) = ${fN(at[2])} but f₁·f₂ = ${fN(at[3])}.`;
+    }
+    html += `<div class="block"><p>${indHtml}</p></div>`;
+    const gs = $('q-g').value.trim();
+    if (gs) { try { const G = parseExpr(gs); $('q-g').classList.remove('err'); const [e0, e1, e2] = integ2((x, y) => { const v = f(x, y), g = evalF(G, { x, y, X: x, Y: y }); return [v, g * v, g * g * v]; }, xa, xb, ya.f, yb.f, 3); const m = e1 / e0; html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = ∫∫ g f dy dx', fN(m)], ['V[g(X, Y)]', fN(Math.max(0, e2 / e0 - m * m))]])}</div>`; } catch (e) { $('q-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('q-g').classList.remove('err');
+    // R
+    const fR = toR2($('q-f').value).replace(/\bk\b/g, `(${fN(J.k, 12)})`);
+    const mx2 = (a, b) => a && b ? `max(${a}, ${b})` : (a || b);
+    const mn2 = (a, b) => a && b ? `min(${a}, ${b})` : (a || b);
+    const yl = mx2(ya.blank ? '' : toR2(ya.src), A.h1.blank ? '' : toR2(A.h1.src)) || '-Inf', yu = mn2(yb.blank ? '' : toR2(yb.src), A.h2.blank ? '' : toR2(A.h2.src)) || 'Inf';
+    const xl = rNum(Math.max(xa, A.x1)), xu = rNum(Math.min(xb, A.x2));
+    html += `<div class="block"><p class="sub">Same probability in R (event A)</p><pre class="r">f &lt;- function(x, y) ${esc(fR)}${/[xy]/.test(fR) ? '' : ' + 0 * x'}\ninner &lt;- function(x) sapply(x, function(x) {\n  lo &lt;- ${esc(yl)}; hi &lt;- ${esc(yu)}\n  if (hi &gt; lo) integrate(function(y) f(x, y), lo, hi)$value else 0 })\nintegrate(inner, ${esc(xl)}, ${esc(xu)})</pre></div>`;
+  } catch (e) { html += errBox(esc(e.message || String(e))); }
+  out.innerHTML = html;
+}
+const calcJCd = debounce(calcJC, 200);
+['q-f', 'q-xa', 'q-xb', 'q-ya', 'q-yb', 'q-a1', 'q-a2', 'q-a3', 'q-a4', 'q-b1', 'q-b2', 'q-b3', 'q-b4', 'q-x0', 'q-y0', 'q-cb', 'q-g'].forEach(id => $(id).addEventListener('input', calcJCd));
+$('q-useB').addEventListener('change', calcJC);
+$('q-ex').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; const [f, xa, xb, ya, yb] = b.dataset.ex.split('|'); $('q-f').value = f; $('q-xa').value = xa; $('q-xb').value = xb; $('q-ya').value = ya; $('q-yb').value = yb; calcJC(); });
+
+/* ================= LINEAR FUNCTIONS ================= */
+let LV = [['Y1', '1', '1', '1', '3'], ['Y2', '2', '3', '-2', '1'], ['Y3', '-1', '5', '1', '0']]; // name, mean, var|sd, a, b
+let LC = { '0,1': '-0.4', '0,2': '0.5', '1,2': '2' };
+let lcm = 'cov';
+const setLcm = seg('l-cm', v => {
+  // keep the same relationship when switching between covariances and correlations
+  if ((lcm === 'cov' && v === 'corr') || (lcm === 'corr' && v === 'cov')) {
+    const sdm = $('l-sd').value === 'sd'; const sd = LV.map(r => { const x = numOf(r[2]); return sdm ? x : Math.sqrt(x); });
+    Object.keys(LC).forEach(key => { const [i, j] = key.split(',').map(Number); const c = numOf(LC[key]); if (Number.isFinite(c) && sd[i] > 0 && sd[j] > 0) LC[key] = fN(v === 'corr' ? c / (sd[i] * sd[j]) : c * sd[i] * sd[j], 8); });
+  }
+  lcm = v; drawLin();
+});
+function drawLin() {
+  const n = +$('l-n').value;
+  while (LV.length < n) LV.push([`Y${LV.length + 1}`, '0', '1', '1', '0']); LV.length = n;
+  $('l-tab').innerHTML = `<thead><tr><th style="text-align:left">Yᵢ</th><th>E(Yᵢ)</th><th>${$('l-sd').value === 'sd' ? 'σᵢ' : 'V(Yᵢ)'}</th><th>aᵢ (U₁)</th><th>bᵢ (U₂)</th></tr></thead><tbody>${LV.map((r, i) => `<tr>${r.map((v, j) => `<td><input data-i="${i}" data-j="${j}" value="${esc(v)}"${j === 0 ? ' style="font-family:var(--f-body)"' : ''}></td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('l-covwrap').hidden = lcm === 'ind';
+  let h = `<thead><tr><th>${lcm === 'corr' ? 'ρ' : 'Cov'}</th>${LV.map(r => `<th>${esc(r[0])}</th>`).join('')}</tr></thead><tbody>`;
+  for (let i = 0; i < n; i++) { h += `<tr><td>${esc(LV[i][0])}</td>`; for (let j = 0; j < n; j++) h += j > i ? `<td><input data-cc="${i},${j}" value="${esc(LC[i + ',' + j] ?? '0')}"></td>` : `<td style="color:var(--muted)">${j === i ? (lcm === 'corr' ? '1' : 'V') : '·'}</td>`; h += '</tr>'; }
+  $('l-cov').innerHTML = h + '</tbody>';
+  calcLin();
+}
+$('l-tab').addEventListener('input', e => { const t = e.target; if (t.dataset.i === undefined) return; LV[+t.dataset.i][+t.dataset.j] = t.value; calcLin(); });
+$('l-tab').addEventListener('change', e => { if (e.target.dataset.j === '0') drawLin(); });
+$('l-cov').addEventListener('input', e => { const t = e.target; if (t.dataset.cc) { LC[t.dataset.cc] = t.value; calcLin(); } });
+$('l-n').addEventListener('change', drawLin); $('l-sd').addEventListener('change', drawLin);
+$('l-ex').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]'); if (!b) return; const w = b.dataset.ex;
+  if (w === 'ex525') { LV = [['Y1', '1', '1', '1', '3'], ['Y2', '2', '3', '-2', '1'], ['Y3', '-1', '5', '1', '0']]; LC = { '0,1': '-0.4', '0,2': '0.5', '1,2': '2' }; $('l-n').value = '3'; $('l-sd').value = 'var'; lcm = 'cov'; setLcm('cov'); }
+  if (w === 'port') { LV = [['Stock', '0.10', '0.20', '0.6', '1'], ['Bond', '0.04', '0.08', '0.4', '0']]; LC = { '0,1': '-0.25' }; $('l-n').value = '2'; $('l-sd').value = 'sd'; lcm = 'corr'; setLcm('corr'); }
+  if (w === 'mean') { LV = [1, 2, 3, 4, 5].map(i => [`Y${i}`, '10', '4', '1/5', '0']); LC = {}; $('l-n').value = '5'; $('l-sd').value = 'var'; lcm = 'ind'; setLcm('ind'); }
+  drawLin();
+});
+function calcLin() {
+  const out = $('l-out'); const n = LV.length; const sdMode = $('l-sd').value === 'sd';
+  const num = s => numOf(s);
+  const mu = LV.map(r => num(r[1])), sp = LV.map(r => num(r[2])), a = LV.map(r => num(r[3])), b = LV.map(r => r[4].trim() === '' ? 0 : num(r[4]));
+  document.querySelectorAll('#l-tab input').forEach(inp => { const j = +inp.dataset.j; inp.classList.toggle('err', j > 0 && !(j === 4 && inp.value.trim() === '') && !Number.isFinite(numOf(inp.value))); });
+  if ([...mu, ...sp, ...a, ...b].some(v => !Number.isFinite(v))) { out.innerHTML = errBox('Fill in every mean, spread and coefficient (bᵢ may be empty).'); return; }
+  if (sp.some(v => v < 0)) { out.innerHTML = errBox('Variances and standard deviations cannot be negative.'); return; }
+  const sd = sp.map(v => sdMode ? v : Math.sqrt(v)), vr = sp.map(v => sdMode ? v * v : v);
+  const S = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? vr[i] : 0));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    let c = lcm === 'ind' ? 0 : num(LC[i + ',' + j] ?? '0');
+    if (!Number.isFinite(c)) { out.innerHTML = errBox(`Check the entry for ${esc(LV[i][0])}, ${esc(LV[j][0])}.`); return; }
+    if (lcm === 'corr') { if (Math.abs(c) > 1) { out.innerHTML = errBox('A correlation must lie between −1 and 1.'); return; } c = c * sd[i] * sd[j]; }
+    else if (lcm === 'cov' && Math.abs(c) > sd[i] * sd[j] * (1 + 1e-12)) { out.innerHTML = errBox(`|Cov(${esc(LV[i][0])}, ${esc(LV[j][0])})| cannot exceed σᵢσⱼ = ${fN(sd[i] * sd[j])}.`); return; }
+    S[i][j] = S[j][i] = c;
+  }
+  const quad = (u, v) => { let s = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s += u[i] * v[j] * S[i][j]; return s; };
+  const EU1 = a.reduce((s, x, i) => s + x * mu[i], 0), VU1 = quad(a, a);
+  const hasB = b.some(x => x !== 0); const EU2 = b.reduce((s, x, i) => s + x * mu[i], 0), VU2 = quad(b, b), C12 = quad(a, b);
+  const nm = LV.map(r => r[0]);
+  const lin = c => c.map((x, i) => x === 0 ? '' : `${x < 0 ? ' − ' : ' + '}${Math.abs(x) === 1 ? '' : fN(Math.abs(x))}${nm[i]}`).join('').replace(/^ \+ /, '').replace(/^ − /, '−') || '0';
+  let html = answerV(`E(U₁), U₁ = ${esc(lin(a))}`, EU1);
+  html += `<div class="stats">${stat('V(U₁) = Σ aᵢ² V(Yᵢ) + 2 Σ aᵢaⱼ Cov', fN(VU1))}${stat('σ(U₁)', fN(Math.sqrt(Math.max(0, VU1))))}${hasB ? stat(`E(U₂), U₂ = ${esc(lin(b))}`, fN(EU2)) + stat('V(U₂)', fN(VU2)) + stat('Cov(U₁, U₂) = Σ Σ aᵢbⱼ Cov(Yᵢ, Yⱼ)', fN(C12)) + stat('ρ(U₁, U₂)', fN(C12 / Math.sqrt(VU1 * VU2))) : ''}</div>`;
+  if (VU1 < -1e-12) html += errBox('V(U₁) came out negative: these covariances are not possible together.');
+  // the sum written out
+  const terms = []; for (let i = 0; i < n; i++) if (a[i]) terms.push(`(${fN(a[i])})²·${fN(vr[i])}`); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (a[i] && a[j] && S[i][j]) terms.push(`2·(${fN(a[i])})(${fN(a[j])})·(${fN(S[i][j])})`);
+  html += `<div class="block"><p class="sub">The sum, term by term</p><div class="formula">${esc(`E(U₁) = ${a.map((x, i) => `(${fN(x)})(${fN(mu[i])})`).join(' + ')} = ${fN(EU1)}\nV(U₁) = ${terms.join(' + ') || '0'} = ${fN(VU1)}`)}</div></div>`;
+  html += `<details class="block"><summary>Covariance matrix used</summary><div class="tw"><table class="t"><thead><tr><th></th>${nm.map(s => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${S.map((r, i) => `<tr><td>${esc(nm[i])}</td>${r.map(v => `<td>${fN(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  if (n === 2) {
+    const v1 = S[0][0], v2 = S[1][1], c = S[0][1], den = v1 + v2 - 2 * c;
+    if (den > 0) { const w = (v2 - c) / den; const vmin = w * w * v1 + (1 - w) ** 2 * v2 + 2 * w * (1 - w) * c; html += `<div class="block"><p class="sub">Two assets: weights w and 1 − w</p>${kv([[`Minimum-variance weight on ${esc(nm[0])}: w* = (σ₂² − σ₁₂)/(σ₁² + σ₂² − 2σ₁₂)`, fN(w)], ['Variance at w*', fN(vmin)], ['σ at w*', fN(Math.sqrt(Math.max(0, vmin)))], ['Mean at w*', fN(w * mu[0] + (1 - w) * mu[1])]])}<p class="note">With aᵢ as the portfolio weights, U₁ is the portfolio return. ρ &lt; 1 is what lets the portfolio’s σ fall below the weighted average of the σᵢ (here ${fN(Math.abs(a[0]) * sd[0] + Math.abs(a[1]) * sd[1])}).</p></div>`; }
+  }
+  const rv = v => v.map(x => fN(x, 12)).join(', ');
+  html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">mu &lt;- c(${rv(mu)})\nS &lt;- matrix(c(${S.map(r => rv(r)).join(',\n              ')}), nrow = ${n}, byrow = TRUE)\na &lt;- c(${rv(a)})${hasB ? `; b &lt;- c(${rv(b)})` : ''}\nsum(a * mu); t(a) %*% S %*% a${hasB ? '\nt(a) %*% S %*% b   <span class="c"># Cov(U1, U2)</span>' : ''}</pre></div>`;
+  out.innerHTML = html;
+}
+
+/* ================= MULTINOMIAL & BIVARIATE NORMAL ================= */
+const setNMode = seg('n-mode', v => { $('n-multi').hidden = v !== 'multi'; $('n-bvn').hidden = v !== 'bvn'; v === 'multi' ? calcMulti() : calcBvn(); });
+function splitList(s) { return s.split(/[,\n;]+|\s+(?=[^\s])/).map(x => x.trim()).filter(Boolean); }
+function calcMulti() {
+  const out = $('n-mout'); const n = val('n-n'); const pS = splitList($('n-ps').value), yS = splitList($('n-ys').value);
+  const ps = pS.map(numOf), ys = yS.map(numOf);
+  if (!(Number.isInteger(n) && n >= 1)) { out.innerHTML = errBox('n must be a whole number of at least 1.'); return; }
+  if (ps.length < 2 || ps.some(p => !(p >= 0 && p <= 1))) { out.innerHTML = errBox('Enter at least two probabilities, each between 0 and 1.'); return; }
+  const sp = ps.reduce((a, b) => a + b, 0); if (Math.abs(sp - 1) > 1e-9) { out.innerHTML = errBox(`The probabilities add up to ${fN(sp, 8)}, not 1.`); return; }
+  let html = '';
+  if (ys.length !== ps.length) html += errBox(`Give one count per category: ${ps.length} probabilities, ${ys.length} counts.`);
+  else if (ys.some(y => !(Number.isInteger(y) && y >= 0))) html += errBox('Counts must be whole numbers ≥ 0.');
+  else if (ys.reduce((a, b) => a + b, 0) !== n) html += errBox(`The counts add up to ${ys.reduce((a, b) => a + b, 0)}, not n = ${n}.`);
+  else {
+    const expr = `${n}!/(${ys.map(y => y + '!').join('*')})*${pS.map((p, i) => `(${p})^${ys[i]}`).join('*')}`;
+    let v, ex = '';
+    try { const r = evalExact(expr); if (r.exact) { v = Number(fmtRat(r.r, 17).replace(' × 10^', 'e').replace('−', '-')); ex = `<span>exact: ${r.r.d === 1n ? r.r.n : (r.r.n.toString().length + r.r.d.toString().length < 60 ? `${r.r.n}/${r.r.d}` : 'a fraction')}</span>`; } else v = r.v; } catch (e) { v = NaN; }
+    const coef = Number(bfact(n) / ys.reduce((s, y) => s * bfact(y), 1n));
+    html += answer(`P(${ys.map((y, i) => `Y${i + 1} = ${y}`).join(', ')})`, v, ex);
+    html += `<div class="block"><p class="sub">The formula</p><div class="formula">${esc(`p(y₁, …, y_k) = n!/(y₁! ⋯ y_k!) · p₁^y₁ ⋯ p_k^y_k\n= ${n}!/(${ys.map(y => y + '!').join(' ')}) · ${pS.map((p, i) => `(${p})^${ys[i]}`).join(' · ')}\n= ${coef} · ${fN(ps.reduce((s, p, i) => s * p ** ys[i], 1), 10)}`)}</div></div>`;
+  }
+  const k = ps.length;
+  let t = `<div class="tw"><table class="t"><thead><tr><th></th>${ps.map((_, i) => `<th>Y${i + 1}</th>`).join('')}</tr></thead><tbody>`;
+  t += `<tr><td>E(Yᵢ) = npᵢ</td>${ps.map(p => `<td>${fN(n * p)}</td>`).join('')}</tr><tr><td>V(Yᵢ) = npᵢ(1 − pᵢ)</td>${ps.map(p => `<td>${fN(n * p * (1 - p))}</td>`).join('')}</tr>`;
+  for (let i = 0; i < k; i++) t += `<tr><td>Cov(Y${i + 1}, ·) = −npᵢpⱼ</td>${ps.map((p, j) => `<td>${j === i ? '·' : fN(-n * ps[i] * p)}</td>`).join('')}</tr>`;
+  html += `<div class="block"><p class="sub">Means, variances and covariances</p>${t}</tbody></table></div><p class="note">Each Yᵢ alone is binomial(n, pᵢ), and Yᵢ + Yⱼ is binomial(n, pᵢ + pⱼ): use the Discrete tab for their probabilities.</p></div>`;
+  html += `<div class="block"><p class="sub">Same number in R</p><pre class="r">dmultinom(c(${ys.join(', ')}), prob = c(${pS.join(', ')}))</pre></div>`;
+  out.innerHTML = html;
+}
+['n-n', 'n-ps', 'n-ys'].forEach(id => $(id).addEventListener('input', calcMulti));
+function calcBvn() {
+  const out = $('n-bout'); const g = id => val(id);
+  const mx = g('v-mx'), sx = g('v-sx'), my = g('v-my'), sy = g('v-sy'), r = g('v-r');
+  if (![mx, sx, my, sy, r].every(Number.isFinite)) { out.innerHTML = errBox('Fill in μ_X, σ_X, μ_Y, σ_Y and ρ.'); return; }
+  if (!(sx > 0 && sy > 0)) { out.innerHTML = errBox('σ_X and σ_Y must be positive (standard deviations, not variances).'); return; }
+  if (!(Math.abs(r) < 1)) { out.innerHTML = errBox('ρ must lie strictly between −1 and 1.'); return; }
+  let html = '';
+  const x0 = val('v-x0', { blankOk: true }), b = val('v-b', { blankOk: true }), y0 = val('v-y0', { blankOk: true }), a0 = val('v-a0', { blankOk: true });
+  const sYgX = sy * Math.sqrt(1 - r * r), sXgY = sx * Math.sqrt(1 - r * r);
+  if (Number.isFinite(x0)) {
+    const m = my + r * sy / sx * (x0 - mx);
+    if (Number.isFinite(b)) html += answer(`P(Y ≤ ${fN(b)} | X = ${fN(x0)})`, normCdf((b - m) / sYgX), `<span>P(Y &gt; ${fN(b)} | X = ${fN(x0)}) = ${fP(normSf((b - m) / sYgX))}</span>`);
+    html += `<div class="block"><p class="sub">Y given X = ${fN(x0)} is normal</p>${kv([['E(Y | X = x) = μ_Y + ρ(σ_Y/σ_X)(x − μ_X)', fN(m)], ['V(Y | X = x) = σ_Y²(1 − ρ²)', fN(sYgX ** 2)], ['σ(Y | X = x)', fN(sYgX)], Number.isFinite(b) ? ['z = (b − E(Y | x))/σ(Y | x)', fN((b - m) / sYgX, 4)] : null].filter(Boolean))}</div>`;
+  }
+  if (Number.isFinite(y0)) {
+    const m = mx + r * sx / sy * (y0 - my);
+    html += `<div class="block"><p class="sub">X given Y = ${fN(y0)} is normal</p>${kv([['E(X | Y = y) = μ_X + ρ(σ_X/σ_Y)(y − μ_Y)', fN(m)], ['V(X | Y = y) = σ_X²(1 − ρ²)', fN(sXgY ** 2)], ...(Number.isFinite(a0) ? [[`P(X ≤ ${fN(a0)} | Y = ${fN(y0)})`, fP(normCdf((a0 - m) / sXgY))]] : [])])}</div>`;
+  }
+  const ja = val('v-ja', { blankOk: true }), jb = val('v-jb', { blankOk: true });
+  if (Number.isFinite(ja) && Number.isFinite(jb)) {
+    const pj = integrate(x => normPdf((x - mx) / sx) / sx * normCdf((jb - (my + r * sy / sx * (x - mx))) / sYgX), -Infinity, ja, { tol: 1e-12 });
+    html += `<div class="block"><p class="sub">Joint probability</p>${kv([[`P(X ≤ ${fN(ja)}, Y ≤ ${fN(jb)})`, fP(pj)], ['P(X ≤ a)·P(Y ≤ b), if they were independent', fP(normCdf((ja - mx) / sx) * normCdf((jb - my) / sy))], [`P(X > ${fN(ja)}, Y > ${fN(jb)})`, fP(1 - normCdf((ja - mx) / sx) - normCdf((jb - my) / sy) + pj)]])}<p class="note">Computed as ∫ f_X(x) P(Y ≤ b | X = x) dx from −∞ to a.</p></div>`;
+  }
+  const c = val('v-c', { blankOk: true }), d = val('v-d', { blankOk: true }), w = val('v-w', { blankOk: true });
+  if (Number.isFinite(c) && Number.isFinite(d)) {
+    const mW = c * mx + d * my, vW = c * c * sx * sx + d * d * sy * sy + 2 * c * d * r * sx * sy;
+    html += `<div class="block"><p class="sub">W = ${fN(c)}X ${d < 0 ? '−' : '+'} ${fN(Math.abs(d))}Y is normal</p>${kv([['E(W) = cμ_X + dμ_Y', fN(mW)], ['V(W) = c²σ_X² + d²σ_Y² + 2cdρσ_Xσ_Y', fN(vW)], ['σ(W)', fN(Math.sqrt(vW))], ...(Number.isFinite(w) && vW > 0 ? [[`P(W ≤ ${fN(w)})`, fP(normCdf((w - mW) / Math.sqrt(vW)))], [`P(W > ${fN(w)})`, fP(normSf((w - mW) / Math.sqrt(vW)))]] : [])])}</div>`;
+  }
+  html += `<div class="block"><p class="sub">Regression line</p><div class="formula">${esc(`E(Y | X = x) = ${fN(my - r * sy / sx * mx)} + ${fN(r * sy / sx)}·x;   Cov(X, Y) = ρσ_Xσ_Y = ${fN(r * sx * sy)}`)}</div></div>`;
+  const f12 = v => fN(v, 12);
+  html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">${Number.isFinite(x0) && Number.isFinite(b) ? `pnorm(${f12(b)}, ${f12(my + r * sy / sx * (x0 - mx))}, ${f12(sYgX)})   <span class="c"># P(Y ≤ b | X = x0)</span>\n` : ''}${Number.isFinite(ja) && Number.isFinite(jb) ? `library(mvtnorm)\npmvnorm(upper = c(${f12(ja)}, ${f12(jb)}), mean = c(${f12(mx)}, ${f12(my)}),\n        sigma = matrix(c(${f12(sx * sx)}, ${f12(r * sx * sy)}, ${f12(r * sx * sy)}, ${f12(sy * sy)}), 2))` : ''}</pre></div>`;
+  out.innerHTML = html;
+}
+['v-mx', 'v-sx', 'v-my', 'v-sy', 'v-r', 'v-x0', 'v-b', 'v-y0', 'v-a0', 'v-ja', 'v-jb', 'v-c', 'v-d', 'v-w'].forEach(id => $(id).addEventListener('input', calcBvn));
+
 /* ---------- start ---------- */
 document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
 setFam('binom'); famUI(); calcDist();
 setEMode('two'); calcTwo(); calcThree();
 drawBayes(); calcIndep(); drawPmf(); calcCount(); drawTwo(); calcData();
+setKFam('norm'); kfamUI(); calcCont(); drawDens();
+setJMode('disc'); drawJD();
+setLcm('cov'); drawLin();
+setNMode('multi'); calcMulti(); calcBvn();
 (function () { let t = (location.hash || '').slice(1); if (!TABS.includes(t)) { try { t = localStorage.getItem('ms1-tab') || 'dist'; } catch (_) { t = 'dist'; } } showTab(t, false); })();
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1), false));
 

@@ -274,6 +274,72 @@ a case study, and both use simulated data or a live Yahoo call.
 - Quarto leaves an orphaned `quarto-syntax-highlighting-*.css` behind on
   re-render, as it does with the theme CSS. Sweep both.
 
+## Plan: the calculator for Quiz II and Midterm II (started 10 December 2026)
+
+`lectures/math-stat-1-fall-2026/calculator/index.html` is the students' exam
+calculator: one self-contained page, no build step, no server, every answer
+with six decimals and the matching R command. It was built for Midterm I
+(Chapters 1–3). Sam asked to extend it to Quiz II (12 December: Chapter 4 and
+§§5.1–5.8) and Midterm II (23 December: Chapters 1–5, emphasis on 4–5).
+Read the dates from the course page, not from here.
+
+### What is added
+1. **Continuous distributions** (Ch 4): uniform, normal, exponential, gamma,
+   χ², beta in Wackerly's parameterisation (gamma and exponential use the
+   *scale* β, so R gets `scale = β` / `rate = 1/β`). P(Y ≤ a), P(Y ≥ a),
+   P(a ≤ Y ≤ b), P(A | B) (memoryless), the p-th percentile, z-scores, mean,
+   variance, E[g(Y)], Tchebysheff's bound against the exact probability, the
+   gamma–Poisson identity for integer α, and the shaded density.
+2. **Any density f(y)** (§§4.2–4.4, 4.10): up to four pieces, each `from`, `to`,
+   formula; a constant `k` in the formulas is solved from ∫f = 1. F(a),
+   probabilities, conditional probabilities, mean, variance, median and any
+   percentile, E[g(Y)], Tchebysheff. `inf` is accepted as a limit.
+3. **Joint distributions** (§§5.2–5.7, 5.11): a discrete joint table p(x, y)
+   (constant `k` solved; marginals, conditionals given X = x or Y = y,
+   E, V, Cov, ρ, independence cell by cell, P(event) from a condition such as
+   `x + y <= 2`, E[g(X, Y)], and the iterated-expectation decomposition) and a
+   continuous joint density on a region `a ≤ x ≤ b, g₁(x) ≤ y ≤ g₂(x)` (k,
+   P over a second region of the same shape, F(x₀, y₀), marginal densities and
+   conditional density at a point, E(Y | X = x₀), V(Y | X = x₀), moments,
+   Cov, ρ, a numerical independence check).
+4. **Linear functions** (§5.8): means, variances and covariances (or
+   correlations, or "independent") of up to six variables; E, V and σ of
+   U₁ = Σ aᵢYᵢ and U₂ = Σ bᵢYᵢ and Cov(U₁, U₂); two-asset portfolio preset.
+5. **Multinomial and bivariate normal** (§§5.9–5.10): the multinomial
+   probability, kept exact, with means, variances and covariances; the
+   bivariate normal conditional distribution, P(X ≤ a, Y ≤ b) and the
+   distribution of aX + bY.
+6. Header and course page say that the calculator now covers Chapters 1–5.
+
+### How it is built and checked
+- The parser gains comparisons (`<`, `<=`, `>`, `>=`, `==`, `!=`) and `and`/`or`
+  (`&&`, `||`) so events can be typed; they evaluate to 1 or 0. Exact
+  rational evaluation treats them as inexact and falls back to floats.
+- Special functions are written out in the page (Lanczos log-gamma, regularised
+  incomplete gamma by series/continued fraction, incomplete beta by Lentz's
+  continued fraction, erfc-based normal CDF, quantiles by bracketing plus
+  bisection/Newton). Integrals use adaptive Gauss–Kronrod (7/15), vector-valued
+  so one pass gives ∫f, ∫yf, ∫y²f; infinite limits are mapped to (0, 1).
+- `scripts/eval/calculator/` holds the checks, both run in Chromium through
+  Playwright so they measure what students get:
+  `check_numerics.py` types into the tabs and compares the 12-digit answers
+  with SciPy (115 cases: every continuous family's probabilities, percentiles
+  and critical values, the discrete families, the density, joint, linear,
+  multinomial and bivariate-normal tabs); `browser_check.py` opens every tab
+  and sub-mode and fails on a console error or an error box under the default
+  inputs. Run both after any change to the page; both exit non-zero on failure.
+- The page stays one file. New tools go in as a `<section data-panel>`, a
+  button in `nav.tabs`, an entry in `TABS`, and a start-up call at the bottom.
+
+### Progress
+- [x] Plan written (10 Dec)
+- [x] Continuous distributions and any-density tabs (10 Dec)
+- [x] Joint distributions, linear functions, multinomial, bivariate normal (10 Dec)
+- [x] Numerical checks against SciPy (115/115) and browser check of every tab (10 Dec)
+- [x] Header and course page say Chapters 1–5 and name Quiz II and Midterm II (10 Dec)
+- [ ] The video guide still shows the Midterm I version; a Chapter 4–5 segment
+  (a normal percentile, a density with k, a joint density) would help
+
 ## Conventions
 
 - Prose on this site is written, not generated-sounding. Short sentences, no
