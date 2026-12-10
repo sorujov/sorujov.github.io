@@ -337,8 +337,9 @@ Read the dates from the course page, not from here.
 - [x] Joint distributions, linear functions, multinomial, bivariate normal (10 Dec)
 - [x] Numerical checks against SciPy (115/115) and browser check of every tab (10 Dec)
 - [x] Header and course page say Chapters 1–5 and name Quiz II and Midterm II (10 Dec)
-- [ ] The video guide still shows the Midterm I version; a Chapter 4–5 segment
-  (a normal percentile, a density with k, a joint density) would help
+- [x] Video guide part 2 (`guide-part2.mp4`, 3:33, Sam's cloned voice, burnt-in
+  captions) on `guide.html` (10 Dec). Filmed with Playwright from the live page:
+  JPEG frames with durations, one encode, narration placed clip by clip.
 
 ## Conventions
 
