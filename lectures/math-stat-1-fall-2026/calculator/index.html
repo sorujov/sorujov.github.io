@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
 <style>
 /* Layout: a working calculator. Sticky tab rail, then on each tab inputs on the left and results on the right; one column on phones. */
 :root{
@@ -94,6 +96,10 @@ hr.sep{border:0; border-top:1px solid var(--line); margin:2px 0}
 .stat .n{font:500 17px var(--f-mono); font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
 .block{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; display:flex; flex-direction:column; gap:10px; min-width:0}
 .formula{font:14px/1.7 var(--f-mono); overflow-x:auto; white-space:pre-wrap; overflow-wrap:anywhere}
+.formula.tx{font:15px/1.6 var(--f-body); white-space:normal; display:flex; flex-direction:column; gap:8px}
+.formula.tx > div{overflow-x:auto; overflow-y:hidden; padding:2px 0}
+.katex{font-size:1.08em}
+.stat .k .katex, .kv .katex{font-size:1.05em}
 pre.r{margin:0; background:var(--sunk); border-radius:7px; padding:10px 12px; font:13px/1.6 var(--f-mono); overflow-x:auto}
 pre.r .c{color:var(--muted)}
 .chart svg{display:block; width:100%; height:auto}
@@ -248,7 +254,7 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
           <option value="between">P(a ≤ Y ≤ b)</option>
           <option value="cond">P(event A | event B)</option>
           <option value="pct">Percentile: y with P(Y ≤ y) = p</option>
-          <option value="upper">Critical value: y with P(Y &gt; y) = α   (z_α, χ²_α)</option>
+          <option value="upper">Critical value: y with P(Y &gt; y) = α   (table z and χ² points)</option>
         </select></label>
       <div class="row" id="k-ab">
         <label class="f"><span id="k-a-lab">a</span><input id="k-a" value="3" inputmode="decimal"></label>
@@ -441,12 +447,12 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
   <div class="grid" id="n-bvn" hidden>
     <form class="card inputs" autocomplete="off">
       <div class="row">
-        <label class="f"><span>μ_X</span><input id="v-mx" value="0"></label>
-        <label class="f"><span>σ_X</span><input id="v-sx" value="1"></label>
+        <label class="f"><span>μ<sub>X</sub></span><input id="v-mx" value="0"></label>
+        <label class="f"><span>σ<sub>X</sub></span><input id="v-sx" value="1"></label>
       </div>
       <div class="row">
-        <label class="f"><span>μ_Y</span><input id="v-my" value="0"></label>
-        <label class="f"><span>σ_Y</span><input id="v-sy" value="1"></label>
+        <label class="f"><span>μ<sub>Y</sub></span><input id="v-my" value="0"></label>
+        <label class="f"><span>σ<sub>Y</sub></span><input id="v-sy" value="1"></label>
       </div>
       <label class="f"><span>ρ (correlation)</span><input id="v-r" value="0.6"></label>
       <hr class="sep">
@@ -942,11 +948,18 @@ function fN(x, dp = 6) {
 function full(x) { if (!Number.isFinite(x)) return '—'; if (x === 0) return '0'; return trimZ(Number(x.toPrecision(12)).toString().includes('e') ? x.toPrecision(12) : Number(x.toPrecision(12)).toString()); }
 const copyBtn = t => `<button type="button" class="copy" data-copy="${esc(t)}">Copy</button>`;
 function answer(q, x, extra = '') {
-  return `<div class="answer"><div class="q">${q}</div><div class="v">${fP(x)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
+  return `<div class="answer"><div class="q">${tx(q)}</div><div class="v">${fP(x)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
 }
 const errBox = msg => `<div class="answer err"><div class="v">${msg}</div></div>`;
-const stat = (k, n) => `<div class="stat"><div class="k">${k}</div><div class="n">${n}</div></div>`;
-const kv = pairs => `<div class="kv">${pairs.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join('')}</div>`;
+// $…$ segments are typeset with KaTeX (self-hosted). tx keeps the rest as HTML; fml escapes it.
+const tex1 = t => { try { return window.katex ? katex.renderToString(t, { throwOnError: false, output: 'html' }) : esc(t); } catch (_) { return esc(t); } };
+const texSplit = (str, plain) => String(str).split('$').map((seg, i) => i % 2 ? tex1(seg) : plain(seg)).join('');
+const tx = h => String(h).includes('$') ? texSplit(h, x => x) : h;
+const fml = text => `<div class="formula tx">${String(text).split('\n').map(l => `<div>${texSplit(l, esc)}</div>`).join('')}</div>`;
+const tn = x => x === Infinity ? '\\infty' : x === -Infinity ? '-\\infty' : fN(x);            // a number inside TeX
+const tm = x => x < 0 ? `+${fN(-x)}` : `-${fN(x)}`;                                          // "− x" that reads right when x < 0
+const stat = (k, n) => `<div class="stat"><div class="k">${tx(k)}</div><div class="n">${n}</div></div>`;
+const kv = pairs => `<div class="kv">${pairs.map(([k, v]) => `<div>${tx(k)}</div><div>${v}</div>`).join('')}</div>`;
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
   const t = b.getAttribute('data-copy');
@@ -1019,11 +1032,11 @@ function evStr(lo, hi) {
 }
 function pmfFormula(P) {
   const f = x => fN(x), q = P.p !== undefined ? fN(1 - P.p) : '';
-  if (fam === 'binom') return `p(y) = C(n, y) pʸ qⁿ⁻ʸ = C(${P.n}, y) (${f(P.p)})ʸ (${q})^(${P.n}−y)`;
-  if (fam === 'geom') return `p(y) = q^(y−1) p = (${q})^(y−1) · ${f(P.p)}\nP(Y ≤ a) = 1 − q^a,   P(Y ≥ a) = q^(a−1),   P(Y > a) = q^a\nP(Y ≥ a + b | Y ≥ a) = q^b   (memoryless)`;
-  if (fam === 'nbinom') return `p(y) = C(y−1, r−1) pʳ q^(y−r) = C(y−1, ${P.r - 1}) (${f(P.p)})^${P.r} (${q})^(y−${P.r})\nShortcut: Y ≤ a  ⇔  at least ${P.r} successes in the first a trials.\nSo P(Y ≤ a) = P(X ≥ ${P.r}) with X ~ binomial(a, ${f(P.p)}), and P(Y ≥ a) = P(X ≤ ${P.r - 1}) with X ~ binomial(a − 1, ${f(P.p)}).\nMode: p(y)/p(y−1) = [(y−1)/(y−r)]·q > 1  ⇔  y < 1 + (r−1)/p.`;
-  if (fam === 'hyper') return `p(y) = C(r, y) C(N−r, n−y) / C(N, n) = C(${P.r}, y) C(${P.N - P.r}, ${P.n}−y) / C(${P.N}, ${P.n})`;
-  if (fam === 'pois') return `p(y) = λʸ e^(−λ) / y! = ${f(P.lam)}ʸ e^(−${f(P.lam)}) / y!`;
+  if (fam === 'binom') return `$p(y)=\\dbinom{n}{y}p^{y}q^{n-y}=\\dbinom{${P.n}}{y}(${f(P.p)})^{y}(${q})^{${P.n}-y}$`;
+  if (fam === 'geom') return `$p(y)=q^{y-1}p=(${q})^{y-1}\\cdot ${f(P.p)}$\n$P(Y\\le a)=1-q^{a},\\quad P(Y\\ge a)=q^{a-1},\\quad P(Y>a)=q^{a}$\n$P(Y\\ge a+b\\mid Y\\ge a)=q^{b}$ (memoryless)`;
+  if (fam === 'nbinom') return `$p(y)=\\dbinom{y-1}{r-1}p^{r}q^{y-r}=\\dbinom{y-1}{${P.r - 1}}(${f(P.p)})^{${P.r}}(${q})^{y-${P.r}}$\nShortcut: $Y\\le a$ exactly when there are at least ${P.r} successes in the first $a$ trials.\nSo $P(Y\\le a)=P(X\\ge ${P.r})$ with $X\\sim\\text{binomial}(a,\\ ${f(P.p)})$, and $P(Y\\ge a)=P(X\\le ${P.r - 1})$ with $X\\sim\\text{binomial}(a-1,\\ ${f(P.p)})$.\nMode: $\\dfrac{p(y)}{p(y-1)}=\\dfrac{y-1}{y-r}\\,q>1 \\iff y<1+\\dfrac{r-1}{p}$`;
+  if (fam === 'hyper') return `$p(y)=\\dfrac{\\dbinom{r}{y}\\dbinom{N-r}{n-y}}{\\dbinom{N}{n}}=\\dfrac{\\dbinom{${P.r}}{y}\\dbinom{${P.N - P.r}}{${P.n}-y}}{\\dbinom{${P.N}}{${P.n}}}$`;
+  if (fam === 'pois') return `$p(y)=\\dfrac{\\lambda^{y}e^{-\\lambda}}{y!}=\\dfrac{${f(P.lam)}^{y}\\,e^{-${f(P.lam)}}}{y!}$`;
 }
 function meanFormula(P) {
   if (fam === 'binom') return ['np', 'npq'];
@@ -1095,9 +1108,9 @@ function calcDist() {
   // by hand + R
   const nTerms = Number.isFinite(hi) && Number.isFinite(lo) ? Math.max(0, Math.min(hi, d.hi) - Math.max(lo, d.lo) + 1) : null;
   let hand = pmfFormula(P);
-  if (!cond && nTerms !== null && nTerms > 1 && (fam === 'binom' || fam === 'hyper' || fam === 'pois')) hand += `\n${label} = Σ p(y) for y from ${Math.max(lo, d.lo)} to ${Math.min(hi, d.hi)}: ${nTerms} terms.`;
+  if (!cond && nTerms !== null && nTerms > 1 && (fam === 'binom' || fam === 'hyper' || fam === 'pois')) hand += `\n${label} $=\\sum_{y=${Math.max(lo, d.lo)}}^{${Math.min(hi, d.hi)}} p(y)$: ${nTerms} terms.`;
   if (!cond && (q === 'ge' || q === 'gt') && fam !== 'geom' && fam !== 'nbinom') hand += `\nUsually shorter: ${label} = 1 − P(Y ≤ ${lo - 1}).`;
-  html += `<div class="block"><p class="sub">The formula</p><div class="formula">${esc(hand)}</div></div>`;
+  html += `<div class="block"><p class="sub">The formula</p>${fml(hand)}</div>`;
   html += `<div class="block"><p class="sub">Same number in R</p><pre class="r">${esc(rExpr)}\n<span class="c"># mean ${esc(fN(d.mean))}, variance ${esc(fN(d.var))}</span></pre></div>`;
   // payoff
   const gs = $('d-g').value.trim();
@@ -1555,7 +1568,7 @@ function makeCont(fam, P) {
 
 /* ---------- shared helpers for Chapters 4–5 ---------- */
 function answerV(q, x, extra = '') {
-  return `<div class="answer"><div class="q">${q}</div><div class="v">${fN(x, 6)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
+  return `<div class="answer"><div class="q">${tx(q)}</div><div class="v">${fN(x, 6)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
 }
 function evStrC(lo, hi, v = 'Y') {
   if (lo === -Infinity && hi === Infinity) return 'all ' + v.toLowerCase();
@@ -1605,19 +1618,19 @@ function readLimits(ids) { // blank = no limit; returns [lo, hi] or null on a ba
 
 /* ================= CONTINUOUS DISTRIBUTIONS ================= */
 const KDEF = {
-  unif: 'f(y) = 1/(θ₂ − θ₁) for θ₁ ≤ y ≤ θ₂. Every interval of the same length inside [θ₁, θ₂] has the same probability.',
-  norm: 'f(y) = e^(−(y−μ)²/(2σ²)) / (σ√(2π)), −∞ < y < ∞. Standardise with Z = (Y − μ)/σ.',
-  exp: 'f(y) = e^(−y/β)/β for y > 0, with mean β (Wackerly). R uses the rate 1/β.',
-  gamma: 'f(y) = y^(α−1) e^(−y/β) / (β^α Γ(α)) for y > 0: shape α, scale β, mean αβ (Wackerly). R: shape = α, scale = β.',
-  chisq: 'A gamma with α = ν/2 and β = 2: mean ν, variance 2ν. Wackerly’s table gives χ²_α, the point with area α to its right.',
-  beta: 'f(y) = y^(α−1) (1−y)^(β−1) / B(α, β) for 0 ≤ y ≤ 1. Proportions and fractions of a whole.'
+  unif: '$f(y)=\\dfrac{1}{\\theta_2-\\theta_1}$ for $\\theta_1\\le y\\le\\theta_2$. Every interval of the same length inside $[\\theta_1,\\theta_2]$ has the same probability.',
+  norm: '$f(y)=\\dfrac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-(y-\\mu)^2/(2\\sigma^2)}$, $-\\infty<y<\\infty$. Standardise with $Z=(Y-\\mu)/\\sigma$.',
+  exp: '$f(y)=\\dfrac{1}{\\beta}e^{-y/\\beta}$ for $y>0$, with mean $\\beta$ (Wackerly). R uses the rate $1/\\beta$.',
+  gamma: '$f(y)=\\dfrac{y^{\\alpha-1}e^{-y/\\beta}}{\\beta^{\\alpha}\\,\\Gamma(\\alpha)}$ for $y>0$: shape $\\alpha$, scale $\\beta$, mean $\\alpha\\beta$ (Wackerly). R: shape = α, scale = β.',
+  chisq: 'A gamma with $\\alpha=\\nu/2$ and $\\beta=2$: mean $\\nu$, variance $2\\nu$. Wackerly’s table gives $\\chi^2_{\\alpha}$, the point with area $\\alpha$ to its right.',
+  beta: '$f(y)=\\dfrac{y^{\\alpha-1}(1-y)^{\\beta-1}}{B(\\alpha,\\beta)}$ for $0\\le y\\le 1$. Proportions and fractions of a whole.'
 };
 const KDEFAULT = { unif: ['3', '8'], norm: ['120', '130'], exp: ['3', '5'], gamma: ['4', '8'], chisq: ['11.07', '15'], beta: ['0.2', '0.5'] };
 let kfam = 'norm';
 const setKFam = seg('k-fam', v => { kfam = v; const [a, b] = KDEFAULT[v]; if (!['pct', 'upper'].includes($('k-q').value)) { $('k-a').value = a; $('k-b').value = b; } kfamUI(); calcCont(); });
 function kfamUI() {
   document.querySelectorAll('#k-form [data-show]').forEach(el => el.hidden = !el.dataset.show.split(' ').includes(kfam));
-  $('k-def').textContent = KDEF[kfam];
+  $('k-def').innerHTML = tx(KDEF[kfam]);
 }
 function readKParams() {
   const bad = m => ({ err: m });
@@ -1645,24 +1658,25 @@ function rIntervalC(Rf, d, lo, hi) {
 function contFormula(d, P, q, lo, hi) {
   const f = x => fN(x);
   const L = [];
-  if (kfam === 'unif') { L.push(`f(y) = 1/(${f(P.t2)} − ${f(P.t1)}) = ${f(1 / (P.t2 - P.t1))} on [${f(P.t1)}, ${f(P.t2)}];   F(y) = (y − ${f(P.t1)})/${f(P.t2 - P.t1)}`); L.push(`E(Y) = (θ₁+θ₂)/2,  V(Y) = (θ₂−θ₁)²/12;   m(t) = (e^(tθ₂) − e^(tθ₁)) / (t(θ₂−θ₁))`); }
+  if (kfam === 'unif') { L.push(`$f(y)=\\dfrac{1}{${f(P.t2)}${tm(P.t1)}}=${f(1 / (P.t2 - P.t1))}$ on $[${f(P.t1)},\\ ${f(P.t2)}]$,\\quad $F(y)=\\dfrac{y${tm(P.t1)}}{${f(P.t2 - P.t1)}}$`); L.push(`$E(Y)=\\dfrac{\\theta_1+\\theta_2}{2},\\quad V(Y)=\\dfrac{(\\theta_2-\\theta_1)^2}{12},\\quad m(t)=\\dfrac{e^{t\\theta_2}-e^{t\\theta_1}}{t(\\theta_2-\\theta_1)}$`); }
   if (kfam === 'norm') {
-    L.push(`Z = (Y − μ)/σ = (Y − ${f(P.mu)})/${f(P.s)};   m(t) = exp(μt + σ²t²/2)`);
-    [lo, hi].forEach(v => { if (Number.isFinite(v)) L.push(`y = ${f(v)}  →  z = (${f(v)} − ${f(P.mu)})/${f(P.s)} = ${fN((v - P.mu) / P.s, 4)},   P(Z ≤ z) = ${fP(normCdf((v - P.mu) / P.s))}`); });
+    L.push(`$Z=\\dfrac{Y-\\mu}{\\sigma}=\\dfrac{Y${tm(P.mu)}}{${f(P.s)}},\\qquad m(t)=e^{\\mu t+\\sigma^2t^2/2}$`);
+    [lo, hi].forEach(v => { if (Number.isFinite(v)) L.push(`$y=${f(v)}\\ \\Rightarrow\\ z=\\dfrac{${f(v)}${tm(P.mu)}}{${f(P.s)}}=${fN((v - P.mu) / P.s, 4)},\\qquad P(Z\\le z)=${fP(normCdf((v - P.mu) / P.s))}$`); });
   }
-  if (kfam === 'exp') { L.push(`F(y) = 1 − e^(−y/${f(P.be)}),   P(Y > a) = e^(−a/${f(P.be)});   m(t) = 1/(1 − ${f(P.be)}t)`); L.push(`Memoryless: P(Y > a + b | Y > a) = P(Y > b) = e^(−b/β).`); }
+  if (kfam === 'exp') { L.push(`$F(y)=1-e^{-y/${f(P.be)}},\\quad P(Y>a)=e^{-a/${f(P.be)}},\\quad m(t)=\\dfrac{1}{1-${f(P.be)}t}$`); L.push(`Memoryless: $P(Y>a+b\\mid Y>a)=P(Y>b)=e^{-b/\\beta}$`); }
   if (kfam === 'gamma' || kfam === 'chisq') {
     const al = d.al, be = d.be;
-    L.push(`f(y) = y^(${f(al - 1)}) e^(−y/${f(be)}) / (${f(be)}^${f(al)} Γ(${f(al)}))${kfam === 'chisq' ? `   (gamma with α = ${f(al)}, β = 2)` : ''};   m(t) = (1 − ${f(be)}t)^(−${f(al)})`);
+    L.push(`$f(y)=\\dfrac{y^{${f(al - 1)}}\\,e^{-y/${f(be)}}}{${f(be)}^{${f(al)}}\\,\\Gamma(${f(al)})},\\qquad m(t)=(1-${f(be)}t)^{-${f(al)}}$${kfam === 'chisq' ? ` (a gamma with $\\alpha=${f(al)}$, $\\beta=2$)` : ''}`);
     if (Number.isInteger(al) && al <= 60) {
       const a = Number.isFinite(hi) ? hi : lo;
       if (Number.isFinite(a) && a > 0) {
         const m = a / be; let s = 0, t = Math.exp(-m); for (let x = 0; x < al; x++) { s += t; t *= m / (x + 1); }
-        L.push(`Integer α: P(Y > a) = P(X ≤ ${al - 1}) with X ~ Poisson(a/β).  For a = ${f(a)}: λ = ${fN(m, 6)}, Σ_{x=0}^{${al - 1}} e^(−λ) λ^x / x! = ${fP(s)}`);
+        L.push(`Integer $\\alpha$: $P(Y>a)=P(X\\le ${al - 1})$ with $X\\sim\\text{Poisson}(a/\\beta)$.`);
+        L.push(`For $a=${f(a)}$: $\\lambda=${fN(m, 6)}$, $\\displaystyle\\sum_{x=0}^{${al - 1}}\\frac{e^{-\\lambda}\\lambda^{x}}{x!}=${fP(s)}$`);
       }
     }
   }
-  if (kfam === 'beta') { const al = P.al, be = P.be; L.push(`f(y) = y^(${f(al - 1)}) (1−y)^(${f(be - 1)}) / B(${f(al)}, ${f(be)}),   B(α,β) = Γ(α)Γ(β)/Γ(α+β) = ${fN(Math.exp(lgam(al) + lgam(be) - lgam(al + be)), 8)}`); if (Number.isInteger(al) && Number.isInteger(be) && al + be < 60) L.push(`Integer α, β: F(y) = Σ_{i=α}^{n} C(n, i) yⁱ (1−y)^(n−i) with n = α+β−1 = ${al + be - 1} (a binomial tail).`); }
+  if (kfam === 'beta') { const al = P.al, be = P.be; L.push(`$f(y)=\\dfrac{y^{${f(al - 1)}}(1-y)^{${f(be - 1)}}}{B(${f(al)},\\,${f(be)})},\\qquad B(\\alpha,\\beta)=\\dfrac{\\Gamma(\\alpha)\\Gamma(\\beta)}{\\Gamma(\\alpha+\\beta)}=${fN(Math.exp(lgam(al) + lgam(be) - lgam(al + be)), 8)}$`); if (Number.isInteger(al) && Number.isInteger(be) && al + be < 60) L.push(`Integer $\\alpha,\\beta$: $\\displaystyle F(y)=\\sum_{i=\\alpha}^{n}\\binom{n}{i}y^{i}(1-y)^{n-i}$ with $n=\\alpha+\\beta-1=${al + be - 1}$ (a binomial tail).`); }
   return L.join('\n');
 }
 function calcCont() {
@@ -1676,7 +1690,7 @@ function calcCont() {
   if (isQ) {
     const p = val('k-a'); if (!(p > 0 && p < 1)) { out.innerHTML = errBox((q === 'pct' ? 'p' : 'α') + ' must lie strictly between 0 and 1.'); return; }
     const y = q === 'pct' ? d.q(p) : d.qUpper(p);
-    const lab = q === 'pct' ? `φ with P(Y ≤ φ) = ${fN(p)}` : `y with P(Y > y) = ${fN(p)}` + (kfam === 'chisq' ? `   (χ²_${fN(p)}, ν = ${fN(P.nu)})` : '');
+    const lab = q === 'pct' ? `φ with P(Y ≤ φ) = ${fN(p)}` : `y with P(Y > y) = ${fN(p)}` + (kfam === 'chisq' ? `   ($\\chi^2_{${fN(p)}}$, $\\nu=${fN(P.nu)}$)` : '');
     let extra = ''; if (kfam === 'norm') { const z = q === 'pct' ? normQ(p) : -normQ(p); extra = `<span>z = ${fN(z, 6)}; y = μ + zσ</span>`; }
     html += answerV(lab, y, extra);
     if (q === 'pct') { lo = -Infinity; hi = y; } else { lo = y; hi = Infinity; }
@@ -1706,7 +1720,7 @@ function calcCont() {
   if (kfam === 'unif') { const w = d.hi - d.lo; x0 -= 0.15 * w; x1 += 0.15 * w; }
   [lo, hi].forEach(v => { if (Number.isFinite(v) && Math.abs(v - d.mean) < 8 * d.sd) { x0 = Math.min(x0, v); x1 = Math.max(x1, v); } });
   html += `<div class="block chart"><p class="sub">f(y), the event shaded</p>${densitySVG(d.pdf, x0, x1, shades)}</div>`;
-  html += `<div class="block"><p class="sub">The formula</p><div class="formula">${esc(contFormula(d, P, q, lo, hi))}</div></div>`;
+  html += `<div class="block"><p class="sub">The formula</p>${fml(contFormula(d, P, q, lo, hi))}</div>`;
   html += `<div class="block"><p class="sub">Same number in R</p><pre class="r">${esc(rExpr)}\n<span class="c"># mean ${esc(fN(d.mean))}, variance ${esc(fN(d.var))}</span></pre></div>`;
   // payoff
   const gs = $('k-g').value.trim();
@@ -1816,7 +1830,7 @@ function calcDens() {
     const sub = s => s.replace(/\bk\b/g, `(${kv0})`);
     const rf = D.pcs.reduceRight((acc, p) => `ifelse(y >= ${rNum(p.a)} & y ${p === D.pcs[D.pcs.length - 1] ? '<=' : '<'} ${rNum(p.b)}, ${toR2(sub(p.src))}, ${acc})`, '0');
     const rInt = (g, u, v) => { u = Math.max(u, D.lo); v = Math.min(v, D.hi); const cuts = [u, ...D.pcs.slice(1).map(p => p.a).filter(x => x > u && x < v), v]; const parts = []; for (let i = 0; i + 1 < cuts.length; i++) parts.push(`integrate(${g}, ${rNum(cuts[i])}, ${rNum(cuts[i + 1])})$value`); return parts.join(' +\n  '); };
-    html += `<div class="block"><p class="sub">The formulas</p><div class="formula">${esc(`F(y) = ∫ from ${fN(D.lo)} to y of f(t) dt;   P(a ≤ Y ≤ b) = F(b) − F(a)\nE(Y) = ∫ y f(y) dy,   V(Y) = ∫ y² f(y) dy − [E(Y)]²${D.pcs.length > 1 ? '\nSplit each integral at the joins: ' + D.pcs.slice(1).map(p => fN(p.a)).join(', ') + '.' : ''}`)}</div></div>`;
+    html += `<div class="block"><p class="sub">The formulas</p>${fml(`$F(y)=\\displaystyle\\int_{${tn(D.lo)}}^{y} f(t)\\,dt,\\qquad P(a\\le Y\\le b)=F(b)-F(a)$\n$E(Y)=\\displaystyle\\int y\\,f(y)\\,dy,\\qquad V(Y)=\\int y^2f(y)\\,dy-\\big[E(Y)\\big]^2$${D.pcs.length > 1 ? '\nSplit each integral at the joins: ' + D.pcs.slice(1).map(p => fN(p.a)).join(', ') + '.' : ''}`)}</div>`;
     html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">f &lt;- function(y) ${esc(rf)}\n${q === 'pct' ? `<span class="c"># percentile: solve F(y) = p</span>\nuniroot(function(t) integrate(f, ${rNum(D.lo)}, t)$value - ${esc(fN(numOf($('f-a').value)))}, c(${esc(Number.isFinite(D.lo) ? fN(D.lo, 12) : '-100')}, ${esc(Number.isFinite(D.hi) ? fN(D.hi, 12) : '100')}))$root` : esc(rInt('f', lo, hi))}\n${esc(rInt('function(y) y * f(y)', D.lo, D.hi))}   <span class="c"># E(Y)</span></pre></div>`;
     const gs = $('f-g').value.trim();
     if (gs) {
@@ -2087,15 +2101,15 @@ function calcLin() {
   const nm = LV.map(r => r[0]);
   const lin = c => c.map((x, i) => x === 0 ? '' : `${x < 0 ? ' − ' : ' + '}${Math.abs(x) === 1 ? '' : fN(Math.abs(x))}${nm[i]}`).join('').replace(/^ \+ /, '').replace(/^ − /, '−') || '0';
   let html = answerV(`E(U₁), U₁ = ${esc(lin(a))}`, EU1);
-  html += `<div class="stats">${stat('V(U₁) = Σ aᵢ² V(Yᵢ) + 2 Σ aᵢaⱼ Cov', fN(VU1))}${stat('σ(U₁)', fN(Math.sqrt(Math.max(0, VU1))))}${hasB ? stat(`E(U₂), U₂ = ${esc(lin(b))}`, fN(EU2)) + stat('V(U₂)', fN(VU2)) + stat('Cov(U₁, U₂) = Σ Σ aᵢbⱼ Cov(Yᵢ, Yⱼ)', fN(C12)) + stat('ρ(U₁, U₂)', fN(C12 / Math.sqrt(VU1 * VU2))) : ''}</div>`;
+  html += `<div class="stats">${stat('V(U₁)', fN(VU1))}${stat('σ(U₁)', fN(Math.sqrt(Math.max(0, VU1))))}${hasB ? stat(`E(U₂), U₂ = ${esc(lin(b))}`, fN(EU2)) + stat('V(U₂)', fN(VU2)) + stat('Cov(U₁, U₂)', fN(C12)) + stat('ρ(U₁, U₂)', fN(C12 / Math.sqrt(VU1 * VU2))) : ''}</div>`;
   if (VU1 < -1e-12) html += errBox('V(U₁) came out negative: these covariances are not possible together.');
   // the sum written out
-  const terms = []; for (let i = 0; i < n; i++) if (a[i]) terms.push(`(${fN(a[i])})²·${fN(vr[i])}`); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (a[i] && a[j] && S[i][j]) terms.push(`2·(${fN(a[i])})(${fN(a[j])})·(${fN(S[i][j])})`);
-  html += `<div class="block"><p class="sub">The sum, term by term</p><div class="formula">${esc(`E(U₁) = ${a.map((x, i) => `(${fN(x)})(${fN(mu[i])})`).join(' + ')} = ${fN(EU1)}\nV(U₁) = ${terms.join(' + ') || '0'} = ${fN(VU1)}`)}</div></div>`;
+  const terms = []; for (let i = 0; i < n; i++) if (a[i]) terms.push(`(${fN(a[i])})^2\\cdot ${fN(vr[i])}`); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (a[i] && a[j] && S[i][j]) terms.push(`2(${fN(a[i])})(${fN(a[j])})(${fN(S[i][j])})`);
+  html += `<div class="block"><p class="sub">The sum, term by term</p>${fml(`$E(U_1)=\\sum a_i\\mu_i,\\qquad V(U_1)=\\sum a_i^2V(Y_i)+2\\sum_{i<j}a_ia_j\\,\\mathrm{Cov}(Y_i,Y_j)${hasB ? ',\\qquad \\mathrm{Cov}(U_1,U_2)=\\sum_i\\sum_j a_ib_j\\,\\mathrm{Cov}(Y_i,Y_j)' : ''}$\n$E(U_1)=${a.map((x, i) => `(${fN(x)})(${fN(mu[i])})`).join('+')}=${fN(EU1)}$\n$V(U_1)=${terms.join('+') || '0'}=${fN(VU1)}$`)}</div>`;
   html += `<details class="block"><summary>Covariance matrix used</summary><div class="tw"><table class="t"><thead><tr><th></th>${nm.map(s => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${S.map((r, i) => `<tr><td>${esc(nm[i])}</td>${r.map(v => `<td>${fN(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   if (n === 2) {
     const v1 = S[0][0], v2 = S[1][1], c = S[0][1], den = v1 + v2 - 2 * c;
-    if (den > 0) { const w = (v2 - c) / den; const vmin = w * w * v1 + (1 - w) ** 2 * v2 + 2 * w * (1 - w) * c; html += `<div class="block"><p class="sub">Two assets: weights w and 1 − w</p>${kv([[`Minimum-variance weight on ${esc(nm[0])}: w* = (σ₂² − σ₁₂)/(σ₁² + σ₂² − 2σ₁₂)`, fN(w)], ['Variance at w*', fN(vmin)], ['σ at w*', fN(Math.sqrt(Math.max(0, vmin)))], ['Mean at w*', fN(w * mu[0] + (1 - w) * mu[1])]])}<p class="note">With aᵢ as the portfolio weights, U₁ is the portfolio return. ρ &lt; 1 is what lets the portfolio’s σ fall below the weighted average of the σᵢ (here ${fN(Math.abs(a[0]) * sd[0] + Math.abs(a[1]) * sd[1])}).</p></div>`; }
+    if (den > 0) { const w = (v2 - c) / den; const vmin = w * w * v1 + (1 - w) ** 2 * v2 + 2 * w * (1 - w) * c; html += `<div class="block"><p class="sub">Two assets: weights w and 1 − w</p>${kv([[`Minimum-variance weight on ${esc(nm[0])}: $w^*=\\dfrac{\\sigma_2^2-\\sigma_{12}}{\\sigma_1^2+\\sigma_2^2-2\\sigma_{12}}$`, fN(w)], ['Variance at w*', fN(vmin)], ['σ at w*', fN(Math.sqrt(Math.max(0, vmin)))], ['Mean at w*', fN(w * mu[0] + (1 - w) * mu[1])]])}<p class="note">With aᵢ as the portfolio weights, U₁ is the portfolio return. ρ &lt; 1 is what lets the portfolio’s σ fall below the weighted average of the σᵢ (here ${fN(Math.abs(a[0]) * sd[0] + Math.abs(a[1]) * sd[1])}).</p></div>`; }
   }
   const rv = v => v.map(x => fN(x, 12)).join(', ');
   html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">mu &lt;- c(${rv(mu)})\nS &lt;- matrix(c(${S.map(r => rv(r)).join(',\n              ')}), nrow = ${n}, byrow = TRUE)\na &lt;- c(${rv(a)})${hasB ? `; b &lt;- c(${rv(b)})` : ''}\nsum(a * mu); t(a) %*% S %*% a${hasB ? '\nt(a) %*% S %*% b   <span class="c"># Cov(U1, U2)</span>' : ''}</pre></div>`;
@@ -2121,7 +2135,7 @@ function calcMulti() {
     try { const r = evalExact(expr); if (r.exact) { v = Number(fmtRat(r.r, 17).replace(' × 10^', 'e').replace('−', '-')); ex = `<span>exact: ${r.r.d === 1n ? r.r.n : (r.r.n.toString().length + r.r.d.toString().length < 60 ? `${r.r.n}/${r.r.d}` : 'a fraction')}</span>`; } else v = r.v; } catch (e) { v = NaN; }
     const coef = Number(bfact(n) / ys.reduce((s, y) => s * bfact(y), 1n));
     html += answer(`P(${ys.map((y, i) => `Y${i + 1} = ${y}`).join(', ')})`, v, ex);
-    html += `<div class="block"><p class="sub">The formula</p><div class="formula">${esc(`p(y₁, …, y_k) = n!/(y₁! ⋯ y_k!) · p₁^y₁ ⋯ p_k^y_k\n= ${n}!/(${ys.map(y => y + '!').join(' ')}) · ${pS.map((p, i) => `(${p})^${ys[i]}`).join(' · ')}\n= ${coef} · ${fN(ps.reduce((s, p, i) => s * p ** ys[i], 1), 10)}`)}</div></div>`;
+    html += `<div class="block"><p class="sub">The formula</p>${fml(`$p(y_1,\\dots,y_k)=\\dfrac{n!}{y_1!\\cdots y_k!}\\,p_1^{y_1}\\cdots p_k^{y_k}$\n$=\\dfrac{${n}!}{${ys.map(y => y + '!').join('\\,')}}\\cdot ${ps.map((p, i) => `(${fN(p, 10)})^{${ys[i]}}`).join('\\,')}$\n$=${coef}\\cdot ${fN(ps.reduce((s, p, i) => s * p ** ys[i], 1), 10)}$`)}</div>`;
   }
   const k = ps.length;
   let t = `<div class="tw"><table class="t"><thead><tr><th></th>${ps.map((_, i) => `<th>Y${i + 1}</th>`).join('')}</tr></thead><tbody>`;
@@ -2135,8 +2149,8 @@ function calcMulti() {
 function calcBvn() {
   const out = $('n-bout'); const g = id => val(id);
   const mx = g('v-mx'), sx = g('v-sx'), my = g('v-my'), sy = g('v-sy'), r = g('v-r');
-  if (![mx, sx, my, sy, r].every(Number.isFinite)) { out.innerHTML = errBox('Fill in μ_X, σ_X, μ_Y, σ_Y and ρ.'); return; }
-  if (!(sx > 0 && sy > 0)) { out.innerHTML = errBox('σ_X and σ_Y must be positive (standard deviations, not variances).'); return; }
+  if (![mx, sx, my, sy, r].every(Number.isFinite)) { out.innerHTML = errBox('Fill in μ<sub>X</sub>, σ<sub>X</sub>, μ<sub>Y</sub>, σ<sub>Y</sub> and ρ.'); return; }
+  if (!(sx > 0 && sy > 0)) { out.innerHTML = errBox('σ<sub>X</sub> and σ<sub>Y</sub> must be positive (standard deviations, not variances).'); return; }
   if (!(Math.abs(r) < 1)) { out.innerHTML = errBox('ρ must lie strictly between −1 and 1.'); return; }
   let html = '';
   const x0 = val('v-x0', { blankOk: true }), b = val('v-b', { blankOk: true }), y0 = val('v-y0', { blankOk: true }), a0 = val('v-a0', { blankOk: true });
@@ -2144,23 +2158,23 @@ function calcBvn() {
   if (Number.isFinite(x0)) {
     const m = my + r * sy / sx * (x0 - mx);
     if (Number.isFinite(b)) html += answer(`P(Y ≤ ${fN(b)} | X = ${fN(x0)})`, normCdf((b - m) / sYgX), `<span>P(Y &gt; ${fN(b)} | X = ${fN(x0)}) = ${fP(normSf((b - m) / sYgX))}</span>`);
-    html += `<div class="block"><p class="sub">Y given X = ${fN(x0)} is normal</p>${kv([['E(Y | X = x) = μ_Y + ρ(σ_Y/σ_X)(x − μ_X)', fN(m)], ['V(Y | X = x) = σ_Y²(1 − ρ²)', fN(sYgX ** 2)], ['σ(Y | X = x)', fN(sYgX)], Number.isFinite(b) ? ['z = (b − E(Y | x))/σ(Y | x)', fN((b - m) / sYgX, 4)] : null].filter(Boolean))}</div>`;
+    html += `<div class="block"><p class="sub">Y given X = ${fN(x0)} is normal</p>${kv([['$E(Y\\mid X=x)=\\mu_Y+\\rho\\,\\dfrac{\\sigma_Y}{\\sigma_X}(x-\\mu_X)$', fN(m)], ['$V(Y\\mid X=x)=\\sigma_Y^2(1-\\rho^2)$', fN(sYgX ** 2)], ['$\\sigma(Y\\mid X=x)$', fN(sYgX)], Number.isFinite(b) ? ['$z=\\dfrac{b-E(Y\\mid x)}{\\sigma(Y\\mid x)}$', fN((b - m) / sYgX, 4)] : null].filter(Boolean))}</div>`;
   }
   if (Number.isFinite(y0)) {
     const m = mx + r * sx / sy * (y0 - my);
-    html += `<div class="block"><p class="sub">X given Y = ${fN(y0)} is normal</p>${kv([['E(X | Y = y) = μ_X + ρ(σ_X/σ_Y)(y − μ_Y)', fN(m)], ['V(X | Y = y) = σ_X²(1 − ρ²)', fN(sXgY ** 2)], ...(Number.isFinite(a0) ? [[`P(X ≤ ${fN(a0)} | Y = ${fN(y0)})`, fP(normCdf((a0 - m) / sXgY))]] : [])])}</div>`;
+    html += `<div class="block"><p class="sub">X given Y = ${fN(y0)} is normal</p>${kv([['$E(X\\mid Y=y)=\\mu_X+\\rho\\,\\dfrac{\\sigma_X}{\\sigma_Y}(y-\\mu_Y)$', fN(m)], ['$V(X\\mid Y=y)=\\sigma_X^2(1-\\rho^2)$', fN(sXgY ** 2)], ...(Number.isFinite(a0) ? [[`P(X ≤ ${fN(a0)} | Y = ${fN(y0)})`, fP(normCdf((a0 - m) / sXgY))]] : [])])}</div>`;
   }
   const ja = val('v-ja', { blankOk: true }), jb = val('v-jb', { blankOk: true });
   if (Number.isFinite(ja) && Number.isFinite(jb)) {
     const pj = integrate(x => normPdf((x - mx) / sx) / sx * normCdf((jb - (my + r * sy / sx * (x - mx))) / sYgX), -Infinity, ja, { tol: 1e-12 });
-    html += `<div class="block"><p class="sub">Joint probability</p>${kv([[`P(X ≤ ${fN(ja)}, Y ≤ ${fN(jb)})`, fP(pj)], ['P(X ≤ a)·P(Y ≤ b), if they were independent', fP(normCdf((ja - mx) / sx) * normCdf((jb - my) / sy))], [`P(X > ${fN(ja)}, Y > ${fN(jb)})`, fP(1 - normCdf((ja - mx) / sx) - normCdf((jb - my) / sy) + pj)]])}<p class="note">Computed as ∫ f_X(x) P(Y ≤ b | X = x) dx from −∞ to a.</p></div>`;
+    html += `<div class="block"><p class="sub">Joint probability</p>${kv([[`P(X ≤ ${fN(ja)}, Y ≤ ${fN(jb)})`, fP(pj)], ['P(X ≤ a)·P(Y ≤ b), if they were independent', fP(normCdf((ja - mx) / sx) * normCdf((jb - my) / sy))], [`P(X > ${fN(ja)}, Y > ${fN(jb)})`, fP(1 - normCdf((ja - mx) / sx) - normCdf((jb - my) / sy) + pj)]])}<p class=\"note\">${tx('Computed as $\\displaystyle\\int_{-\\infty}^{a} f_X(x)\\,P(Y\\le b\\mid X=x)\\,dx$.')}</p></div>`;
   }
   const c = val('v-c', { blankOk: true }), d = val('v-d', { blankOk: true }), w = val('v-w', { blankOk: true });
   if (Number.isFinite(c) && Number.isFinite(d)) {
     const mW = c * mx + d * my, vW = c * c * sx * sx + d * d * sy * sy + 2 * c * d * r * sx * sy;
-    html += `<div class="block"><p class="sub">W = ${fN(c)}X ${d < 0 ? '−' : '+'} ${fN(Math.abs(d))}Y is normal</p>${kv([['E(W) = cμ_X + dμ_Y', fN(mW)], ['V(W) = c²σ_X² + d²σ_Y² + 2cdρσ_Xσ_Y', fN(vW)], ['σ(W)', fN(Math.sqrt(vW))], ...(Number.isFinite(w) && vW > 0 ? [[`P(W ≤ ${fN(w)})`, fP(normCdf((w - mW) / Math.sqrt(vW)))], [`P(W > ${fN(w)})`, fP(normSf((w - mW) / Math.sqrt(vW)))]] : [])])}</div>`;
+    html += `<div class="block"><p class="sub">W = ${fN(c)}X ${d < 0 ? '−' : '+'} ${fN(Math.abs(d))}Y is normal</p>${kv([['$E(W)=c\\mu_X+d\\mu_Y$', fN(mW)], ['$V(W)=c^2\\sigma_X^2+d^2\\sigma_Y^2+2cd\\rho\\sigma_X\\sigma_Y$', fN(vW)], ['σ(W)', fN(Math.sqrt(vW))], ...(Number.isFinite(w) && vW > 0 ? [[`P(W ≤ ${fN(w)})`, fP(normCdf((w - mW) / Math.sqrt(vW)))], [`P(W > ${fN(w)})`, fP(normSf((w - mW) / Math.sqrt(vW)))]] : [])])}</div>`;
   }
-  html += `<div class="block"><p class="sub">Regression line</p><div class="formula">${esc(`E(Y | X = x) = ${fN(my - r * sy / sx * mx)} + ${fN(r * sy / sx)}·x;   Cov(X, Y) = ρσ_Xσ_Y = ${fN(r * sx * sy)}`)}</div></div>`;
+  html += `<div class="block"><p class="sub">Regression line</p>${fml(`$E(Y\\mid X=x)=${fN(my - r * sy / sx * mx)}${r * sy / sx < 0 ? '-' : '+'}${fN(Math.abs(r * sy / sx))}\\,x,\\qquad \\mathrm{Cov}(X,Y)=\\rho\\sigma_X\\sigma_Y=${fN(r * sx * sy)}$`)}</div>`;
   const f12 = v => fN(v, 12);
   html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">${Number.isFinite(x0) && Number.isFinite(b) ? `pnorm(${f12(b)}, ${f12(my + r * sy / sx * (x0 - mx))}, ${f12(sYgX)})   <span class="c"># P(Y ≤ b | X = x0)</span>\n` : ''}${Number.isFinite(ja) && Number.isFinite(jb) ? `library(mvtnorm)\npmvnorm(upper = c(${f12(ja)}, ${f12(jb)}), mean = c(${f12(mx)}, ${f12(my)}),\n        sigma = matrix(c(${f12(sx * sx)}, ${f12(r * sx * sy)}, ${f12(r * sx * sy)}, ${f12(sy * sy)}), 2))` : ''}</pre></div>`;
   out.innerHTML = html;

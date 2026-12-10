@@ -129,7 +129,8 @@ with sync_playwright() as p:
     # ---- linear functions: Wackerly Example 5.25
     tab("lin"); pg.locator("#l-ex button").nth(0).click()
     close("linear: E(U1)", ans("#l-out"), -4)
-    close("linear: V(U1)", stat_of("#l-out", "Cov\n") if False else stat_of("#l-out", "2 Σ aᵢaⱼ Cov"), 12.6); close("linear: Cov(U1,U2)", stat_of("#l-out", "Σ Σ aᵢbⱼ Cov(Yᵢ, Yⱼ)"), 2.5)
+    nth = lambda i: num(pg.locator("#l-out .stats .stat .n").nth(i).inner_text())
+    close("linear: V(U1)", nth(0), 12.6); close("linear: Cov(U1,U2)", nth(4), 2.5)
 
     # ---- multinomial and bivariate normal
     tab("mvn"); pg.click('#n-mode button[data-v="multi"]')

@@ -328,6 +328,12 @@ Read the dates from the course page, not from here.
   multinomial and bivariate-normal tabs); `browser_check.py` opens every tab
   and sub-mode and fails on a console error or an error box under the default
   inputs. Run both after any change to the page; both exit non-zero on failure.
+- Formulas are typeset with KaTeX 0.16, vendored in `calculator/katex/`
+  (JS, CSS, woff2 fonts, licence) and never loaded from a CDN: the exam lab
+  computers block other sites. In code, write maths as TeX between `$…$`;
+  `fml(text)` builds a formula box (one line per `\n`, plain parts escaped),
+  `tx(html)` typesets labels, and `stat`, `kv`, `answer` call `tx` already.
+  Use `\dbinom` and `\dfrac` so they are not shrunk inline.
 - The page stays one file. New tools go in as a `<section data-panel>`, a
   button in `nav.tabs`, an entry in `TABS`, and a start-up call at the bottom.
 
