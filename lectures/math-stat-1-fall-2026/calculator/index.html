@@ -1727,7 +1727,12 @@ function calcCont() {
   if (gs) {
     try {
       const g = compileG(gs); $('k-g').classList.remove('err');
-      const [e1, e2] = integrateV(y => { const pv = d.pdf(y); if (!(pv > 0)) return [0, 0]; const v = g(y); return [v * pv, v * v * pv]; }, d.lo, d.hi, 2);
+      // Integrate over the effective support. The generic quadrature can miss all of a
+      // normal's mass when μ is far from 0 and the support is (−∞, ∞): the mapped nodes
+      // cluster near 0, every sample reads ≈ 0, and E[g(Y)] wrongly collapses to ≈ 0.
+      // Clip each infinite end to a far quantile (leaves out < 1e-13 of the probability).
+      const gLo = Number.isFinite(d.lo) ? d.lo : d.q(1e-13), gHi = Number.isFinite(d.hi) ? d.hi : d.qUpper(1e-13);
+      const [e1, e2] = integrateV(y => { const pv = d.pdf(y); if (!(pv > 0)) return [0, 0]; const v = g(y); return [v * pv, v * v * pv]; }, gLo, gHi, 2);
       const v = Math.max(0, e2 - e1 * e1);
       html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = ∫ g(y) f(y) dy', fN(e1)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fN(v)], ['σ of g(Y)', fN(Math.sqrt(v))]])}<pre class="r">g &lt;- function(y) ${esc(toR2(gs))}\nintegrate(function(y) g(y) * ${esc(Rf.d('y'))}, ${rNum(d.lo)}, ${rNum(d.hi)})</pre></div>`;
     } catch (e) { $('k-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }

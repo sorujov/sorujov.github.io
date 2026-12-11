@@ -81,6 +81,11 @@ with sync_playwright() as p:
     pg.select_option("#k-q", "le"); fill("#k-a", 1); pg.locator("#k-more summary").click(); fill("#k-g", "y^2"); fill("#k-k", 2)
     gtxt = pg.locator("#k-out .block .kv").first.inner_text()
     close("tab: E[Z^2] for the normal", num(gtxt.split("\n")[1]), 1.0)
+    # payoff on a normal whose mean is far from 0 (Week10PS1 Problem 12): E[g] must not collapse to ~0
+    fill("#k-mu", 73); fill("#k-s", 4); fill("#k-g", "40000*(74.6-y)"); fill("#k-k", "")
+    gtxt = pg.locator("#k-out .block .kv").first.inner_text()
+    close("tab: E[40000(74.6-Y)], normal(73,4)", num(gtxt.split("\n")[1]), 64000.0, rtol=1e-6)
+    close("tab: V[40000(74.6-Y)], normal(73,4)", num(gtxt.split("\n")[3]), 40000 ** 2 * 16, rtol=1e-6)
 
     # ---- any density
     tab("dens")
