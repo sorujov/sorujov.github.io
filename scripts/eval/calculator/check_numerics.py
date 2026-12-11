@@ -147,6 +147,22 @@ with sync_playwright() as p:
     joint_txt = [t for t in pg.locator("#n-bout .block").all_inner_texts() if t.startswith("Joint")][0]
     cov = [[4, 0.6 * 6], [0.6 * 6, 9]]
     close("bvn: P(X<=0.5, Y<=1)", after(joint_txt, "Y ≤ 1)"), st.multivariate_normal([1, -1], cov).cdf([0.5, 1]), rtol=0, atol=2e-6)
+    # ---- infinite ranges whose mass is far from 0 (student report, 11 Dec 2026)
+    for name, js, want in [
+        ("N(73,4) density over R", "integrate(y=>Math.exp(-0.5*((y-73)/4)**2)/(4*Math.sqrt(2*Math.PI)),-Infinity,Infinity)", 1.0),
+        ("N(1e4,2) density over R", "integrate(y=>Math.exp(-0.5*((y-1e4)/2)**2)/(2*Math.sqrt(2*Math.PI)),-Infinity,Infinity)", 1.0),
+        ("gamma(50,20) density on (0,inf)", "(()=>{const d=makeCont('gamma',{al:50,be:20});return integrate(d.pdf,0,Infinity)})()", 1.0),
+        ("gamma(50,20) mean by integration", "(()=>{const d=makeCont('gamma',{al:50,be:20});return integrate(y=>y*d.pdf(y),0,Infinity)})()", 1000.0),
+        ("N(-60,3) on (-inf,-50)", "integrate(y=>Math.exp(-0.5*((y+60)/3)**2)/(3*Math.sqrt(2*Math.PI)),-Infinity,-50)", st.norm(-60, 3).cdf(-50)),
+    ]:
+        close("far mass: " + name, J("() => " + js), want, rtol=1e-8)
+    tab("dens"); J("()=>{fPieces=[['-inf','inf','k*exp(-((y-73)/4)^2/2)']];drawDens()}"); pg.select_option("#f-q", "le"); fill("#f-a", 75)
+    close("density: k for a hand-typed N(73,4)", ans("#f-out", 0), 1 / (4 * np.sqrt(2 * np.pi)), rtol=1e-8)
+    close("density: F(75) for a hand-typed N(73,4)", ans("#f-out", 1), st.norm(73, 4).cdf(75), rtol=1e-8)
+    tab("mvn"); pg.click('#n-mode button[data-v="bvn"]')
+    for k_, v_ in dict(mx=73, sx=4, my=60, sy=5, r=0.5, ja=75, jb=62).items(): fill('#v-' + k_, v_)
+    jt = [t for t in pg.locator("#n-bout .block").all_inner_texts() if t.startswith("Joint")][0]
+    close("bvn: P(X<=75, Y<=62), large means", after(jt, "Y ≤ 62)"), st.multivariate_normal([73, 60], [[16, 10], [10, 25]]).cdf([75, 62]), rtol=0, atol=2e-6)
     b.close()
 
 bad = [r for r in results if not r[0]]

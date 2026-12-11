@@ -334,6 +334,14 @@ Read the dates from the course page, not from here.
   `fml(text)` builds a formula box (one line per `\n`, plain parts escaped),
   `tx(html)` typesets labels, and `stat`, `kv`, `answer` call `tx` already.
   Use `\dbinom` and `\dfrac` so they are not shrunk inline.
+- Infinite ranges (12 Dec 2026): `integrateV` no longer maps (−∞, ∞) or
+  (a, ∞) with a fixed substitution, whose nodes sit near 0 and near the finite
+  end and read a density far from both as 0 (a student's E[40000(74.6 − Y)],
+  Y ~ N(73, 4), came out ≈ 0; so did a gamma(50, 20) and a hand-typed normal in
+  "Any density"). `locateMass` scans a log grid for the bulk and halves a width
+  until f is at half its peak; the integral is then a finite piece around the
+  bulk plus graded pieces x = anchor ± s·u/(1 − u) on each side. Finite ranges
+  are unchanged. `check_numerics.py` has eight cases for this (125 in all).
 - The page stays one file. New tools go in as a `<section data-panel>`, a
   button in `nav.tabs`, an entry in `TABS`, and a start-up call at the bottom.
 

@@ -1472,31 +1472,73 @@ function gk15(f, a, b, m) {
   }
   return { v: K.map(k => k * h), e: K.map((k, i) => Math.abs((k - G[i]) * h)) };
 }
-// ∫_a^b f, f returns an array of length m; limits may be ±Infinity
-function integrateV(f, a, b, m, { tol = 1e-10, maxIt = 2000 } = {}) {
-  if (a === b) return new Array(m).fill(0);
-  if (a > b) return integrateV(f, b, a, m, { tol, maxIt }).map(v => -v);
-  let g = f, A = a, B = b;
-  if (a === -Infinity && b === Infinity) { g = t => { const x = t / (1 - t * t), w = (1 + t * t) / ((1 - t * t) ** 2); return f(x).map(v => v * w); }; A = -1; B = 1; }
-  else if (b === Infinity) { g = t => { const x = a + t / (1 - t), w = 1 / ((1 - t) ** 2); return f(x).map(v => v * w); }; A = 0; B = 1; }
-  else if (a === -Infinity) { g = t => { const x = b - (1 - t) / t, w = 1 / (t * t); return f(x).map(v => v * w); }; A = 0; B = 1; }
-  const safe = x => { const v = g(x); for (let i = 0; i < m; i++) if (!Number.isFinite(v[i])) { if (v[i] === 0 || Number.isNaN(v[i])) v[i] = Number.isNaN(v[i]) ? NaN : 0; } return v; };
+// adaptive GK on a finite [A, B]; g returns an array of length m
+function adaptiveGK(g, A, B, m, tol, maxIt) {
+  const safe = x => { const v = g(x); for (let i = 0; i < m; i++) if (v[i] === Infinity || v[i] === -Infinity) v[i] = 0; return v; };
   const first = gk15(safe, A, B, m); const heap = [{ a: A, b: B, ...first }];
   let tot = first.v.slice(), err = first.e.slice();
   for (let it = 0; it < maxIt; it++) {
     const scale = Math.max(1e-300, ...tot.map(Math.abs));
     const emax = Math.max(...err);
     if (emax <= tol * Math.max(scale, 1e-3) || emax < 1e-15) break;
-    // split the interval with the largest error
     let bi = 0, bv = -1; for (let i = 0; i < heap.length; i++) { const e = Math.max(...heap[i].e); if (e > bv) { bv = e; bi = i; } }
-    const s = heap[bi]; const mid = (s.a + s.b) / 2; if (!(mid > s.a && mid < s.b)) break;
-    const L = gk15(safe, s.a, mid, m), Rr = gk15(safe, mid, s.b, m);
-    for (let i = 0; i < m; i++) { tot[i] += L.v[i] + Rr.v[i] - s.v[i]; err[i] += L.e[i] + Rr.e[i] - s.e[i]; }
-    heap.splice(bi, 1, { a: s.a, b: mid, ...L }, { a: mid, b: s.b, ...Rr });
+    const sg = heap[bi]; const mid = (sg.a + sg.b) / 2; if (!(mid > sg.a && mid < sg.b)) break;
+    const L = gk15(safe, sg.a, mid, m), Rr = gk15(safe, mid, sg.b, m);
+    for (let i = 0; i < m; i++) { tot[i] += L.v[i] + Rr.v[i] - sg.v[i]; err[i] += L.e[i] + Rr.e[i] - sg.e[i]; }
+    heap.splice(bi, 1, { a: sg.a, b: mid, ...L }, { a: mid, b: sg.b, ...Rr });
   }
-  // recompute the totals from the pieces to remove drift
-  tot = new Array(m).fill(0); heap.forEach(s => { for (let i = 0; i < m; i++) tot[i] += s.v[i]; });
+  tot = new Array(m).fill(0); heap.forEach(h => { for (let i = 0; i < m; i++) tot[i] += h.v[i]; });
   return tot;
+}
+// Where an integrand on an infinite range carries its mass: a point c near the bulk and a width s.
+// A fixed substitution such as x = t/(1 − t²) puts its nodes near 0 and near the finite end, so a
+// density far from both (a normal with mean 73, a gamma with mean 1000) was read as 0 everywhere.
+function locateMass(f, a, b) {
+  const mag = x => { if (!Number.isFinite(x)) return 0; let v; try { v = f(x); } catch (_) { return 0; } let m = 0; for (const u of v) { const w = Math.abs(u); if (Number.isFinite(w) && w > m) m = w; } return m; };
+  const pts = [];
+  const add = (x, d) => { if (x > a && x < b) pts.push([x, d]); };
+  for (const step of [0.25, 0.05]) {
+    pts.length = 0;
+    for (let e = -6; e <= 12 + 1e-9; e += step) {
+      const d = Math.pow(10, e);
+      if (a === -Infinity && b === Infinity) { add(d, d); add(-d, d); }
+      else if (b === Infinity) add(a + d, d);
+      else add(b - d, d);
+    }
+    if (a === -Infinity && b === Infinity) pts.push([0, 1]);
+    let best = null, bw = 0;
+    for (const [x, d] of pts) { const w = mag(x) * Math.max(d, 1e-300) + (a === -Infinity && b === Infinity ? mag(x) : 0); if (w > bw) { bw = w; best = [x, d]; } }
+    if (best) {
+      const c = best[0], w0 = mag(c);
+      let h = Math.max(best[1] * 0.35, 1e-12);
+      for (let i = 0; i < 80; i++) {             // shrink h until f is still at least half its peak value at c ± h
+        const l = c - h > a ? mag(c - h) : 0, r = c + h < b ? mag(c + h) : 0;
+        if (Math.max(l, r) >= 0.5 * w0) break; h /= 2;
+      }
+      return { c, s: 2 * h };
+    }
+  }
+  return null;
+}
+// ∫_a^b f, f returns an array of length m; limits may be ±Infinity
+function integrateV(f, a, b, m, { tol = 1e-10, maxIt = 2000 } = {}) {
+  if (a === b) return new Array(m).fill(0);
+  if (a > b) return integrateV(f, b, a, m, { tol, maxIt }).map(v => -v);
+  if (Number.isFinite(a) && Number.isFinite(b)) return adaptiveGK(f, a, b, m, tol, maxIt);
+  const loc = locateMass(f, a, b);
+  const c = loc ? loc.c : (Number.isFinite(a) ? a + 1 : Number.isFinite(b) ? b - 1 : 0), s = loc ? loc.s : 1;
+  const L0 = Math.max(a, c - s), R0 = Math.min(b, c + s);
+  const out = new Array(m).fill(0), addv = v => { for (let i = 0; i < m; i++) out[i] += v[i]; };
+  if (R0 > L0) addv(adaptiveGK(f, L0, R0, m, tol, maxIt));
+  // graded pieces: x = anchor ± s·u/(1 − u), dense near the bulk and geometric beyond it
+  const graded = (anchor, dir, len) => {
+    const U = len === Infinity ? 1 : len / (len + s);
+    if (!(U > 0)) return;
+    addv(adaptiveGK(u => { const w = s / ((1 - u) * (1 - u)); return f(anchor + dir * s * u / (1 - u)).map(v => v * w); }, 0, U, m, tol, maxIt));
+  };
+  if (L0 > a) graded(L0, -1, a === -Infinity ? Infinity : L0 - a);
+  if (R0 < b) graded(R0, 1, b === Infinity ? Infinity : b - R0);
+  return out;
 }
 const integrate = (f, a, b, o) => integrateV(x => [f(x)], a, b, 1, o)[0];
 // generic quantile: smallest y with F(y) >= p, by bracketing and bisection
