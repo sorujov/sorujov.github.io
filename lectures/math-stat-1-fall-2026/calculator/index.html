@@ -293,7 +293,7 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
     <form class="card inputs" autocomplete="off">
       <div class="tw"><table class="t" id="f-tab"><thead><tr><th style="text-align:left">from</th><th style="text-align:left">to</th><th style="text-align:left">f(y)</th><th></th></tr></thead><tbody></tbody></table></div>
       <div class="row" style="flex-wrap:nowrap"><button type="button" class="btn" id="f-add">Add piece</button></div>
-      <p class="note">f(y) is 0 outside the pieces. Write the constant as <code>k</code> with a star: <code>k*(2-y)</code>, <code>k*y^2*(1-y)</code>. Use <code>inf</code> for ∞, <code>exp(-y/2)</code> or <code>e^(-y/2)</code>, <code>sqrt</code>, <code>ln</code>.</p>
+      <p class="note">f(y) is 0 outside the pieces. Write the unknown constant as <code>k</code> (or <code>c</code>): <code>k(2-y)</code>, <code>k*(2-y)</code> and <code>k y^2 (1-y)</code> all work. Use <code>inf</code> for ∞, <code>exp(-y/2)</code> or <code>e^(-y/2)</code>, <code>sqrt</code>, <code>ln</code>.</p>
       <div class="chips" id="f-ex">
         <button type="button" class="chip" data-ex="0|2|k*y^2">k·y² on [0, 2]</button>
         <button type="button" class="chip" data-ex="0|1|y;1|2|2-y">triangle on [0, 2]</button>
@@ -840,7 +840,7 @@ function parseExpr(src) {
     if (tk.t === '(') { k++; const e = top(); eat(')'); return e; }
     if (tk.t === 'id') {
       k++;
-      if (peek() && peek().t === '(') { k++; const args = []; if (peek() && peek().t !== ')') { args.push(top()); while (peek() && peek().t === ',') { k++; args.push(top()); } } eat(')'); return { t: 'call', n: tk.v, args }; }
+      if (peek() && peek().t === '(') { k++; const args = []; if (peek() && peek().t !== ')') { args.push(top()); while (peek() && peek().t === ',') { k++; args.push(top()); } } eat(')'); const ln = tk.v.toLowerCase(); if (args.length === 1 && (!(ln in FN) || ln === 'c' || ln === 'p')) return { t: 'bin', op: '*', a: { t: 'var', n: tk.v }, b: args[0] }; return { t: 'call', n: tk.v, args }; }
       return { t: 'var', n: tk.v };
     }
     throw new Error('Unexpected "' + tk.t + '"');
@@ -1816,7 +1816,7 @@ function drawDens() {
   $('f-tab').querySelector('tbody').innerHTML = fPieces.map((r, i) => `<tr><td><input data-i="${i}" data-j="0" value="${esc(r[0])}" style="width:64px;min-width:0"></td><td><input data-i="${i}" data-j="1" value="${esc(r[1])}" style="width:64px;min-width:0"></td><td><input data-i="${i}" data-j="2" value="${esc(r[2])}" style="min-width:150px;text-align:left"></td><td>${fPieces.length > 1 ? `<button type="button" class="btn small" data-del="${i}" aria-label="Remove piece">×</button>` : ''}</td></tr>`).join('');
   calcDens();
 }
-$('f-tab').addEventListener('input', e => { const t = e.target; if (t.dataset.i !== undefined) { fPieces[+t.dataset.i][+t.dataset.j] = t.value; calcDens(); } });
+$('f-tab').addEventListener('input', e => { const t = e.target; if (t.dataset.i !== undefined) { fPieces[+t.dataset.i][+t.dataset.j] = t.value; try { calcDens(); } catch (err) { $('f-out').innerHTML = errBox('Cannot read f(y): ' + esc(err.message) + '. Write the constant as k, e.g. k*(46-y).'); } } });
 $('f-tab').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { fPieces.splice(+b.dataset.del, 1); drawDens(); } });
 $('f-add').addEventListener('click', () => { const last = fPieces[fPieces.length - 1]; fPieces.push([last[1], '', '']); drawDens(); });
 $('f-ex').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; fPieces = b.dataset.ex.split(';').map(p => p.split('|')); drawDens(); });
@@ -1827,7 +1827,8 @@ function buildDensity() { // returns {pdf, lo, hi, k, pieces, mass(u,v)} or {err
     const A = numOf(r[0]), b = numOf(r[1]);
     if (Number.isNaN(A) || Number.isNaN(b)) return { err: `Piece ${i + 1}: enter both limits (use inf for ∞).` };
     if (!(b > A)) return { err: `Piece ${i + 1}: “to” must exceed “from”.` };
-    let ast; try { ast = parseExpr(r[2]); } catch (e) { return { err: `Piece ${i + 1}: ${esc(e.message)}` }; }
+    const srcK = /\bk\b/.test(r[2]) ? r[2] : r[2].replace(/\bc\b/g, 'k');   // c accepted as the unknown constant
+    let ast; try { ast = parseExpr(srcK); } catch (e) { return { err: `Piece ${i + 1}: ${esc(e.message)}` }; }
     pcs.push({ a: A, b, ast, src: r[2] });
   }
   if (!pcs.length) return { err: 'Enter at least one piece.' };
