@@ -342,6 +342,10 @@ Read the dates from the course page, not from here.
   until f is at half its peak; the integral is then a finite piece around the
   bulk plus graded pieces x = anchor ± s·u/(1 − u) on each side. Finite ranges
   are unchanged. `check_numerics.py` has eight cases for this (125 in all).
+- Z table tab (12 Dec 2026, students asked before Quiz II): Wackerly's Table 4
+  (upper tail P(Z > z), z = 0.00–3.49, plus 3.5–5.0) or a cumulative table
+  (z = −3.49…3.49), computed from `normSf`/`normCdf`; typing z or an area
+  highlights the cell.
 - The page stays one file. New tools go in as a `<section data-panel>`, a
   button in `nav.tabs`, an entry in `TABS`, and a start-up call at the bottom.
 

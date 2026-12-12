@@ -111,6 +111,9 @@ table.t th{font:600 12px var(--f-body); color:var(--muted); text-align:right}
 table.t th:first-child, table.t td:first-child{text-align:left}
 table.t tr.hi td{background:var(--accent-soft)}
 table.t td.tot, table.t th.tot{font-weight:600}
+table.zt{font:13px/1.25 var(--f-mono)} table.zt td, table.zt th{padding:3px 7px} table.zt td:first-child, table.zt th:first-child{font-weight:600; color:var(--ink)}
+table.zt td.hit{background:var(--accent-soft); outline:2px solid var(--accent); outline-offset:-2px; font-weight:700}
+table.zt td.zr, table.zt th.zc{background:color-mix(in srgb, var(--accent-soft) 45%, transparent)}
 table.t input{padding:4px 6px; font-size:13px; min-width:64px}
 details summary{cursor:pointer; font-weight:500; font-size:14px}
 .pill{display:inline-flex; align-items:center; gap:6px; font:600 12px var(--f-body); padding:3px 9px; border-radius:999px}
@@ -148,6 +151,7 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
     <button role="tab" data-tab="joint">Joint</button>
     <button role="tab" data-tab="lin">Linear functions</button>
     <button role="tab" data-tab="mvn">Multinomial · bivariate normal</button>
+    <button role="tab" data-tab="ztab">Z table</button>
     <button role="tab" data-tab="events">Two or three events</button>
     <button role="tab" data-tab="bayes">Bayes’ rule</button>
     <button role="tab" data-tab="indep">Independent events</button>
@@ -477,6 +481,23 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
       </div>
     </form>
     <div class="out" id="n-bout" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ Z TABLE ============ -->
+<section id="p-ztab" data-panel="ztab" hidden>
+  <div class="panel-head"><h2>Standard normal table</h2><p>Wackerly’s Table 4 gives the area to the right of z, P(Z &gt; z); switch to the cumulative table P(Z ≤ z) if that is the form you know. For Y ~ N(μ, σ), first standardise: z = (y − μ)/σ.</p></div>
+  <div class="grid">
+    <form class="card inputs" autocomplete="off">
+      <div class="seg" id="z-mode" role="group" aria-label="Which table">
+        <button type="button" data-v="upper">Upper tail P(Z &gt; z) · Table 4</button>
+        <button type="button" data-v="cdf">Cumulative P(Z ≤ z)</button>
+      </div>
+      <label class="f"><span>Look up z</span><input id="z-z" placeholder="e.g. 1.53 or -0.42" inputmode="decimal"><span class="hint">The row is z to one decimal, the column its second decimal. The cell is highlighted and the exact area is shown.</span></label>
+      <label class="f"><span>…or look up an area</span><input id="z-p" placeholder="e.g. 0.0446" inputmode="decimal"><span class="hint">Finds the cell nearest to this area in the table shown, which is how a table gives z from a tail area.</span></label>
+      <p class="note">Symmetry: P(Z &lt; −z) = P(Z &gt; z), so Table 4 lists only z ≥ 0. P(a &lt; Z &lt; b) = P(Z &gt; a) − P(Z &gt; b).</p>
+    </form>
+    <div class="out" id="z-out" aria-live="polite"></div>
   </div>
 </section>
 
@@ -975,7 +996,7 @@ function seg(id, onChange) {
 const toR = s => s.replace(/\bmin\s*\(/g, 'pmin(').replace(/\bmax\s*\(/g, 'pmax(').replace(/\bC\s*\(/g, 'choose(').replace(/\bln\s*\(/g, 'log(');
 
 /* ---------- tabs ---------- */
-const TABS = ['dist', 'cont', 'dens', 'joint', 'lin', 'mvn', 'events', 'bayes', 'indep', 'pmf', 'count', 'twoway', 'data'];
+const TABS = ['dist', 'cont', 'dens', 'joint', 'lin', 'mvn', 'ztab', 'events', 'bayes', 'indep', 'pmf', 'count', 'twoway', 'data'];
 function showTab(t, push) {
   if (!TABS.includes(t)) t = 'dist';
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
@@ -2228,6 +2249,53 @@ function calcBvn() {
 }
 ['v-mx', 'v-sx', 'v-my', 'v-sy', 'v-r', 'v-x0', 'v-b', 'v-y0', 'v-a0', 'v-ja', 'v-jb', 'v-c', 'v-d', 'v-w'].forEach(id => $(id).addEventListener('input', calcBvn));
 
+/* ================= Z TABLE ================= */
+let zmode = 'upper';
+const setZMode = seg('z-mode', v => { zmode = v; calcZ(); });
+function calcZ() {
+  const out = $('z-out'), up = zmode === 'upper';
+  const rows = []; if (up) for (let i = 0; i <= 34; i++) rows.push(i / 10); else { for (let i = -34; i <= -1; i++) rows.push(i / 10); rows.push(-0); for (let i = 0; i <= 34; i++) rows.push(i / 10); }
+  const area = z => up ? normSf(z) : normCdf(z);
+  const cellZ = (r, c) => r < 0 || Object.is(r, -0) ? Math.round((r - c / 100) * 100) / 100 : Math.round((r + c / 100) * 100) / 100;
+  let html = '', hit = null;
+  const zs = $('z-z').value.trim(), ps = $('z-p').value.trim();
+  if (zs) {
+    const z = numOf(zs); $('z-z').classList.toggle('err', !Number.isFinite(z));
+    if (Number.isFinite(z)) {
+      const zr = Math.round(z * 100) / 100;
+      if (up && zr < 0) html += `<div class="answer"><div class="q">P(Z &gt; ${fN(z)}) — Table 4 lists z ≥ 0, so use symmetry: P(Z &gt; ${fN(z)}) = 1 − P(Z &gt; ${fN(-z)})</div><div class="v">${fP(normSf(z))}</div><div class="full"><span>12 digits: ${full(normSf(z))}</span>${copyBtn(full(normSf(z)))}<span>P(Z ≤ ${fN(z)}) = ${fP(normCdf(z))}</span></div></div>`;
+      else html += answer(up ? `P(Z > ${fN(z)})` : `P(Z ≤ ${fN(z)})`, area(z), `<span>${up ? `P(Z ≤ ${fN(z)}) = ${fP(normCdf(z))}` : `P(Z > ${fN(z)}) = ${fP(normSf(z))}`}</span>`);
+      const za = up ? Math.abs(zr) : zr;
+      if (Math.abs(za) <= 3.49) hit = [Math.trunc(za * 10) / 10, Math.round(Math.abs(za * 100)) % 10, za < 0];
+    }
+  } else $('z-z').classList.remove('err');
+  if (!zs && ps) {
+    const p = numOf(ps); $('z-p').classList.toggle('err', !(p > 0 && p < 1));
+    if (p > 0 && p < 1) {
+      let best = null, bd = Infinity;
+      rows.forEach(r => { for (let c = 0; c < 10; c++) { const z = cellZ(r, c); if (Math.abs(z) > 3.49) continue; const d = Math.abs(area(z) - p); if (d < bd) { bd = d; best = { r, c, z }; } } });
+      const zex = up ? -normQ(p) : normQ(p);
+      if (best) { hit = [best.r, best.c, best.r < 0 || (Object.is(best.r, -0))]; html += answerV(up ? `z with P(Z > z) = ${fN(p)}` : `z with P(Z ≤ z) = ${fN(p)}`, zex, `<span>nearest table cell: z = ${best.z.toFixed(2)}, area ${area(best.z).toFixed(4)}</span>`); }
+    }
+  } else if (!ps) $('z-p').classList.remove('err');
+  // the table
+  let t = `<div class="tw" style="max-height:640px;overflow:auto"><table class="t zt"><thead><tr><th>z</th>${[...Array(10).keys()].map(c => `<th class="${hit && hit[1] === c ? 'zc' : ''}">.0${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(r => {
+    const neg = r < 0 || Object.is(r, -0);
+    const isRow = hit && Math.abs(hit[0] - r) < 1e-9 && (r !== 0 || hit[2] === neg);
+    t += `<tr><td class="${isRow ? 'zr' : ''}">${r === 0 && !up && neg ? '−0.0' : (r < 0 ? '−' + Math.abs(r).toFixed(1) : r.toFixed(1))}</td>`;
+    for (let c = 0; c < 10; c++) { const z = cellZ(r, c); t += `<td class="${isRow && hit[1] === c ? 'hit' : isRow ? 'zr' : ''}">${area(z).toFixed(4).replace(/^0/, '')}</td>`; }
+    t += '</tr>';
+  });
+  if (up) [3.5, 4.0, 4.5, 5.0].forEach(r => { t += `<tr><td>${r.toFixed(1)}</td><td>${normSf(r).toPrecision(3)}</td>${'<td></td>'.repeat(9)}</tr>`; });
+  t += '</tbody></table></div>';
+  html += `<div class="block"><p class="sub">${up ? 'Area to the right of z, P(Z > z) — Wackerly Table 4' : 'Area to the left of z, P(Z ≤ z)'}</p>${t}</div>`;
+  html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">pnorm(z, lower.tail = FALSE)   <span class="c"># P(Z &gt; z), Table 4</span>\npnorm(z)                       <span class="c"># P(Z ≤ z)</span>\nqnorm(a, lower.tail = FALSE)   <span class="c"># z with P(Z &gt; z) = a</span></pre></div>`;
+  out.innerHTML = html;
+}
+$('z-z').addEventListener('input', () => { if ($('z-z').value.trim()) $('z-p').value = ''; calcZ(); });
+$('z-p').addEventListener('input', () => { if ($('z-p').value.trim()) $('z-z').value = ''; calcZ(); });
+
 /* ---------- start ---------- */
 document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
 setFam('binom'); famUI(); calcDist();
@@ -2237,6 +2305,7 @@ setKFam('norm'); kfamUI(); calcCont(); drawDens();
 setJMode('disc'); drawJD();
 setLcm('cov'); drawLin();
 setNMode('multi'); calcMulti(); calcBvn();
+setZMode('upper'); calcZ();
 (function () { let t = (location.hash || '').slice(1); if (!TABS.includes(t)) { try { t = localStorage.getItem('ms1-tab') || 'dist'; } catch (_) { t = 'dist'; } } showTab(t, false); })();
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1), false));
 
