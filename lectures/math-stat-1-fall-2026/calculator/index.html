@@ -2020,9 +2020,19 @@ function calcJD() {
 function compileXY(src) { const a = parseExpr(src); return { ast: a, f: (x, y, k) => evalF(a, { x, y, X: x, Y: y, k }) }; }
 function compileX(src, dflt) { const s = String(src).trim(); if (s === '') return { f: () => dflt, blank: true, src: '' }; const a = parseExpr(s); return { f: x => evalF(a, { x, X: x }), src: s, ast: a, usesX: usesVar(a, 'x') || usesVar(a, 'X') }; }
 // ∫∫ h(x, y) over xlo ≤ x ≤ xhi, ylo(x) ≤ y ≤ yhi(x); h returns an array of length m
-function integ2(h, xlo, xhi, ylo, yhi, m, tol = 1e-11) {
+// Work budget for the joint-density panel. Each recalculation runs on the page's only thread, so an
+// integral that cannot converge (f not decaying on an infinite support, often met half-way through
+// typing) used to freeze the page for 10-30 s on a student laptop; it now stops with a message.
+let JC_WORK = 0;
+const JC_WORK_MAX = 4e6, JC_CALL_MAX = 1.5e6;
+const JC_HEAVY = 'This needs too much computing to finish in the browser. If a limit is inf, check that f(x, y) dies away (e.g. contains exp(−…) in both x and y) so that ∫∫ f is finite; if f or g uses min, max or abs, split the region at the kink and add the pieces.';
+function integ2(h, xlo, xhi, ylo, yhi, m, tol = 1e-9) {
   if (!(xhi > xlo)) return new Array(m).fill(0);
-  return integrateV(x => { const a = ylo(x), b = yhi(x); if (!(b > a)) return new Array(m).fill(0); return integrateV(y => h(x, y), a, b, m, { tol: tol / 10, maxIt: 150 }); }, xlo, xhi, m, { tol, maxIt: 300 });
+  const start = JC_WORK;
+  const hh = (x, y) => { if (++JC_WORK > JC_WORK_MAX || JC_WORK - start > JC_CALL_MAX) throw new Error(JC_HEAVY); return h(x, y); };
+  // outer tolerance 1e-9 with the inner one 1000 times tighter: the inner integrals' rounding no longer
+  // looks like an error to the outer rule, which used to subdivide to its limit (kinks, infinite ranges)
+  return integrateV(x => { const a = ylo(x), b = yhi(x); if (!(b > a)) return new Array(m).fill(0); return integrateV(y => hh(x, y), a, b, m, { tol: tol / 1000, maxIt: 150 }); }, xlo, xhi, m, { tol, maxIt: 300 });
 }
 function readJC() {
   const xa = numOf($('q-xa').value), xb = numOf($('q-xb').value);
@@ -2032,12 +2042,12 @@ function readJC() {
   try { ya = compileX($('q-ya').value, -Infinity); yb = compileX($('q-yb').value, Infinity); } catch (e) { return { err: 'Limits for y: ' + esc(e.message) }; }
   const hasK = usesVar(F.ast, 'k');
   let k = 1;
-  if (hasK) { const I1 = integ2((x, y) => [F.f(x, y, 1)], xa, xb, ya.f, yb.f, 1)[0], I0 = integ2((x, y) => [F.f(x, y, 0)], xa, xb, ya.f, yb.f, 1)[0]; k = (1 - I0) / (I1 - I0); if (!Number.isFinite(k)) return { err: 'Cannot find k: the integral is 0, infinite or does not depend on k.' }; }
+  if (hasK) { const I1 = integ2((x, y) => [F.f(x, y, 1)], xa, xb, ya.f, yb.f, 1)[0], I0 = integ2((x, y) => [F.f(x, y, 0)], xa, xb, ya.f, yb.f, 1)[0]; k = (1 - I0) / (I1 - I0); if (!Number.isFinite(k) || !(Math.abs(I1 - I0) < 1e12)) return { err: 'Cannot find k: the integral is 0, infinite or does not depend on k.' }; }
   const f = (x, y) => F.f(x, y, k);
   return { xa, xb, ya, yb, f, k, hasK, src: $('q-f').value };
 }
 function calcJC() {
-  const out = $('q-out'); let J;
+  const out = $('q-out'); let J; JC_WORK = 0;
   try { J = readJC(); } catch (e) { J = { err: esc(e.message) }; }
   if (J.err) { out.innerHTML = errBox(J.err); return; }
   $('q-B').hidden = !$('q-useB').checked;
@@ -2110,7 +2120,7 @@ function calcJC() {
   } catch (e) { html += errBox(esc(e.message || String(e))); }
   out.innerHTML = html;
 }
-const calcJCd = debounce(calcJC, 200);
+const calcJCd = debounce(calcJC, 600);
 ['q-f', 'q-xa', 'q-xb', 'q-ya', 'q-yb', 'q-a1', 'q-a2', 'q-a3', 'q-a4', 'q-b1', 'q-b2', 'q-b3', 'q-b4', 'q-x0', 'q-y0', 'q-cb', 'q-g'].forEach(id => $(id).addEventListener('input', calcJCd));
 $('q-useB').addEventListener('change', calcJC);
 $('q-ex').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; const [f, xa, xb, ya, yb] = b.dataset.ex.split('|'); $('q-f').value = f; $('q-xa').value = xa; $('q-xb').value = xb; $('q-ya').value = ya; $('q-yb').value = yb; calcJC(); });
