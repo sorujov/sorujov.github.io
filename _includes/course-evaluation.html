@@ -1,0 +1,49 @@
+{%- comment -%}
+  One evaluation panel. Usage:
+    {% include course-evaluation.html data="stat2311_fall2026_cif" %}
+  The file lives in _data/evaluations/. For a second source (ADA's own
+  evaluation), add a second data file and a second include.
+{%- endcomment -%}
+{%- assign ev = site.data.evaluations[include.data] -%}
+{%- assign n = ev.responses | times: 1.0 -%}
+{%- assign c = ev.overall -%}
+{%- assign overall = c[1] | times: 2 | plus: c[0] -%}
+{%- assign t = c[2] | times: 3 -%}{%- assign overall = overall | plus: t -%}
+{%- assign t = c[3] | times: 4 -%}{%- assign overall = overall | plus: t -%}
+{%- assign t = c[4] | times: 5 -%}{%- assign overall = overall | plus: t | divided_by: n | round: 2 -%}
+{%- assign avail = ev.available[3] | plus: ev.available[4] | times: 100 | divided_by: n | round -%}
+{%- assign demand = ev.demand[3] | plus: ev.demand[4] | times: 100 | divided_by: n | round -%}
+<div class="ev-panel">
+<div class="ev-source"><span class="ev-badge">{{ ev.source }}</span><span class="ev-term">{{ ev.term }}</span></div>
+<p class="ev-note">{{ ev.note }}</p>
+<div class="ev-hero">
+<div class="ev-score"><span class="ev-score-num">{{ overall }}</span><span class="ev-score-of">out of 5</span><span class="ev-score-label">Overall assessment of the course</span></div>
+<dl class="ev-facts">
+<div><dt>Responses</dt><dd>{{ ev.responses }}</dd></div>
+<div><dt>Rated the instructor’s availability 4 or 5</dt><dd>{{ avail }}%</dd></div>
+<div><dt>Average attendance, as students reported it</dt><dd>{{ ev.attendance }}%</dd></div>
+<div><dt>Found the course more demanding than others (4 or 5)</dt><dd>{{ demand }}%</dd></div>
+</dl>
+</div>
+<div class="ev-legend" aria-hidden="true"><span>Share of students giving each rating</span><span class="ev-keys"><i class="ev-1"></i>1 <i class="ev-2"></i>2 <i class="ev-3"></i>3 <i class="ev-4"></i>4 <i class="ev-5"></i>5, the highest</span></div>
+{%- for g in ev.groups %}
+<h3 class="ev-group">{{ g.title }}</h3>
+<ul class="ev-bars">
+{%- for it in g.items -%}
+{%- assign sum = 0 -%}{%- assign label = "" -%}
+{%- for k in it.counts -%}{%- assign s = k | times: forloop.index -%}{%- assign sum = sum | plus: s -%}{%- capture label -%}{{ label }}{% unless forloop.first %}, {% endunless %}{{ k }} gave {{ forloop.index }}{%- endcapture -%}{%- endfor -%}
+{%- assign mean = sum | divided_by: n | round: 2 | append: "" -%}{%- assign dec = mean | split: "." | last | size -%}{%- if dec == 1 -%}{%- assign mean = mean | append: "0" -%}{%- endif %}
+<li><span class="ev-label">{{ it.label }}</span><span class="ev-bar" role="img" aria-label="{{ label }}" title="{{ label }}">
+{%- for k in it.counts -%}{%- if k > 0 -%}<span class="ev-{{ forloop.index }}" style="flex-grow:{{ k }}"></span>{%- endif -%}{%- endfor -%}
+</span><span class="ev-mean">{{ mean }}</span></li>
+{%- endfor %}
+</ul>
+{%- endfor %}
+<div class="ev-voices">
+{%- for v in ev.quotes %}
+<div><h3 class="ev-group">{{ v.title }}</h3>
+{%- for q in v.items %}<blockquote class="ev-quote">{{ q }}</blockquote>{%- endfor -%}
+</div>
+{%- endfor %}
+</div>
+</div>

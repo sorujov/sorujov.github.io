@@ -35,6 +35,11 @@ The Fall 2026 page, `_teaching/2026-fall-mathematical-statistics-I.md`, is the
 earlier notes were written — Quiz I is 17 October, Midterm II is 23 December,
 problem sets are two a week. Never copy these into code; read them from the page.
 
+Student evaluations are drawn by `_includes/course-evaluation.html` from the
+rating counts in `_data/evaluations/`. The Fall 2026 file is the questionnaire
+that the CERGE-EI Career Integration Fellowship (CIF) requires. ADA's own
+evaluation comes later: add a second data file and a second include.
+
 Lecture decks live under `lectures/math-stat-1-fall-2026/<nn-slug>/` as Quarto
 `.qmd` plus rendered `.html`. Slides marked `{.quiz-question}` contain the
 in-class poll answers in `[…]{.correct}` spans.

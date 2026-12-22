@@ -31,6 +31,7 @@ description: "Probability from the axioms upward: counting, conditional probabil
     <a href="#schedule" class="toc-main-link">Course plan</a>
     <a href="#literature" class="toc-main-link">Reading</a>
     <a href="#policies" class="toc-main-link">Policies</a>
+    <a href="#student-evaluations" class="toc-main-link">Student evaluations</a>
   </div>
 </div>
 
@@ -417,3 +418,9 @@ description: "Probability from the axioms upward: counting, conditional probabil
     </div>
   </div>
 </div>
+
+<h2 id="student-evaluations">Student evaluations</h2>
+
+{% include course-evaluation.html data="stat2311_fall2026_cif" %}
+
+<p class="ev-next">ADA University’s own evaluation of the course will be added here separately.</p>
