@@ -1,0 +1,730 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Independence and Covariance: When Every Slice Has the Same Shape"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-01-27"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Independence and Covariance"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Recognise** independence as slices that all have the same shape, and prove or refute it (Theorems 5.4 and 5.5)
+
+- **Compute** $E[g(Y_1, Y_2)]$, and split it when the variables are independent (Theorem 5.9)
+
+- **Compute** a covariance and a correlation, and say what their sign and size mean
+
+- **Explain** why zero covariance does not give independence
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last lecture we cut one slice and rescaled it. Today we compare all the slices.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+At the credit desk, $f(y_1, y_2) = y_1 + y_2$ on the unit square and $f_1(y_1) = y_1 + \tfrac12$. What is $f(y_2 \mid y_1 = 0.5)$ for $0 \le y_2 \le 1$?
+
+- [$0.5 + y_2$]{.correct data-explanation="✅ Divide the slice 0.5 + y2 by its area f1(0.5) = 1. This slice happens to have area 1 already."}
+- $(0.5 + y_2)/0.5$
+- $y_2 + 1$
+- $1$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## An insurer with two lines
+A Baku insurer writes **motor** and **property** cover. For each quarter let $Y_1$ and $Y_2$ be the shares of the two claims budgets that are paid out, both between 0 and 1.
+
+Motor claims have just come in very high. Should the reserve for property claims change?
+:::
+
+::: {.fragment style="font-size: 30px"}
+Two different questions hide here:
+
+1. Does motor say **anything at all** about property? That is *independence*.
+2. If it does, in which direction and how strongly? That is *covariance* and *correlation*.
+:::
+
+---
+
+## 📐 Independence: One Shape for Every Slice {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Definition 5.8
+$Y_1, Y_2$ are **independent** if and only if $F(y_1, y_2) = F_1(y_1)\,F_2(y_2)$ for all real $(y_1, y_2)$. Otherwise they are **dependent**.
+:::
+
+::: {.callout-note}
+## Theorem 5.4
+Independent if and only if, for **all** pairs $(y_1, y_2)$, the joint is the product of the marginals:
+$p(y_1, y_2) = p_1(y_1)\,p_2(y_2)$ if discrete, $\;f(y_1, y_2) = f_1(y_1)\,f_2(y_2)$ if continuous.
+:::
+
+::: {.fragment}
+**What it means.** Cut at any $y_1$ with $f_1(y_1) > 0$ and rescale the slice:
+$$f(y_2 \mid y_1) = \frac{f(y_1, y_2)}{f_1(y_1)} = \frac{f_1(y_1)\,f_2(y_2)}{f_1(y_1)} = f_2(y_2).$$
+:::
+
+::: {.fragment}
+Every rescaled slice is the **same curve**, $f_2$; multiplying back by $f_1(y_1)$ gives the converse. Moving the cut may change the *size* of a slice, never its *shape*.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Same Shape or New Shape?
+
+```{=html}
+<div class="s3row"><div id="q1a"></div><div id="q1b"></div></div>
+<div class="s3ctl"><select id="qd1"><option value="0">independent lines</option><option value="1">dependent lines</option></select><label for="qs1">motor y₁</label><input id="qs1" type="range" min="0.1" max="0.9" step="0.05" value="0.3" style="width:230px"><span id="qt1"></span></div>
+<script>
+(function(){
+  const g=S3.seq(0,1,30), A=document.getElementById("q1a"), B=document.getElementById("q1b"), s=document.getElementById("qs1"), d=document.getElementById("qd1");
+  const f1=a=>6*a*(1-a), F1=a=>3*a*a-2*a*a*a, f2=b=>2*b;
+  function draw(){
+    const c=+s.value, t=+d.value, f=(a,b)=>f1(a)*f2(b)*(1+t*(2*F1(a)-1)*(2*b*b-1)), h=g.map(v=>f(c,v)), k=t*(2*F1(c)-1), cx=g.map(()=>c);
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:.5}),S3.sheet(cx,g,h,S3.RED,.92),S3.line3(cx,g,h,S3.DARK,7)],
+      S3.layout3("y₁ motor","y₂ property","f",4,{h:410}),S3.cfg);
+    Plotly.react(B,[{x:g,y:h.map(v=>v/f1(c)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:g,y:g.map(f2),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],
+      S3.layout2("y₂ property","f(y₂ | y₁)",[0,1],4.05,{h:410}),S3.cfg);
+    document.getElementById("qt1").innerHTML="y₁ = "+c.toFixed(2)+", area <b>"+f1(c).toFixed(2)+"</b>, P(Y₂ > 0.5 | y₁) = <b>"+(.75+.1875*k).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Dashed: the marginal $f_2$, the same in both models. **Independent:** the red curve never leaves it, and the probability stays at 0.750. **Dependent:** the shape changes with the cut.
+:::
+
+---
+
+## 📐 Theorem 5.5: Factor on a Rectangle {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 5.5
+Let $f(y_1, y_2)$ be positive if and only if $a \le y_1 \le b$ and $c \le y_2 \le d$, for constants $a, b, c, d$, and zero otherwise. Then $Y_1$ and $Y_2$ are independent **if and only if** $f(y_1, y_2) = g(y_1)\,h(y_2)$, with $g, h$ nonnegative functions of one variable each.
+:::
+
+| Density | Positive on | Verdict |
+|-----|-----|---------|
+| $12\,y_1(1 - y_1)\,y_2$ | the unit square | **independent**: $y_1(1-y_1)$ times $12y_2$ |
+| $y_1 + y_2$ | the unit square | **dependent**: it does not factor |
+| $8\,y_1 y_2$ | $0 \le y_1 \le y_2 \le 1$ | **dependent**: the support is a triangle |
+
+::: {.fragment}
+Test for row 2: a product has $f(0,0)\,f(1,1) = f(0,1)\,f(1,0)$. Here $0 \cdot 2 \ne 1 \cdot 1$.
+:::
+:::
+
+---
+
+## 🪤 The Formula Factors, the Variables Do Not {.tight}
+
+::: {style="font-size: 30px"}
+A company draws $Y_1$ from a credit line and was granted $Y_2$, with $f(y_1, y_2) = 8y_1y_2$ on $0 \le y_1 \le y_2 \le 1$.
+
+::: {.fragment}
+The marginals come from slices of different lengths:
+$$f_1(y_1) = \int_{y_1}^{1} 8y_1y_2\,dy_2 = 4y_1(1 - y_1^2), \qquad f_2(y_2) = \int_0^{y_2} 8y_1y_2\,dy_1 = 4y_2^3.$$
+Their product is $16\,y_1(1-y_1^2)\,y_2^3$, not $8y_1y_2$.
+:::
+
+::: {.fragment}
+Or refute it without any integral. "Drew more than 0.6" and "was granted less than 0.5" are each possible, but never together:
+$$P(Y_1 > 0.6,\ Y_2 < 0.5) = 0 \quad\text{while}\quad P(Y_1 > 0.6)\,P(Y_2 < 0.5) > 0.$$
+:::
+
+::: {.fragment}
+**Look at the floor plan first.** Here the grant already limits what can be drawn.
+:::
+:::
+
+---
+
+## 📐 The Expected Value of $g(Y_1, Y_2)$ {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 5.9 (two variables)
+$$E[g(Y_1, Y_2)] = \sum_{y_1}\sum_{y_2} g(y_1, y_2)\,p(y_1, y_2) \ \text{ or }\ \iint g(y_1, y_2)\,f(y_1, y_2)\,dy_1\,dy_2,$$
+for the discrete and the continuous case, provided the sum or integral converges absolutely.
+:::
+
+Weigh every value of $g$ by the joint density above that point, then add up.
+
+::: {.fragment}
+**Credit desk**, $f = y_1 + y_2$ on the unit square:
+$$E(Y_1Y_2) = \int_0^1\!\!\int_0^1 y_1y_2(y_1 + y_2)\,dy_1dy_2 = 2 \cdot \tfrac13 \cdot \tfrac12 = \tfrac13, \ \ E(Y_1) = E(Y_2) = \tfrac{7}{12}.$$
+:::
+
+::: {.fragment}
+Constants and sums pass through $E$ (Theorems 5.6 to 5.8), **with or without independence**. If the bank earns $40Y_1 + 60Y_2$ manat per customer, its mean is $(40 + 60) \cdot \tfrac{7}{12} = 58.33$ manat.
+:::
+:::
+
+---
+
+## 📐 Theorem 5.9: Products Split Under Independence {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 5.9
+Let $Y_1$ and $Y_2$ be **independent**, and let $g(Y_1)$ and $h(Y_2)$ be functions of only $Y_1$ and only $Y_2$. Then $E[g(Y_1)\,h(Y_2)] = E[g(Y_1)]\;E[h(Y_2)]$, provided that the expectations exist.
+:::
+
+**Proof** (continuous case).
+$$\begin{aligned}
+E[g(Y_1)h(Y_2)] &= \int\!\!\int g(y_1)h(y_2)\,f_1(y_1)f_2(y_2)\,dy_2\,dy_1 \quad \text{(Theorem 5.4)}\\
+&= \int g(y_1)f_1(y_1)\Big[\int h(y_2)f_2(y_2)\,dy_2\Big]dy_1 \quad (y_1 \text{ is fixed inside})\\
+&= E[h(Y_2)]\int g(y_1)f_1(y_1)\,dy_1 = E[g(Y_1)]\,E[h(Y_2)]. \quad \square
+\end{aligned}$$
+
+::: {.fragment}
+**Insurer, independent lines:** $E(Y_1) = \tfrac12$ and $E(Y_2) = \int_0^1 2y^2\,dy = \tfrac23$, so $E(Y_1Y_2) = \tfrac13$ with no double integral.
+:::
+:::
+
+---
+
+## 📏 Covariance: the Average Signed Area {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## Definition 5.10
+If $\mu_1 = E(Y_1)$ and $\mu_2 = E(Y_2)$,
+$$\text{Cov}(Y_1, Y_2) = E[(Y_1 - \mu_1)(Y_2 - \mu_2)].$$
+:::
+
+::: {style="font-size: 28px"}
+Each point draws a rectangle from the centre $(\mu_1, \mu_2)$.
+
+- **Red:** both above or both below their means. The product is positive.
+- **Blue:** one above, one below. The product is negative.
+
+Covariance is the average area, red minus blue.
+:::
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: signed-area
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 5
+z <- data.frame(x = c(-1.7, -1.2, -.8, -.35, .3, .7, 1.1, 1.6, -.6, .9),
+                y = c(-1.2, -1.6, .55, -.7, .9, 1.4, .75, 1.5, -1.0, -.6))
+z$x <- z$x - mean(z$x); z$y <- z$y - mean(z$y)
+z$s <- ifelse(z$x * z$y > 0, "plus", "minus")
+ggplot(z) +
+  geom_rect(aes(xmin = pmin(0, x), xmax = pmax(0, x), ymin = pmin(0, y), ymax = pmax(0, y), fill = s), alpha = .2) +
+  geom_hline(yintercept = 0, colour = "#14130f") + geom_vline(xintercept = 0, colour = "#14130f") +
+  geom_point(aes(x, y, colour = s), size = 4.5) +
+  scale_fill_manual(values = c(plus = "#8b2635", minus = "#4f74a8")) +
+  scale_colour_manual(values = c(plus = "#8b2635", minus = "#4f74a8")) +
+  labs(x = expression(y[1] - mu[1]), y = expression(y[2] - mu[2])) +
+  theme_minimal(base_size = 19) +
+  theme(legend.position = "none", plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+:::
+::::
+
+---
+
+## 📐 Theorem 5.10: the Working Formula {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 5.10
+$$\text{Cov}(Y_1, Y_2) = E(Y_1Y_2) - E(Y_1)\,E(Y_2)$$
+:::
+
+**Proof.** Expand the product and use linearity:
+$$E(Y_1Y_2 - \mu_1Y_2 - \mu_2Y_1 + \mu_1\mu_2) = E(Y_1Y_2) - \mu_1\mu_2 - \mu_2\mu_1 + \mu_1\mu_2. \quad \square$$
+
+::: {.fragment}
+**Credit desk:** $\;\text{Cov}(Y_1, Y_2) = \dfrac13 - \dfrac{7}{12}\cdot\dfrac{7}{12} = \dfrac{48 - 49}{144} = -\dfrac{1}{144} \approx -0.0069.$
+:::
+
+::: {.fragment}
+The sign confirms last lecture: a heavy card user leans slightly **less** on the overdraft.
+
+Is $-0.0069$ small? The number alone cannot say. With both shares in percent it would be $-69.4$, because covariance carries the units of both variables.
+:::
+:::
+
+---
+
+## 📐 Correlation: Covariance Without Units {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Correlation coefficient
+If $\sigma_1, \sigma_2 > 0$ are the standard deviations, $\quad\rho = \dfrac{\text{Cov}(Y_1, Y_2)}{\sigma_1\sigma_2}, \qquad -1 \le \rho \le 1.$
+:::
+
+**Why the bounds hold.** Put $Z_i = (Y_i - \mu_i)/\sigma_i$, so $E(Z_i^2) = 1$ and $E(Z_1Z_2) = \rho$. A square has a nonnegative mean:
+$$0 \le E[(Z_1 \pm Z_2)^2] = E(Z_1^2) \pm 2E(Z_1Z_2) + E(Z_2^2) = 2 \pm 2\rho. \quad \square$$
+
+::: {.fragment}
+If $\rho = \pm 1$, then $Z_2 = \pm Z_1$ with probability 1: all points lie on a straight line.
+:::
+
+::: {.fragment}
+**Credit desk:** $E(Y_1^2) = \tfrac{5}{12}$, so $V(Y_1) = V(Y_2) = \tfrac{5}{12} - \tfrac{49}{144} = \tfrac{11}{144}$ and
+$$\rho = \frac{-1/144}{11/144} = -\frac{1}{11} \approx -0.091. \qquad \text{A weak negative link.}$$
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-moments
+#| code-fold: false
+#| results: hold
+E <- function(g, f, lo = function(a) 0)                # double integral of g * f
+  integrate(function(a) sapply(a, function(u)
+    integrate(function(b) g(u, b) * f(u, b), lo(u), 1)$value), 0, 1)$value
+
+desk <- function(a, b) a + b
+m1 <- E(\(a, b) a, desk);  m2 <- E(\(a, b) b, desk);  m12 <- E(\(a, b) a * b, desk)
+v1 <- E(\(a, b) a^2, desk) - m1^2                      # = v2 by symmetry
+round(c(E1 = m1, E12 = m12, cov = m12 - m1 * m2, rho = (m12 - m1 * m2) / v1), 4)
+
+line <- function(a, b) 8 * a * b;  from_a <- function(a) a        # support: a <= b
+n1 <- E(\(a, b) a, line, from_a);  n2 <- E(\(a, b) b, line, from_a)
+round(c(E1 = n1, E2 = n2, cov = E(\(a, b) a * b, line, from_a) - n1 * n2), 4)
+```
+
+::: {style="font-size: 28px"}
+On the triangle the covariance of $8y_1y_2$ is positive, $4/225 \approx 0.0178$: a larger grant goes with a larger draw.
+:::
+
+---
+
+## 🔬 Interactive: Tilt the Hill
+
+```{=html}
+<div class="s3row"><div id="q2a"></div><div id="q2b"></div></div>
+<div class="s3ctl"><label for="qs2">correlation ρ</label><input id="qs2" type="range" min="-0.85" max="0.85" step="0.05" value="0.7" style="width:300px"><span id="qt2"></span></div>
+<script>
+(function(){
+  const g=S3.seq(-3,3,44), A=document.getElementById("q2a"), B=document.getElementById("q2b"), s=document.getElementById("qs2");
+  let sd=2027; const u=()=>(sd=(sd*48271)%2147483647)/2147483647, z=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
+  const P=Array.from({length:320},()=>[z(),z()]);
+  function draw(){
+    const r=+s.value, q=1-r*r, f=(a,b)=>Math.exp(-(a*a-2*r*a*b+b*b)/(2*q))/(2*Math.PI*Math.sqrt(q));
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:1,contours:{x:{show:false},y:{show:false},z:{show:true,start:.02,end:.3,size:.03,color:"#fff",width:1}}})],
+      S3.layout3("y₁","y₂","f",.31,{h:415,x:{nticks:4},y:{nticks:4},camera:{eye:{x:.7,y:-1.4,z:.85},center:{x:0,y:0,z:-.24}}}),S3.cfg);
+    const pt=P.map(p=>[p[0],r*p[0]+Math.sqrt(q)*p[1]]), T=(k,c)=>{const w=pt.filter(p=>(p[0]*p[1]>0)===k);return {x:w.map(p=>p[0]),y:w.map(p=>p[1]),mode:"markers",marker:{size:7,color:c,opacity:.75},hoverinfo:"skip"}};
+    const L=S3.layout2("y₁","y₂",[-3.2,3.2],1,{h:415}); L.yaxis.range=[-3.2,3.2];
+    Plotly.react(B,[T(true,S3.RED),T(false,"#4f74a8")],L,S3.cfg);
+    document.getElementById("qt2").innerHTML="ρ = "+r.toFixed(2).replace("-","−")+", &nbsp;P(same side of the means) = <b>"+(.5+Math.asin(r)/Math.PI).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Two normal variables with variance 1. As $\rho$ grows, the hill narrows into a ridge along the line $y_2 = y_1$, and red points outnumber blue ones.
+:::
+
+---
+
+## ⚠️ Zero Covariance Is Weaker Than Independence {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 5.11
+If $Y_1$ and $Y_2$ are independent, then $\text{Cov}(Y_1, Y_2) = 0$.
+:::
+
+By Theorem 5.9, $E(Y_1Y_2) = \mu_1\mu_2$. **The converse is false.**
+
+::: {.fragment}
+An importer watches the daily move $Y_1$ of the lira: down, flat or up. The desk hedges, $Y_2 = 1$, whenever the rate moves, **either way**.
+
+| $p(y_1, y_2)$ | $y_1 = -1$ | $y_1 = 0$ | $y_1 = 1$ | $p_2$ |
+|---|---|---|---|---|
+| $y_2 = 0$ | 0 | 0.4 | 0 | 0.4 |
+| $y_2 = 1$ | 0.3 | 0 | 0.3 | 0.6 |
+:::
+
+::: {.fragment}
+$E(Y_1) = 0$ and $E(Y_1Y_2) = -0.3 + 0.3 = 0$, so the covariance is **0**. Yet $p(0, 1) = 0 \ne 0.4 \times 0.6$. In fact $Y_2$ is **completely determined** by $Y_1$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Uncorrelated, and Dependent
+
+```{=html}
+<div class="s3row"><div id="q3a"></div><div id="q3b"></div></div>
+<div class="s3ctl"><label for="qs3">rate move y₁</label><input id="qs3" type="range" min="-1.8" max="1.8" step="0.1" value="1.1" style="width:300px"><span id="qt3"></span></div>
+<script>
+(function(){
+  const X=S3.seq(-2.4,2.4,48), Y=S3.seq(-1.5,5.5,84), A=document.getElementById("q3a"), B=document.getElementById("q3b"), s=document.getElementById("qs3");
+  const n=(v,m,t)=>Math.exp(-(v-m)*(v-m)/(2*t*t))/(t*Math.sqrt(2*Math.PI)), f=(a,b)=>n(a,0,1)*n(b,a*a,.5);
+  const T=S3.seq(-5,5,400), M=Y.map(b=>T.reduce((k,a)=>k+f(a,b)*.025,0));
+  const R=S3.seq(-2.2,2.2,60), ridge=S3.line3(R,R.map(a=>a*a),R.map(a=>f(a,a*a)+.006),S3.GOLD,6);
+  function draw(){
+    const c=+s.value, h=Y.map(v=>f(c,v)), cx=Y.map(()=>c), W=S3.seq(c*c-1.4,c*c+1.4,40);
+    Plotly.react(A,[S3.surface(X,Y,f,{opacity:.8}),ridge,S3.sheet(cx,Y,h,S3.RED,.92),S3.line3(W.map(()=>c),W,W.map(v=>f(c,v)),S3.DARK,6)],
+      S3.layout3("y₁ rate move","y₂ hedging cost","f",.34,{h:405,camera:{eye:{x:-.55,y:-1.3,z:1.3},center:{x:0,y:0,z:-.27}}}),S3.cfg);
+    const L=S3.layout2("y₂ hedging cost","f(y₂ | y₁)",[-1.5,5.5],.85,{h:405});
+    Plotly.react(B,[{x:Y,y:h.map(v=>v/n(c,0,1)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:Y,y:M,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("qt3").innerHTML="y₁ = "+c.toFixed(1).replace("-","−")+", &nbsp;slice centred at y₁² = <b>"+(c*c).toFixed(2)+"</b>, &nbsp;Cov(Y₁, Y₂) = <b>0</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+$Y_1 \sim N(0,1)$ and $Y_2 = Y_1^2 + {}$independent noise. The hill is bent, not tilted. One arm falls, the other rises, and the covariance adds them to zero. **Covariance sees only the straight-line part of dependence.**
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+In a call centre $Y_1$ is the number of absent agents in a shift, and $Y_2 = 1$ if the service target is missed. Two analysts propose two joint tables.
+
+| Table A | $y_1{=}0$ | $1$ | $2$ | | Table B | $y_1{=}0$ | $1$ | $2$ |
+|---|---|---|---|---|---|---|---|---|
+| $y_2 = 0$ | 0.42 | 0.21 | 0.07 | | $y_2 = 0$ | 0.47 | 0.21 | 0.02 |
+| $y_2 = 1$ | 0.18 | 0.09 | 0.03 | | $y_2 = 1$ | 0.13 | 0.09 | 0.08 |
+
+**Five minutes, in pairs:**
+
+1. Show that A and B have the same marginals.
+2. Is either table one of independence?
+3. Find $\text{Cov}(Y_1, Y_2)$ and $\rho$ in each. What do they mean for staffing?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 28px"}
+1. Both: $p_1 = (0.6,\ 0.3,\ 0.1)$ and $p_2 = (0.7,\ 0.3)$.
+
+::: {.fragment}
+2. **A is independent**: all six cells are products, for example $0.7 \times 0.6 = 0.42$. **B is not**: $p(2, 1) = 0.08$, but $0.1 \times 0.3 = 0.03$.
+:::
+
+::: {.fragment}
+3. In both, $E(Y_1) = 0.5$, $E(Y_2) = 0.3$, $V(Y_1) = 0.7 - 0.25 = 0.45$, $V(Y_2) = 0.21$.
+
+    A: $\text{Cov} = 0$ by Theorem 5.11, so $\rho = 0$.
+
+    B: $E(Y_1Y_2) = 1(0.09) + 2(0.08) = 0.25$, so $\text{Cov} = 0.25 - 0.15 = 0.10$ and
+    $$\rho = \frac{0.10}{\sqrt{0.45 \times 0.21}} = 0.325.$$
+:::
+
+::: {.fragment}
+**The marginals do not determine the joint.** With two agents absent, the target is missed 30% of the time under A and 80% under B. Reports on each risk alone cannot tell them apart.
+:::
+:::
+
+---
+
+## 💰 Case Study: Stocks and Bond Yields
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A pension fund holds shares and government bonds. Its risk report says the two are "almost uncorrelated".
+
+1. How large is the correlation, and is it stable?
+2. Does a correlation near zero mean the two markets are independent?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 close (FRED `SP500`) and 10-year US Treasury yield (FRED `DGS10`)
+
+**Period:** 26 September 2016 to 24 September 2026, daily
+
+**Variables:** $Y_1$ = S&P 500 log return, %; $Y_2$ = change in the yield, basis points
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Correlation, Year by Year {.tight}
+
+```{r}
+#| label: case-cor
+#| results: hold
+#| code-summary: "📦 Correlation of returns and of their sizes"
+m <- na.omit(read.csv("data/sp_dgs10.csv"))
+d <- data.frame(year = as.integer(substr(m$date[-1], 1, 4)),
+                r = 100 * diff(log(m$sp)), dy = 100 * diff(m$y10))
+rho <- function(s) c(days = nrow(s), rho = cor(s$r, s$dy), rho_sizes = cor(abs(s$r), abs(s$dy)))
+out <- rbind(sapply(split(d, d$year), rho) |> t(),
+             all = rho(d), "without 2020" = rho(subset(d, year != 2020)))
+round(out[-1, ], 2)                                    # 2016 has one quarter only
+```
+
+::: {style="font-size: 28px"}
+Column `rho`: the changes themselves. Column `rho_sizes`: their absolute values. Leave out 2020 and `rho` is `r sprintf("%.2f", out["without 2020","rho"])` over the rest of the decade. The sizes stay positively correlated in every year.
+:::
+
+---
+
+## 💰 Case Study: Against the Flat Floor {.tight}
+
+```{r}
+#| label: case-3d
+#| echo: false
+#| results: asis
+band <- function(x) cut(rank(x) / length(x), seq(0, 1, .2), labels = FALSE)
+ratio <- function(s) { p <- prop.table(table(band(s$r), band(s$dy))); p / outer(rowSums(p), colSums(p)) }
+js <- function(M) paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.4f", r), collapse = ","), "]")), collapse = ","), "]")
+Ra <- ratio(d); Rn <- ratio(subset(d, year != 2020))
+cat(sprintf('<script>window.CASE2={all:%s,no:%s};</script>\n', js(Ra), js(Rn)))
+```
+
+```{=html}
+<div class="s3row"><div id="q4"></div></div>
+<div class="s3ctl"><label for="qd4">days</label><select id="qd4"><option value="no">without 2020 (ρ ≈ 0.02)</option><option value="all">all days (ρ ≈ 0.11)</option></select><span>bar height: observed ÷ expected if independent</span></div>
+<script>
+(function(){
+  const A=document.getElementById("q4"), d=document.getElementById("qd4");
+  function draw(){
+    const M=CASE2[d.value], hi=[], mid=[];
+    M.forEach((r,i)=>r.forEach((h,j)=>((i===0)?hi:mid).push({x:i,y:j,h})));
+    const e=[-.5,4.5], floor={type:"surface",x:e,y:e,z:[[1,1],[1,1]],showscale:false,opacity:.35,hoverinfo:"skip",colorscale:[[0,S3.GOLD],[1,S3.GOLD]]};
+    const tk=["low","2","3","4","high"];
+    Plotly.react(A,[S3.bars(mid,.36,"#a9bcd8"),S3.bars(hi,.36,S3.RED),floor],S3.layout3("S&P 500 return","yield change","ratio",1.7,{w:900,h:365,camera:{eye:{x:-1.5,y:-1.05,z:.72},center:{x:0,y:0,z:-.16}},
+      x:{tickvals:[0,1,2,3,4],ticktext:tk},y:{tickvals:[0,1,2,3,4],ticktext:tk}}),S3.cfg);
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** under independence every bar would sit near the gold level, 1. On the worst fifth of stock days (red row, without 2020) the extreme yield bars reach `r sprintf("%.2f", Rn[1,1])` and `r sprintf("%.2f", Rn[1,5])`, the middle one only `r sprintf("%.2f", Rn[1,3])`: a big fall comes with a big yield move, up **or** down, and the signs cancel in $\rho$. **Where one number fails:** $\rho$ was `r sprintf("%.2f", out["2019","rho"])` in 2019 and `r sub("-", "\u2212", sprintf("%.2f", out["2026","rho"]))` in 2026.
+:::
+
+---
+
+## 🏛️ Economics Option: The Tax Audit Game {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+A tax inspector and a firm move at the same time. The firm owes 50 thousand manat. If it evades and is audited, it pays the 50 and a fine of 75. An audit costs the inspector 10. Payoffs in thousand manat:
+
+| (inspector, firm) | complies, $Y_2 = 0$ | evades, $Y_2 = 1$ |
+|---|---|---|
+| **audits**, $Y_1 = 1$ | $(40,\ -50)$ | $(115,\ -125)$ |
+| **does not**, $Y_1 = 0$ | $(50,\ -50)$ | $(0,\ 0)$ |
+
+No cell is stable: from each one, someone wants to move. So each side **randomises**: the inspector audits with probability $q$, the firm evades with probability $p$.
+
+1. In equilibrium each side must be indifferent between its two moves. Find $q$ and $p$.
+2. Write the joint table of moves. Are $Y_1$ and $Y_2$ independent?
+3. Find the inspector's expected net revenue. What happens if the audit plan leaks?
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**Indifference.** The firm: $-50 = -125q$, so $q = 0.4$. The inspector: $40(1-p) + 115p = 50(1-p)$, so $p = 10/125 = 0.08$.
+
+::: {.fragment}
+**Joint table.** Neither sees the other's draw: independence. Every cell is a product.
+
+| $p(y_1, y_2)$ | $y_2 = 0$ | $y_2 = 1$ | $p_1$ |
+|---|---|---|---|
+| $y_1 = 1$ | $0.4 \times 0.92 = 0.368$ | $0.4 \times 0.08 = 0.032$ | 0.40 |
+| $y_1 = 0$ | $0.6 \times 0.92 = 0.552$ | $0.6 \times 0.08 = 0.048$ | 0.60 |
+:::
+
+::: {.fragment}
+**Net revenue:** $40(0.368) + 115(0.032) + 50(0.552) + 0(0.048) = 46$ thousand manat.
+:::
+
+::: {.fragment}
+**A leak.** Suppose the firm still evades 8% of the time, but only when it knows no audit is coming. The marginals are unchanged, $p(1,1)$ falls to 0, and revenue falls to $40(0.4) + 50(0.52) = 42$. Now $\text{Cov}(Y_1, Y_2) = 0 - 0.4 \times 0.08 = -0.032$: **the value of secrecy is the value of independence.**
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Independent or Not? {.quiz-question}
+
+Which joint density belongs to **independent** random variables? Each is zero outside the stated region.
+
+- [$3\,y_1^2$ on $0 \le y_1 \le 1,\ 0 \le y_2 \le 1$]{.correct data-explanation="✅ The support is a rectangle and the density factors: g(y1) = 3y1², h(y2) = 1. Theorem 5.5 applies."}
+- $2$ on $0 \le y_1 \le y_2 \le 1$
+- $8\,y_1y_2$ on $0 \le y_1 \le y_2 \le 1$
+- $y_1 + y_2$ on $0 \le y_1 \le 1,\ 0 \le y_2 \le 1$
+
+---
+
+## 📝 Quiz #2: Read the Number {.quiz-question}
+
+$E(Y_1) = 4$, $E(Y_2) = 5$, $E(Y_1Y_2) = 23$, $V(Y_1) = 4$, $V(Y_2) = 9$. What is $\rho$?
+
+- [$0.50$]{.correct data-explanation="✅ Cov = 23 − 20 = 3, and the standard deviations are 2 and 3, so ρ = 3/6 = 0.5."}
+- $3$
+- $0.083$
+- $0.64$
+
+---
+
+## 📝 Quiz #3: What Can You Conclude? {.quiz-question}
+
+A risk report shows a correlation of exactly 0 between two losses. Which conclusion is justified?
+
+- [There is no linear relation, but one loss may still depend on the other.]{.correct data-explanation="✅ Zero covariance rules out a straight-line tendency only. The hedging desk had covariance 0 and complete dependence."}
+- The two losses are independent.
+- The joint density is the product of the marginals.
+- Knowing one loss never changes the distribution of the other.
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 29px"}
+| | Formula | Picture |
+|---|---|---|
+| independence | $f(y_1, y_2) = f_1(y_1)\,f_2(y_2)$ for all pairs | every slice has one shape |
+| same, by slices | $f(y_2 \mid y_1) = f_2(y_2)$ when $f_1(y_1) > 0$ | red curve on dashed curve |
+| expected value | $E[g(Y_1, Y_2)] = \iint g\,f\,dy_1dy_2$ | $g$ weighed by the surface |
+| product rule | $E[g(Y_1)h(Y_2)] = E[g(Y_1)]\,E[h(Y_2)]$ | independent variables only |
+| covariance | $E(Y_1Y_2) - \mu_1\mu_2$ | average signed area |
+| correlation | $\rho = \text{Cov}(Y_1, Y_2)/(\sigma_1\sigma_2)$ | tilt, from $-1$ to $1$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- Independence means one shape for all slices. Check the support first, then try to factor
+
+- In a table, one failing cell refutes independence; the proof needs all of them
+
+- Covariance is the average signed area around the centre; correlation removes the units
+
+- Independent implies uncorrelated. The converse fails, in tables, in densities and in markets
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** an investor holds both assets at once. What are the mean and the variance of $a_1Y_1 + a_2Y_2$, and how much of the risk does the covariance remove? (Wackerly §§5.8 and 5.11)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition**
+
+- §5.4: Exercises 5.45, 5.48, 5.52, 5.53, 5.60, 5.65
+- §§5.5–5.6: Exercises 5.72, 5.74, 5.77, 5.80
+- §5.7: Exercises 5.89, 5.92, 5.95, 5.97, 5.100
+
+**To hand yourself:**
+
+- For the credit line $f = 8y_1y_2$ on $0 \le y_1 \le y_2 \le 1$, find $\rho$. *(Answer: 0.492)*
+
+- Let $\text{Cov}(Y_1, Y_2) = 6$. Find $\text{Cov}(100Y_1, Y_2 + 5)$. What happens to $\rho$? *(Answers: 600; it does not change)*
+
+- Change the hedging table so that both marginals stay and the covariance becomes positive.
+:::

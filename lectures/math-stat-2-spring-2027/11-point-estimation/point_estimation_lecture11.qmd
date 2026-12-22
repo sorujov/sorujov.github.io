@@ -1,0 +1,691 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Point Estimation: Bias, Scatter and the Price of Both"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-27"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Point Estimation"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Judge** an estimator by its sampling distribution, not by one estimate
+
+- **Compute** bias, standard error and mean square error (Definitions 8.2 to 8.4)
+
+- **Decide** when a biased estimator is worth using
+
+- **Attach** a two-standard-error bound to a mean, a proportion or a difference (Definition 8.5)
+:::
+
+::: {.fragment style="font-size: 28px"}
+So far the parameters were given and we asked what the sample would do. From today the sample is given and the parameters are unknown.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A bank's default rate is $p = 0.20$. In a random sample of 400 loans, what is the approximate probability that the sample proportion $\hat p$ exceeds $0.24$?
+
+- [$0.023$]{.correct data-explanation="✅ The standard deviation of p-hat is √(0.2 × 0.8 / 400) = 0.02, so 0.24 is 2 standard deviations above the mean. P(Z > 2) = 0.023."}
+- $0.159$
+- $0.460$
+- $0.0001$
+
+---
+
+## ❓ Motivating Question {.tight}
+
+::: {.callout-important}
+## Twenty loans, no defaults
+A Baku bank launches a loan for beauty salons. Twenty loans have matured and **none** defaulted. Across the bank's other small-business loans, 5% default.
+
+What default rate should go into the price of loan number 21?
+:::
+
+::: {style="font-size: 29px"}
+Two rules, with $Y$ the number of defaults among $n = 20$ loans:
+
+| Rule | Formula | Answer today |
+|---|---|---|
+| A: the data alone | $\hat p_A = Y/n$ | $0/20 = 0\%$ |
+| B: add 20 loans at the bank's 5% | $\hat p_B = (Y + 1)/(n + 20)$ | $1/40 = 2.5\%$ |
+
+Nobody would lend at a price that assumes zero risk. But B looks like cheating. **Can it be the better rule?**
+:::
+
+---
+
+## 📐 Estimator and Estimate {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 8.1
+An **estimator** is a rule, usually a formula, that turns the measurements in a sample into an estimate of a **target parameter** $\theta$.
+:::
+
+The estimator $\hat\theta$ is a random variable. The estimate is the number it gives for one sample.
+
+::: {.fragment}
+| Target $\theta$ | Estimator $\hat\theta$ | Estimate |
+|---|---|---|
+| mean repair time $\mu$ of an ISP | $\overline Y$ | 3.2 hours |
+| default rate $p$ of a loan product | $Y/n$ | 0 |
+| variance $\sigma^2$ of a daily return | $S^2$ | 1.4 (in %²) |
+:::
+
+::: {.fragment}
+A good rule can give a bad estimate, and a bad rule can be lucky. So we judge the **rule** by its sampling distribution.
+:::
+:::
+
+---
+
+## 📐 Bias: Is the Rule Centred? {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definitions 8.2 and 8.3
+The **bias** of a point estimator is $B(\hat\theta) = E(\hat\theta) - \theta$. The estimator is **unbiased** if $E(\hat\theta) = \theta$, whatever the value of $\theta$; otherwise it is **biased**.
+:::
+
+**Rule A.** $E(\hat p_A) = \dfrac{E(Y)}{n} = \dfrac{np}{n} = p$. Unbiased.
+
+::: {.fragment}
+**Rule B.** With $n = 20$,
+$$E(\hat p_B) = \frac{20p + 1}{40} = \frac{p}{2} + 0.025, \qquad B(\hat p_B) = 0.025 - \frac{p}{2}.$$
+If the true rate is $p = 0.05$, the bias is 0. If it is $p = 0.10$, the bias is $-0.025$: rule B understates the risk.
+:::
+
+::: {.fragment}
+Unbiased does not mean accurate. It means that errors above and below cancel on average.
+:::
+:::
+
+---
+
+## 📐 Mean Square Error {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 8.4, and the decomposition
+$$\text{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = V(\hat\theta) + \big[B(\hat\theta)\big]^2 .$$
+:::
+
+**Proof.** Go from $\hat\theta$ to $\theta$ by way of the mean $E(\hat\theta)$:
+$$\hat\theta - \theta = \underbrace{\hat\theta - E(\hat\theta)}_{\text{random}} + \underbrace{E(\hat\theta) - \theta}_{\text{constant } B}.$$
+
+::: {.fragment}
+Square and take expectations:
+$$E\big[(\hat\theta - \theta)^2\big] = V(\hat\theta) + 2B \cdot E\big[\hat\theta - E(\hat\theta)\big] + B^2 .$$
+The middle expectation is 0. $\blacksquare$
+:::
+
+::: {.fragment}
+Two ways to miss: be badly **centred**, or be badly **scattered**. For an unbiased estimator, MSE is just the variance. The standard deviation $\sigma_{\hat\theta}$ of an estimator is called its **standard error**.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Bowl of Errors {.tight}
+
+```{=html}
+<div class="s3row"><div id="q1a"></div><div id="q1b"></div></div>
+<div class="s3ctl"><label for="q1s">bias</label><input id="q1s" type="range" min="-4" max="4" step="0.25" value="1.5" style="width:260px"><label for="q1t">std. error</label><input id="q1t" type="range" min="1" max="4" step="0.25" value="2" style="width:260px"></div>
+<div class="s3ctl" id="q1x"></div>
+<script>
+(function(){
+  const A=document.getElementById("q1a"),B=document.getElementById("q1b"),s=document.getElementById("q1s"),t=document.getElementById("q1t");
+  const x=S3.seq(-4,4,32),y=S3.seq(0,4,20),f=(b,e)=>b*b+e*e;
+  function draw(){
+    const b=+s.value,e=+t.value,M=f(b,e),r=Math.sqrt(M),th=S3.seq(0,Math.PI,240).map(a=>Math.abs(r*Math.cos(a))<=4&&r*Math.sin(a)<=4?a:null);
+    const L=S3.layout3("bias","std. error","MSE",32,{h:400,x:{range:[-4,4],tickvals:[-2,0,2,4]},y:{range:[0,4],tickvals:[1,2,3,4]},camera:{eye:{x:.6,y:-1.75,z:1.0},center:{x:0,y:0,z:-.2}}});
+    Plotly.react(A,[S3.surface(x,y,f,{opacity:.6,contours:{z:{show:true,start:4,end:28,size:4,color:"#fff",width:2}}}),
+      S3.line3(th.map(a=>a===null?null:r*Math.cos(a)),th.map(a=>a===null?null:r*Math.sin(a)),th.map(a=>a===null?null:M+.15),S3.RED,8),
+      S3.line3([b,b],[e,e],[0,M],S3.DARK,4),
+      {type:"scatter3d",mode:"markers",x:[b],y:[e],z:[M+.3],marker:{size:9,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    const g=S3.seq(-10,10,160),d=g.map(v=>Math.exp(-.5*((v-b)/e)**2)/(e*Math.sqrt(2*Math.PI)));
+    const l=S3.layout2("estimate minus θ","density",[-10,10],.48,{h:400});
+    l.shapes=[{type:"line",x0:0,x1:0,y0:0,y1:.43,line:{color:S3.DARK,width:3,dash:"dash"}}];
+    l.annotations=[{x:0,y:.455,text:"target",showarrow:false,font:{size:19}}];
+    Plotly.react(B,[{x:g,y:d,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],l,S3.cfg);
+    document.getElementById("q1x").innerHTML="<span>bias² + SE² = "+(b*b).toFixed(2)+" + "+(e*e).toFixed(2)+" = <b>MSE "+M.toFixed(2)+"</b></span>";
+  }
+  [A,s,t].forEach(S3.hold);s.addEventListener("input",draw);t.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Every estimator on the **red ring** is equally good by MSE. An unbiased estimator far up the back wall loses to a slightly biased one near the bottom.
+:::
+
+---
+
+## 📋 Four Unbiased Estimators {.tight}
+
+::: {style="font-size: 29px"}
+For random samples, with **independent** samples in the two-sample rows (Table 8.1):
+
+| Target $\theta$ | Estimator $\hat\theta$ | $E(\hat\theta)$ | Standard error $\sigma_{\hat\theta}$ |
+|---|---|---|---|
+| $\mu$ | $\overline Y$ | $\mu$ | $\sigma/\sqrt n$ |
+| $p$ | $\hat p = Y/n$ | $p$ | $\sqrt{pq/n}$ |
+| $\mu_1 - \mu_2$ | $\overline Y_1 - \overline Y_2$ | $\mu_1 - \mu_2$ | $\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}$ |
+| $p_1 - p_2$ | $\hat p_1 - \hat p_2$ | $p_1 - p_2$ | $\sqrt{p_1q_1/n_1 + p_2q_2/n_2}$ |
+
+::: {.fragment}
+Row 3 is Lecture 3 again: the variances of independent means **add**, although the means are subtracted.
+:::
+
+::: {.fragment}
+The means and standard errors hold for any population with finite variance. For large samples all four estimators are also approximately **normal**, by the central limit theorem.
+:::
+:::
+
+---
+
+## 🧮 Why $S^2$ Divides by $n - 1$ {.tight}
+
+::: {style="font-size: 29px"}
+Let $Y_1, \dots, Y_n$ be a random sample with mean $\mu$ and variance $\sigma^2$. Start from $\sum (Y_i - \overline Y)^2 = \sum Y_i^2 - n\overline Y^2$.
+
+::: {.fragment}
+Use $E(Y_i^2) = \sigma^2 + \mu^2$ and $E(\overline Y^2) = \sigma^2/n + \mu^2$:
+$$E\Big[\sum (Y_i - \overline Y)^2\Big] = n(\sigma^2 + \mu^2) - n\Big(\frac{\sigma^2}{n} + \mu^2\Big) = (n-1)\,\sigma^2 .$$
+:::
+
+::: {.fragment}
+So $S^2 = \dfrac{1}{n-1}\sum (Y_i - \overline Y)^2$ is **unbiased**, while $S'^2 = \dfrac1n\sum (Y_i - \overline Y)^2$ has
+$$E(S'^2) = \frac{n-1}{n}\,\sigma^2, \qquad B(S'^2) = -\frac{\sigma^2}{n}.$$
+:::
+
+::: {.fragment}
+The sample mean sits closer to its own data than $\mu$ does. Deviations from $\overline Y$ are therefore too small on average, by exactly one observation's worth.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-s2
+#| code-fold: false
+n <- 10; sigma2 <- 4                                  # weekly returns, sd 2%
+y  <- matrix(rnorm(n * 1e5, mean = 0.3, sd = 2), ncol = n)
+s2 <- apply(y, 1, var)                                # divides by n - 1
+s2n <- s2 * (n - 1) / n                               # divides by n
+
+judge <- function(est) c(mean = mean(est), bias = mean(est) - sigma2, MSE = mean((est - sigma2)^2))
+round(rbind(S2 = judge(s2), S2prime = judge(s2n)), 2)
+```
+
+::: {style="font-size: 28px"}
+The bias of $S'^2$ is $-\sigma^2/n = -0.4$, as derived. Look at the last column: for normal data the **biased** version has the smaller MSE. The exact values are $2\sigma^4/(n-1) = 3.56$ and $(2n-1)\sigma^4/n^2 = 3.04$.
+
+We still use $S^2$ by convention. But the table is a warning: unbiased is not the same as best.
+:::
+
+---
+
+## ⚖️ Rule B on Trial {.tight}
+
+::: {style="font-size: 29px"}
+Rule B in general adds $k$ imaginary loans at the bank's rate $p_0$: $\hat p_B = \dfrac{Y + kp_0}{n + k}$. Its bias and variance are
+
+$$B(\hat p_B) = \frac{k\,(p_0 - p)}{n + k}, \quad V(\hat p_B) = \frac{npq}{(n + k)^2}, \quad \text{MSE}(\hat p_B) = \frac{npq + k^2(p_0 - p)^2}{(n + k)^2}.$$
+
+::: {.fragment}
+For the salons, $n = 20$, $k = 20$, $p_0 = 0.05$. The typical error $\sqrt{\text{MSE}}$ in percentage points:
+
+| True default rate $p$ | 5% | 10% | 20% | 25% |
+|---|---|---|---|---|
+| Rule A: $\sqrt{pq/20}$ | 4.9 | 6.7 | 8.9 | **9.7** |
+| Rule B | **2.4** | **4.2** | **8.7** | 11.1 |
+:::
+
+::: {.fragment}
+If salons are anything like the bank's other clients, rule B halves the error. It loses only if salons default at more than four times the bank's rate, or almost never.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Buying Accuracy with Bias {.tight}
+
+```{=html}
+<div class="s3row"><div id="q2a"></div><div id="q2b"></div></div>
+<div class="s3ctl"><label for="q2k">borrowed loans k</label><input id="q2k" type="range" min="0" max="80" step="5" value="20" style="width:250px"><label for="q2n">real loans n</label><input id="q2n" type="range" min="10" max="150" step="5" value="20" style="width:250px"></div>
+<div class="s3ctl" id="q2x"></div>
+<script>
+(function(){
+  const A=document.getElementById("q2a"),B=document.getElementById("q2b"),sk=document.getElementById("q2k"),sn=document.getElementById("q2n"),p0=.05;
+  const ps=S3.seq(0,.3,30),ns=S3.seq(10,150,28),a=(p,n)=>100*Math.sqrt(p*(1-p)/n),b=(p,n,k)=>100*Math.sqrt(n*p*(1-p)+k*k*(p0-p)**2)/(n+k);
+  function draw(){
+    const k=+sk.value,n=+sn.value,P=ps.map(v=>100*v),k1=ps.map(()=>n);
+    const d=(p,m)=>Math.max(-7,a(p,m)-b(p,m,k)),L=S3.layout3("true rate p, %","real loans n","points saved",7,{h:390,x:{range:[0,30]},y:{range:[10,150],tickvals:[50,100,150]},camera:{eye:{x:-.8,y:-1.65,z:.68},center:{x:0,y:0,z:-.21}}});
+    L.scene.zaxis.range=[-7,7];
+    Plotly.react(A,[S3.surface(P,ns,(p,m)=>d(p/100,m),{opacity:1,cmin:-7,cmax:7,colorscale:[[0,"#2f4f80"],[.4999,"#c3d0e4"],[.5001,"#edd3d6"],[1,"#8b2635"]]}),
+      S3.surface([0,30],[10,150],()=>0,{opacity:.3,colorscale:[[0,"#8a8175"],[1,"#8a8175"]]}),
+      S3.line3(P,k1,ps.map(p=>d(p,n)+.15),S3.DARK,8)],L,S3.cfg);
+    const g=S3.seq(0,.3,300),l=S3.layout2("true rate p, %","typical error, points",[0,30],16,{h:390});
+    l.shapes=[{type:"line",x0:5,x1:5,y0:0,y1:14.6,line:{color:S3.DARK,width:2,dash:"dot"}}];
+    l.annotations=[{x:5,y:15.2,text:"bank's 5%",showarrow:false,font:{size:18}},{x:29,y:a(.29,n)+.9,text:"A",showarrow:false,font:{size:24,color:"#4f74a8"}},{x:29,y:b(.29,n,k)+(k>0?1.1:-1.2),text:"B",showarrow:false,font:{size:24,color:S3.RED}}];
+    Plotly.react(B,[{x:g.map(v=>100*v),y:g.map(p=>a(p,n)),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:g.map(v=>100*v),y:g.map(p=>b(p,n,k)),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],l,S3.cfg);
+    let hi=0;for(let p=.05;p<=1;p+=.0005){if(b(p,n,k)<a(p,n))hi=p;else break}
+    document.getElementById("q2x").innerHTML=k===0?"k = 0: the two rules are the same":"<span>k = "+k+", n = "+n+": at p = 5% the error is A <b>"+a(.05,n).toFixed(1)+"</b>, B <b>"+b(.05,n,k).toFixed(1)+"</b>. B wins up to p = <b>"+(100*hi).toFixed(1)+"%</b></span>";
+  }
+  [A,sk,sn].forEach(S3.hold);sk.addEventListener("input",draw);sn.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: points of error that B saves over A. **Red hill**: borrowing helps. **Blue**: it hurts. Follow the hill backwards: with many real loans of its own, the bank gains little from borrowing.
+:::
+
+---
+
+## 📐 The Error of Estimation {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 8.5
+The **error of estimation** is the distance between an estimator and its target: $\varepsilon = |\hat\theta - \theta|$.
+:::
+
+It is random and we never see it. We can still bound it. If $\hat\theta$ is **unbiased** and $b = 2\sigma_{\hat\theta}$, Tchebysheff's theorem gives
+$$P(\varepsilon < 2\sigma_{\hat\theta}) \ge 1 - \frac{1}{2^2} = 0.75 \qquad \text{for every distribution.}$$
+
+::: {.fragment}
+Usually it is far more: within two standard deviations of the mean lies
+
+| | normal | uniform | exponential | guaranteed |
+|---|---|---|---|---|
+| probability | 0.954 | 1.000 | 0.950 | 0.750 |
+
+So we report $\hat\theta$ with the **2-standard-error bound** $2\sigma_{\hat\theta}$. For large samples the bound holds with probability about 0.95.
+:::
+:::
+
+---
+
+## 📡 Worked Example: Outages {.tight}
+
+::: {style="font-size: 30px"}
+A regulator asks a random sample of 1,200 broadband customers whether they had an outage last month. Of these, 252 say yes. Estimate $p$ and bound the error.
+
+::: {.fragment}
+**Estimate.** $\hat p = 252/1200 = 0.21$.
+:::
+
+::: {.fragment}
+**Standard error.** $\sigma_{\hat p} = \sqrt{pq/n}$ contains the unknown $p$. For large $n$ we put $\hat p$ in its place, since the square root changes slowly with $p$:
+$$\sigma_{\hat p} \approx \sqrt{\frac{0.21 \times 0.79}{1200}} = 0.0118 .$$
+:::
+
+::: {.fragment}
+**Bound.** $2\sigma_{\hat p} \approx 0.024$. With probability about 0.95, a survey like this one misses the true share by less than 2.4 percentage points.
+:::
+
+::: {.fragment}
+The bound covers sampling error only. If customers with bad connections are more likely to answer, the survey is **biased**, and no bound of this kind will show it.
+:::
+:::
+
+---
+
+## 📞 Worked Example: Two Call Centres {.tight}
+
+::: {style="font-size: 30px"}
+A telecom company compares waiting times (minutes) in two independent random samples of calls.
+
+| | calls $n$ | mean $\overline y$ | std. deviation $s$ |
+|---|---|---|---|
+| Baku | 120 | 4.6 | 2.4 |
+| Ganja | 150 | 3.9 | 2.0 |
+
+::: {.fragment}
+**Estimate** of $\mu_1 - \mu_2$: $\;4.6 - 3.9 = 0.7$ minutes.
+:::
+
+::: {.fragment}
+**Standard error**, with $s_1^2$ and $s_2^2$ in place of $\sigma_1^2$ and $\sigma_2^2$ (safe when both samples have 30 or more):
+$$\sqrt{\frac{2.4^2}{120} + \frac{2.0^2}{150}} = \sqrt{0.0480 + 0.0267} = 0.273, \qquad 2\sigma_{\hat\theta} \approx 0.55 .$$
+:::
+
+::: {.fragment}
+The estimate, 0.7, is larger than its bound, 0.55. A true difference of zero would be hard to reconcile with these data.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Customs clears an export shipment after a time that is uniform on $(0, \theta)$ hours, where $\theta$ is the unknown longest time. An exporter has $n$ independent times $Y_1, \dots, Y_n$ and considers two rules:
+
+$$\hat\theta_1 = 2\overline Y, \qquad \hat\theta_2 = Y_{(n)} = \max(Y_1, \dots, Y_n).$$
+
+From Lecture 7: $E(Y_{(n)}) = \dfrac{n\theta}{n+1}$ and $V(Y_{(n)}) = \dfrac{n\theta^2}{(n+1)^2(n+2)}$.
+
+**Five minutes, in pairs:**
+
+1. Which rule is unbiased? What is the bias of the other, and why is its sign obvious?
+2. Find both mean square errors. (For one time, $V(Y) = \theta^2/12$.)
+3. Which rule would you use with $n = 5$?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $E(2\overline Y) = 2 \cdot \theta/2 = \theta$, so $\hat\theta_1$ is unbiased. For the maximum, $B(\hat\theta_2) = \dfrac{n\theta}{n+1} - \theta = -\dfrac{\theta}{n+1}$. It is negative because no observation can exceed $\theta$.
+
+::: {.fragment}
+2. $\text{MSE}(\hat\theta_1) = 4 \cdot \dfrac{\theta^2}{12n} = \dfrac{\theta^2}{3n}$, and
+$$\text{MSE}(\hat\theta_2) = \frac{n\theta^2}{(n+1)^2(n+2)} + \frac{\theta^2}{(n+1)^2} = \frac{2\theta^2}{(n+1)(n+2)} .$$
+:::
+
+::: {.fragment}
+3. With $n = 5$: $\theta^2/15 = 0.067\,\theta^2$ against $2\theta^2/42 = 0.048\,\theta^2$. The **biased** rule wins.
+:::
+
+::: {.fragment}
+Better still, remove the bias: $\frac{n+1}{n}Y_{(n)}$ is unbiased with MSE $\frac{\theta^2}{n(n+2)} = 0.029\,\theta^2$. Its error falls like $1/n$, that of $2\overline Y$ like $1/\sqrt n$.
+:::
+:::
+
+---
+
+## 💰 Case Study: Small Samples, Eight Markets {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A pay consultant can afford **10 interviews** in each of eight labour markets. The national mean wage is known.
+
+1. How far off is a sample mean of 10 wages?
+2. Does it help to pull each market's mean **halfway** towards the national mean?
+3. When does the pull do harm?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** US Current Population Survey, March 2005 (`CPSSW8` in the R package `AER`, from Stock and Watson)
+
+**Variable:** hourly earnings in 2004, in dollars, of 61,395 full-time workers aged 21 to 64
+
+**Markets:** 4 regions × 2 genders. We treat the full file as the population, so each true mean $\theta_j$ is **known** and errors can be measured.
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Experiment {.tight}
+
+```{r}
+#| label: case-shrink
+#| results: hold
+#| code-fold: false
+d  <- read.csv("data/cps_wages_2004.csv")
+m  <- mean(d$earnings);  pop <- split(d$earnings, d$market);  theta <- sapply(pop, mean)
+run <- function(n, R = 4000) t(sapply(names(pop), function(j) {
+  ybar <- rowMeans(matrix(sample(pop[[j]], n * R, replace = TRUE), ncol = n))
+  half <- 0.5 * ybar + 0.5 * m                        # pulled halfway
+  t <- theta[[j]]; c(true = t, bias_mean = mean(ybar) - t, bias_half = mean(half) - t,
+    MSE_mean = mean((ybar - t)^2), MSE_half = mean((half - t)^2)) }))
+r10 <- run(10); r40 <- run(40)
+round(rbind(r10, average = colMeans(r10)), 2)         # n = 10
+```
+
+---
+
+## 💰 Case Study: Who Gains, Who Loses {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.7
+#| out-width: "1040px"
+g <- rbind(data.frame(market = rownames(r10), n = "10 interviews per market", a = sqrt(r10[,4]), b = sqrt(r10[,5]), th = r10[,1]),
+           data.frame(market = rownames(r40), n = "40 interviews per market", a = sqrt(r40[,4]), b = sqrt(r40[,5]), th = r40[,1]))
+g$market <- reorder(g$market, g$th)
+ggplot(g) +
+  geom_segment(aes(x = a, xend = b, y = market, yend = market), linewidth = 1.6, colour = "#cfc4b3") +
+  geom_point(aes(a, market, colour = "sample mean"), size = 4.5) +
+  geom_point(aes(b, market, colour = "pulled halfway"), size = 4.5) +
+  scale_colour_manual(values = c("sample mean" = "#4f74a8", "pulled halfway" = "#8b2635"), name = NULL) +
+  facet_wrap(~n) + scale_x_continuous(limits = c(0, 3.7), breaks = 0:3) +
+  labs(x = "typical error (root MSE), dollars per hour", y = NULL) +
+  theme_minimal(base_size = 18) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), legend.position = "top", legend.margin = margin(0, 0, 0, 0), axis.text.y = element_text(size = 16),
+        legend.text = element_text(size = 18), panel.grid.major.y = element_blank())
+win40 <- sum(r40[,5] < r40[,4])
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** with 10 interviews the biased rule wins in `r sum(r10[,5] < r10[,4])` of 8 markets and cuts the average MSE from `r sprintf("%.1f", mean(r10[,4]))` to `r sprintf("%.1f", mean(r10[,5]))`. With 40 it wins in `r win40`, and loses where the true mean is far from \$`r sprintf("%.2f", m)`. **Where it fails:** the pull should weaken as $n$ grows, and a market is misjudged most exactly when it is most unusual.
+:::
+
+---
+
+## 🏛️ Economics Option: A Monopolist Who Must Guess {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A firm is the only seller of a product. Demand is $Q = a - P$ (thousand units), unit cost is $c = 8$ manat, and $a$ is unknown. Profit in thousand manat is
+$\pi(P) = (P - c)(a - P)$.
+
+::: {.fragment}
+**If $a$ were known:** $\pi'(P) = a + c - 2P = 0$ and $\pi'' = -2 < 0$, so $P^* = (a + c)/2$ and $\pi^* = (a-c)^2/4$.
+:::
+
+::: {.fragment}
+**In practice:** four independent test shops each give a noisy reading of $a$, with mean $a$ and standard deviation $\sigma = 4$. The firm takes the average $\hat a$, charges $\hat P = (\hat a + c)/2$ and forecasts $\hat\pi = (\hat a - c)^2/4$.
+
+Suppose the truth is $a = 20$.
+
+1. Is $\hat P$ unbiased? Is the profit forecast $\hat\pi$ unbiased?
+2. What does the firm earn on average, compared with $\pi^*$?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+Here $\pi^* = 12^2/4 = 36$, $E(\hat a) = a$ and $V(\hat a) = 4^2/4 = 4$.
+
+1. $E(\hat P) = P^* = 14$: the **price** is unbiased. The **forecast** is not, because squaring bends upward:
+$$E(\hat\pi) = \frac{E\big[(\hat a - c)^2\big]}{4} = \frac{(a - c)^2 + V(\hat a)}{4} = 36 + 1 = 37 .$$
+
+::: {.fragment}
+2. Write $\hat P = P^* + e$. Since $\pi$ is a parabola with its top at $P^*$,
+$$\pi(\hat P) = \pi^* - e^2, \qquad E\big[\pi(\hat P)\big] = \pi^* - \text{MSE}(\hat P) = 36 - \tfrac{4}{4} = 35 .$$
+:::
+
+::: {.fragment}
+The firm forecasts 37 and earns 35. It will be disappointed on average, although its estimate of demand is unbiased.
+:::
+
+::: {.fragment}
+**The statistical point:** a nonlinear function of an unbiased estimator is usually biased, and the mean square error of the price is exactly the profit the firm loses by not knowing demand.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Add It Up {.quiz-question}
+
+Forecast 1 is unbiased with standard error 5. Forecast 2 has bias 3 and standard error 3. Which has the smaller mean square error?
+
+- [Forecast 2, with 18 against 25]{.correct data-explanation="✅ MSE = variance + bias². Forecast 1: 25 + 0 = 25. Forecast 2: 9 + 9 = 18."}
+- Forecast 1, because it is unbiased
+- Forecast 2, with 6 against 5
+- They are equal
+
+---
+
+## 📝 Quiz #2: Does Unbiasedness Survive a Square Root? {.quiz-question}
+
+$S^2$ is an unbiased estimator of $\sigma^2$. What about $S$ as an estimator of $\sigma$?
+
+- [It is biased downward, unless $S$ is constant]{.correct data-explanation="✅ V(S) = E(S²) − [E(S)]² > 0, so [E(S)]² < σ² and E(S) < σ."}
+- It is unbiased, because the square root undoes the square
+- It is biased upward
+- It is unbiased only for normal data
+
+---
+
+## 📝 Quiz #3: Halve the Bound {.quiz-question}
+
+A survey of 500 firms gives a 2-standard-error bound of 4 percentage points for a proportion. About how many firms are needed for a bound of 2 points?
+
+- [2,000]{.correct data-explanation="✅ The standard error falls like 1/√n, so half the bound needs four times the sample: 4 × 500 = 2,000."}
+- 1,000
+- 750
+- 250,000
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 30px"}
+| | Formula | Reads as |
+|---|---|---|
+| bias | $B(\hat\theta) = E(\hat\theta) - \theta$ | is the rule centred? |
+| standard error | $\sigma_{\hat\theta} = \sqrt{V(\hat\theta)}$ | how scattered is it? |
+| mean square error | $V(\hat\theta) + [B(\hat\theta)]^2$ | both kinds of miss together |
+| sample variance | $E(S^2) = \sigma^2$, $\;E(S'^2) = \frac{n-1}{n}\sigma^2$ | why we divide by $n-1$ |
+| error bound | $P(\lvert\hat\theta - \theta\rvert < 2\sigma_{\hat\theta}) \approx 0.95$ | large $n$, unbiased $\hat\theta$ |
+| two means | $\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}$ | variances add |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- An estimator is a rule. Judge it by its sampling distribution, never by one estimate
+
+- MSE = variance + bias²: a small bias can buy a large fall in variance
+
+- $\overline Y$, $\hat p$, their differences and $S^2$ are unbiased; $S'^2$ and $S$ are not
+
+- The gain from borrowing information shrinks as the sample grows
+
+- Report an estimate with its 2-standard-error bound
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** "0.21, give or take 0.024" is almost an interval. How do we build an interval with an exact probability of catching $\theta$, and what does that probability mean once the data are in? (Wackerly §§8.5 to 8.7)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §8.2, Exercises 8.1 to 8.19 (start with 8.3, 8.6, 8.8, 8.12, 8.17); §8.4, Exercises 8.21 to 8.38 (start with 8.22, 8.27, 8.34, 8.36).
+
+**To hand yourself:**
+
+- For the salons, find the $k$ that minimises $\text{MSE}(\hat p_B)$ when $n = 20$, $p = 0.10$, $p_0 = 0.05$. *(Answer: $k = pq/(p_0-p)^2 = 36$)*
+
+- Show that $c\,S^2$ has the smallest MSE for normal data when $c = \frac{n-1}{n+1}$.
+
+- In the monopoly example, how many test shops bring the expected loss below 0.25 thousand manat? *(Answer: 16 give exactly 0.25, so 17)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

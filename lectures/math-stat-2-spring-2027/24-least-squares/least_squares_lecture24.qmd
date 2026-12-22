@@ -1,0 +1,735 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Least Squares: The Line at the Bottom of the Bowl"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-24"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Linear Models and Least Squares"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Write** a linear statistical model and say in what sense it is linear
+
+- **Compute** the least-squares line by hand from $S_{xy}$ and $S_{xx}$, and explain why it is the minimum
+
+- **Derive** the mean and variance of $\hat\beta_1$, and use them to plan where to measure
+
+- **Estimate** $\sigma^2$ with $S^2 = \text{SSE}/(n-2)$ and explain the 2
+:::
+
+::: {.fragment style="font-size: 28px"}
+Until now $Y_1, \dots, Y_n$ had one common mean. From today the mean may move.
+:::
+
+---
+
+## 🔁 Warm-up from Last Time {.quiz-question}
+
+In the likelihood ratio test of $H_0: \theta_1 = \theta_2$, the number $-\ln\lambda$ measures
+
+- [how far the constrained peak of $\ln L$ lies below the free peak]{.correct data-explanation="✅ −ln λ = ln L(free) − ln L(constrained), a difference of heights. Today we again look for the best point of a surface, this time the lowest."}
+- the distance between $\hat\theta_1$ and $\hat\theta_2$
+- the probability that $H_0$ is true
+- the slope of the likelihood at $\theta_1 = \theta_2$
+
+---
+
+## ❓ Motivating Question {.tight}
+
+::: {.callout-important}
+## What is a square metre worth?
+A mortgage desk in Baku has five recent sales in one district.
+
+| flat size, m² | 50 | 60 | 70 | 80 | 90 |
+|---|---|---|---|---|---|
+| price, thousand AZN | 118 | 128 | 160 | 164 | 190 |
+
+A client wants a loan for a 75 m² flat. What price is reasonable, and what does each extra 10 m² add?
+:::
+
+::: {.fragment style="font-size: 30px"}
+The average price, 152, answers for "a flat". It ignores what we know about **this** flat. The mean should depend on the size.
+:::
+
+::: {.fragment style="font-size: 30px"}
+We measure size as $x = (\text{m}^2 - 50)/10$, so $x = 0, 1, 2, 3, 4$. Then the intercept is the price of a 50 m² flat, and the slope is the price of 10 m² more.
+:::
+
+---
+
+## 📐 A Line Plus an Error {.tight}
+
+::: {style="font-size: 30px"}
+A **deterministic** model $y = \beta_0 + \beta_1 x$ says that two flats of 70 m² have the same price. They do not: floor, view and repairs differ. A **probabilistic** model adds what $x$ does not explain:
+
+::: {.callout-note}
+## Simple linear regression model
+$$Y = \beta_0 + \beta_1 x + \varepsilon, \qquad E(\varepsilon) = 0, \qquad \text{so} \qquad E(Y) = \beta_0 + \beta_1 x.$$
+:::
+
+- $x$ is **known**, not random. $Y$ is random because $\varepsilon$ is.
+
+- $\beta_0$ and $\beta_1$ are unknown constants. We never see them.
+
+- For every $x$ there is a whole **population** of prices. The line joins the means of these populations.
+
+::: {.fragment}
+From §11.4 on we also assume $V(\varepsilon) = \sigma^2$, the same at every $x$, and independent errors.
+:::
+:::
+
+---
+
+## 🔬 Interactive: A Population at Every Size {.tight}
+
+```{=html}
+<div class="s3row"><div id="u1a"></div><div id="u1b"></div></div>
+<div class="s3ctl"><label for="u1s">σ</label><input id="u1s" type="range" min="4" max="16" step="1" value="8" style="width:230px"><label for="u1x">size</label><input id="u1x" type="range" min="0" max="4" step="1" value="2" style="width:200px"><span id="u1t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("u1a"),B=document.getElementById("u1b"),S=document.getElementById("u1s"),X=document.getElementById("u1x");
+  const Y=S3.seq(80,230,75),phi=(y,m,s)=>Math.exp(-.5*((y-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+  function draw(){
+    const s=+S.value,x0=Math.round(+X.value),tr=[];
+    [0,1,2,3,4].forEach(x=>{const m=116+18*x,g=S3.seq(m-3.2*s,m+3.2*s,40),h=g.map(y=>phi(y,m,s)),c=x===x0?S3.RED:"#8ba3c7";
+      tr.push(S3.sheet(g.map(()=>x),g,h,c,x===x0?.9:.6),S3.line3(g.map(()=>x),g,h,x===x0?S3.DARK:"#4f74a8",5),S3.line3([x,x],[m,m],[0,phi(m,m,s)],"#fff",3))});
+    tr.push(S3.line3([-.3,4.3],[116-5.4,116+77.4],[.0006,.0006],S3.GOLD,10));
+    Plotly.react(A,tr,S3.layout3("size x","price y","density",.105,{h:410,camera:{eye:{x:1.5,y:-.95,z:.8},center:{x:0,y:0,z:-.16}},x:{range:[-.3,4.3],tickvals:[0,1,2,3,4]},y:{range:[80,230]}}),S3.cfg);
+    Plotly.relayout(A,{"scene.zaxis.tickvals":[.05,.1]});
+    const m=116+18*x0,h=Y.map(y=>phi(y,m,s));
+    Plotly.react(B,[{x:Y,y:h,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[m,m],y:[0,phi(m,m,s)],mode:"lines",line:{color:S3.GOLD,width:4},hoverinfo:"skip"}],Object.assign(S3.layout2("price of a flat of this size","density",[80,230],.105,{h:410}),{yaxis:{title:{text:"density",font:{size:20}},tickfont:{size:18},tickvals:[0,.05,.1],range:[0,.105],fixedrange:true}}),S3.cfg);
+    document.getElementById("u1t").innerHTML=(50+10*x0)+" m²: mean <b>"+m+"</b>, 95% of prices in <b>"+(m-1.96*s).toFixed(0)+" to "+(m+1.96*s).toFixed(0)+"</b>";
+  }
+  S3.hold(A);[S,X].forEach(e=>{S3.hold(e);e.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Here $E(Y) = 116 + 18x$ with normal errors. The bells slide along the gold line. Their shape and their spread $\sigma$ stay the same; only the mean depends on $x$.
+:::
+
+---
+
+## 📐 Linear in What? {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 11.1
+A **linear statistical model** relating a random response $Y$ to variables $x_1, \dots, x_k$ is
+$$Y = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k + \varepsilon,$$
+with unknown parameters $\beta_j$, a random $\varepsilon$ with $E(\varepsilon) = 0$, and known values of the $x$'s.
+:::
+
+"Linear" refers to the **parameters**. The $x$'s may be any known functions of the data. With one $x$ the regression is **simple**: today's case.
+
+| Model for $E(Y)$ | Linear? |
+|:------------------------------|:------------|
+| $\beta_0 + \beta_1 x + \beta_2 x^2$ (rising marginal cost) | yes, $x_2 = x^2$ |
+| $\beta_0 + \beta_1 \ln x$ (an Engel curve) | yes, $x_1 = \ln x$ |
+| $\beta_0 + \beta_1 x_1 + \beta_2 x_2$ (size, distance to metro) | yes, a plane |
+| $\beta_0\, e^{\beta_1 x}$ (growth) | no: $\beta_1$ is an exponent |
+:::
+
+---
+
+## 💡 Which Line? {.tight}
+
+::: {style="font-size: 30px"}
+Any pair $(b_0, b_1)$ is a candidate line. At the $i$-th flat it misses by the **residual** $y_i - (b_0 + b_1 x_i)$, measured vertically.
+
+::: {.callout-note}
+## Least-squares criterion (§11.3)
+$$\hat\beta_0, \hat\beta_1 \;\text{ minimise }\; \text{SSE}(b_0, b_1) = \sum_{i=1}^n \big[y_i - (b_0 + b_1 x_i)\big]^2.$$
+:::
+
+**Why squares?** Plain residuals sum to zero for every line through $(\bar x, \bar y)$. Squares cannot cancel.
+
+::: {.fragment}
+A second reason: if the errors are independent $N(0, \sigma^2)$,
+$$\ln L = -\tfrac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\,\text{SSE}(b_0, b_1),$$
+so the **lowest** SSE is the **highest** likelihood: least squares is maximum likelihood.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Residuals as Squares {.tight}
+
+```{=html}
+<script>
+window.LS=(function(){
+  const x=[0,1,2,3,4],y=[118,128,160,164,190],xr=[-.7,5.3],yr=[78,212];
+  const sse=(a,b)=>x.reduce((s,v,i)=>s+(y[i]-a-b*v)**2,0);
+  // true squares on screen: side in pixels equals the residual in pixels
+  function traces(a,b,w,h){
+    const px=(w-72)/(xr[1]-xr[0]),py=(h-70)/(yr[1]-yr[0]),t=[];
+    x.forEach((v,i)=>{const f=a+b*v,r=y[i]-f,s=Math.abs(r)*py/px,d=r>0?-s:s;
+      t.push({x:[v,v+d,v+d,v,v],y:[f,f,y[i],y[i],f],mode:"lines",fill:"toself",fillcolor:"rgba(139,38,53,.22)",line:{color:S3.RED,width:2},hoverinfo:"skip"})});
+    t.push({x:xr,y:xr.map(v=>a+b*v),mode:"lines",line:{color:"#4f74a8",width:5},hoverinfo:"skip"},
+      {x,y,mode:"markers",marker:{size:15,color:S3.DARK},hoverinfo:"skip"});
+    return t}
+  function lay(w,h){const L=S3.layout2("x = (m² − 50) / 10","price, thousand AZN",xr,1,{w,h});L.yaxis.range=yr;L.xaxis.zeroline=false;return L}
+  return {x,y,sse,traces,lay};
+})();
+</script>
+<div class="s3row"><div id="u2a"></div><div id="u2b"></div></div>
+<div class="s3ctl"><label for="u2p">intercept</label><input id="u2p" type="range" min="86" max="146" step="1" value="130" style="width:240px"><label for="u2q">slope</label><input id="u2q" type="range" min="0" max="34" step="1" value="6" style="width:240px"></div>
+<div class="s3ctl"><span id="u2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("u2a"),B=document.getElementById("u2b"),P=document.getElementById("u2p"),Q=document.getElementById("u2q");
+  function draw(){
+    const a=+P.value,b=+Q.value,s=LS.sse(a,b),bar=(c,h,f)=>({x:[c-.3,c-.3,c+.3,c+.3],y:[0,h,h,0],mode:"lines",fill:"toself",fillcolor:f,line:{color:f,width:1},hoverinfo:"skip"});
+    Plotly.react(A,LS.traces(a,b,700,400),LS.lay(700,400),S3.cfg);
+    const L=S3.layout2("","total area of the squares, SSE",[.4,2.6],5000,{w:380,h:400});L.xaxis.tickvals=[1,2];L.xaxis.ticktext=["your line","best line"];L.yaxis.title.standoff=6;L.margin.l=84;
+    Plotly.react(B,[bar(1,Math.min(s,5000),"#8b2635"),bar(2,144,"#4f74a8")],L,S3.cfg);
+    document.getElementById("u2t").innerHTML="ŷ = "+a+" + "+b+"x, &nbsp;SSE = <b>"+s.toLocaleString("en-US")+"</b>"+(s===144?" &nbsp;(the minimum)":"")+(s>5000?" &nbsp;(off the chart)":"");
+  }
+  S3.hold(A);[P,Q].forEach(e=>{S3.hold(e);e.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each red square is one squared residual. Try to beat 144 by hand.
+:::
+
+---
+
+## 📐 The Least-Squares Equations {.tight}
+
+::: {style="font-size: 29px"}
+SSE is smooth in $(b_0, b_1)$. At a minimum both partial derivatives are zero:
+$$\frac{\partial\,\text{SSE}}{\partial b_0} = -2\sum\,[y_i - b_0 - b_1x_i] = 0, \quad \frac{\partial\,\text{SSE}}{\partial b_1} = -2\sum\,[y_i - b_0 - b_1x_i]\,x_i = 0.$$
+
+::: {.fragment}
+**First equation:** the residuals sum to zero, so $\hat\beta_0 = \bar y - \hat\beta_1\bar x$. The line passes through $(\bar x, \bar y)$.
+:::
+
+::: {.fragment}
+**Second equation,** after substituting $\hat\beta_0$: $\;\sum\,[(y_i - \bar y) - \hat\beta_1(x_i - \bar x)](x_i - \bar x) = 0$.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## Least-squares estimators
+$$\hat\beta_1 = \frac{S_{xy}}{S_{xx}} = \frac{\sum(x_i - \bar x)(y_i - \bar y)}{\sum(x_i - \bar x)^2}, \qquad \hat\beta_0 = \bar y - \hat\beta_1\bar x.$$
+:::
+
+We need $S_{xx} > 0$: at least two different sizes.
+:::
+:::
+
+---
+
+## ✏️ The Five Flats by Hand {.tight}
+
+::: {style="font-size: 29px"}
+| $x_i$ | $y_i$ | $x_i - \bar x$ | $y_i - \bar y$ | product | $(x_i - \bar x)^2$ |
+|---|---|---|---|---|---|
+| 0 | 118 | $-2$ | $-34$ | 68 | 4 |
+| 1 | 128 | $-1$ | $-24$ | 24 | 1 |
+| 2 | 160 | 0 | 8 | 0 | 0 |
+| 3 | 164 | 1 | 12 | 12 | 1 |
+| 4 | 190 | 2 | 38 | 76 | 4 |
+| | | | **sum** | $S_{xy} = 180$ | $S_{xx} = 10$ |
+
+::: {.fragment}
+With $\bar x = 2$ and $\bar y = 152$:
+$$\hat\beta_1 = \tfrac{180}{10} = 18, \qquad \hat\beta_0 = 152 - 18(2) = 116, \qquad \hat y = 116 + 18x.$$
+:::
+
+::: {.fragment}
+Each extra 10 m² adds about 18 thousand AZN. For the client, $x = 2.5$ and $\hat y = 116 + 45 = 161$ thousand.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Walk to the Bottom of the Bowl {.tight}
+
+```{=html}
+<div class="s3row"><div id="u3a"></div><div id="u3b"></div></div>
+<div class="s3ctl"><label for="u3k">step</label><input id="u3k" type="range" min="0" max="12" step="1" value="3" style="width:260px"><select id="u3d"><option value="r">size x as measured</option><option value="c">size measured from its mean</option></select><span id="u3t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("u3a"),B=document.getElementById("u3b"),K=document.getElementById("u3k"),D=document.getElementById("u3d");
+  function draw(){
+    const k=Math.round(+K.value),cen=D.value==="c",m=cen?2:0,xb=2-m,sx=LS.x.reduce((s,v)=>s+(v-m)**2,0),f=(a,b)=>LS.sse(a-b*m,b)/1000;
+    let p=[cen?96:88,4];const path=[p.slice()];
+    for(let i=0;i<k;i++){p=p.slice();if(i%2===0)p[0]=152-xb*p[1];else p[1]=LS.x.reduce((s,v,j)=>s+(v-m)*(LS.y[j]-p[0]),0)/sx;path.push(p)}
+    const U=cen?S3.seq(92,212,36):S3.seq(84,148,36),V=S3.seq(2,34,36),best=cen?152:116,W=[[],[],[]];
+    path.forEach((q,i)=>{const o=i?path[i-1]:q;for(let j=i?1:12;j<=12;j++){const u=o[0]+(q[0]-o[0])*j/12,v=o[1]+(q[1]-o[1])*j/12;W[0].push(u);W[1].push(v);W[2].push(f(u,v)+.35)}});
+    const P3=(q,c,s)=>({type:"scatter3d",mode:"markers",x:q.map(v=>v[0]),y:q.map(v=>v[1]),z:q.map(v=>f(v[0],v[1])+.4),marker:{size:s,color:c,line:{color:"#fff",width:1}},hoverinfo:"skip"});
+    Plotly.react(A,[S3.surface(U,V,f,{opacity:.72,colorscale:[[0,"#4f74a8"],[.12,"#a9bcd8"],[1,"#eef2f8"]],contours:{z:{show:true,start:.5,end:22,size:1.8,color:"#fff",width:2},x:{show:false},y:{show:false}}}),
+      S3.line3(W[0],W[1],W[2],S3.RED,9),P3(path,S3.RED,6),P3([[best,18]],S3.GOLD,10)],
+      S3.layout3(cen?"price at x̄":"intercept b₀","slope b₁","SSE, thousands",23.5,{w:640,h:410,camera:{eye:{x:1.2,y:-1.25,z:.85},center:{x:0,y:0,z:-.16}}}),S3.cfg);
+    Plotly.relayout(A,{"scene.xaxis.autorange":true});
+    Plotly.react(B,LS.traces(p[0]-p[1]*m,p[1],490,410),LS.lay(490,410),S3.cfg);
+    document.getElementById("u3t").innerHTML="SSE = <b>"+Math.round(1000*f(p[0],p[1])).toLocaleString("en-US")+"</b>, minimum 144";
+  }
+  S3.hold(A);S3.hold(K);S3.hold(D);K.addEventListener("input",draw);D.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Set the best intercept, then the best slope, and repeat. In the tilted valley the walk creeps: a higher intercept can be hidden by a lower slope. With size measured from its mean, the bowl is round and two steps suffice.
+:::
+
+---
+
+## 🔎 Why It Really Is the Bottom {.tight}
+
+::: {style="font-size: 29px"}
+Zero derivatives could be a peak or a saddle. For any line $(b_0, b_1)$, write its error as the least-squares residual plus a difference of two lines, $y_i - b_0 - b_1x_i = \hat e_i + (d_0 + d_1x_i)$, with $d_0 = \hat\beta_0 - b_0$ and $d_1 = \hat\beta_1 - b_1$.
+
+::: {.fragment}
+The least-squares equations say $\sum\hat e_i = 0$ and $\sum\hat e_ix_i = 0$, so the cross term vanishes:
+$$\text{SSE}(b_0, b_1) = \text{SSE}_{\min} + \sum(d_0 + d_1x_i)^2 = \text{SSE}_{\min} + n\,(d_0 + d_1\bar x)^2 + S_{xx}\,d_1^2.$$
+:::
+
+::: {.fragment}
+Both extra terms are squares. They are zero only when $d_1 = 0$ and $d_0 = 0$. The minimum exists, is unique, and is $(\hat\beta_0, \hat\beta_1)$. $\;\blacksquare$
+:::
+
+::: {.fragment}
+**Read the shape from the formula.** $S_{xx}$ is how steeply the bowl rises along the valley: more spread in $x$ means a better-defined slope. The term $d_0 + d_1\bar x$ tilts the valley unless $\bar x = 0$.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-ls
+#| code-fold: false
+#| results: hold
+x <- 0:4;  y <- c(118, 128, 160, 164, 190)
+Sxy <- sum((x - mean(x)) * (y - mean(y)));  Sxx <- sum((x - mean(x))^2)
+b1 <- Sxy / Sxx;  b0 <- mean(y) - b1 * mean(x)
+c(b0 = b0, b1 = b1, at_75m2 = b0 + b1 * 2.5)
+
+coef(lm(y ~ x))                                    # R's own answer
+
+SSE <- function(b) sum((y - b[1] - b[2] * x)^2)
+walk <- optim(c(88, 4), SSE, method = "BFGS")      # numerical walk
+round(c(walk$par, SSE = walk$value), 3)
+```
+
+::: {style="font-size: 28px"}
+Three routes, one line: the formulas, `lm`, and a numerical search that starts where the walk did.
+:::
+
+---
+
+## 📐 How Good Are the Estimators? {.tight}
+
+::: {style="font-size: 29px"}
+Another five flats would give another line, so $\hat\beta_0$ and $\hat\beta_1$ are random.
+
+::: {.callout-note}
+## Properties of the least-squares estimators (§11.4)
+Let $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with independent errors, $E(\varepsilon_i) = 0$, $V(\varepsilon_i) = \sigma^2$. Then
+
+1. $E(\hat\beta_0) = \beta_0$ and $E(\hat\beta_1) = \beta_1$
+2. $V(\hat\beta_1) = \dfrac{\sigma^2}{S_{xx}}, \quad V(\hat\beta_0) = \sigma^2\,\dfrac{\sum x_i^2}{nS_{xx}}, \quad \text{Cov}(\hat\beta_0, \hat\beta_1) = \dfrac{-\bar x\,\sigma^2}{S_{xx}}$
+3. $S^2 = \text{SSE}/(n-2)$ is unbiased for $\sigma^2$
+
+If the errors are also **normal**: $\hat\beta_0, \hat\beta_1$ are normal, $(n-2)S^2/\sigma^2 \sim \chi^2_{n-2}$, and $S^2$ is independent of both estimators.
+:::
+
+::: {.fragment}
+If $\bar x > 0$ the covariance is negative: that is the tilted valley.
+:::
+:::
+
+---
+
+## 🔎 Mean and Variance of the Slope {.tight}
+
+::: {style="font-size: 29px"}
+**The slope is a weighted sum of the $Y_i$.** Since $\sum(x_i - \bar x)\overline{Y} = 0$,
+$$\hat\beta_1 = \frac{\sum(x_i - \bar x)Y_i}{S_{xx}} = \sum c_iY_i, \quad c_i = \frac{x_i - \bar x}{S_{xx}}, \quad \sum c_i = 0, \; \sum c_ix_i = 1.$$
+
+::: {.fragment}
+**Mean** (Theorem 5.12):
+$$E(\hat\beta_1) = \sum c_i(\beta_0 + \beta_1x_i) = \beta_0\sum c_i + \beta_1\sum c_ix_i = \beta_1.$$
+:::
+
+::: {.fragment}
+**Variance.** The $Y_i$ are independent with variance $\sigma^2$:
+$$V(\hat\beta_1) = \sum c_i^2\,\sigma^2 = \sigma^2\,\frac{\sum(x_i - \bar x)^2}{S_{xx}^2} = \frac{\sigma^2}{S_{xx}}.$$
+:::
+
+::: {.fragment}
+Unbiasedness used only $E(\varepsilon_i) = 0$. The variance needed equal variances and independence. Neither needed the normal distribution.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Where You Measure Matters {.tight}
+
+```{r}
+#| label: sim-errors
+#| echo: false
+#| results: asis
+E <- matrix(rnorm(60 * 5), 60)
+cat(sprintf("<script>window.ERR=%s;</script>\n", paste0("[", paste(apply(E, 1, function(r) paste0("[", paste(sprintf("%.3f", r), collapse = ","), "]")), collapse = ","), "]")))
+```
+
+```{=html}
+<div class="s3row"><div id="u4a"></div><div id="u4b"></div></div>
+<div class="s3ctl"><label for="u4s">spread of the sizes</label><input id="u4s" type="range" min="0.2" max="1" step="0.1" value="0.4" style="width:260px"><span id="u4t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("u4a"),B=document.getElementById("u4b"),S=document.getElementById("u4s"),sg=7;
+  function draw(){
+    const s=+S.value,x=[-2,-1,0,1,2].map(v=>2+v*s),Sxx=10*s*s,sd=sg/Math.sqrt(Sxx),px=[],py=[],sl=[];
+    ERR.forEach(e=>{const y=x.map((v,i)=>116+18*v+sg*e[i]),yb=y.reduce((a,b)=>a+b)/5,b=x.reduce((a,v,i)=>a+(v-2)*(y[i]-yb),0)/Sxx;sl.push(b);
+      px.push(-.4,4.4,null);py.push(yb+b*(-2.4),yb+b*2.4,null)});
+    const L=S3.layout2("size x","price, thousand AZN",[-.4,4.4],1,{w:640,h:410});L.yaxis.range=[60,240];
+    Plotly.react(A,[{x:px,y:py,mode:"lines",line:{color:"rgba(79,116,168,.35)",width:2},hoverinfo:"skip"},{x:[-.4,4.4],y:[108.8,195.2],mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x,y:x.map(()=>66),mode:"markers",marker:{size:17,color:S3.GOLD,symbol:"triangle-up"},hoverinfo:"skip"}],L,S3.cfg);
+    const g=S3.seq(-6,42,120);
+    Plotly.react(B,[{x:g,y:g.map(v=>Math.exp(-.5*((v-18)/sd)**2)/(sd*Math.sqrt(2*Math.PI))),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.25)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:sl,y:sl.map(()=>.004),mode:"markers",marker:{size:8,color:"rgba(79,116,168,.7)"},hoverinfo:"skip"}],S3.layout2("estimated slope","density",[-6,42],.2,{h:410}),S3.cfg);
+    document.getElementById("u4t").innerHTML="Sxx = "+Sxx.toFixed(1)+", &nbsp;σ/√Sxx = <b>"+sd.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(S);S.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Sixty samples of five flats at the gold sizes, $\sigma = 7$. Same true line (red), same number of flats. Similar sizes give wild slopes; different sizes give a stable one.
+:::
+
+---
+
+## 📐 Estimating σ², and Why n − 2 {.tight}
+
+::: {style="font-size: 29px"}
+Put the **true** line $(\beta_0, \beta_1)$ into the bowl identity. The left side is then $\sum\varepsilon_i^2$:
+$$\sum\varepsilon_i^2 = \text{SSE} + n\,\big(\overline{Y} - E\overline{Y}\big)^2 + S_{xx}\big(\hat\beta_1 - \beta_1\big)^2.$$
+
+::: {.fragment}
+Take expectations. The last two terms are $n\cdot\frac{\sigma^2}{n}$ and $S_{xx}\cdot\frac{\sigma^2}{S_{xx}}$, so
+$$n\sigma^2 = E(\text{SSE}) + \sigma^2 + \sigma^2 \quad\Longrightarrow\quad E(\text{SSE}) = (n-2)\sigma^2.$$
+Each estimated parameter brings the line closer to the data and costs one $\sigma^2$.
+:::
+
+::: {.fragment}
+**By hand:** $\text{SSE} = S_{yy} - \hat\beta_1S_{xy}$. For the flats, $S_{yy} = 3384$, so
+$$\text{SSE} = 3384 - 18(180) = 144, \qquad s^2 = \tfrac{144}{3} = 48, \qquad s = 6.9 \text{ thousand AZN}.$$
+:::
+
+::: {.fragment}
+Estimated standard error of the slope: $\sqrt{48/10} = 2.2$. So 10 m² costs 18, give or take about 2.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A call centre records the number of agents on duty, $x$, and the average waiting time in minutes, $y$.
+
+| $x$ | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|
+| $y$ | 14 | 9 | 7 | 2 |
+
+**Five minutes, in pairs:**
+
+1. Find the least-squares line and say what the slope means.
+2. Compute SSE, $s^2$ and the estimated standard error of $\hat\beta_1$.
+3. Eight new hours will be measured. Which design estimates the slope better: each $x$ twice, or four hours at $x = 2$ and four at $x = 8$? What do we lose with the better one?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\bar x = 5$, $\bar y = 8$, $S_{xx} = 20$, $S_{xy} = -38$. So $\hat\beta_1 = -1.9$, $\hat\beta_0 = 8 + 1.9(5) = 17.5$. One more agent shortens the wait by about 1.9 minutes.
+
+::: {.fragment}
+2. $S_{yy} = 74$, $\text{SSE} = 74 - (-1.9)(-38) = 1.8$, $s^2 = 1.8/2 = 0.9$, and the standard error is $\sqrt{0.9/20} = 0.21$.
+:::
+
+::: {.fragment}
+3. Each $x$ twice: $S_{xx} = 40$. Only the ends: $S_{xx} = 8 \times 3^2 = 72$. The second design cuts the standard error by a factor $\sqrt{40/72} = 0.75$. But with two values of $x$ we can never see whether the relation is **curved**.
+:::
+
+::: {.fragment}
+It must be curved somewhere: with 12 agents the line predicts $17.5 - 22.8 = -5.3$ minutes. A line is a description within the range of the data, not a law outside it.
+:::
+:::
+
+---
+
+## 💰 Case Study: Size and Price in a Real Market
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A lender values houses from their size.
+
+1. What does one more square metre add to the price?
+2. How far off is a valuation based on size alone?
+3. Do the model's assumptions hold?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** 88 houses sold in the Boston area, collected from the *Boston Globe*, 1990 (`hprice1` in the R package `wooldridge`)
+
+**Variables:** $y$ = price, thousand US dollars; $x$ = living area, converted from square feet to m²
+
+**Model:** $Y = \beta_0 + \beta_1x + \varepsilon$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Fit by the Formulas {.tight}
+
+```{r}
+#| label: case-fit
+#| code-fold: false
+#| results: hold
+h <- read.csv("data/houses.csv")
+x <- h$sqft * 0.092903;  y <- h$price;  n <- nrow(h)
+Sxx <- sum((x - mean(x))^2);  Sxy <- sum((x - mean(x)) * (y - mean(y)))
+b1 <- Sxy / Sxx;  b0 <- mean(y) - b1 * mean(x)
+SSE <- sum((y - mean(y))^2) - b1 * Sxy;  s <- sqrt(SSE / (n - 2))
+round(c(n = n, xbar = mean(x), b0 = b0, b1 = b1, s = s, se_b1 = s / sqrt(Sxx)), 3)
+
+e <- y - b0 - b1 * x;  big <- x > median(x)
+round(c(sum_e = sum(e), sum_ex = sum(e * x),
+        sd_small = sd(e[!big]), sd_large = sd(e[big])), 2)
+```
+
+::: {style="font-size: 28px"}
+One more square metre adds about `r sprintf("%.1f", b1)` thousand dollars, with standard error `r sprintf("%.2f", s/sqrt(Sxx))`. The two residual sums are zero, as they must be. The intercept is the "price" of a house of 0 m². The smallest here has `r round(min(x))` m², so it means little.
+:::
+
+---
+
+## 💰 Case Study: What the Line Leaves Out {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.9
+#| out-width: "1000px"
+P <- rbind(data.frame(x, y = y, lo = b0 + b1 * x, k = "price, thousand $"), data.frame(x, y = e, lo = 0, k = "residual, thousand $"))
+L <- rbind(data.frame(x = range(x), y = b0 + b1 * range(x), k = "price, thousand $"), data.frame(x = range(x), y = 0, k = "residual, thousand $"))
+ggplot(P, aes(x, y)) + geom_segment(aes(xend = x, yend = lo), colour = "#c9a3a9", linewidth = .6) +
+  geom_point(size = 2.6, colour = "#4f74a8") + geom_line(data = L, colour = "#8b2635", linewidth = 1.5) +
+  facet_wrap(~k, scales = "free_y") + labs(x = "living area, m²", y = NULL) + theme_minimal(base_size = 20) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank(), panel.spacing = unit(2, "lines"))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** size carries much of the price, yet a typical valuation misses by about `r round(s)` thousand dollars. **Where the model fails:** the residuals spread out as houses grow (standard deviation `r round(sd(e[!big]))` below the median size, `r round(sd(e[big]))` above), so one $\sigma^2$ for all sizes is doubtful, and $V(\hat\beta_1) = \sigma^2/S_{xx}$ with it. Location and land are missing too.
+:::
+
+---
+
+## 🏛️ Economics Option: From a Cost Function to an Output {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A small dairy is the only cheese producer in its region. It sells $q$ tonnes a week at the price $p = 20 - q$ (thousand AZN per tonne). It has five weeks of cost records:
+
+| output $q$, tonnes | 2 | 4 | 6 | 8 | 10 |
+|---|---|---|---|---|---|
+| cost $C$, thousand AZN | 30 | 37 | 48 | 53 | 62 |
+
+::: {.fragment}
+**Model:** $C = a + bq + \varepsilon$, with fixed cost $a$ and marginal cost $b$. **The firm's problem:**
+$$\max_q\;\; (20 - q)\,q - (a + bq).$$
+:::
+
+::: {.fragment}
+**First-order condition,** marginal revenue equals marginal cost:
+$$20 - 2q - b = 0 \quad\Longrightarrow\quad q^* = \frac{20 - b}{2}.$$
+The second derivative is $-2 < 0$: a maximum. How much should it make, and how sure is it?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+**Estimate the cost function.** $\bar q = 6$, $\overline C = 46$, $S_{qq} = 40$, $S_{qC} = 160$, so
+$$\hat b = \tfrac{160}{40} = 4, \qquad \hat a = 46 - 4(6) = 22.$$
+
+::: {.fragment}
+**Choose the output.** $\hat q^* = (20 - 4)/2 = 8$ tonnes, sold at $p = 12$. Expected weekly profit is $12(8) - (22 + 32) = 42$ thousand AZN.
+:::
+
+::: {.fragment}
+**How sure?** The residuals are $0, -1, 2, -1, 0$, so $\text{SSE} = 6$ and $s^2 = 6/3 = 2$. Since $\hat q^*$ is linear in $\hat b$,
+$$V(\hat q^*) = \tfrac14V(\hat b) = \frac{\sigma^2}{4S_{qq}}, \qquad \text{standard error} \approx \sqrt{\frac{2}{160}} = 0.11 \text{ tonnes}.$$
+:::
+
+::: {.fragment}
+**The statistical point:** the decision uses only the slope. The fixed cost is estimated much less precisely (standard error 1.48), and the output choice does not need it.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Read the Line {.quiz-question}
+
+For 20 shops, $\bar x = 10$ (staff), $\bar y = 50$ (daily sales, hundred AZN), $S_{xx} = 80$, $S_{xy} = 240$. The least-squares line is
+
+- [$\hat y = 20 + 3x$]{.correct data-explanation="✅ Slope 240/80 = 3, intercept 50 − 3(10) = 20."}
+- $\hat y = 50 + 3x$
+- $\hat y = 20 + 0.33x$
+- $\hat y = 3 + 20x$
+
+---
+
+## 📝 Quiz #2: Is It Linear? {.quiz-question}
+
+Which of these is **not** a linear statistical model?
+
+- [$Y = \beta_0 + x^{\beta_1} + \varepsilon$]{.correct data-explanation="✅ β1 is an exponent, so E(Y) is not linear in the parameters. The other three are linear in the β's, whatever they do to x."}
+- $Y = \beta_0 + \beta_1x^3 + \varepsilon$
+- $Y = \beta_0 + \beta_1\sqrt{x} + \varepsilon$
+- $Y = \beta_0 + \beta_1x_1 + \beta_2x_1x_2 + \varepsilon$
+
+---
+
+## 📝 Quiz #3: Halve the Error {.quiz-question}
+
+You want to halve the standard error of $\hat\beta_1$. Which change does it, with $\sigma$ unchanged?
+
+- [Spread the $x$ values so that $S_{xx}$ is four times as large]{.correct data-explanation="✅ The standard error is σ/√Sxx, so Sxx must grow by a factor of 4. Repeating every x four times does it too."}
+- Repeat every $x$ value twice
+- Subtract $\bar x$ from every $x$
+- Double $S_{xx}$ by adding observations
+
+---
+
+## 📋 Key Formulas and Summary {.tight}
+
+::: {style="font-size: 28px"}
+| | Formula |
+|---|---|
+| model | $Y = \beta_0 + \beta_1x + \varepsilon$, linear in the $\beta$'s |
+| estimators | $\hat\beta_1 = S_{xy}/S_{xx}, \quad \hat\beta_0 = \bar y - \hat\beta_1\bar x$ |
+| precision | $V(\hat\beta_1) = \sigma^2/S_{xx}, \quad V(\hat\beta_0) = \sigma^2\sum x_i^2/(nS_{xx})$ |
+| error variance | $S^2 = \text{SSE}/(n-2), \quad \text{SSE} = S_{yy} - \hat\beta_1S_{xy}$ |
+
+- SSE is a bowl over the plane of all lines; least squares is its lowest point
+
+- With normal errors, that point is also the maximum likelihood estimate
+
+- A slope is learned from **different** $x$ values, not only from many of them
+
+- Plot the residuals: they show what the line and its assumptions missed
+:::
+
+---
+
+## 📚 Practice and Next Class {.tight}
+
+::: {style="font-size: 29px"}
+**Wackerly, 7th edition:** §11.3, Exercises 11.1 to 11.14, start with 11.1, 11.3, 11.4 and 11.10; §11.4, Exercises 11.15 to 11.22, start with 11.15, 11.17, 11.20 and 11.21.
+
+**To hand yourself:**
+
+- Refit the five flats with size in m² itself. Which estimate changes, and why does SSE stay at 144? *($\hat y = 26 + 1.8\,\text{m}^2$)*
+
+- For the call centre, find $V(\hat\beta_0)$ and $\text{Cov}(\hat\beta_0, \hat\beta_1)$ in terms of $\sigma^2$. *($1.5\sigma^2$ and $-0.25\sigma^2$)*
+
+- Show that $\text{SSE} \le S_{yy}$, and say when they are equal.
+:::
+
+::: {.fragment style="font-size: 29px"}
+**Next class:** the slope for the flats is 18, give or take 2.2, from five sales. Could the true slope be zero? We need tests and intervals for $\beta_0$, $\beta_1$ and for the line itself (§§11.5–11.6).
+:::

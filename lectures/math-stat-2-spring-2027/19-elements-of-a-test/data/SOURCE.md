@@ -1,0 +1,1 @@
+Callback results for 4870 fictitious CVs, Boston and Chicago: Bertrand and Mullainathan (2004), American Economic Review 94(4), 991-1013; data set `ResumeNames` in the R package AER (https://cran.r-project.org/package=AER), columns ethnicity (relabelled name_type) and call; exported 22 December 2026.

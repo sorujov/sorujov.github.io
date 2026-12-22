@@ -1,0 +1,715 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Regression in Matrix Form, and a Review for Midterm II"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-05-05"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Regression in Matrix Form and Review"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Transform** exponential and power models into straight lines, and transform the answers back
+
+- **Write** any linear model as $\mathbf{Y} = \mathbf{X}\boldsymbol\beta + \boldsymbol\varepsilon$ and solve $\mathbf{X}'\mathbf{X}\hat{\boldsymbol\beta} = \mathbf{X}'\mathbf{Y}$
+
+- **Read** a coefficient in a model with two explanatory variables as a change with the other held fixed
+
+- **Choose** the right method from Chapters 9 to 11, ready for Midterm II
+:::
+
+::: {.fragment style="font-size: 28px"}
+One explanatory variable gave us a line. Today a second one lifts the line into a plane.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Two branches have the same number of advisers. The 95% **prediction** interval for one branch is wider than the 95% **confidence** interval for the mean because it also contains
+
+- [the variance $\sigma^2$ of the new observation]{.correct data-explanation="✅ V(Y* − Ŷ*) = σ²[1 + 1/n + (x* − x̄)²/Sxx]. The 1 is the new branch's own scatter."}
+- the covariance of $\hat\beta_0$ and $\hat\beta_1$
+- a larger value of $t_{\alpha/2}$
+- the variance of $\bar x$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## What is a bedroom worth?
+A mortgage desk values homes as collateral. A line fitted to 88 sales says that each extra bedroom goes with a price **62 thousand dollars** higher.
+
+An owner puts up a wall, turns one large bedroom into two small ones, and asks for a larger loan.
+:::
+
+::: {.fragment style="font-size: 30px"}
+Homes with more bedrooms are also **bigger**, and the slope of 62 mixes the two effects. We need both variables in one model,
+$$Y = \beta_0 + \beta_1\,(\text{floor area}) + \beta_2\,(\text{bedrooms}) + \varepsilon,$$
+where $\beta_2$ values a bedroom **at a fixed floor area**. Matrices keep the algebra short.
+:::
+
+---
+
+## 📈 First, Straighten the Curve (§11.9) {.tight}
+
+::: {style="font-size: 29px"}
+"Linear" means linear in the **parameters**. Many curves become linear after a logarithm:
+
+| Model for $E(Y)$ | Take logs | Slope means |
+|---|---|---|
+| $\alpha_0 e^{\alpha_1 x}$ (growth) | $\ln Y = \ln\alpha_0 + \alpha_1 x + \varepsilon$ | relative change in $Y$ per unit of $x$ |
+| $\alpha_0 x^{\alpha_1}$ (power law) | $\ln Y = \ln\alpha_0 + \alpha_1 \ln x + \varepsilon$ | elasticity of $Y$ in $x$ |
+
+::: {.fragment}
+**Mobile data traffic** (illustrative, petabytes) in years $x = 0, \dots, 4$: $\;10,\ 15,\ 22,\ 33,\ 50$. Regress $\ln y$ on $x$:
+$$\widehat{\ln y} = 2.301 + 0.401x, \qquad \hat\alpha_0 = e^{2.301} = 9.98, \qquad e^{0.401} = 1.49.$$
+Traffic grows by about 49% a year.
+:::
+
+::: {.fragment}
+A 90% prediction interval for $\ln Y$ at $x = 5$ is $(4.271,\ 4.337)$. Exponentiate the **endpoints**: between 71.6 and 76.5 petabytes. The error $\varepsilon$ is now assumed normal on the log scale.
+:::
+:::
+
+---
+
+## 🧱 The Model in One Line {.tight}
+
+::: {style="font-size: 29px"}
+Stack the $n$ equations $y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_k x_{ik} + \varepsilon_i$:
+$$\mathbf{Y} = \mathbf{X}\boldsymbol\beta + \boldsymbol\varepsilon, \qquad
+\mathbf{Y} = \begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}, \quad
+\mathbf{X} = \begin{bmatrix} 1 & x_{11} & \cdots & x_{1k} \\ \vdots & \vdots & & \vdots \\ 1 & x_{n1} & \cdots & x_{nk} \end{bmatrix}, \quad
+\boldsymbol\beta = \begin{bmatrix} \beta_0 \\ \vdots \\ \beta_k \end{bmatrix}.$$
+
+One **row** of $\mathbf{X}$ is one observation. One **column** is one variable, and the column of ones carries the intercept.
+
+::: {.fragment}
+For a single $x$, two small products hold every sum we have been using:
+$$\mathbf{X}'\mathbf{X} = \begin{bmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{bmatrix}, \qquad \mathbf{X}'\mathbf{Y} = \begin{bmatrix} \sum y_i \\ \sum x_iy_i \end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Every choice of coefficients $\mathbf{b}$ gives a vector of fitted values $\mathbf{X}\mathbf{b}$, a combination of the columns. All such vectors form the **column space** of $\mathbf{X}$. Least squares looks for the one nearest to $\mathbf{Y}$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Least Squares Is a Shadow {.tight}
+
+```{=html}
+<div class="s3row"><div id="m1"></div></div>
+<div class="s3ctl"><label for="ma1">b₀</label><input id="ma1" type="range" min="0" max="5" step="0.5" value="5" style="width:240px"><label for="mb1">b₁</label><input id="mb1" type="range" min="-2" max="4" step="0.5" value="-0.5" style="width:240px"><span id="mt1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m1"),a=document.getElementById("ma1"),b=document.getElementById("mb1");
+  const q3=Math.sqrt(3),q2=Math.sqrt(2),q6=Math.sqrt(6),Y=[3*q3,q2,q6],H=[3*q3,q2,0],O=[0,0,0];
+  const seg=(p,q,c,w)=>S3.line3([p[0],q[0]],[p[1],q[1]],[p[2],q[2]],c,w);
+  const dot=(p,c,t,pos)=>({type:"scatter3d",mode:"markers+text",x:[p[0]],y:[p[1]],z:[p[2]],marker:{size:8,color:c},text:[t],textposition:pos,textfont:{size:24,color:c},hoverinfo:"skip"});
+  const g1=S3.seq(-.8,9.5,8),g2=S3.seq(-3.2,6.2,8),no={visible:false};
+  function draw(){
+    const b0=+a.value,b1=+b.value,p=[b0*q3,b1*q2,0],d=3*(b0-3)**2+2*(b1-1)**2+6;
+    const L=S3.layout3("","","",3.6,{w:1000,h:430,x:Object.assign({range:[-.8,9.5]},no),y:Object.assign({range:[-3.2,6.2]},no),camera:{eye:{x:.42,y:-1.45,z:.66},center:{x:0,y:0,z:-.27}}});
+    L.scene.zaxis=Object.assign(L.scene.zaxis,no);L.scene.aspectratio={x:1.75,y:1.6,z:.61};
+    Plotly.react(A,[S3.surface(g1,g2,()=>0,{opacity:.4,colorscale:[[0,"#8ba3c7"],[1,"#8ba3c7"]],lighting:{ambient:1,diffuse:0},contours:{x:{show:true,start:-.8,end:9.5,size:1.7167,color:"#fff",width:1},y:{show:true,start:-3.2,end:6.2,size:1.5667,color:"#fff",width:1}}}),
+      seg(O,[q3,0,0],"#6f675b",9),seg(O,[0,q2,0],"#6f675b",9),seg(O,Y,S3.DARK,7),seg(O,H,"rgba(20,19,15,.35)",5),seg(O,p,"#2f5488",7),seg(Y,p,S3.RED,11),seg(Y,H,S3.GOLD,11),
+      dot(Y,S3.DARK,"Y","top center"),dot(H,"#a87400","Ŷ","bottom right"),dot(p,"#2f5488","Xb","bottom center"),dot([q3,0,0],"#6f675b","ones","bottom center"),dot([0,q2,0],"#6f675b","x","middle left")],L,S3.cfg);
+    document.getElementById("mt1").innerHTML="|Y − Xb|² = <b>"+d.toFixed(1)+"</b> &nbsp;(smallest: 6)";
+  }
+  S3.hold(A);S3.hold(a);S3.hold(b);a.addEventListener("input",draw);b.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Three observations $y = (1, 5, 3)$ at $x = (-1, 0, 1)$. The floor is the column space. Move $\mathbf{Xb}$ on it: the red gap is shortest straight below $\mathbf{Y}$, at $b_0 = 3$, $b_1 = 1$.
+:::
+
+---
+
+## 📐 The Least-Squares Equations {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Least squares for the general linear model (§11.10)
+$$(\mathbf{X}'\mathbf{X})\hat{\boldsymbol\beta} = \mathbf{X}'\mathbf{Y}, \qquad \hat{\boldsymbol\beta} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{Y} \text{ when the inverse exists.}$$
+:::
+
+**Proof.** The equations say $\mathbf{X}'(\mathbf{Y} - \mathbf{X}\hat{\boldsymbol\beta}) = \mathbf{0}$: the residual vector is perpendicular to every column of $\mathbf{X}$.
+
+::: {.fragment}
+Take any other $\mathbf{b}$ and write $\mathbf{Y} - \mathbf{X}\mathbf{b} = (\mathbf{Y} - \mathbf{X}\hat{\boldsymbol\beta}) + \mathbf{X}(\hat{\boldsymbol\beta} - \mathbf{b})$. The two parts are perpendicular, so by Pythagoras
+$$|\mathbf{Y} - \mathbf{X}\mathbf{b}|^2 = |\mathbf{Y} - \mathbf{X}\hat{\boldsymbol\beta}|^2 + |\mathbf{X}(\hat{\boldsymbol\beta} - \mathbf{b})|^2 \;\ge\; |\mathbf{Y} - \mathbf{X}\hat{\boldsymbol\beta}|^2 = \text{SSE}. \quad \blacksquare$$
+:::
+
+::: {.fragment}
+The inverse exists when no column of $\mathbf{X}$ is a combination of the others. Enter a price in manat **and** the same price in qapik, and the computer has nothing to invert.
+:::
+:::
+
+---
+
+## 🏦 The Ten Branches, by Matrices {.tight}
+
+::: {style="font-size: 29px"}
+From the last two lectures: $n = 10$, $\sum x_i = 50$, $\sum x_i^2 = 286$, $\sum y_i = 120$, $\sum x_iy_i = 654$.
+
+$$\mathbf{X}'\mathbf{X} = \begin{bmatrix} 10 & 50 \\ 50 & 286 \end{bmatrix}, \qquad \det = 2860 - 2500 = 360 = nS_{xx}.$$
+
+::: {.fragment}
+$$\hat{\boldsymbol\beta} = \frac{1}{360}\begin{bmatrix} 286 & -50 \\ -50 & 10 \end{bmatrix}\begin{bmatrix} 120 \\ 654 \end{bmatrix} = \frac{1}{360}\begin{bmatrix} 34320 - 32700 \\ -6000 + 6540 \end{bmatrix} = \begin{bmatrix} 4.5 \\ 1.5 \end{bmatrix}$$
+The same line as before.
+:::
+
+::: {.fragment}
+**The inverse was the variance table all along:**
+$$(\mathbf{X}'\mathbf{X})^{-1} = \begin{bmatrix} \frac{\sum x_i^2}{nS_{xx}} & \frac{-\bar x}{S_{xx}} \\ \frac{-\bar x}{S_{xx}} & \frac{1}{S_{xx}} \end{bmatrix} = \begin{bmatrix} c_{00} & c_{01} \\ c_{10} & c_{11} \end{bmatrix} = \begin{bmatrix} 0.794 & -0.139 \\ -0.139 & 0.028 \end{bmatrix}.$$
+So $V(\hat\beta_i) = c_{ii}\sigma^2$ and $\text{Cov}(\hat\beta_i, \hat\beta_j) = c_{ij}\sigma^2$, now for any number of variables.
+:::
+:::
+
+---
+
+## 📐 Inference with $k$ Variables {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Under independent $N(0, \sigma^2)$ errors, with $n - (k+1)$ df
+$$\text{SSE} = \mathbf{Y}'\mathbf{Y} - \hat{\boldsymbol\beta}'\mathbf{X}'\mathbf{Y}, \qquad S^2 = \frac{\text{SSE}}{n - (k+1)}, \qquad T = \frac{\hat\beta_i - \beta_i}{S\sqrt{c_{ii}}} \sim t.$$
+:::
+
+The proof for general $k$ is in §§11.11 and 11.12, and we use the result. With $k = 1$ it is last week's test.
+
+::: {.fragment}
+**Check on the branches.** $\mathbf{Y}'\mathbf{Y} = \sum y_i^2 = 1539$ and
+$$\hat{\boldsymbol\beta}'\mathbf{X}'\mathbf{Y} = 4.5(120) + 1.5(654) = 1521, \qquad \text{SSE} = 1539 - 1521 = 18.$$
+:::
+
+::: {.fragment}
+A linear function $\theta = \mathbf{a}'\boldsymbol\beta$ is estimated by $\mathbf{a}'\hat{\boldsymbol\beta}$, with standard error $S\sqrt{\mathbf{a}'(\mathbf{X}'\mathbf{X})^{-1}\mathbf{a}}$.
+
+With $\mathbf{a}' = (1, x^*)$ this gives back $S\sqrt{\frac1n + \frac{(x^*-\bar x)^2}{S_{xx}}}$.
+:::
+:::
+
+---
+
+## 🏢 Two Variables by Hand {.tight}
+
+::: {style="font-size: 29px"}
+Five flats, rent $y$ in hundred AZN. Size: $x_1 = -1$ small, $1$ large. Place: $x_2 = -1$ suburb, $1$ centre. The fifth flat is midway on both.
+
+$$\mathbf{X} = \begin{bmatrix} 1 & -1 & -1 \\ 1 & 1 & -1 \\ 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \quad \mathbf{Y} = \begin{bmatrix} 4 \\ 7 \\ 6 \\ 11 \\ 7 \end{bmatrix}, \quad \mathbf{X}'\mathbf{X} = \begin{bmatrix} 5 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & 4 \end{bmatrix}, \quad \mathbf{X}'\mathbf{Y} = \begin{bmatrix} 35 \\ 8 \\ 6 \end{bmatrix}.$$
+
+::: {.fragment}
+The columns are perpendicular, so $\mathbf{X}'\mathbf{X}$ is diagonal and the inverse is immediate:
+$$\hat{\boldsymbol\beta} = \left(\tfrac{35}{5}, \tfrac{8}{4}, \tfrac{6}{4}\right)' = (7,\ 2,\ 1.5)', \qquad \hat y = 7 + 2x_1 + 1.5x_2.$$
+:::
+
+::: {.fragment}
+$\text{SSE} = 271 - (245 + 16 + 9) = 1$, so $S^2 = 1/(5-3) = 0.5$. For the size effect,
+$$t = \frac{2}{\sqrt{0.5}\,\sqrt{1/4}} = 5.66 > t_{0.025} = 4.303 \;\; (2 \text{ df}): \text{ size matters.}$$
+:::
+:::
+
+---
+
+## 🔬 Interactive: Tilt the Plane {.tight}
+
+```{=html}
+<div class="s3row"><div id="m2a"></div><div id="m2b"></div></div>
+<div class="s3ctl"><label for="ma2">size b₁</label><input id="ma2" type="range" min="-1" max="4" step="0.25" value="0.5" style="width:230px"><label for="mb2">centre b₂</label><input id="mb2" type="range" min="-1" max="4" step="0.25" value="0" style="width:230px"><span id="mt2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m2a"),B=document.getElementById("m2b"),a=document.getElementById("ma2"),b=document.getElementById("mb2");
+  const X1=[-1,1,-1,1,0],X2=[-1,-1,1,1,0],Y=[4,7,6,11,7],g=S3.seq(-1.2,1.2,8);
+  function draw(){
+    const p=+a.value,q=+b.value,f=(u,v)=>7+p*u+q*v,sse=1+4*(p-2)**2+4*(q-1.5)**2;
+    const tr=[S3.surface(g,g,f,{opacity:.6,colorscale:[[0,"#8ba3c7"],[1,"#8ba3c7"]],contours:{x:{show:true,start:-1.2,end:1.2,size:.4,color:"#fff",width:1},y:{show:true,start:-1.2,end:1.2,size:.4,color:"#fff",width:1}}})];
+    X1.forEach((u,i)=>tr.push(S3.line3([u,u],[X2[i],X2[i]],[Y[i],f(u,X2[i])],S3.RED,9)));
+    tr.push({type:"scatter3d",mode:"markers",x:X1,y:X2,z:Y,marker:{size:9,color:S3.DARK},hoverinfo:"skip"});
+    Plotly.react(A,tr,S3.layout3("size x₁","centre x₂","rent",12,{x:{range:[-1.3,1.3],tickvals:[-1,0,1]},y:{range:[-1.3,1.3],tickvals:[-1,0,1]},camera:{eye:{x:1.35,y:-1.35,z:.55},center:{x:0,y:0,z:-.12}}}),S3.cfg);
+    const cs=[1,2,3,4].map(r=>({x:S3.seq(0,2*Math.PI,80).map(t=>2+r*.75*Math.cos(t)),y:S3.seq(0,2*Math.PI,80).map(t=>1.5+r*.75*Math.sin(t)),mode:"lines",line:{color:"#8ba3c7",width:2.5},hoverinfo:"skip"}));
+    const L=S3.layout2("size b₁","centre b₂",[-1.2,5.2],4.7);L.yaxis.range=[-1.7,4.7];
+    Plotly.react(B,cs.concat([{x:[2],y:[1.5],mode:"markers",marker:{color:S3.GOLD,size:16,symbol:"star"},hoverinfo:"skip"},{x:[p],y:[q],mode:"markers",marker:{color:S3.RED,size:16},hoverinfo:"skip"}]),L,S3.cfg);
+    document.getElementById("mt2").innerHTML="b₁ = "+p.toFixed(2)+", b₂ = "+q.toFixed(2)+": &nbsp;sum of squares = <b>"+sse.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(a);S3.hold(b);a.addEventListener("input",draw);b.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Left: five rents, a trial plane $7 + b_1x_1 + b_2x_2$, and the errors in red. Right: the same trial as a point on the contour map of the sum of squares. Bring it to the star, where the sum is 1.
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-mat
+#| code-fold: false
+#| results: hold
+X <- cbind(1, x1 = c(-1, 1, -1, 1, 0), x2 = c(-1, -1, 1, 1, 0))
+Y <- c(4, 7, 6, 11, 7)
+b   <- solve(t(X) %*% X, t(X) %*% Y)                 # least-squares equations
+e   <- Y - X %*% b;  df <- nrow(X) - ncol(X)
+s2  <- sum(e^2) / df
+se  <- sqrt(s2 * diag(solve(t(X) %*% X)))
+round(cbind(estimate = b[, 1], se, t = b[, 1] / se, p = 2 * pt(-abs(b[, 1] / se), df)), 4)
+round(t(X) %*% e, 10)[, 1]                           # perpendicular to every column
+all.equal(unname(b[, 1]), unname(coef(lm(Y ~ X[, -1]))))
+```
+
+::: {style="font-size: 28px"}
+Six lines rebuild what `lm` computes. The zeros in the middle are the geometry: residuals are perpendicular to the ones, to $x_1$ and to $x_2$.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 4, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A bank branch opened its desk for $x$ extra hours on four Saturdays and counted $y$, new accounts:
+
+| $x$ | 0 | 0 | 2 | 2 |
+|---|---|---|---|---|
+| $y$ | 1 | 3 | 6 | 6 |
+
+**Four minutes, in pairs:**
+
+1. Write $\mathbf{X}'\mathbf{X}$ and $\mathbf{X}'\mathbf{Y}$, invert, and find $\hat{\boldsymbol\beta}$.
+2. Find SSE from $\mathbf{Y}'\mathbf{Y} - \hat{\boldsymbol\beta}'\mathbf{X}'\mathbf{Y}$. Test $H_0: \beta_1 = 0$ against $H_a: \beta_1 \neq 0$ at $\alpha = 0.05$ ($t_{0.025} = 4.303$, 2 df).
+3. A colleague adds a third column: extra **minutes**, $60x$. What goes wrong?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\mathbf{X}'\mathbf{X} = \begin{bmatrix} 4 & 4 \\ 4 & 8 \end{bmatrix}$ with determinant 16, and $\mathbf{X}'\mathbf{Y} = \begin{bmatrix} 16 \\ 24 \end{bmatrix}$. Then
+$$\hat{\boldsymbol\beta} = \frac{1}{16}\begin{bmatrix} 8 & -4 \\ -4 & 4 \end{bmatrix}\begin{bmatrix} 16 \\ 24 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}, \qquad \hat y = 2 + 2x.$$
+
+::: {.fragment}
+2. $\mathbf{Y}'\mathbf{Y} = 82$ and $\hat{\boldsymbol\beta}'\mathbf{X}'\mathbf{Y} = 32 + 48 = 80$, so $\text{SSE} = 2$ and $S^2 = 2/2 = 1$. With $c_{11} = 4/16$,
+$$t = \frac{2}{1 \times \sqrt{0.25}} = 4.00 < 4.303.$$
+Do not reject. A slope of 2 accounts an hour looks large, but four Saturdays are too few to be sure.
+:::
+
+::: {.fragment}
+3. The third column is 60 times the second. $\mathbf{X}'\mathbf{X}$ has determinant 0 and no inverse. Infinitely many coefficient vectors give the same fitted values.
+:::
+:::
+
+---
+
+## 💰 Case Study: The Value of a Bedroom
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 🏠 The question
+
+A lender accepts homes as collateral and needs to know what drives their price.
+
+1. What is one more bedroom worth when floor area is ignored?
+2. What is it worth at a **fixed** floor area?
+3. Where did the difference go?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** 88 homes sold in the Boston area in 1990, from the *Boston Globe* (Wooldridge's `hprice1`)
+
+**Variables:** price (thousand dollars), floor area (square feet), number of bedrooms
+
+**Model:** price $= \beta_0 + \beta_1$ area $+ \beta_2$ bedrooms $+ \varepsilon$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: With and Without Floor Area
+
+```{r}
+#| label: case-fit
+#| results: hold
+#| code-fold: false
+h  <- read.csv("data/homes.csv")
+m1 <- lm(price ~ bdrms, h)
+m2 <- lm(price ~ sqrft + bdrms, h)
+round(summary(m1)$coefficients, 3)
+round(summary(m2)$coefficients, 3)
+c(r2_one = summary(m1)$r.squared, r2_two = summary(m2)$r.squared,
+  sqft_per_bedroom = coef(lm(sqrft ~ bdrms, h))[[2]]) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+Each extra bedroom comes with 365 more square feet, worth $365 \times 0.128 \approx 47$ thousand. And $62 = 15 + 47$: the simple slope is the bedroom itself plus the space that travels with it.
+:::
+
+---
+
+## 💰 Case Study: Two Models, One Cloud {.tight}
+
+```{r}
+#| label: case-3d
+#| echo: false
+#| results: asis
+v <- function(z) paste0("[", paste(round(z, 4), collapse = ","), "]")
+cat(sprintf('<script>window.HOMES={a:%s,b:%s,p:%s,one:%s,two:%s};</script>\n', v(h$sqrft), v(h$bdrms), v(h$price),
+            v(coef(m1)), sprintf("[%s]", paste(format(coef(m2), digits = 8), collapse = ","))))
+ci2 <- confint(m2)[3, ]
+```
+
+```{=html}
+<div class="s3row"><div id="m3"></div></div>
+<div class="s3ctl"><label for="md3">model</label><select id="md3"><option value="two">area and bedrooms</option><option value="one">bedrooms only</option></select><span id="mt3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m3"),d=document.getElementById("md3"),H=window.HOMES,gx=S3.seq(1100,3900,8),gy=S3.seq(1.7,7.3,8);
+  function draw(){
+    const T=d.value==="two",f=(a,b)=>T?H.two[0]+H.two[1]*a+H.two[2]*b:H.one[0]+H.one[1]*b;
+    const sx=[],sy=[],sz=[];H.a.forEach((a,i)=>{sx.push(a,a,null);sy.push(H.b[i],H.b[i],null);sz.push(H.p[i],f(a,H.b[i]),null)});
+    const sse=H.p.reduce((s,p,i)=>s+(p-f(H.a[i],H.b[i]))**2,0),k=T?85:86;
+    Plotly.react(A,[S3.surface(gx,gy,f,{opacity:.55,colorscale:[[0,"#8ba3c7"],[1,"#8ba3c7"]],contours:{x:{show:true,start:1100,end:3900,size:350,color:"#fff",width:1},y:{show:true,start:1.7,end:7.3,size:.7,color:"#fff",width:1}}}),
+      {type:"scatter3d",mode:"lines",x:sx,y:sy,z:sz,line:{color:S3.RED,width:4},connectgaps:false,hoverinfo:"skip"},
+      {type:"scatter3d",mode:"markers",x:H.a,y:H.b,z:H.p,marker:{size:5,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout3("floor area","bedrooms","price",760,{w:900,h:410,x:{range:[1000,4000],tickvals:[1000,2000,3000,4000]},y:{range:[1.5,7.5],tickvals:[2,3,4,5,6,7]},camera:{eye:{x:-.68,y:-1.5,z:.47},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    document.getElementById("mt3").innerHTML="one more bedroom: <b>"+(T?H.two[2]:H.one[1]).toFixed(1)+"</b>, &nbsp;S = <b>"+Math.sqrt(sse/k).toFixed(0)+"</b> thousand dollars";
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** once area is in the model, a bedroom is worth 15 thousand, with a 95% interval from $`r round(ci2[1])`$ to $`r round(ci2[2])`$, so perhaps nothing. The model fails for large homes: their errors are widest, and only two homes have more than five bedrooms.
+:::
+
+---
+
+## 🏛️ Economics Option: Constant Returns to Scale? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+```{r}
+#| label: econ
+#| include: false
+sc <- read.csv("data/sic33.csv"); mp <- lm(log(output) ~ log(labor) + log(capital), sc)
+B <- coef(mp); V <- vcov(mp); a <- c(0, 1, 1); th <- sum(a * B); seth <- sqrt(drop(t(a) %*% V %*% a))
+tcrit <- qt(.975, 24); naive <- sqrt(V[2, 2] + V[3, 3])
+```
+
+::: {style="font-size: 28px"}
+A firm with technology $q = A L^{\beta_1}K^{\beta_2}$ must deliver $q$ at least cost:
+$$\min_{L,\,K}\; wL + rK \quad \text{subject to } A L^{\beta_1}K^{\beta_2} = q.$$
+First-order conditions: $w = \lambda\beta_1 q/L$ and $r = \lambda\beta_2 q/K$. Divide them:
+$$\frac{wL}{rK} = \frac{\beta_1}{\beta_2}, \qquad \text{so labour's share of cost is } \frac{\beta_1}{\beta_1+\beta_2}.$$
+
+The least cost of $q$ is proportional to $q^{1/(\beta_1+\beta_2)}$. If $\beta_1 + \beta_2 = 1$, returns to scale are **constant** and size brings no cost advantage.
+
+::: {.callout-tip}
+## 🏭 The data
+Value added, labour and capital in US primary metals, 27 statewide observations. In logs, a plane: $\ln q = \beta_0 + \beta_1\ln L + \beta_2\ln K + \varepsilon$. **Test $H_0\!: \beta_1 + \beta_2 = 1$.**
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+```{r}
+#| label: econ-js
+#| echo: false
+#| results: asis
+cat(sprintf('<script>window.CD={l:%s,k:%s,q:%s,b:[%s]};</script>\n', v(log(sc$labor)), v(log(sc$capital)), v(log(sc$output)), paste(format(B, digits = 8), collapse = ",")))
+```
+
+:::: columns
+::: {.column width="45%"}
+```{=html}
+<div id="m4"></div>
+<script>
+(function(){
+  const A=document.getElementById("m4"),D=window.CD,f=(l,k)=>D.b[0]+D.b[1]*l+D.b[2]*k,x=S3.seq(4.8,7.5,8),y=S3.seq(5.5,9.7,8);
+  const L=S3.layout3("ln L","ln K","ln q",10,{w:520,h:420,x:{range:[4.8,7.5]},y:{range:[5.5,9.7]},camera:{eye:{x:1.5,y:-1.62,z:.75},center:{x:0,y:0,z:-.1}}});L.scene.zaxis.range=[5.8,9.8];
+  const sx=[],sy=[],sz=[];D.l.forEach((l,i)=>{sx.push(l,l,null);sy.push(D.k[i],D.k[i],null);sz.push(D.q[i],f(l,D.k[i]),null)});
+  Plotly.newPlot(A,[S3.surface(x,y,f,{opacity:.6,colorscale:[[0,"#8ba3c7"],[1,"#8ba3c7"]]}),{type:"scatter3d",mode:"lines",x:sx,y:sy,z:sz,line:{color:S3.RED,width:5},connectgaps:false,hoverinfo:"skip"},
+    {type:"scatter3d",mode:"markers",x:D.l,y:D.k,z:D.q,marker:{size:6,color:S3.DARK},hoverinfo:"skip"}],L,S3.cfg);S3.hold(A);
+})();
+</script>
+```
+:::
+
+::: {.column width="55%"}
+::: {style="font-size: 28px"}
+$\hat\beta_1 = `r sprintf("%.3f", B[2])`$, $\hat\beta_2 = `r sprintf("%.3f", B[3])`$, sum $\hat\theta = `r sprintf("%.3f", th)`$. With $\mathbf{a}' = (0, 1, 1)$,
+$$S_{\hat\theta}^2 = `r sprintf("%.4f", V[2,2])` + `r sprintf("%.4f", V[3,3])` - 2(`r sprintf("%.4f", -V[2,3])`) = `r sprintf("%.4f", seth^2)`$$
+$$t = \frac{`r sprintf("%.3f", th)` - 1}{`r sprintf("%.3f", seth)`} = `r sprintf("%.2f", (th-1)/seth)`, \qquad 24 \text{ df}.$$
+Do not reject: constant returns fit. The 95% interval is $(`r sprintf("%.2f", th - tcrit*seth)`,\ `r sprintf("%.2f", th + tcrit*seth)`)$.
+
+Labour's share of cost: $`r sprintf("%.3f", B[2])`/`r sprintf("%.3f", th)` = `r sprintf("%.0f", 100*B[2]/th)`\%$.
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+**The point:** the covariance does the work. Labour and capital move together, so neither exponent is sharp, yet their **sum** is. Ignoring the covariance would give a standard error of `r sprintf("%.3f", naive)`, over twice too large.
+:::
+
+---
+
+## 🗺️ Midterm II: One Map of Methods {.tight}
+
+::: {style="font-size: 27px"}
+| Ch. | Your task | Your tool |
+|--|----------------|-------------------|
+| 9 | compare unbiased estimators | efficiency; consistent if $V(\hat\theta_n) \to 0$ |
+| 9 | find the MVUE | factorization, then Rao–Blackwell |
+| 9 | build an estimator from a density | moments, or maximise $\ln L$ |
+| 10 | a mean or proportion, large $n$ | $z$; then $\beta$ and $n$ |
+| 10 | means, small normal samples | $t$; pooled $S_p$ for two |
+| 10 | variances, normal samples | $\chi^2$ for one, $F$ for two |
+| 10 | the best test; a general test | Neyman–Pearson; likelihood ratio |
+| 11 | a coefficient or a mean response | $t$; $c_{ii}$ or $1/n + (x^*-\bar x)^2/S_{xx}$ |
+| 11 | one new value; association | add 1 under the root; $r$ and $r^2$ |
+:::
+
+---
+
+## 🧩 Review 1: Estimators for a Loss Share {.tight}
+
+::: {style="font-size: 28px"}
+The share of a loan lost at default has density $f(y \mid \theta) = \theta y^{\theta-1}$, $0 < y < 1$, $\theta > 0$. For $n = 50$ defaults, $\bar y = 0.70$ and $\sum \ln y_i = -20$. Find (a) a sufficient statistic, (b) the moment estimate, (c) the maximum-likelihood estimates of $\theta$ and of $P(Y \le 0.5)$.
+
+::: {.fragment}
+**(a)** $L(\theta) = \theta^n\left(\prod y_i\right)^{\theta-1} = g\left(\prod y_i,\ \theta\right) \times 1$. So $\prod Y_i$ is sufficient, as is $\sum\ln Y_i$.
+:::
+
+::: {.fragment}
+**(b)** $E(Y) = \int_0^1 \theta y^{\theta}\,dy = \dfrac{\theta}{\theta+1}$. Set it equal to $\bar y$: $\;\hat\theta = \dfrac{\bar y}{1-\bar y} = \dfrac{0.70}{0.30} = 2.33$.
+:::
+
+::: {.fragment}
+**(c)** $\ln L = n\ln\theta + (\theta-1)\sum\ln y_i$, and $\dfrac{n}{\theta} + \sum\ln y_i = 0$ gives $\hat\theta = \dfrac{-n}{\sum\ln y_i} = \dfrac{50}{20} = 2.5$. A maximum, since $-n/\theta^2 < 0$. As $P(Y \le 0.5) = 0.5^{\theta}$, invariance gives $0.5^{2.5} = 0.177$.
+:::
+
+::: {.fragment}
+**Compare:** only the likelihood estimate is a function of the sufficient statistic. The moment estimate uses $\bar y$, which is not sufficient here.
+:::
+:::
+
+---
+
+## 🧩 Review 2: An Insurer's Claims {.tight}
+
+::: {style="font-size: 28px"}
+Claims are normal with $\sigma = 12$ (hundred AZN). From $n = 64$ claims the insurer tests $H_0: \mu = 50$ against $H_a: \mu = 53$ at $\alpha = 0.05$. (a) Which test is most powerful? (b) Find $\beta$. (c) Which $n$ gives $\beta = 0.10$? (d) The sample mean is 52.8. Find the $p$-value and decide.
+
+::: {.fragment}
+**(a)** By the Neyman–Pearson lemma, reject when $L(50)/L(53) < k$. For normal data this means $\bar y > c$, with
+$$c = 50 + 1.645\,\frac{12}{\sqrt{64}} = 52.47.$$
+The same region serves every $\mu_a > 50$, so the test is uniformly most powerful against $\mu > 50$.
+:::
+
+::: {.fragment}
+**(b)** $\beta = P(\bar Y \le 52.47 \mid \mu = 53) = P\left(Z \le \frac{52.47 - 53}{1.5}\right) = P(Z \le -0.355) = 0.36$. A miss more than one time in three.
+:::
+
+::: {.fragment}
+**(c)** $n = \dfrac{(z_\alpha + z_\beta)^2\sigma^2}{(\mu_a - \mu_0)^2} = \dfrac{(1.645 + 1.282)^2(144)}{9} = 137.1$, so take $n = 138$.
+:::
+
+::: {.fragment}
+**(d)** $z = (52.8 - 50)/1.5 = 1.87$ and $p = P(Z > 1.87) = 0.031 < 0.05$. Reject $H_0$.
+:::
+:::
+
+---
+
+## 🧩 Review 3: Delivery Time and Orders {.tight}
+
+::: {style="font-size: 28px"}
+An exporter records delivery time $x$ (days) and weekly orders $Y$ for $n = 20$ markets: $\bar x = 12$, $\bar y = 40$, $S_{xx} = 80$, $S_{xy} = -120$, $S_{yy} = 252$. (a) Fit the line. (b) Does slower delivery go with fewer orders? Use $\alpha = 0.05$. (c) Predict orders in one new market with $x^* = 16$, at 95%. (d) Find $r$ and check (b).
+
+::: {.fragment}
+**(a)** $\hat\beta_1 = -120/80 = -1.5$ and $\hat\beta_0 = 40 + 1.5(12) = 58$, so $\hat y = 58 - 1.5x$.
+:::
+
+::: {.fragment}
+**(b)** $\text{SSE} = 252 - (-1.5)(-120) = 72$ and $S = \sqrt{72/18} = 2$. For $H_a: \beta_1 < 0$,
+$$t = \frac{-1.5}{2/\sqrt{80}} = -6.71 < -t_{0.05} = -1.734. \quad \text{Reject } H_0: \beta_1 = 0.$$
+:::
+
+::: {.fragment}
+**(c)** $34 \pm 2.101\,(2)\sqrt{1 + \tfrac{1}{20} + \tfrac{(16-12)^2}{80}} = 34 \pm 4.202\sqrt{1.25} = 34 \pm 4.70$, or $(29.3,\ 38.7)$
+:::
+
+::: {.fragment}
+**(d)** $r = \dfrac{-120}{\sqrt{80 \times 252}} = -0.845$ and $\dfrac{-0.845\sqrt{18}}{\sqrt{1 - 0.714}} = -6.71$, as in (b). The line accounts for 71% of the variation in orders.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Count the Columns {.quiz-question}
+
+You fit a model with an intercept and 3 explanatory variables to $n = 50$ firms. Then
+
+- [$\mathbf{X}'\mathbf{X}$ is $4 \times 4$ and $S^2$ has 46 df]{.correct data-explanation="✅ X has k + 1 = 4 columns, counting the ones. The degrees of freedom are n − (k + 1) = 50 − 4 = 46."}
+- $\mathbf{X}'\mathbf{X}$ is $50 \times 50$ and $S^2$ has 46 df
+- $\mathbf{X}'\mathbf{X}$ is $3 \times 3$ and $S^2$ has 47 df
+- $\mathbf{X}'\mathbf{X}$ is $4 \times 4$ and $S^2$ has 48 df
+
+---
+
+## 📝 Quiz #2: Held Fixed {.quiz-question}
+
+$\widehat{\text{price}} = -19.3 + 0.128\,\text{area} + 15.2\,\text{bedrooms}$. What does 15.2 estimate?
+
+- [the mean price difference between homes of the **same area** that differ by one bedroom]{.correct data-explanation="✅ Each coefficient is the change in E(Y) for a unit change in its own variable, with the other variables in the model held fixed."}
+- the mean price difference between any two homes that differ by one bedroom
+- the price of a home with one bedroom
+- the share of price that is due to bedrooms
+
+---
+
+## 📝 Quiz #3: Pick the Method {.quiz-question}
+
+Daily returns of two funds are independent normal samples with $n_1 = n_2 = 16$. A regulator asks whether fund A is **riskier** than fund B. The test statistic is
+
+- [$S_A^2/S_B^2$, compared with an $F$ distribution with 15 and 15 df]{.correct data-explanation="✅ Riskier means a larger variance. For two independent normal samples the ratio of sample variances is F with n1 − 1 and n2 − 1 df when the variances are equal."}
+- the pooled two-sample $t$ with 30 df
+- $(n_1 - 1)S_A^2/\sigma_0^2$, compared with $\chi^2$ with 15 df
+- $r\sqrt{14}/\sqrt{1-r^2}$, compared with $t$ with 14 df
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | Matrix form | With one $x$ |
+|---|---|---|
+| model | $\mathbf{Y} = \mathbf{X}\boldsymbol\beta + \boldsymbol\varepsilon$ | $Y = \beta_0 + \beta_1x + \varepsilon$ |
+| estimate | $\hat{\boldsymbol\beta} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{Y}$ | $\hat\beta_1 = S_{xy}/S_{xx}$, $\;\hat\beta_0 = \bar y - \hat\beta_1\bar x$ |
+| geometry | $\mathbf{X}'(\mathbf{Y} - \mathbf{X}\hat{\boldsymbol\beta}) = \mathbf{0}$ | $\sum e_i = 0$, $\;\sum x_ie_i = 0$ |
+| SSE | $\mathbf{Y}'\mathbf{Y} - \hat{\boldsymbol\beta}'\mathbf{X}'\mathbf{Y}$ | $S_{yy} - \hat\beta_1S_{xy}$ |
+| $S^2$ | $\text{SSE}/(n-k-1)$ | $\text{SSE}/(n-2)$ |
+| $V(\hat\beta_i)$ | $c_{ii}\sigma^2$, with $c_{ii}$ from $(\mathbf{X}'\mathbf{X})^{-1}$ | $V(\hat\beta_1) = \sigma^2/S_{xx}$ |
+| $V(\mathbf{a}'\hat{\boldsymbol\beta})$ | $\sigma^2\,\mathbf{a}'(\mathbf{X}'\mathbf{X})^{-1}\mathbf{a}$ | $\sigma^2\big[1/n + (x^*-\bar x)^2/S_{xx}\big]$ |
+:::
+
+---
+
+## 📋 Summary and What Comes Next
+
+::: {style="font-size: 30px"}
+- A logarithm turns growth and power laws into linear models
+
+- Least squares drops a perpendicular from $\mathbf{Y}$ onto the column space of $\mathbf{X}$
+
+- $(\mathbf{X}'\mathbf{X})^{-1}$ holds every variance and covariance, up to $\sigma^2$
+
+- With two variables, a coefficient is a change with the other one **held fixed**
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Midterm II is on 8 May.** It is comprehensive, with the emphasis on Chapters 9 to 11. For each exercise, name the row of the map and state the conditions of the method before you calculate.
+:::
+
+---
+
+## 📚 Practice Problems {.tight}
+
+::: {style="font-size: 28px"}
+**Wackerly, 7th edition:** §11.9, Exercises 11.61 to 11.65; §11.10, Exercises 11.66 to 11.70. Start with 11.61, 11.62, 11.66, 11.68 and 11.69.
+
+**For the midterm:** 9.38, 9.69, 9.80 and 9.82; 10.17, 10.62 and 10.93; 11.23, 11.35 and 11.48.
+
+**To hand yourself:**
+
+- For the five flats, test $H_0: \beta_2 = 0$ at $\alpha = 0.05$. *(Answer: $t = 4.24 < 4.303$, do not reject)*
+
+- Estimate the mean rent of a large flat in the centre, with its standard error. *(Answer: 10.5, with $S\sqrt{0.7} = 0.59$)*
+
+- Add the column $x_1x_2$ to the five flats. Show that $\mathbf{X}'\mathbf{X}$ stays diagonal and find the new coefficient. *(Answer: 0.5)*
+:::
+
+::: {style="font-size: 26px"}
+Dr. Samir Orujov, sorujov@ada.edu.az, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

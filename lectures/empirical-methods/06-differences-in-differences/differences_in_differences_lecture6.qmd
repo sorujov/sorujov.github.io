@@ -1,0 +1,707 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 6: Differences-in-Differences"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Differences-in-Differences"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA),
+                                                panel.grid.minor = element_blank()))
+house <- read.csv("data/kielmc.csv")
+organ <- read.csv("data/organ_donations.csv")
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Compute** a difference-in-differences from four averages and from a regression
+
+- **State** the parallel trends assumption and prove what it buys
+
+- **Judge** a design by its pre-trends, its units of measurement and its comparison group
+
+- **Choose** a standard error that respects how the policy was assigned
+:::
+
+---
+
+## 🔁 Warm-up: Last Lecture {.quiz-question}
+
+A lottery offers cheap loans to small firms. Some winners decline, and some losers borrow elsewhere. With the lottery as instrument and no defiers, 2SLS estimates the effect of borrowing for
+
+- [firms that borrow if they win and do not if they lose]{.correct data-explanation="✅ These are the compliers. The lottery changes nobody else's borrowing, so it is silent about everybody else."}
+- all firms that applied
+- all firms that borrowed
+- firms that would borrow whatever the lottery says
+
+---
+
+## ❓ Did the Incinerator Cut House Prices?
+
+::: {style="font-size: 30px"}
+After 1978, word spread in North Andover, Massachusetts, that a waste incinerator would be built. Construction began in 1981. No lottery chose the place, and we have no instrument. We do have house sales from **before** and **after**.
+
+| Mean sale price, 1978 dollars | 1978 | 1981 |
+|---|---|---|
+| within 3 miles of the site | 63,693 | 70,619 |
+| further away | 82,517 | 101,308 |
+
+::: {.fragment}
+**Near against far, 1981:** houses near the site are \$30,688 cheaper. But they were already \$18,824 cheaper in 1978.
+:::
+
+::: {.fragment}
+**After against before, near the site:** prices rose by \$6,926. But prices rose everywhere.
+:::
+:::
+
+---
+
+## 📐 Let One Mistake Correct the Other
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Difference-in-differences
+With mean outcomes $\bar Y_{g,t}$ for group $g$ (treated, control) and period $t$ (pre, post),
+$$\hat\delta = (\bar Y_{T,\text{post}} - \bar Y_{T,\text{pre}}) - (\bar Y_{C,\text{post}} - \bar Y_{C,\text{pre}}).$$
+:::
+
+The first difference removes whatever is **fixed about the group**. The second removes whatever **happened to everybody**.
+
+::: {.fragment}
+$$\hat\delta = \underbrace{(70{,}619 - 63{,}693)}_{6{,}926} - \underbrace{(101{,}308 - 82{,}517)}_{18{,}790} = -11{,}864 \text{ dollars}$$
+:::
+
+::: {.fragment}
+Read by columns, the answer is the same: $-30{,}688 - (-18{,}824) = -11{,}864$.
+:::
+:::
+
+---
+
+## 📐 The Assumption: Parallel Trends {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y_{it}(0)$ be the outcome of unit $i$ in period $t$ without the policy, and $Y_{it}(1)$ the outcome with it.
+
+::: {.callout-note}
+## Assumptions
+**Parallel trends.** Without the policy, both groups would have changed by the same amount on average:
+$$E[Y_{i,\text{post}}(0) - Y_{i,\text{pre}}(0) \mid T] = E[Y_{i,\text{post}}(0) - Y_{i,\text{pre}}(0) \mid C].$$
+**No anticipation.** Before the policy, treated units behave as if it were not coming: $Y_{i,\text{pre}} = Y_{i,\text{pre}}(0)$.
+:::
+
+::: {.fragment}
+The groups may differ in **level**, by any amount. They may not differ in **drift**.
+:::
+
+::: {.fragment}
+The left-hand side is never observed. The assumption can be made plausible; it cannot be verified.
+:::
+:::
+
+---
+
+## ✏️ What the Assumption Buys
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem
+Under parallel trends and no anticipation, with controls never treated, difference-in-differences identifies $\text{ATT} = E[Y_{i,\text{post}}(1) - Y_{i,\text{post}}(0) \mid T]$.
+:::
+
+**Proof.** The treated show $Y(1)$ after the policy and $Y(0)$ before it. Add and subtract $E[Y_{\text{post}}(0) \mid T]$:
+
+$$\begin{aligned}
+E[Y_{\text{post}} - Y_{\text{pre}} \mid T] &= E[Y_{\text{post}}(1) - Y_{\text{pre}}(0) \mid T] \\
+ &= \text{ATT} + E[Y_{\text{post}}(0) - Y_{\text{pre}}(0) \mid T].
+\end{aligned}$$
+
+::: {.fragment}
+The controls show $Y(0)$ in both periods, so their change is $E[Y_{\text{post}}(0) - Y_{\text{pre}}(0) \mid C]$. By parallel trends the two drifts are equal, and the difference is the ATT. $\blacksquare$
+:::
+
+::: {.fragment}
+If they are not equal, the error is exactly the **difference in drifts**.
+:::
+:::
+
+---
+
+## 🔬 A Flat Sheet, or a Twisted One {.tight}
+
+```{=html}
+<div class="s3row"><div id="dd1"></div><div id="dd2"></div></div>
+<div class="s3ctl"><label for="dd3">extra drift near the site</label><input id="dd3" type="range" min="-16" max="8" step="1" value="0"><span id="dd4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("dd1"), B=document.getElementById("dd2"), s=document.getElementById("dd3");
+  const n0=63.693,n1=70.619,f0=82.517,f1=101.308,G="#d99a00",R="#8b2635",C="#4f74a8";
+  function draw(){
+    const v=+s.value, cf=n0+(f1-f0)+v, eff=n1-cf, U=S3.seq(0,1,12);
+    // y=0 near the site (front), y=1 far away (back)
+    const z=(t,g)=>n0+(f0-n0)*g+(f1-f0)*t+v*t*(1-g);
+    const sh={type:"surface",x:U,y:U,z:U.map(g=>U.map(t=>z(t,g))),showscale:false,opacity:.5,hoverinfo:"skip",colorscale:[[0,"#f0dba6"],[1,G]],lighting:{ambient:.9,diffuse:.3}};
+    const grid=[]; [0,.25,.5,.75,1].forEach(g=>{grid.push(S3.line3([0,1],[g,g],[z(0,g),z(1,g)],"#b98300",2));grid.push(S3.line3([g,g],[0,1],[z(g,0),z(g,1)],"#b98300",2));});
+    const pt=(x,y,h,c)=>({type:"scatter3d",mode:"markers",x:[x],y:[y],z:[h],marker:{size:8,color:c},hoverinfo:"skip"});
+    const L=S3.layout3("","","price, $1000",112,{w:640,h:410,camera:{eye:{x:.6,y:-1.5,z:.5},center:{x:.02,y:0,z:-.2},projection:{type:"orthographic"}},
+      x:{tickvals:[0,1],ticktext:["",""],range:[-.08,1.08]},y:{tickvals:[0,1],ticktext:["",""],range:[-.08,1.08]}});
+    const T=(x,y,z,t,c,xs,ys)=>({x,y,z,text:t,showarrow:false,font:{size:19,color:c||"#2b2721"},xshift:xs||0,yshift:ys||0});
+    L.scene.annotations=[T(0,0,55,"1978","",0,-14),T(1,0,55,"1981","",0,-14),T(.5,0,n0+(n1-n0)/2,"near the site",R,-10,-20),T(.5,1,(f0+f1)/2,"far away",C,0,18)];
+    L.scene.zaxis.range=[55,112]; L.scene.aspectratio={x:1.75,y:1.45,z:1.15}; L.scene.zaxis.tickvals=[]; L.scene.zaxis.title.text="";
+    Plotly.react(A,[sh,...grid,S3.line3([0,1],[1,1],[f0,f1],C,9),S3.line3([0,1],[0,0],[n0,n1],R,9),S3.line3([1,1],[0,0],[n1,cf],S3.DARK,9),
+      pt(0,1,f0,C),pt(1,1,f1,C),pt(0,0,n0,R),pt(1,0,n1,R),pt(1,0,cf,G)],L,S3.cfg);
+    const l=(x,y,c,d,w)=>({type:"scatter",mode:"lines+markers",x,y,line:{color:c,width:w||5,dash:d||"solid"},marker:{size:12,color:c},hoverinfo:"skip"});
+    const M=S3.layout2("","price, $1000",[-.15,1.5],112,{w:520,h:410}); M.yaxis.range=[55,112];M.margin.b=36;
+    M.xaxis.tickvals=[0,1];M.xaxis.ticktext=["1978","1981"];
+    const an=(y,t,c)=>({x:1.06,y,text:t,showarrow:false,xanchor:"left",font:{size:19,color:c}});
+    let yc=cf,yn=n1; if(Math.abs(yc-yn)<5){const m=(yc+yn)/2,sg=yc>=yn?1:-1;yc=m+2.5*sg;yn=m-2.5*sg;}
+    M.annotations=[an(f1+(Math.abs(cf-f1)<5?2.5:0),"far",C),an(yn,"near",R),an(yc,"no plan",  "#a87700")];
+    Plotly.react(B,[l([0,1],[f0,f1],C),l([0,1],[n0,cf],G,"dash",4),l([1,1],[n1,cf],S3.DARK,"solid",5),l([0,1],[n0,n1],R)],M,S3.cfg);
+    document.getElementById("dd4").innerHTML=(v>0?"+":v<0?"−":"")+Math.abs(v)+", &nbsp;effect = 70.6 − "+cf.toFixed(1)+" = <b>"+(eff<0?"−":"+")+Math.abs(eff).toFixed(1)+"</b> ($1000)";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The gold sheet is the world without the incinerator. Three corners are data; the fourth is assumed. Parallel trends says the sheet is **flat**. Twist it by −12 and the effect is gone.
+:::
+
+---
+
+## 📐 One Regression, Four Means
+
+::: {style="font-size: 30px"}
+Let $T_i = 1$ near the site and $P_t = 1$ in 1981:
+$$Y_{it} = \alpha + \beta\,T_i + \gamma\,P_t + \delta\,(T_i \times P_t) + e_{it}.$$
+
+| | pre | post | change |
+|---|---|---|---|
+| **control** | $\alpha$ | $\alpha + \gamma$ | $\gamma$ |
+| **treated** | $\alpha + \beta$ | $\alpha + \beta + \gamma + \delta$ | $\gamma + \delta$ |
+| **gap** | $\beta$ | $\beta + \delta$ | $\boldsymbol{\delta}$ |
+
+::: {.fragment}
+Four coefficients and four means, so the fit is exact and $\hat\delta$ **is** the difference-in-differences.
+:::
+
+::: {.fragment}
+The regression adds two things: a standard error, and room for control variables.
+:::
+:::
+
+---
+
+## 💻 The Same Number, With and Without Controls {.tight}
+
+```{r}
+#| label: did-reg
+#| code-fold: false
+rhs <- c("no controls"       = "nearinc * y81",
+         "+ age of house"    = "nearinc * y81 + age + agesq",
+         "+ size, land, road" = "nearinc * y81 + age + agesq + intst + land +
+                                 area + rooms + baths")
+fit <- function(f) { m <- lm(as.formula(paste("rprice ~", f)), house)
+  V <- sandwich::vcovHC(m, type = "HC1")                 # robust standard error
+  c(did = coef(m)[["nearinc:y81"]], se = sqrt(V["nearinc:y81", "nearinc:y81"])) }
+round(t(sapply(rhs, fit)))
+```
+
+::: {style="font-size: 28px"}
+The first row is our −11,864. Its standard error is large, because houses differ so much.
+
+The controls matter because **different houses** were sold in the two years. Near the site, the average age fell from 40 to 28 years. Newer houses cost more, and that hid part of the loss in value.
+:::
+
+::: {.fragment style="font-size: 28px"}
+All controls here describe the house itself. None is a result of the incinerator.
+:::
+
+---
+
+## ⚠️ Parallel in Dollars, or in Per Cent?
+
+::: {style="font-size: 30px"}
+Far from the site, prices rose by \$18,790, which is **22.8%**. What is "the same trend" for a cheaper house?
+
+| Near the site, 1981, without the plan | Expected price | Effect |
+|---|---|---|
+| same **dollars**: 63,693 + 18,790 | 82,483 | **−11,864** |
+| same **per cent**: 63,693 × 1.228 | 78,197 | **−7,577** |
+
+::: {.fragment}
+Both are "parallel trends", and they cannot both hold: the groups start at different levels and prices are rising.
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+## Decide before you look
+Say why the common shock is additive or proportional. Inflation and growth usually act in per cent, so prices, wages and sales are usually studied in **logs**.
+:::
+:::
+:::
+
+---
+
+## 📐 Many Groups, Many Periods
+
+::: {style="font-size: 30px"}
+With states $s$ and quarters $t$, give every state its own level and every quarter its own shock:
+$$Y_{st} = \alpha_s + \lambda_t + \delta\,D_{st} + e_{st}, \qquad D_{st} = 1 \text{ if the policy is in force.}$$
+
+This is **two-way fixed effects**. If the panel is balanced and all treated states start on the same date, $\hat\delta$ is still
+$$(\text{post} - \text{pre, treated}) - (\text{post} - \text{pre, controls}).$$
+
+::: {.fragment}
+Several periods before the policy bring something new: **evidence**. If the groups moved together for two years before the policy, one more year is easier to believe.
+:::
+
+::: {.fragment}
+What if states start on **different** dates? That small change causes real trouble, and it is the subject of the next lecture.
+:::
+:::
+
+---
+
+## 💰 Case Study: How to Ask for a Kidney {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+US drivers are asked, at the licence office, whether they want to be organ donors. In July 2011 **California** changed the form. Until then one ticked a box to join. Now one must answer "yes" or "no".
+
+1. Did forcing an answer raise registration?
+2. How sure can we be, with **one** treated state?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Outcome:** share of drivers registered as donors, per cent
+
+**Units:** California, 25 other states and Washington, D.C.
+
+**Period:** six quarters, 2010 Q4 to 2012 Q1; three before the change, three after
+
+**Source:** Kessler and Roth (2014), from the R package `causaldata`
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Estimate
+
+```{r}
+#| label: organ-did
+#| code-fold: false
+organ$cal  <- organ$state == "California"
+organ$post <- organ$q >= 4
+M <- with(organ, tapply(rate, list(ifelse(cal, "California", "others"), post), mean))
+colnames(M) <- c("pre", "post")
+round(cbind(M, change = M[, "post"] - M[, "pre"]), 2)
+
+twfe <- lm(rate ~ I(cal * post) + factor(state) + factor(q), organ)
+round(coef(twfe)[2], 2)
+```
+
+::: {.fragment style="font-size: 30px"}
+Registration fell by 0.85 points in California and rose by 1.39 points elsewhere. The estimate is **−2.25 percentage points**, from a base of 27%.
+:::
+
+::: {.fragment style="font-size: 30px"}
+The new form was meant to raise registration. The estimate points the other way.
+:::
+
+---
+
+## 💰 Case Study: Were the Trends Parallel? {.tight .nostretch}
+
+```{r}
+#| label: organ-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: "1080px"
+a <- with(organ, tapply(rate, list(cal, q), mean))
+gap <- a["TRUE", ] - a["FALSE", ]; gap <- gap - gap[3]
+ql <- c("2010 Q4", "2011 Q1", "Q2", "Q3", "Q4", "2012 Q1")
+b <- rbind(data.frame(q = 1:6, v = a["TRUE", ] - a["TRUE", 3], who = "California"),
+           data.frame(q = 1:6, v = a["FALSE", ] - a["FALSE", 3], who = "26 others, mean"))
+ggplot(b, aes(q, v, colour = who)) + geom_vline(xintercept = 3.5, linetype = 2, colour = "grey50") +
+  geom_hline(yintercept = 0, colour = "grey75") + geom_line(linewidth = 1.6) + geom_point(size = 4) +
+  annotate("text", x = 3.55, y = 1.95, label = "new form", hjust = 0, size = 6, colour = "grey35") +
+  annotate("text", x = 5, y = c(1.35, -0.75), label = c("26 others, mean", "California"), size = 7, colour = c("#4f74a8", "#8b2635")) +
+  scale_colour_manual(values = c("California" = "#8b2635", "26 others, mean" = "#4f74a8"), name = NULL) +
+  scale_x_continuous(breaks = 1:6, labels = ql) + coord_cartesian(ylim = c(-1.6, 2.1)) +
+  labs(x = NULL, y = "Points, relative\nto 2011 Q2") + theme(legend.position = "none")
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the gap moved by `r sprintf("%.1f", max(abs(gap[1:2])))` points at most before the change, and by about 2.1 points in the first quarter after it. It then stayed there. That is the shape we hope for.
+
+**Where they are weak:** three quarters are a short past, and the blue line is an average of 26 places that need not move alike. The next slide looks at them one by one.
+:::
+
+---
+
+## 🔬 What Is Left After Two Averages {.tight}
+
+```{r}
+#| label: organ-js
+#| echo: false
+#| results: asis
+W <- with(organ, tapply(rate, list(state, q), mean)); W <- W[order(rowMeans(W)), ]
+W1 <- W - rowMeans(W); W2 <- sweep(W1, 2, colMeans(W1))
+mj <- function(M) paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.3f", r), collapse = ","), "]")), collapse = ","), "]")
+cat(sprintf('<script>window.ORG={raw:%s,st:%s,both:%s,cal:%d,names:[%s]};</script>\n', mj(W), mj(W1), mj(W2),
+            which(rownames(W) == "California") - 1, paste0('"', rownames(W), '"', collapse = ",")))
+```
+
+```{=html}
+<div class="s3row"><div id="og1"></div></div>
+<div class="s3ctl"><label for="og2">show</label><select id="og2"><option value="raw">registration rate</option><option value="st">minus the state's average</option><option value="both">minus the quarter's average too</option></select><span id="og3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("og1"), d=document.getElementById("og2");
+  function draw(){
+    const M=ORG[d.value], a=[],c=[],m=[], mi=ORG.names.indexOf("Michigan");
+    M.forEach((r,i)=>r.forEach((h,j)=>(i===ORG.cal?c:i===mi?m:a).push({x:i,y:j,h})));
+    const raw=d.value==="raw", L=S3.layout3("27 places, low to high","","per cent",80,{w:1060,h:410,camera:{eye:{x:-.5,y:-1.5,z:.85},center:{x:0,y:0,z:-.08},projection:{type:"orthographic"}},
+      x:{tickvals:[],title:{text:""}},y:{tickvals:[],title:{text:""}}});
+    L.scene.aspectratio={x:3.4,y:1.2,z:.95};
+    const T=(x,y,z,t,c,xs,ys)=>({x,y,z,text:t,showarrow:false,font:{size:18,color:c||"#6f675b"},xshift:xs||0,yshift:ys||0}), z0=raw?0:-12;
+    L.scene.annotations=[T(mi,-.6,z0,"Michigan","#a87700",-34,-14),T(ORG.cal+1,-.6,z0,"California",S3.RED,20,-18),T(17,-.6,z0,"27 places, from low to high rates","",20,-30),T(27,0,z0,"2010 Q4","",34,0),T(27,5.4,z0,"2012 Q1","",100,0)]; if(!raw) L.scene.zaxis.range=[-12,20];
+    if(!raw) L.scene.zaxis.title.text="points";
+    Plotly.react(A,[S3.bars(a,.36,"#8ba3c7"),S3.bars(m,.36,S3.GOLD),S3.bars(c,.42,S3.RED)],L,S3.cfg);
+    const k=M[ORG.cal], q=x=>(x<0?"−":"")+Math.abs(x).toFixed(1), g=(r,a,b)=>r.slice(a,b).reduce((s,x)=>s+x,0)/3;
+    document.getElementById("og3").innerHTML="California: before <b>"+q(g(k,0,3))+"</b>, after <b>"+q(g(k,3,6))+"</b>";
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+State effects flatten the landscape; quarter effects remove the common drift. California (red) then falls from 1.1 to −1.1. Michigan (gold), with no new form, moves **far more**.
+:::
+
+---
+
+## 📐 How Many Observations Do We Have? {.tight}
+
+::: {style="font-size: 29px"}
+The panel has $27 \times 6 = 162$ rows. The policy was decided **once**, for one state, and a state's errors resemble each other from quarter to quarter.
+
+::: {.callout-note}
+## Cluster-robust variance
+Let $X_s$ and $\hat e_s$ hold the rows of state $s$. Then
+$$\hat V = (X'X)^{-1}\Big(\sum_{s} X_s'\,\hat e_s \hat e_s'\,X_s\Big)(X'X)^{-1}$$
+allows any correlation **within** a state and assumes independence **between** states.
+:::
+
+::: {.fragment}
+**Cluster at the level at which the treatment was assigned.** A law passed by states: cluster by state, even with a million people in the data.
+:::
+
+::: {.fragment}
+The formula relies on **many** clusters, treated and untreated. With one treated state it does not work, however many people live there.
+:::
+:::
+
+---
+
+## 🔬 Finding Effects of Policies That Never Happened {.tight}
+
+```{r}
+#| label: bdm
+#| echo: false
+#| results: asis
+Ns <- 50
+fp <- function(T, rho) { S <- rho^abs(outer(1:T, 1:T, "-")); w <- rep(c(-2 / T, 2 / T), each = T / 2)
+  vd <- c(w %*% S %*% w); s2 <- ((Ns - 1) * sum(diag((diag(T) - 1 / T) %*% S)) - vd * T / 4) / ((Ns - 1) * (T - 1) - 1)
+  2 * pnorm(-1.96 * sqrt(s2 * 16 / (Ns * T) / (vd * 4 / Ns))) }
+Tg <- seq(4, 30, 2); Rg <- seq(0, 0.9, 0.1)
+Zg <- sapply(Tg, function(T) sapply(Rg, function(r) fp(T, r)))
+cat(sprintf('<script>window.BDM={T:[%s],r:[%s],z:%s};</script>\n', paste(Tg, collapse = ","), paste(Rg, collapse = ","), mj(100 * Zg)))
+simfp <- function(T, rho, R = 2000) { k <- 0:1 * 0; x <- outer((1:Ns) <= Ns / 2, (1:T) > T / 2) * 1
+  dm <- function(m) m - rowMeans(m) - rep(colMeans(m), each = Ns) + mean(m); x <- dm(x)
+  for (i in 1:R) { e <- matrix(rnorm(Ns * T), Ns); for (t in 2:T) e[, t] <- rho * e[, t - 1] + sqrt(1 - rho^2) * e[, t]
+    y <- dm(e); b <- sum(x * y) / sum(x^2); u <- y - b * x
+    k <- k + (abs(b) > 1.96 * c(sqrt(sum(u^2) / ((Ns - 1) * (T - 1) - 1) / sum(x^2)), sqrt(sum(rowSums(x * u)^2) * Ns / (Ns - 1)) / sum(x^2))) }
+  k / R }
+chk <- 100 * simfp(20, 0.8)
+```
+
+```{=html}
+<div class="s3row"><div id="bd1"></div><div id="bd2"></div></div>
+<div class="s3ctl"><label for="bd3">persistence ρ</label><input id="bd3" type="range" min="0" max="0.9" step="0.1" value="0.8"><span id="bd4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("bd1"), B=document.getElementById("bd2"), s=document.getElementById("bd3"), D=BDM;
+  function draw(){
+    const r=+s.value, i=Math.round(r*10), row=D.z[i];
+    const su={type:"surface",x:D.T,y:D.r,z:D.z,showscale:false,opacity:.8,hoverinfo:"skip",colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]]};
+    const five={type:"surface",x:[4,30],y:[0,.9],z:[[5,5],[5,5]],showscale:false,opacity:.55,hoverinfo:"skip",colorscale:[[0,"#3f7d52"],[1,"#3f7d52"]]};
+    Plotly.react(A,[su,five,S3.line3(D.T,D.T.map(()=>r),row.map(v=>v+.6),S3.RED,10)],
+      S3.layout3("quarters T","ρ","% false alarms",60,{w:660,h:400,camera:{eye:{x:-1.2,y:-1.45,z:.7},center:{x:0,y:0,z:-.12}}}),S3.cfg);
+    const L=S3.layout2("quarters T","% false alarms",[3,31],60,{w:500,h:400});
+    L.annotations=[{x:30,y:5,yshift:-13,xanchor:"right",text:"promised: 5%",showarrow:false,font:{size:19,color:"#3f7d52"}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:[4,30],y:[5,5],line:{color:"#3f7d52",width:4},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines+markers",x:D.T,y:row,line:{color:S3.RED,width:5},marker:{size:8,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("bd4").innerHTML="ρ = "+r.toFixed(1)+", &nbsp;false alarms at T = 20: <b>"+row[8].toFixed(0)+"%</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Fifty states, half "treated" by an imaginary law, errors with autocorrelation ρ. Ordinary standard errors sound the alarm far too often. Simulated at ρ = 0.8, T = 20: ordinary `r sprintf("%.0f", chk[1])`%, clustered `r sprintf("%.0f", chk[2])`%.
+:::
+
+---
+
+## 💻 One Treated State: Ask the Others {.tight .nostretch}
+
+```{r}
+#| label: placebo
+#| code-fold: false
+W       <- with(organ, tapply(rate, list(state, post), mean))
+change  <- W[, "TRUE"] - W[, "FALSE"]                             # one number per place
+placebo <- sapply(1:27, function(s) change[s] - mean(change[-s]))
+did     <- placebo["California"]
+round(c(did, clustered_se = sqrt(sandwich::vcovCL(twfe, ~state)[2, 2]),
+        placebo_p = mean(abs(placebo) >= abs(did))), 2)
+```
+
+```{r}
+#| label: placebo-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 1.75
+#| out-width: "940px"
+pl <- data.frame(v = placebo, cal = names(placebo) == "California", s = names(placebo))
+ggplot(pl, aes(v, 0)) + geom_vline(xintercept = 0, colour = "grey70") +
+  geom_point(data = subset(pl, !cal), size = 5, colour = "#4f74a8", alpha = 0.55) + geom_point(data = subset(pl, cal), size = 7, colour = "#8b2635") +
+  annotate("text", x = placebo[["California"]], y = -0.6, label = "California", colour = "#8b2635", size = 6) +
+  annotate("text", x = c(placebo[["Michigan"]], placebo[["District of Columbia"]], placebo[["New Hampshire"]]), y = 0.55,
+           label = c("Michigan", "D.C.", "New Hampshire"), size = 5.5, colour = "grey30") +
+  scale_y_continuous(NULL, breaks = NULL, limits = c(-0.9, 0.9)) + xlim(-6, 13.5) + labs(x = "Difference-in-differences if this place had been the treated one")
+```
+
+::: {style="font-size: 28px"}
+The clustered error gives $t = -3.3$, which looks decisive. But treat each place in turn as "California": **5 of the 27** estimates are at least as large, so $p = 0.19$: nothing unusual.
+:::
+
+---
+
+## 📐 A Third Difference {.tight}
+
+::: {style="font-size: 30px"}
+Several US states let young adults stay on their parents' health insurance, up to an age set by the state. Suppose one of these states also has a local boom. Its trend is then its own, and DiD across states fails.
+
+The law, however, treats only the **eligible ages**. Older workers in the same state see the boom but not the law.
+
+::: {.callout-note}
+## Triple differences
+$$\hat\delta_{DDD} = \hat\delta_{\text{eligible}} - \hat\delta_{\text{not eligible}}$$
+Both terms are treated states against other states, post minus pre.
+:::
+
+::: {.fragment}
+The boom appears in both terms and cancels. The assumption is now weaker: without the law, the **gap** between eligible and ineligible would have moved alike in both groups of states.
+:::
+
+::: {.fragment}
+The price is noise: eight averages instead of four.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+In January 2025 an insurer offers a discount for safe driving, measured by a phone app, in **Baku** only. Claims per 100 car policies (an invented example):
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| **Baku** | 9.5 | 9.0 | 8.1 |
+| **Ganja** | 7.1 | 7.0 | 7.4 |
+
+**Five minutes, in pairs:**
+
+1. Compute the difference-in-differences for 2025 against 2024.
+2. Use 2023 to test parallel trends. What do you find, and how would you correct the estimate?
+3. The new policy attracted careful drivers from other insurers. Which assumption is in danger?
+4. There are 80,000 policies. Is the standard error small?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. $(8.1 - 9.0) - (7.4 - 7.0) = -0.9 - 0.4 = \mathbf{-1.3}$ claims per 100 policies.
+
+::: {.fragment}
+2. The same calculation for 2024 against 2023 gives $-0.5 - (-0.1) = -0.4$, and no discount existed then. Baku was already improving faster. If that extra drift continued, the effect is $-1.3 - (-0.4) = \mathbf{-0.9}$. This replaces parallel trends by another assumption: a constant **difference** in trends.
+:::
+
+::: {.fragment}
+3. The composition of the treated group changed **because of** the policy. The averages of 2024 and 2025 describe different drivers. Follow only those insured in both years.
+:::
+
+::: {.fragment}
+4. No. There are two cities, one of them treated. Whatever else happened in Baku in 2025 does not average out over 80,000 policies.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Four Numbers {.quiz-question}
+
+In 1992 New Jersey raised its minimum wage and Pennsylvania did not. Card and Krueger report average employment per fast-food restaurant: New Jersey 20.44 before and 21.03 after, Pennsylvania 23.33 before and 21.17 after. The difference-in-differences is
+
+- [+2.75]{.correct data-explanation="✅ (21.03 − 20.44) − (21.17 − 23.33) = 0.59 + 2.16 = 2.75. Employment did not fall in New Jersey relative to Pennsylvania. Most of the number comes from the fall in Pennsylvania, so everything rests on parallel trends."}
+- +0.59
+- −0.14
+- −1.57
+
+---
+
+## 📝 Quiz #2: What Would Break It? {.quiz-question}
+
+Which fact is a threat to a difference-in-differences design?
+
+- [Treated regions were already growing faster before the policy]{.correct data-explanation="✅ A difference in trends is exactly what the design cannot remove. Fixed differences in level, size or income cancel in the first difference."}
+- Treated regions are richer than the controls in every year
+- A recession hit all regions equally in the policy year
+- The treated group is smaller than the control group
+
+---
+
+## 📝 Quiz #3: Who Is the Observation? {.quiz-question}
+
+A tax cut is adopted by 20 of 50 states. You have 3 million workers over 15 years and regress wages on state effects, year effects and the tax cut. Cluster the standard errors by
+
+- [state]{.correct data-explanation="✅ The tax cut varies by state, and a state's shocks last for years. The effective sample is 50 states, not 3 million workers."}
+- worker
+- state and year cell
+- nothing: with 3 million rows robust errors are enough
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 29px"}
+| | |
+|---|---|
+| Difference-in-differences | $(\bar Y_{T,\text{post}} - \bar Y_{T,\text{pre}}) - (\bar Y_{C,\text{post}} - \bar Y_{C,\text{pre}})$ |
+| Parallel trends | $E[\Delta Y(0) \mid T] = E[\Delta Y(0) \mid C]$ |
+| If it fails | $\text{DiD} = \text{ATT} + E[\Delta Y(0) \mid T] - E[\Delta Y(0) \mid C]$ |
+| Regression, two periods | $Y = \alpha + \beta T + \gamma P + \delta\,(T \times P) + e$ |
+| Two-way fixed effects | $Y_{st} = \alpha_s + \lambda_t + \delta D_{st} + e_{st}$ |
+| Placebo p-value | share of placebo estimates at least as large as yours, in absolute value |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- Two differences remove fixed gaps between groups and shocks common to both
+
+- What remains is the effect, **if** the groups would have drifted alike
+
+- Pre-trends make this plausible; they do not prove it, and "alike" depends on dollars or per cent
+
+- Cluster at the level of the policy; with few treated clusters, compare with placebos
+
+- California's new form: −2.25 points, with a flat past, and yet not unusual among 27 places
+
+**Next lecture:** real policies spread over years. When early adopters become the controls for late ones, the regression on slide 12 can go badly wrong.
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 27px"}
+- Card, D. and Krueger, A. (1994). Minimum wages and employment. *American Economic Review* 84(4), 772–793.
+- Bertrand, M., Duflo, E. and Mullainathan, S. (2004). How much should we trust differences-in-differences estimates? *Quarterly Journal of Economics* 119(1), 249–275.
+- Kessler, J. and Roth, A. (2014). Don't take "no" for an answer. NBER Working Paper 20378.
+
+**Exercises**
+
+1. In `wooldridge::injury`, Kentucky raised the cap on benefits for high earners. Compute the DiD in `ldurat`, log weeks off work, for `ky == 1`.
+2. Repeat the incinerator regression in logs, with and without controls. Which result changes more?
+3. Drop Michigan and D.C. from the organ data. What happens to the estimate and to the placebo p-value?
+
+The structure follows Patrick Gaulé's course (2016). The slides, code and errors are mine.
+:::

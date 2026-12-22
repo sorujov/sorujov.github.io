@@ -1,0 +1,740 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Power and Likelihood Ratios: What Makes a Test Good"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-21"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Power and Likelihood Ratio Tests"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Compute** the power of a test and see how it depends on the alternative, on $n$ and on $\alpha$
+
+- **Find** the most powerful test of one simple hypothesis against another (Neyman–Pearson)
+
+- **Decide** whether that test is uniformly most powerful
+
+- **Build** a likelihood ratio test when the model has nuisance parameters, and calibrate it with $\chi^2$
+:::
+
+::: {.fragment style="font-size: 28px"}
+On Saturday every test came from good sense. Today we ask what makes a test the best one.
+:::
+
+---
+
+## 🔁 Warm-up from Last Time {.quiz-question}
+
+Data are heavy-tailed and samples are large. Which 5% test still rejects a true $H_0$ about 5% of the time?
+
+- [the $t$ test for two means]{.correct data-explanation="✅ The central limit theorem protects the mean. The variance of S² keeps depending on the kurtosis, so the variance tests stay wrong."}
+- the $F$ test for two variances
+- the $\chi^2$ test for one variance
+- all three
+
+---
+
+## ❓ Motivating Question {.tight}
+
+::: {.callout-important}
+## An alarm that must ring when something is wrong
+An internet provider promises that faults are repaired in **24 hours** on average. The regulator samples 36 repairs and tests at $\alpha = 0.05$.
+
+If the true mean is 26 hours, will the test notice?
+:::
+
+::: {style="font-size: 30px"}
+The level $\alpha$ says how often the alarm rings when **nothing** is wrong. A test that ignores the data and rejects at random 5% of the time has $\alpha = 0.05$ too.
+
+::: {.fragment}
+What separates a good test from a useless one is how often it rings when something **is** wrong. That is its power, and it raises two questions:
+
+1. For a given $\alpha$, which rejection region has the most power?
+2. What do we do when no region is best?
+:::
+:::
+
+---
+
+## 📐 Definition 10.3: Power {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 10.3
+Let $W$ be the test statistic and RR the rejection region for a test about a parameter $\theta$. The power of the test is
+$$\text{power}(\theta) = P(W \text{ in RR when the parameter value is } \theta).$$
+:::
+
+It is a **function** of the true $\theta$, not one number.
+
+::: {.fragment}
+| True value | Power is | We want it |
+|:-----|:---------------------|:----|
+| $\theta = \theta_0$ | $\alpha$, the chance of a false alarm | small |
+| $\theta = \theta_a$ in $H_a$ | $1 - \beta(\theta_a)$, the chance of detection | large |
+:::
+
+::: {.fragment}
+Near $\theta_0$ the power is near $\alpha$: nobody detects a difference of almost nothing.
+:::
+:::
+
+---
+
+## ✏️ Will the Regulator Notice? {.tight}
+
+::: {style="font-size: 29px"}
+$H_0: \mu = 24$ against $H_a: \mu > 24$, with $\sigma = 6$ known and $n = 36$, so $\sigma/\sqrt n = 1$.
+
+**Step 1: the rejection region,** computed under $H_0$: reject when $\overline{Y} > 24 + 1.645(1) = 25.645$.
+
+::: {.fragment}
+**Step 2: its probability** when $\mu$ is something else:
+$$\text{power}(\mu) = P\!\left(Z > \frac{25.645 - \mu}{1}\right)$$
+
+| true $\mu$ | 24 | 25 | 26 | 27 | 28 |
+|---|---|---|---|---|---|
+| power | 0.050 | 0.260 | 0.639 | 0.912 | 0.991 |
+:::
+
+::: {.fragment}
+At 26 hours the regulator misses the breach in 36% of samples. For power 0.90 at $\mu_a = 26$ (§10.4),
+$$n = \frac{(z_{0.05} + z_{0.10})^2 \sigma^2}{(\mu_a - \mu_0)^2} = \frac{(1.645 + 1.282)^2\, 36}{4} = 77.1, \quad \text{so } n = 78.$$
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Power Surface {.tight}
+
+```{=html}
+<script>
+window.NP=(function(){
+  function erfc(x){const z=Math.abs(x),t=1/(1+.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+  const up=z=>.5*erfc(z/Math.SQRT2);
+  const Z1={".10":1.281552,".05":1.644854,".01":2.326348},Z2={".10":1.644854,".05":1.959964,".01":2.575829};
+  const pow=(mu,n,a,two)=>{const d=(mu-24)*Math.sqrt(n)/6;return two?up(Z2[a]-d)+up(Z2[a]+d):up(Z1[a]-d)};
+  return {up,pow};
+})();
+</script>
+<div class="s3row"><div id="r1a"></div><div id="r1b"></div></div>
+<div class="s3ctl"><select id="r1d"><option value="1">Ha: μ &gt; 24</option><option value="2">Ha: μ ≠ 24</option></select><select id="r1l"><option value=".05">α = 0.05</option><option value=".01">α = 0.01</option><option value=".10">α = 0.10</option></select><label for="r1n">n</label><input id="r1n" type="range" min="4" max="120" step="4" value="36" style="width:260px"><span id="r1t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r1a"),B=document.getElementById("r1b"),D=document.getElementById("r1d"),L=document.getElementById("r1l"),N=document.getElementById("r1n");
+  const X=S3.seq(21,29,40),Y=S3.seq(4,120,29);
+  function draw(){
+    const two=D.value==="2",a=L.value,n=+N.value,f=(m,k)=>NP.pow(m,k,a,two),h=X.map(x=>f(x,n));
+    Plotly.react(A,[S3.surface(X,Y,f,{opacity:.88,colorscale:[[0,"#dfe6f1"],[.5,"#8ba3c7"],[1,"#35547f"]],contours:{x:{show:true,start:21,end:29,size:1,color:"#fff",width:1},y:{show:true,start:4,end:120,size:16,color:"#fff",width:1}}}),
+      S3.line3(X,X.map(()=>n),h.map(v=>v+.01),S3.RED,10)],
+      S3.layout3("true mean μ","n","power",1.02,{h:415,camera:{eye:{x:-1.15,y:-1.45,z:.62},center:{x:0,y:0,z:-.15}},x:{range:[21,29]}}),S3.cfg);
+    Plotly.react(B,[{x:[21,29],y:[+a,+a],mode:"lines",line:{color:"#8a8175",width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:X,y:h,mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[26,26],y:[0,f(26,n)],mode:"lines",line:{color:S3.DARK,width:3,dash:"dot"},hoverinfo:"skip"},
+      {x:[26],y:[f(26,n)],mode:"markers",marker:{size:15,color:S3.GOLD},hoverinfo:"skip"}],
+      S3.layout2("true mean repair time μ","power(μ)",[21,29],1.02,{h:415}),S3.cfg);
+    document.getElementById("r1t").innerHTML="n = "+n+", power at 26 h: <b>"+f(26,n).toFixed(3)+"</b>";
+  }
+  S3.hold(A);[D,L,N].forEach(e=>{S3.hold(e);e.addEventListener(e===N?"input":"change",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Every test starts at height $\alpha$ on the line $\mu = 24$. More data steepen the climb. A larger $\alpha$ lifts the whole surface, false alarms included.
+:::
+
+---
+
+## 💡 Spend α Where It Buys Most {.tight}
+
+::: {style="font-size: 28px"}
+A hypothesis is **simple** if it fixes the distribution completely, **composite** otherwise (Definition 10.4). Take two simple ones. An auditor checks 5 invoices, $Y$ of them wrong; the error rate is $p_0 = 0.2$ or $p_a = 0.5$.
+
+| $y$ | 0 | 1 | 2 | 3 | 4 | 5 |
+|:------------------|:---|:---|:---|:---|:---|:---|
+| **cost:** $p(y)$ under $H_0$ | 0.328 | 0.410 | 0.205 | 0.051 | 0.006 | 0.0003 |
+| **gain:** $p(y)$ under $H_a$ | 0.031 | 0.156 | 0.313 | 0.313 | 0.156 | 0.031 |
+| **price:** cost / gain | 10.5 | 2.62 | 0.66 | 0.16 | 0.04 | 0.01 |
+
+::: {.fragment}
+An outcome in RR costs some $\alpha$ and buys some power. With a budget, buy the cheapest first: $y = 5$, then 4, then 3.
+:::
+
+::: {.fragment}
+RR $= \{3, 4, 5\}$ spends $\alpha = 0.058$ and buys power $0.500$. No region with a level that small does better. The price is the **likelihood ratio** $L(p_0)/L(p_a)$.
+:::
+:::
+
+---
+
+## 📐 Theorem 10.1: The Neyman–Pearson Lemma {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 10.1
+To test the **simple** $H_0: \theta = \theta_0$ against the **simple** $H_a: \theta = \theta_a$ from a random sample $Y_1, \dots, Y_n$, let $L(\theta)$ be the likelihood. For a given $\alpha$, the test that maximises the power at $\theta_a$ has rejection region determined by
+$$\frac{L(\theta_0)}{L(\theta_a)} < k,$$
+with $k$ chosen so that the test has level $\alpha$. It is a **most powerful** $\alpha$-level test.
+:::
+
+**How to use it.**
+
+1. Write the ratio and simplify the inequality until it reads "statistic $< c$" or "$> c$".
+2. Forget $k$. Find $c$ from the distribution of the statistic under $H_0$.
+3. Compute the power from its distribution under $H_a$.
+:::
+
+---
+
+## 🔎 Why It Is True {.tight}
+
+::: {style="font-size: 29px"}
+Let $R$ be the Neyman–Pearson region, with $P_0(R) = \alpha$, and $D$ any other region with $P_0(D) \le \alpha$. Only the parts where they differ matter:
+$$P_a(R) - P_a(D) = P_a(R \setminus D) - P_a(D \setminus R).$$
+
+::: {.fragment}
+Inside $R$, $L(\theta_a) > \frac1k L(\theta_0)$. Outside $R$, $L(\theta_a) \le \frac1k L(\theta_0)$. Integrate each over its set:
+$$P_a(R \setminus D) \ge \tfrac1k P_0(R \setminus D), \qquad P_a(D \setminus R) \le \tfrac1k P_0(D \setminus R).$$
+:::
+
+::: {.fragment}
+Subtract, and put the common part back:
+$$P_a(R) - P_a(D) \;\ge\; \tfrac1k\big[P_0(R) - P_0(D)\big] \;=\; \tfrac1k\big[\alpha - P_0(D)\big] \;\ge\; 0. \qquad \blacksquare$$
+:::
+
+::: {.fragment}
+In words: whatever $D$ rejects and $R$ does not was bought at a price above $k$; whatever $R$ rejects and $D$ does not was bought below it.
+:::
+:::
+
+---
+
+## ✏️ Outages: The Best Test {.tight}
+
+::: {style="font-size: 29px"}
+Days between network outages are exponential with mean $\theta$. The provider promises $\theta_0 = 30$; the regulator suspects a smaller $\theta_a$. We observe $n = 10$ gaps.
+$$\frac{L(\theta_0)}{L(\theta_a)} = \left(\frac{\theta_a}{\theta_0}\right)^{\!n} \exp\left\{\left(\frac1{\theta_a} - \frac1{\theta_0}\right)\sum y_i\right\} < k$$
+
+::: {.fragment}
+Since $\theta_a < \theta_0$, the bracket is positive and the ratio increases with $\sum y_i$. So reject when $\sum y_i < c$: short gaps are the evidence.
+:::
+
+::: {.fragment}
+**Find $c$.** Under $H_0$, $2\sum Y_i/\theta_0 \sim \chi^2_{20}$, whose lower 5% point is 10.851. Hence
+$$c = \tfrac{30}{2}(10.851) = 162.8 \text{ days, that is, } \bar y < 16.3.$$
+:::
+
+::: {.fragment}
+**Power at $\theta_a = 15$:** $P\!\left(\chi^2_{20} < \dfrac{2(162.8)}{15}\right) = P(\chi^2_{20} < 21.70) = 0.643$.
+:::
+:::
+
+---
+
+## 📐 Best Against Every Alternative? {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {style="font-size: 28px"}
+In the outage test, $c$ came from $\theta_0$ alone. **Every** $\theta_a < 30$ gives the same region. Such a test is **uniformly most powerful** (UMP) for $H_a: \theta < 30$.
+
+For a normal mean with $\sigma$ known, $\overline{Y} > \mu_0 + z_\alpha\sigma/\sqrt n$ is UMP for $H_a: \mu > \mu_0$ in the same way.
+
+::: {.fragment}
+For $H_a: \mu \ne \mu_0$ there is no UMP test. The best region for $\mu > \mu_0$ is the upper tail, the best for $\mu < \mu_0$ the lower one. The two-tailed test is a compromise: second best on each side, useless on neither.
+:::
+:::
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: ump
+#| echo: false
+#| fig-width: 7
+#| fig-height: 6
+m <- seq(21, 27, .02); z <- m - 24
+d <- rbind(data.frame(m, p = 1 - pnorm(qnorm(.95) - z), t = "upper"),
+           data.frame(m, p = pnorm(qnorm(.05) - z), t = "lower"),
+           data.frame(m, p = 1 - pnorm(qnorm(.975) - z) + pnorm(qnorm(.025) - z), t = "two"))
+ggplot(d, aes(m, p, colour = t)) + geom_hline(yintercept = .05, linetype = 2, colour = "#8a8175") +
+  geom_line(linewidth = 1.8) + scale_colour_manual(values = c("#4f74a8", "#d99a00", "#8b2635"), guide = "none") +
+  annotate("text", x = c(21.6, 26.4, 24), y = c(1, 1, .42), label = c("lower tail", "upper tail", "two tails"),
+           colour = c("#4f74a8", "#8b2635", "#b98300"), size = 8) +
+  coord_cartesian(ylim = c(0, 1.04)) +
+  labs(x = expression("true mean " * mu * "  (n = 36)"), y = "power") + theme_minimal(base_size = 23) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+:::
+::::
+
+---
+
+## 📐 When Other Parameters Are Unknown {.tight}
+
+::: {style="font-size: 29px"}
+"The mean is 24" with $\sigma$ unknown is composite. So is "the two rates are equal". Neyman–Pearson is silent, but its idea survives: compare the best explanations **with** and **without** $H_0$.
+
+::: {.callout-note}
+## Likelihood ratio test (§10.11)
+Let $\Omega_0$ be the parameter values allowed by $H_0$, and $\Omega = \Omega_0 \cup \Omega_a$ all allowed values. Define
+$$\lambda = \frac{L(\widehat\Omega_0)}{L(\widehat\Omega)} = \frac{\max_{\Theta \in \Omega_0} L(\Theta)}{\max_{\Theta \in \Omega} L(\Theta)}, \qquad \text{and reject } H_0 \text{ when } \lambda \le k.$$
+:::
+
+::: {.fragment}
+The top maximum is over a smaller set, so $0 \le \lambda \le 1$. Near 1: $H_0$ costs little. Near 0: the data are far less likely under $H_0$.
+:::
+
+::: {.fragment}
+Both are maximum likelihood problems. Unknown parameters outside the hypothesis, such as $\sigma$, are **nuisance** parameters; we maximise over them too.
+:::
+:::
+
+---
+
+## 📐 Theorem 10.2: Calibrating λ {.tight}
+
+::: {style="font-size: 30px"}
+To choose $k$ we need the distribution of $\lambda$ under $H_0$. In large samples one answer covers most cases.
+
+::: {.callout-note}
+## Theorem 10.2
+Let $r_0$ be the number of free parameters fixed by $H_0: \Theta \in \Omega_0$, and $r$ the number fixed by $\Theta \in \Omega$. Under regularity conditions and $H_0$, for large $n$,
+$$-2\ln\lambda \;\text{ is approximately }\; \chi^2 \text{ with } r_0 - r \text{ df}.$$
+Reject $H_0$ when $-2\ln\lambda > \chi^2_\alpha$.
+:::
+
+- **Degrees of freedom** count the restrictions. $\theta_1 = \theta_2$ is one restriction; $\theta_1 = \theta_2 = \theta_3$ is two.
+
+- **Regularity** needs smooth likelihoods and a support that does not depend on the parameter. It fails for the uniform on $(0, \theta)$.
+
+- **Geometry:** $-\ln\lambda = \ln L(\widehat\Omega) - \ln L(\widehat\Omega_0)$ is a difference of two heights.
+:::
+
+---
+
+## ✏️ Two Providers, One Outage Rate? {.tight}
+
+::: {style="font-size: 29px"}
+Weekly outages are Poisson. Over $n = 40$ weeks each, provider A averages $\bar x = 2.4$ and provider B $\bar y = 3.2$. Test $H_0: \theta_1 = \theta_2$ at $\alpha = 0.05$.
+
+$$\ln L(\theta_1, \theta_2) = n\left(\bar x \ln\theta_1 - \theta_1 + \bar y\ln\theta_2 - \theta_2\right) + \text{const.}$$
+
+::: {.fragment}
+**Free peak:** $\hat\theta_1 = 2.4,\; \hat\theta_2 = 3.2$. $\quad$ **Constrained peak:** $\hat\theta = (2.4 + 3.2)/2 = 2.8$.
+:::
+
+::: {.fragment}
+The linear terms cancel, because $2.4 + 3.2 = 2(2.8)$. What is left is
+$$-2\ln\lambda = 2(40)\left[2.4\ln 2.4 + 3.2\ln 3.2 - 5.6\ln 2.8\right] = 4.59.$$
+:::
+
+::: {.fragment}
+One restriction, so 1 df and $\chi^2_{0.05} = 3.84$. Reject $H_0$ ($p = 0.032$): the rates differ. Here $\lambda = e^{-4.59/2} = 0.10$, so forcing equal rates makes the data about ten times less likely at best.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Two Peaks, One Height Difference {.tight}
+
+```{=html}
+<div class="s3row"><div id="r2a"></div><div id="r2b"></div></div>
+<div class="s3ctl"><label for="r2g">gap between the means</label><input id="r2g" type="range" min="0" max="1.6" step="0.1" value="0.8" style="width:240px"><select id="r2n"><option value="40">n = 40 weeks</option><option value="20">n = 20 weeks</option><option value="80">n = 80 weeks</option></select><span id="r2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r2a"),B=document.getElementById("r2b"),G=document.getElementById("r2g"),N=document.getElementById("r2n");
+  const X=S3.seq(1.6,4,36),H=10;
+  function draw(){
+    const g=+G.value,n=+N.value,x=2.8-g/2,y=2.8+g/2,l=(a,b)=>n*(x*Math.log(a/x)-(a-x)+y*Math.log(b/y)-(b-y)),top=v=>Math.max(0,v+H);
+    const ridge=X.map(t=>top(l(t,t))),q=-l(2.8,2.8),c0=H-q;
+    Plotly.react(A,[S3.surface(X,X,(a,b)=>top(l(a,b)),{opacity:.62,colorscale:[[0,"#edf1f7"],[1,"#4f74a8"]],contours:{z:{show:true,start:2,end:10,size:2,color:"#fff",width:2},x:{show:false},y:{show:false}}}),
+      S3.sheet(X,X,ridge,S3.GOLD,.55),S3.line3(X,X,ridge.map(v=>v+.05),"#9a6d00",8),
+      {type:"surface",x:[1.6,4],y:[1.6,4],z:[[H-1.92,H-1.92],[H-1.92,H-1.92]],showscale:false,opacity:.22,hoverinfo:"skip",colorscale:[[0,"#14130f"],[1,"#14130f"]]},
+      S3.line3([x,x],[y,y],[0,H],S3.RED,6),
+      {type:"scatter3d",mode:"markers",x:[x,2.8],y:[y,2.8],z:[H+.12,c0+.15],marker:{size:[10,10],color:[S3.RED,S3.GOLD],line:{color:"#fff",width:1}},hoverinfo:"skip"}],
+      S3.layout3("θ₁","θ₂","ln L − max",H+1,{h:415,camera:{eye:{x:1.35,y:-1.0,z:.72},center:{x:0,y:0,z:-.14}},z:0}),S3.cfg);
+    Plotly.relayout(A,{"scene.zaxis.tickvals":[2,4,6,8,10],"scene.zaxis.ticktext":["−8","−6","−4","−2","0"]});
+    const L=S3.layout2("common rate θ, along the wall","height below the free peak",[1.8,3.8],1,{h:415});L.yaxis.range=[-10,.8];
+    Plotly.react(B,[{x:[1.8,3.8],y:[0,0],mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[1.8,3.8],y:[-1.92,-1.92],mode:"lines",line:{color:"#8a8175",width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:X,y:X.map(t=>l(t,t)),mode:"lines",line:{color:S3.GOLD,width:5},hoverinfo:"skip"},
+      {x:[2.8,2.8],y:[0,-q],mode:"lines",line:{color:S3.DARK,width:5},hoverinfo:"skip"},
+      {x:[2.8],y:[-q],mode:"markers",marker:{size:15,color:S3.GOLD,line:{color:"#fff",width:1}},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("r2t").innerHTML="−2 ln λ = 2 × "+q.toFixed(2)+" = <b>"+(2*q).toFixed(2)+"</b> "+(2*q>3.841?"&gt; 3.84, reject":"&lt; 3.84, keep H₀");
+  }
+  S3.hold(A);S3.hold(G);S3.hold(N);G.addEventListener("input",draw);N.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: the free peak. Gold: the highest point on the wall $\theta_1 = \theta_2$. The grey level lies $3.84/2 = 1.92$ below the top. If the wall stays under it, reject.
+:::
+
+---
+
+## 💻 Check Theorem 10.2 in R {.tight}
+
+```{r}
+#| label: check-wilks
+#| code-fold: false
+#| results: hold
+lrt <- function(xbar, ybar, n) {
+  m <- (xbar + ybar) / 2
+  2 * n * (xbar * log(xbar) + ybar * log(ybar) - 2 * m * log(m))
+}
+c(stat = lrt(2.4, 3.2, 40), p = 1 - pchisq(lrt(2.4, 3.2, 40), 1)) |> round(3)
+
+sim <- replicate(20000, lrt(mean(rpois(40, 2.8)), mean(rpois(40, 2.8)), 40))
+rbind(simulated = quantile(sim, c(.50, .90, .95, .99)),
+      chi2_1df  = qchisq(c(.50, .90, .95, .99), 1)) |> round(2)
+c(actual_level = mean(sim > qchisq(.95, 1)))
+```
+
+::: {style="font-size: 28px"}
+With $H_0$ true, the simulated points match the table, and the 5% test rejects about 5% of the time.
+:::
+
+---
+
+## 🔎 An Old Friend: The t Test {.tight}
+
+::: {style="font-size: 29px"}
+Normal sample, $\mu$ and $\sigma^2$ unknown, $H_0: \mu = \mu_0$ against $H_a: \mu \ne \mu_0$. Maximise over the nuisance $\sigma^2$ both times:
+$$\hat\sigma_0^2 = \tfrac1n\sum(y_i - \mu_0)^2, \qquad \hat\sigma^2 = \tfrac1n\sum(y_i - \bar y)^2.$$
+
+::: {.fragment}
+At each maximum the exponent equals $-n/2$, so only the variances remain:
+$$\lambda = \left(\frac{\hat\sigma^2}{\hat\sigma_0^2}\right)^{n/2} = \left(\frac{\sum(y_i-\bar y)^2}{\sum(y_i - \bar y)^2 + n(\bar y - \mu_0)^2}\right)^{n/2} = \left(1 + \frac{t^2}{n-1}\right)^{-n/2}$$
+with $t = \sqrt n(\bar y - \mu_0)/s$.
+:::
+
+::: {.fragment}
+Small $\lambda$ means large $|t|$. The likelihood ratio test **is** the $t$ test, and its exact distribution is known, so Theorem 10.2 is not needed.
+:::
+
+::: {.fragment}
+The other $t$, $\chi^2$ and $F$ tests of §§10.8–10.9 can be derived in the same way. One principle gives them all.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A bank recovers a share $Y$ of each defaulted loan, with density $f(y \mid \theta) = \theta y^{\theta - 1}$ on $0 < y < 1$. Good collateral means $\theta = 3$; smaller $\theta$ means poorer recoveries.
+
+**Five minutes, in pairs:**
+
+1. From **one** loan, find the most powerful test of $H_0: \theta = 3$ against $H_a: \theta = 1$ with $\alpha = 0.05$, and its power.
+2. Is it uniformly most powerful for $H_a: \theta < 3$?
+3. Fifty loans have $\sum \ln y_i = -20$. Test $H_0: \theta = 3$ against $H_a: \theta \ne 3$ with $-2\ln\lambda$.
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $L(3)/L(1) = 3y^2 < k$ means $y < c$. Under $H_0$, $P(Y < c) = c^3 = 0.05$, so $c = 0.368$. Under $H_a$, $Y$ is uniform and the power is **0.368**. One loan is weak evidence.
+
+::: {.fragment}
+2. $L(3)/L(\theta_a) = \frac{3}{\theta_a}\, y^{3 - \theta_a}$ increases in $y$ for every $\theta_a < 3$, so the region is always $y < 0.368$. **Yes**, it is UMP.
+:::
+
+::: {.fragment}
+3. $\ln L(\theta) = n\ln\theta + (\theta - 1)\sum\ln y_i$ has its peak at $\hat\theta = -n/\sum\ln y_i = 50/20 = 2.5$. Then
+$$-2\ln\lambda = 2\left[50\ln\tfrac{2.5}{3} + (2.5 - 3)(-20)\right] = 2(-9.116 + 10) = 1.77 < 3.84.$$
+Do not reject: the recoveries are consistent with good collateral.
+:::
+
+::: {.fragment}
+The free peak is at 2.5, but the likelihood at 3 is only 0.88 lower on the log scale.
+:::
+:::
+
+---
+
+## 💰 Case Study: Is Self-Employment a Handicap?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A self-employed customer applies for a mortgage. Is a refusal more likely than for an employee?
+
+1. Are the two refusal probabilities equal?
+2. How much likelihood do we lose by forcing them to be?
+3. Does the answer survive when we compare similar applicants?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** Boston Fed mortgage-lending data (HMDA), 2,380 applications in Greater Boston, 1990; R package `AER`
+
+**Variables:** refused or not; self-employed or not; credit-history score, 1 = no slow payments
+
+**Model:** independent binomials with probabilities $p_1$, $p_2$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Likelihood Ratio {.tight}
+
+```{r}
+#| label: case-lrt
+#| code-fold: false
+#| results: hold
+h  <- read.csv("data/hmda.csv")
+ll <- function(y, n, p) sum(y * log(p) + (n - y) * log(1 - p))
+lrt2 <- function(d) {
+  y <- tapply(d$deny, d$selfemp, sum); n <- tapply(d$deny, d$selfemp, length)
+  s <- 2 * (ll(y, n, y / n) - ll(y, n, sum(y) / sum(n)))    # free minus constrained
+  c(n_emp = n[[1]], n_self = n[[2]], p_emp = y[[1]] / n[[1]], p_self = y[[2]] / n[[2]],
+    m2lnlambda = s, p_value = 1 - pchisq(s, 1))
+}
+all <- lrt2(h); clean <- lrt2(h[h$chist == 1, ])
+rbind(all = all, clean_record = clean) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+All applicants: `r sprintf("%.1f%%", 100*all["p_emp"])` of employees and `r sprintf("%.1f%%", 100*all["p_self"])` of the self-employed are refused, and $-2\ln\lambda = `r sprintf("%.2f", all["m2lnlambda"])` > 3.84$. Among those with a clean record, $`r sprintf("%.2f", clean["m2lnlambda"])` < 3.84$: we cannot reject.
+:::
+
+---
+
+## 💰 Case Study: The Hill and the Wall {.tight}
+
+```{r}
+#| label: case-js
+#| echo: false
+#| results: asis
+cnt <- function(d) { y <- tapply(d$deny, d$selfemp, sum); n <- tapply(d$deny, d$selfemp, length); sprintf("{y1:%d,n1:%d,y2:%d,n2:%d}", y[[1]], n[[1]], y[[2]], n[[2]]) }
+cat(sprintf("<script>window.HM={all:%s,clean:%s};</script>\n", cnt(h), cnt(h[h$chist == 1, ])))
+```
+
+```{=html}
+<div class="s3row"><div id="r3a"></div></div>
+<div class="s3ctl"><select id="r3d"><option value="all">all 2,380 applicants</option><option value="clean">clean credit record only</option></select><span id="r3t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r3a"),D=document.getElementById("r3d"),H=8;
+  function draw(){
+    const c=HM[D.value],a=c.y1/c.n1,b=c.y2/c.n2,p0=(c.y1+c.y2)/(c.n1+c.n2),f=(y,n,p)=>y*Math.log(p)+(n-y)*Math.log(1-p);
+    const l=(p,q)=>f(c.y1,c.n1,p)+f(c.y2,c.n2,q)-f(c.y1,c.n1,a)-f(c.y2,c.n2,b),top=v=>Math.max(0,v+H);
+    const X=S3.seq(p0-.032,p0+.032,40),Y=S3.seq(p0-.06,p0+.13,40),W=S3.seq(p0-.032,p0+.032,40),r=W.map(t=>top(l(t,t))),q=-l(p0,p0),pc=v=>(100*v).toFixed(1)+"%";
+    Plotly.react(A,[S3.surface(X.map(v=>100*v),Y.map(v=>100*v),(p,s)=>top(l(p/100,s/100)),{opacity:.62,colorscale:[[0,"#edf1f7"],[1,"#4f74a8"]],contours:{z:{show:true,start:2,end:8,size:2,color:"#fff",width:2},x:{show:false},y:{show:false}}}),
+      S3.sheet(W.map(v=>100*v),W.map(v=>100*v),r,S3.GOLD,.6),S3.line3(W.map(v=>100*v),W.map(v=>100*v),r.map(v=>v+.05),"#9a6d00",8),
+      {type:"surface",x:[X[0]*100,X[40]*100],y:[Y[0]*100,Y[40]*100],z:[[H-1.92,H-1.92],[H-1.92,H-1.92]],showscale:false,opacity:.22,hoverinfo:"skip",colorscale:[[0,"#14130f"],[1,"#14130f"]]},
+      S3.line3([100*a,100*a],[100*b,100*b],[0,H],S3.RED,6),
+      {type:"scatter3d",mode:"markers",x:[100*a,100*p0],y:[100*b,100*p0],z:[H+.1,H-q+.12],marker:{size:10,color:[S3.RED,S3.GOLD],line:{color:"#fff",width:1}},hoverinfo:"skip"}],
+      S3.layout3("employed %","self-emp. %","ln L − max",H+.9,{w:900,h:400,camera:{eye:{x:1.3,y:-1.05,z:.62},center:{x:0,y:0,z:-.16}}}),S3.cfg);
+    Plotly.relayout(A,{"scene.zaxis.tickvals":[2,4,6,8],"scene.zaxis.ticktext":["−6","−4","−2","0"],"scene.xaxis.autorange":true,"scene.yaxis.autorange":true});
+    document.getElementById("r3t").innerHTML="free peak "+pc(a)+" and "+pc(b)+", &nbsp;common rate "+pc(p0)+", &nbsp;−2 ln λ = <b>"+(2*q).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(D);D.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** equal refusal rates are rejected for all applicants and not for those with a clean record. **Where the model fails:** one probability per group ignores income, debt and loan size, and the clean group is smaller, so its test has less power. "Not rejected" is not "equal".
+:::
+
+---
+
+## 🏛️ Economics Option: Constant Returns to Scale {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A plant with technology $q = A L^{a} K^{b}$ produces a given $q$ at least cost:
+$$\min_{L, K}\; wL + rK \quad \text{subject to} \quad A L^{a} K^{b} = q.$$
+
+::: {.fragment}
+**First-order conditions,** with multiplier $m$: $\; wL = m\,a\,q$ and $rK = m\,b\,q$. Their ratio $\dfrac{wL}{rK} = \dfrac{a}{b}$ does not depend on $q$, so both inputs grow in proportion, and
+$$C(q) = \text{const} \times q^{1/(a+b)}.$$
+:::
+
+::: {.fragment}
+If $a + b = 1$, unit cost is flat, and a large plant has no advantage. **Constant returns is one restriction on two parameters**, so the likelihood ratio can test it.
+:::
+
+::: {.fragment}
+**Data:** value added, labour and capital in primary metals for 27 US states (Greene 2003, Table F6.1; R package `AER`). **Model:** $\ln q_i = \ln A + a\ln L_i + b\ln K_i + \varepsilon_i$, with $\varepsilon_i$ independent $N(0, \sigma^2)$.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+```{r}
+#| label: econ-crs
+#| code-fold: false
+#| results: hold
+d <- log(read.csv("data/sic33.csv")); n <- nrow(d)
+free <- lm(output ~ labor + capital, d)                        # a and b free
+crs  <- lm(I(output - capital) ~ I(labor - capital), d)        # b = 1 - a imposed
+stat <- n * log(deviance(crs) / deviance(free))                # -2 ln(lambda)
+round(c(a = coef(free)[[2]], b = coef(free)[[3]], sum = sum(coef(free)[2:3]),
+        a_crs = coef(crs)[[2]], stat = stat, p = 1 - pchisq(stat, 1)), 3)
+```
+
+::: {style="font-size: 28px"}
+With normal errors, each peak is reached by minimising the sum of squared errors (Saturday's topic, done here by `lm`), and as in the $t$ test only the variances remain: $\lambda = (\hat\sigma^2/\hat\sigma_0^2)^{n/2}$.
+
+::: {.fragment}
+$-2\ln\lambda = 0.13$, far below 3.84. The free estimate $\hat a + \hat b = 0.979$ would raise cost by a factor $2^{1/0.979} = 2.03$ when output doubles, against 2 under constant returns.
+:::
+
+::: {.fragment}
+**The statistical point:** an economic assumption is a wall in the parameter space, and the likelihood ratio measures how far below the free peak that wall lies. Here it nearly touches the top.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Reading a Power Curve {.quiz-question}
+
+A test of $H_0: \mu = 100$ against $H_a: \mu > 100$ has power$(100) = 0.05$ and power$(104) = 0.80$. Which statement is true?
+
+- [If $\mu = 104$, the test fails to reject in 20% of samples]{.correct data-explanation="✅ β(104) = 1 − 0.80 = 0.20. The value at 100 is α, the rate of false alarms."}
+- If the test rejects, then $\mu = 104$ with probability 0.80
+- If $\mu = 100$, the test fails to reject in 5% of samples
+- With a larger $n$ and the same $\alpha$, power$(100)$ rises
+
+---
+
+## 📝 Quiz #2: Neyman–Pearson {.quiz-question}
+
+$Y_1, \dots, Y_n$ are Poisson with mean $\theta$. The most powerful test of $H_0: \theta = 2$ against $H_a: \theta = 5$ rejects when
+
+- [$\sum y_i$ is large, and the same region works for every $\theta_a > 2$]{.correct data-explanation="✅ L(2)/L(5) = (2/5)^Σy · e^{3n} falls as Σy grows. The cutoff depends on θ0 = 2 only, so the test is UMP for θ > 2."}
+- $\sum y_i$ is large, but the region changes if $\theta_a = 4$
+- $\sum y_i$ is far from $2n$ in either direction
+- $\sum y_i$ is small
+
+---
+
+## 📝 Quiz #3: Degrees of Freedom {.quiz-question}
+
+Four branches have Poisson complaint rates $\theta_1, \dots, \theta_4$. For $H_0: \theta_1 = \theta_2 = \theta_3 = \theta_4$, the statistic $-2\ln\lambda$ is approximately $\chi^2$ with
+
+- [3 df]{.correct data-explanation="✅ Four free parameters become one common rate: three restrictions."}
+- 4 df
+- 1 df
+- $4n - 1$ df
+
+---
+
+## 📋 Key Formulas and Summary {.tight}
+
+::: {style="font-size: 28px"}
+| | Formula |
+|---|---|
+| power | $\text{power}(\theta) = P(\text{reject when } \theta \text{ is true})$; $\;1 - \beta(\theta)$ in $H_a$ |
+| Neyman–Pearson | simple against simple: reject when $L(\theta_0)/L(\theta_a) < k$ |
+| likelihood ratio | $\lambda = L(\widehat\Omega_0)/L(\widehat\Omega)$, reject when small |
+| large samples | $-2\ln\lambda \approx \chi^2$, df = number of restrictions |
+
+- $\alpha$ is a budget; the best test spends it where the likelihood ratio is smallest
+
+- If the region does not depend on $\theta_a$, the test is uniformly most powerful; two-tailed problems rarely have one
+
+- The likelihood ratio is the height lost by going from the free peak to the constrained one
+:::
+
+---
+
+## 📚 Practice and Next Class {.tight}
+
+::: {style="font-size: 29px"}
+**Wackerly, 7th edition:** §10.10, Exercises 10.88 to 10.104, start with 10.91, 10.92, 10.96 and 10.101; §10.11, Exercises 10.105 to 10.114, start with 10.105, 10.106 and 10.111.
+
+**To hand yourself:**
+
+- For the repair-time test, how large must $n$ be for power 0.90 at $\mu = 25$? *(309)*
+
+- For the outage test, find the power at $\theta_a = 20$. *(0.301)*
+
+- For the two providers, show that a gap of 0.7 with the same average, 2.8, is not significant when $n = 40$. *(3.51)*
+:::
+
+::: {.fragment style="font-size: 29px"}
+**Next class:** in every model so far the mean was one number. Let it change with another variable, the price of a flat with its size, and maximum likelihood turns into geometry: **least squares** (§§11.1–11.4).
+:::

@@ -1,0 +1,702 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Why Everything Turns Normal, and When It Does Not"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-24"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - CLT Proof and Normal Approximation"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Prove** the central limit theorem with moment-generating functions (Theorem 7.5)
+
+- **Approximate** binomial probabilities by the normal, with the continuity correction
+
+- **Decide** from $n$ and $p$ whether that approximation can be trusted
+
+- **Choose** the right sampling distribution among those of Chapter 7
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time we watched very different populations settle on one curve. Today we find out why, and use the result where the data are only zeros and ones.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Delivery times have mean 50 and standard deviation 30 minutes, and are far from normal. For 36 independent deliveries, what is $P(\bar Y < 45)$, approximately?
+
+- [$0.159$]{.correct data-explanation="✅ The standard deviation of the mean is 30/6 = 5, so z = (45 − 50)/5 = −1 and P(Z < −1) = 0.159."}
+- $0.434$
+- $0.023$
+- $0.841$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## One curve for claims, coins and clicks
+Average skewed insurance claims, and you get the normal curve. Average coin tosses, which take only two values, and you get the same curve.
+
+Where in the calculation does the population disappear?
+:::
+
+::: {.fragment style="font-size: 30px"}
+A bank cares for a practical reason. Each loan defaults or does not. The number of defaults among 400 loans is a sum of 400 zeros and ones. If the theorem covers sums of zeros and ones, one normal curve replaces hundreds of binomial terms.
+:::
+
+---
+
+## 📐 Theorem 7.5: Compare Fingerprints {.tight}
+
+::: {style="font-size: 30px"}
+An mgf identifies a distribution (Chapter 6). It also does so in the limit.
+
+::: {.callout-note}
+## Theorem 7.5
+Let $Y$ and $Y_1, Y_2, \ldots$ be random variables with moment-generating functions $m(t)$ and $m_1(t), m_2(t), \ldots$ If
+$$\lim_{n\to\infty} m_n(t) = m(t) \quad\text{for all real } t,$$
+then the distribution function of $Y_n$ converges to the distribution function of $Y$ as $n \to \infty$.
+:::
+
+::: {.fragment}
+**Plan.** The standard normal has $m(t) = e^{t^2/2}$. So it is enough to show that
+$$m_{U_n}(t) \longrightarrow e^{t^2/2}, \qquad\text{where } U_n = \sqrt n\,(\bar Y - \mu)/\sigma.$$
+We assume that the population has an mgf. The theorem is true without it.
+:::
+:::
+
+---
+
+## 🧮 Proof, Step 1: Standardise and Multiply {.tight}
+
+::: {style="font-size: 30px"}
+Put $Z_i = (Y_i - \mu)/\sigma$. The $Z_i$ are independent, identically distributed, with $E(Z_i) = 0$ and $V(Z_i) = 1$, and
+$$U_n = \frac{1}{\sqrt n}\sum_{i=1}^n Z_i.$$
+
+::: {.fragment}
+The mgf of a sum of independent variables is the **product** of their mgfs. Dividing by $\sqrt n$ replaces $t$ by $t/\sqrt n$:
+$$m_{U_n}(t) = \left[m_{Z}\!\left(\frac{t}{\sqrt n}\right)\right]^n .$$
+:::
+
+::: {.fragment}
+Two forces act against each other. As $n$ grows, $t/\sqrt n \to 0$, so the bracket tends to $m_Z(0) = 1$. But it is raised to the power $n$. The outcome depends on **how fast** the bracket approaches 1.
+:::
+:::
+
+---
+
+## 🧮 Proof, Step 2: Only Two Moments Survive {.tight}
+
+::: {style="font-size: 30px"}
+Expand $m_Z$ around 0 by Taylor's theorem with remainder. For some $\xi$ between $0$ and $t$,
+$$m_Z(t) = \underbrace{m_Z(0)}_{=\,1} + \underbrace{m_Z'(0)}_{=\,E(Z)\,=\,0}\,t + \frac{m_Z''(\xi)}{2}\,t^2.$$
+
+::: {.fragment}
+Now put $t/\sqrt n$ in place of $t$. With $\xi_n$ between $0$ and $t/\sqrt n$,
+$$m_{U_n}(t) = \left[1 + \frac{m_Z''(\xi_n)\,t^2/2}{n}\right]^n.$$
+:::
+
+::: {.fragment}
+**Here the population disappears.** Its mean was subtracted, so there is no linear term. Its variance was divided out, so $m_Z''(0) = E(Z^2) = 1$. Skewness and everything finer enter only through the difference $m_Z''(\xi_n) - m_Z''(0)$, which tends to 0.
+:::
+:::
+
+---
+
+## 🧮 Proof, Step 3: The Limit {.tight}
+
+::: {style="font-size: 30px"}
+As $n \to \infty$, $\xi_n \to 0$ and so $\;b_n = m_Z''(\xi_n)\,\dfrac{t^2}{2} \;\longrightarrow\; \dfrac{t^2}{2}.$
+
+::: {.fragment}
+From calculus: if $b_n \to b$, then $\left(1 + \dfrac{b_n}{n}\right)^n \to e^b$. This is compound interest with ever more frequent compounding. Hence
+$$\lim_{n\to\infty} m_{U_n}(t) = \lim_{n\to\infty}\left[1 + \frac{b_n}{n}\right]^n = e^{t^2/2},$$
+the mgf of the standard normal. Theorem 7.5 finishes the proof. $\;\blacksquare$
+:::
+
+::: {.fragment}
+**Read it again.** The bracket misses 1 by about $t^2/(2n)$. A smaller miss would leave a limit of 1, and a larger one would blow up. Dividing the sum by $\sqrt n$ is exactly the scale that balances the power $n$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Fingerprint and Density Together {.tight}
+
+```{=html}
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><select id="ad"><option value="e">exponential population</option><option value="c">0-1 population, p = 0.1</option><option value="f">0-1 population, p = 0.5</option></select><label for="as">n</label><input id="as" type="range" min="1" max="80" step="1" value="4" style="width:260px"><span id="at"></span></div>
+<script>
+window.K10=(function(){
+  const nd=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI);
+  const Phi=x=>{if(x<-8)return 0;if(x>8)return 1;const h=x/60;let s=nd(0)+nd(x);for(let i=1;i<60;i++)s+=nd(i*h)*(i%2?4:2);return .5+s*h/3};
+  const LF=[0];for(let i=1;i<=1100;i++)LF[i]=LF[i-1]+Math.log(i);
+  const pmf=(n,p)=>Array.from({length:n+1},(_,k)=>Math.exp(LF[n]-LF[k]-LF[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p)));
+  const gap=(n,p,cc)=>{const f=pmf(n,p),m=n*p,s=Math.sqrt(m*(1-p));let c=0,g=Phi((-1+cc-m)/s);f.forEach((v,b)=>{c+=v;g=Math.max(g,Math.abs(c-Phi((b+cc-m)/s)))});return g};
+  const steps=(a,b,w)=>{const x=[],y=[];a.forEach((c,i)=>{x.push(c-w/2,c-w/2,c+w/2,c+w/2);y.push(0,b[i],b[i],0)});return{x,y}};
+  return{nd,Phi,LF,pmf,gap,steps};
+})();
+(function(){
+  const A=document.getElementById("a1"),B=document.getElementById("a2"),s=document.getElementById("as"),d=document.getElementById("ad"),K=K10,T=S3.seq(-2,2,160),X=S3.seq(-3.5,3.5,200);
+  function draw(){
+    const n=+s.value,k=d.value,r=Math.sqrt(n),p=k==="c"?.1:.5,sg=Math.sqrt(p*(1-p));
+    const m=k==="e"?t=>t>=r?null:Math.exp(-t*r-n*Math.log(1-t/r)):t=>Math.pow((1-p)*Math.exp(-p/sg*t/r)+p*Math.exp((1-p)/sg*t/r),n);
+    const L=S3.layout2("t","mgf of Uₙ",[-2,2],8,{w:560,h:400});L.margin.l=70;
+    Plotly.react(A,[{x:T,y:T.map(t=>{const v=m(t);return v===null||v>9?null:v}),mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:T,y:T.map(t=>Math.exp(t*t/2)),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],L,S3.cfg);
+    let tr;
+    if(k==="e"){const y=X.map(u=>{const v=n+r*u;return v<=0?0:r*Math.exp((n-1)*Math.log(v)-v-K.LF[n-1])});tr={x:X,y,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:S3.RED,width:4},hoverinfo:"skip"}}
+    else{const f=K.pmf(n,p),sd=sg*r,c=[],h=[];f.forEach((v,i)=>{const u=(i-n*p)/sd;if(Math.abs(u)<3.6){c.push(u);h.push(v*sd)}});const q=K.steps(c,h,1/sd);tr={x:q.x,y:q.y,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:S3.RED,width:2},hoverinfo:"skip"}}
+    const M=S3.layout2("value of Uₙ","density",[-3.5,3.5],n===1&&k==="e"?1.02:.6,{w:560,h:400});M.margin.l=70;
+    Plotly.react(B,[tr,{x:X,y:X.map(K.nd),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],M,S3.cfg);
+    const v=m(1);document.getElementById("at").innerHTML=n+", &nbsp;mgf at t = 1: <b>"+(v===null?"none":v.toFixed(3))+"</b> &nbsp;(normal 1.649)";
+  }
+  S3.hold(A);S3.hold(B);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: the mgf and the distribution of $U_n$. Dashed: the normal. One more Taylor term gives $\ln m_{U_n}(t) = \frac{t^2}{2} + \frac{E(Z^3)}{6\sqrt n}t^3 + \cdots$, so skewness is the last thing to fade, like $1/\sqrt n$. With $p = 0.5$ there is none.
+:::
+
+---
+
+## 🪙 From Zeros and Ones to the Normal {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y$ be binomial with $n$ trials and success probability $p$, and write $q = 1 - p$. Then
+$$Y = \sum_{i=1}^n X_i, \qquad X_i = \begin{cases} 1 & \text{if trial } i \text{ is a success} \\ 0 & \text{otherwise.}\end{cases}$$
+
+The $X_i$ are independent with $E(X_i) = p$ and $V(X_i) = pq$, which is finite. Theorem 7.4 applies.
+
+::: {.callout-note}
+## Normal approximation to the binomial (§7.5)
+For large $n$,
+
+- $Y$ is approximately normal with mean $np$ and variance $npq$;
+- the sample fraction $Y/n = \bar X$ is approximately normal with mean $p$ and variance $pq/n$.
+:::
+
+::: {.fragment}
+Every opinion poll, default rate and market share is a $Y/n$.
+:::
+:::
+
+---
+
+## 📦 Worked Example: Late Parcels
+
+::: {style="font-size: 30px"}
+An online shop ships $n = 400$ parcels. Each is late with probability $p = 0.1$, independently.
+
+**How likely are 50 or more late parcels?** Here $np = 40$ and $\sqrt{npq} = \sqrt{36} = 6$.
+$$P(Y \ge 50) \approx P\left(Z \ge \frac{50 - 40}{6}\right) = P(Z \ge 1.667) = 0.048$$
+
+::: {.fragment}
+**How close is the observed fraction to 0.1?** The standard deviation of $Y/n$ is $6/400 = 0.015$.
+$$P\left(\left|\tfrac Yn - 0.1\right| \le 0.03\right) \approx P(|Z| \le 2) = 0.954$$
+:::
+
+::: {.fragment}
+The exact value of the first probability is 0.060, so we lost a fifth of it. The normal curve is not to blame. We cut it in the wrong place.
+:::
+:::
+
+---
+
+## ✂️ The Continuity Correction {.tight}
+
+::: {style="font-size: 30px"}
+The binomial puts a bar of width 1 over each integer. The bar over $50$ runs from $49.5$ to $50.5$. If 50 is to be **included**, the area must start at $49.5$.
+
+| Binomial | Bars included | Normal area |
+|---|---|---|
+| $P(Y \le b)$ | up to $b$ | left of $b + 0.5$ |
+| $P(Y \ge a)$ | from $a$ | right of $a - 0.5$ |
+| $P(Y = k)$ | only $k$ | from $k - 0.5$ to $k + 0.5$ |
+
+::: {.fragment}
+**Late parcels again:**
+$$P(Y \ge 50) \approx P\left(Z \ge \frac{49.5 - 40}{6}\right) = 0.057 \qquad (\text{exact: } 0.060).$$
+:::
+
+::: {.fragment}
+Rewrite a strict inequality first: $P(Y > 50) = P(Y \ge 51)$, so the cut is at $50.5$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Where to Cut {.tight}
+
+```{=html}
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="bn">n</label><input id="bn" type="range" min="5" max="60" step="1" value="20" style="width:190px"><label for="bp">p</label><input id="bp" type="range" min="0.05" max="0.95" step="0.05" value="0.3" style="width:190px"><label for="bb">b</label><input id="bb" type="range" min="0" max="60" step="1" value="4" style="width:190px"></div>
+<div class="s3ctl"><span id="bt"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),N=document.getElementById("bn"),P=document.getElementById("bp"),B=document.getElementById("bb"),K=K10;
+  function draw(){
+    const n=+N.value,p=+P.value,b=Math.min(n,+B.value),f=K.pmf(n,p),m=n*p,sd=Math.sqrt(m*(1-p)),lo=Math.max(-1.5,m-4.2*sd-1),hi=Math.min(n+1.5,m+4.2*sd+1);
+    const I=f.map((_,i)=>i),q1=K.steps(I.filter(i=>i<=b),f.slice(0,b+1),1),q2=K.steps(I.filter(i=>i>b),f.slice(b+1),1),X=S3.seq(lo,hi,240),mx=Math.max(...f,K.nd(0)/sd)*1.12;
+    const dn=x=>K.nd((x-m)/sd)/sd,br=(q,c)=>({x:q.x,y:q.y,mode:"lines",fill:"tozeroy",fillcolor:c,line:{color:"#fbf9f6",width:2},hoverinfo:"skip"});
+    const ar=X.filter(x=>x<=b+.5).concat([Math.min(hi,b+.5)]);
+    const L=S3.layout2("number of successes","probability",[lo,hi],mx,{w:1080,h:350});L.margin.l=74;
+    Plotly.react(A,[br(q1,"rgba(139,38,53,.55)"),br(q2,"#c9d5e6"),{x:X,y:X.map(dn),mode:"lines",line:{color:S3.DARK,width:4},hoverinfo:"skip"},
+      {x:[b,b],y:[0,mx*.9],mode:"lines",line:{color:"#6f675b",width:3,dash:"dot"},hoverinfo:"skip"},{x:[b+.5,b+.5],y:[0,mx*.9],mode:"lines",line:{color:S3.GOLD,width:5},hoverinfo:"skip"}],L,S3.cfg);
+    let c=0;for(let i=0;i<=b;i++)c+=f[i];
+    document.getElementById("bt").innerHTML="n = "+n+", p = "+p.toFixed(2)+": &nbsp;P(Y ≤ "+b+") = <b>"+c.toFixed(3)+"</b>, &nbsp;cut at "+b+": <b>"+K.Phi((b-m)/sd).toFixed(3)+"</b>, &nbsp;cut at "+(b+.5)+": <b>"+K.Phi((b+.5-m)/sd).toFixed(3)+"</b>";
+  }
+  S3.hold(A);[N,P,B].forEach(e=>{S3.hold(e);e.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red bars: the probability we want. A cut at $b$ (dotted) splits the last bar in half. A cut at $b + \tfrac12$ (gold) keeps it whole.
+:::
+
+---
+
+## 📏 When Can We Trust It? {.tight}
+
+::: {style="font-size: 30px"}
+A normal curve needs room: almost all its mass lies within 3 standard deviations of the mean. The fraction $Y/n$ lives in $[0, 1]$. So we ask that
+$$0 < p - 3\sqrt{pq/n} \quad\text{and}\quad p + 3\sqrt{pq/n} < 1.$$
+
+::: {.fragment}
+The first says $p^2 > 9pq/n$, that is $n > 9q/p$. The second gives $n > 9p/q$ in the same way. Together:
+$$n > 9\left(\frac{\text{larger of } p \text{ and } q}{\text{smaller of } p \text{ and } q}\right).$$
+:::
+
+::: {.fragment}
+| $p$ | 0.5 | 0.3 | 0.1 | 0.05 | 0.02 | 0.01 |
+|---|---|---|---|---|---|---|
+| $n$ must exceed | 9 | 21 | 81 | 171 | 441 | 891 |
+
+What matters is not $n$ alone. A sample of 400 is plenty for a coin and too little for an event of probability 0.02.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Curve Hits the Wall {.tight}
+
+```{=html}
+<div class="s3row"><div id="c1"></div><div id="c2"></div></div>
+<div class="s3ctl"><label for="cn">n</label><input id="cn" type="range" min="10" max="60" step="5" value="25" style="width:210px"><label for="cp">p</label><input id="cp" type="range" min="0" max="6" step="1" value="0" style="width:210px"><span id="ct"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),B=document.getElementById("c2"),N=document.getElementById("cn"),Q=document.getElementById("cp"),K=K10,P=[.02,.1,.3,.5,.7,.9,.98];
+  function draw(){
+    const n=+N.value,j=+Q.value,T=[];
+    P.forEach((p,r)=>{const f=K.pmf(n,p),m=n*p,sd=Math.sqrt(m*(1-p)),c=[];f.forEach((h,k)=>{if(h>.0008)c.push({x:k/n,y:0,h})});
+      // bars of width 1/n along x, thin along y
+      const b=S3.bars(c.map(q=>({x:0,y:0,h:q.h})),1,r===j?S3.RED:"#8ba3c7");
+      const nb=8;b.x=b.x.map((v,i)=>c[Math.floor(i/nb)].x+v*.46/n);b.y=b.y.map(v=>r+v*.17);T.push(b);
+      const X=S3.seq(Math.max(-.12,(m-3.6*sd)/n),Math.min(1.12,(m+3.6*sd)/n),70);
+      T.push(S3.line3(X,X.map(()=>r-.2),X.map(x=>K.nd((x*n-m)/sd)/sd),r===j?S3.GOLD:S3.DARK,r===j?10:5));});
+    const L=S3.layout3("fraction Y/n","p","",.85,{h:410,x:{range:[-.12,1.12],tickvals:[0,.5,1]},y:{range:[-.5,6.5],tickvals:[0,1,2,3,4,5,6],ticktext:P.map(String)},camera:{eye:{x:1.04,y:-1.36,z:.62},center:{x:0,y:0,z:-.28}}});
+    L.scene.aspectratio={x:1.15,y:1.15,z:.7};
+    Plotly.react(A,T,L,S3.cfg);
+    const p=P[j],f=K.pmf(n,p),m=n*p,sd=Math.sqrt(m*(1-p)),lo=Math.max(-2.5,m-4*sd-1),hi=Math.min(n+2.5,m+4*sd+1),I=f.map((_,i)=>i).filter(i=>i>=lo&&i<=hi),q=K.steps(I,I.map(i=>f[i]),1),X=S3.seq(lo,hi,160);
+    const M=S3.layout2("successes Y","probability",[lo,hi],Math.max(...f,K.nd(0)/sd)*1.12,{h:400});M.margin.l=74;
+    Plotly.react(B,[{x:q.x,y:q.y,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.4)",line:{color:"#fbf9f6",width:2},hoverinfo:"skip"},{x:X,y:X.map(x=>K.nd((x-m)/sd)/sd),mode:"lines",line:{color:S3.GOLD,width:5},hoverinfo:"skip"}],M,S3.cfg);
+    const need=Math.round(9*Math.max(p/(1-p),(1-p)/p));
+    document.getElementById("ct").innerHTML="n = "+n+", p = "+p+", &nbsp;rule: n > "+need+" <b>"+(n>need?"holds":"fails")+"</b>, &nbsp;worst gap <b>"+K.gap(n,p,.5).toFixed(3)+"</b>";
+  }
+  S3.hold(A);[N,Q].forEach(e=>{S3.hold(e);e.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Each row is a binomial with its normal curve. In the middle they agree. Near $p = 0$ and $p = 1$ the bars pile up against the wall, and the curve runs through it: it gives probability to **negative** counts. The worst gap is the largest error in $P(Y \le b)$, correction included.
+:::
+
+---
+
+## 🔬 Interactive: A Map of the Error {.tight}
+
+```{=html}
+<div class="s3row"><div id="d1"></div><div id="d2"></div></div>
+<div class="s3ctl"><select id="dd"><option value="0.5">with the correction</option><option value="0">without it</option></select><label for="ds">n</label><input id="ds" type="range" min="10" max="200" step="10" value="50" style="width:170px"><span id="dt"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("d1"),B=document.getElementById("d2"),s=document.getElementById("ds"),d=document.getElementById("dd"),K=K10;
+  const P=[.02,.03,.04,.05,.065,.08,.1,.125,.15,.175,.2,.25,.3,.35,.4,.45,.5],F=P.concat(P.slice(0,-1).reverse().map(p=>+(1-p).toFixed(3))),N=S3.seq(10,200,19),C={};
+  const Z=c=>C[c]||(C[c]=N.map(n=>F.map(p=>K.gap(Math.round(n),p,+c))));
+  function draw(){
+    const c=d.value,n=+s.value,z=Z(c),i=Math.round((n-10)/10),zm=c==="0.5"?.12:.45;
+    const L=S3.layout3("p","n","",zm,{h:415,x:{range:[0,1],tickvals:[0,.5,1]},y:{tickvals:[50,100,150,200]},camera:{eye:{x:.55,y:-1.55,z:.95},center:{x:0,y:0,z:-.17}}});
+    const e=S3.seq(9.5,199,60),near=(p,m)=>K.gap(Math.round(m),p,+c)+zm*.015;
+    const b1=e.filter(m=>9/(9+m)>=.02).map(m=>[9/(9+m),m]);
+    Plotly.react(A,[{type:"surface",x:F,y:N,z,showscale:false,opacity:.93,hoverinfo:"skip",colorscale:[[0,"#eef1f6"],[.35,"#a9bcd8"],[1,"#8b2635"]],cmin:0,cmax:zm*.85},
+      S3.line3(F,F.map(()=>n),z[i].map(v=>v+zm*.01),S3.DARK,8),
+      S3.line3(b1.map(q=>q[0]),b1.map(q=>q[1]),b1.map(q=>near(q[0],q[1])),S3.GOLD,9),S3.line3(b1.map(q=>1-q[0]),b1.map(q=>q[1]),b1.map(q=>near(q[0],q[1])),S3.GOLD,9)],L,S3.cfg);
+    const l=9/(9+n),M=S3.layout2("p","largest error",[0,1],zm,{h:400});M.margin.l=78;
+    const G=S3.seq(.02,.98,96),rect=(a,b)=>({x:[a,a,b,b],y:[0,zm,zm,0],mode:"lines",fill:"tozeroy",fillcolor:"rgba(217,154,0,.2)",line:{width:0},hoverinfo:"skip"});
+    Plotly.react(B,[rect(0,l),rect(1-l,1),{x:G,y:G.map(p=>K.gap(n,p,+c)),mode:"lines",line:{color:S3.DARK,width:4},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("dt").innerHTML="n = "+n+", &nbsp;rule: <b>"+l.toFixed(2)+" &lt; p &lt; "+(1-l).toFixed(2)+"</b>, &nbsp;at p = 0.05: <b>"+K.gap(n,.05,+c).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Height: the largest error in any $P(Y \le b)$. Gold: the border drawn by the rule $n > 9\max(p/q,\, q/p)$. Inside it lies a flat valley; outside (shaded) the walls are steep. Without the correction the whole valley rises.
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-binom
+#| code-fold: false
+approx <- function(a, n, p, cc = 0.5)                       # P(Y >= a) by the normal
+  pnorm(a - cc, n * p, sqrt(n * p * (1 - p)), lower.tail = FALSE)
+exact  <- function(a, n, p) pbinom(a - 1, n, p, lower.tail = FALSE)
+
+cases <- data.frame(n = c(400, 40, 400), p = c(0.10, 0.50, 0.01), a = c(50, 25, 10))
+with(cases, data.frame(cases, needs_n_above = round(9 * pmax(p / (1 - p), (1 - p) / p)),
+     exact = exact(a, n, p), cut_at_a = approx(a, n, p, 0), corrected = approx(a, n, p))) |>
+  round(4)
+```
+
+::: {style="font-size: 28px"}
+Row 1 is the late parcels. Row 2, a fair coin tossed 40 times, is already excellent. Row 3 has the same $n = 400$ as row 1, but $p = 0.01$: the rule is broken, and the approximation reports little more than a **third** of the true probability of 10 or more events.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A home router fails within a year with probability 0.05, independently of the others.
+
+**Five minutes, in pairs:**
+
+1. A provider serves 500 homes. Does the rule allow the normal approximation?
+
+2. It stores 35 spare routers. Approximate the probability that they last the year.
+
+3. A village has 40 homes. Find the exact probability of **no** failure, then the normal approximation. What goes wrong?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. The rule asks for $n > 9 \times 0.95/0.05 = 171$. Since $500 > 171$, yes.
+
+::: {.fragment}
+2. $np = 25$ and $\sqrt{npq} = \sqrt{23.75} = 4.873$. With the correction,
+$$P(Y \le 35) \approx P\left(Z \le \frac{35.5 - 25}{4.873}\right) = P(Z \le 2.155) = 0.984.$$
+The exact value is 0.980.
+:::
+
+::: {.fragment}
+3. Exactly: $0.95^{40} = 0.129$. By the normal with mean 2 and variance 1.9:
+$$P(-0.5 \le W \le 0.5) = P(-1.814 \le Z \le -1.088) = 0.103.$$
+:::
+
+::: {.fragment}
+Here $40 < 171$. The normal also gives probability $0.035$ to counts below zero. For rare events in small samples, use the exact binomial, or the Poisson.
+:::
+:::
+
+---
+
+## 💰 Case Study: Batches of Mortgage Files
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A supervisor draws a random batch of 100 files and counts refusals.
+
+1. Is the count close to normal?
+2. Is it still so for a much rarer kind of refusal?
+3. How wrong is the normal about a bad batch?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** Boston mortgage applications, Home Mortgage Disclosure Act; `HMDA` in the R package `AER`
+
+**Units:** 2,380 applications
+
+**Variables:** `deny` = mortgage refused; `insurance` = mortgage insurance refused
+
+We draw 20,000 random batches of 100 from these files
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Common and Rare Refusals {.tight}
+
+```{r}
+#| label: case-batches
+#| results: hold
+#| code-summary: "📦 20,000 batches of 100 files, against the binomial and the normal"
+h <- read.csv("data/hmda.csv"); n <- 100
+count <- function(x) replicate(20000, sum(x[sample.int(length(x), n)]))
+D <- list(mortgage = count(h$deny), insurance = count(h$insurance))
+p <- c(mortgage = mean(h$deny), insurance = mean(h$insurance))
+row <- function(k) { s <- sqrt(n * p[k] * (1 - p[k])); a <- ceiling(n * p[k] + 2 * s); c(
+  p = p[[k]], np = n * p[[k]], needs_n_above = 9 * (1 - p[[k]]) / p[[k]], bad_batch = a,
+  batches = mean(D[[k]] >= a), binomial = 1 - pbinom(a - 1, n, p[[k]]),
+  normal = 1 - pnorm((a - 0.5 - n * p[[k]]) / s), below_zero = pnorm((-0.5 - n * p[[k]]) / s)) }
+R <- sapply(names(D), row); rownames(R) <- c("p", "np", "needs_n_above", "bad_batch", "batches", "binomial", "normal", "below_zero")
+options(width = 110)
+print(noquote(t(apply(R, 2, function(v) formatC(v, digits = 4, format = "g")))))
+```
+
+::: {style="font-size: 28px"}
+`bad_batch`: the first count more than 2 standard deviations above the mean. The next three columns give its probability: in the 20,000 batches, by the exact binomial, and by the normal with the correction. `below_zero`: the normal probability of a negative count.
+:::
+
+---
+
+## 💰 Case Study: The Same n, Two Verdicts {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: "1120px"
+lab <- c(mortgage = "Mortgage refused, p = 0.120", insurance = "Insurance refused, p = 0.020")
+g <- do.call(rbind, lapply(names(D), function(k) { t <- table(D[[k]]) / 20000; data.frame(y = as.integer(names(t)), f = as.numeric(t), k = lab[k]) }))
+cu <- do.call(rbind, lapply(names(D), function(k) { s <- sqrt(n * p[k] * (1 - p[k])); x <- seq(n * p[k] - 3.3 * s, n * p[k] + 4 * s, length.out = 300); data.frame(x, d = dnorm(x, n * p[k], s), k = lab[k]) }))
+g$k <- factor(g$k, lab); cu$k <- factor(cu$k, lab)
+ggplot(g, aes(y, f)) + geom_col(width = 1, fill = "#8ba3c7", colour = "#fbf9f6", linewidth = .4) +
+  geom_area(data = subset(cu, x < -0.5), aes(x, d), fill = "#d99a00", alpha = .8) +
+  geom_line(data = cu, aes(x, d), colour = "#8b2635", linewidth = 1.4) + facet_wrap(~k, scales = "free") +
+  labs(x = "refusals in a batch of 100", y = "relative frequency") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank(), strip.text = element_text(size = 18))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** for mortgages the curve fits. For insurance, `r sprintf("%.1f%%", 100*mean(D$insurance >= R["bad_batch","insurance"]))` of batches hold `r R["bad_batch","insurance"]` or more refusals, while the normal says `r sprintf("%.1f%%", 100*R["normal","insurance"])` and puts `r sprintf("%.1f%%", 100*R["below_zero","insurance"])` below zero (gold). Our batches are random; a real week of files shares one economy, so its counts would likely vary more.
+:::
+
+---
+
+## 🏛️ Economics Option: Stock Before You Know Demand {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A bakery beside the campus sells a lunch box for $r = 8$ AZN. It costs $c = 2$ AZN, and unsold boxes are thrown away. Each of 200 students buys one with probability 0.4, independently, so demand $Y$ is binomial with $np = 80$ and $\sqrt{npq} = 6.93$.
+
+The bakery chooses the number of boxes $k$ before it sees demand:
+$$\max_k \; \Pi(k) = r\,E[\min(Y, k)] - c\,k.$$
+
+::: {.fragment}
+**Is one more box worth it?** It costs $c$ for sure and earns $r$ only if demand exceeds $k$:
+$$\Pi(k + 1) - \Pi(k) = r\,P(Y > k) - c.$$
+Bake on while this is positive. With a continuous demand the first-order condition is
+$$P(Y \le k^*) = \frac{r - c}{r} = \frac{8 - 2}{8} = 0.75.$$
+:::
+
+::: {.fragment}
+So the best stock is a **quantile** of demand, not its mean. Find $k^*$.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+By the normal approximation, with $z = 0.674$ the 0.75 quantile,
+$$k^* \approx np + z\sqrt{npq} = 80 + 0.674 \times 6.93 = 84.7 \;\Longrightarrow\; 85 \text{ boxes.}$$
+
+::: {.fragment}
+**Exact check.** $P(Y \le 84) = 0.743 < 0.75 \le 0.787 = P(Y \le 85)$, so 85 is the exact optimum too.
+
+| Boxes $k$ | 80 (mean demand) | 85 | 100 |
+|---|---|---|---|
+| Expected profit, AZN | 457.9 | **462.3** | 440.0 |
+:::
+
+::: {.fragment}
+Too few boxes lose a margin of 6 each, too many lose 2 each. It pays to err on the high side. With a cost of 6 instead of 2 the ratio is 0.25 and the bakery stocks **below** the mean.
+:::
+
+::: {.fragment}
+**The statistical point:** the safety stock is $z\sqrt{npq}$. It grows like $\sqrt n$. With 800 students demand is four times larger, and the safety stock only doubles, from 4.7 to 9.3 boxes.
+:::
+:::
+
+---
+
+## 🗺️ Key Formulas: Chapter 7 on One Page {.tight}
+
+::: {style="font-size: 28px"}
+| Population | Statistic | Sampling distribution |
+|---|---|---|
+| normal, $\sigma$ known | $\sqrt n\,(\bar Y - \mu)/\sigma$ | standard normal, **exact** |
+| normal, $\sigma$ unknown | $\sqrt n\,(\bar Y - \mu)/S$ | $t$, $n - 1$ df, **exact** |
+| normal | $(n-1)S^2/\sigma^2$ | $\chi^2$, $n - 1$ df, **exact** |
+| two normals | $(S_1^2/\sigma_1^2)\big/(S_2^2/\sigma_2^2)$ | $F$, $n_1 - 1$ and $n_2 - 1$ df, **exact** |
+| any, $\sigma^2 < \infty$, large $n$ | $\sqrt n\,(\bar Y - \mu)/\sigma$ | standard normal, approximate |
+| zeros and ones, large $n$ | $(Y - np)/\sqrt{npq}$ | standard normal, approximate |
+
+: {tbl-colwidths="[31,28,41]"}
+
+Three questions pick the row: Is the population normal? Is $\sigma$ known? Is it about a mean, a variance or a proportion?
+:::
+
+---
+
+## 📝 Quiz #1: Inside the Proof {.quiz-question}
+
+In the expansion of $m_Z(t/\sqrt n)$ there is no term in $t/\sqrt n$. Why?
+
+- [Because $m_Z'(0) = E(Z) = 0$ after standardising]{.correct data-explanation="✅ Subtracting the mean removes the linear term. The first term that remains is quadratic, t²/(2n), and it is just large enough to survive the power n."}
+- Because $t/\sqrt n$ tends to zero
+- Because the population is symmetric
+- Because $V(Z) = 1$
+
+---
+
+## 📝 Quiz #2: Cut Correctly {.quiz-question}
+
+$Y$ is binomial and $W$ is normal with the same mean and variance. Which area approximates $P(Y > 12)$ best?
+
+- [$P(W \ge 12.5)$]{.correct data-explanation="✅ Y > 12 means Y ≥ 13. The bar over 13 starts at 12.5."}
+- $P(W \ge 12)$
+- $P(W \ge 13)$
+- $P(W \ge 11.5)$
+
+---
+
+## 📝 Quiz #3: Large Enough? {.quiz-question}
+
+A lender expects 2% of its loans to default. For which portfolio does the rule of §7.5 allow the normal approximation?
+
+- [500 loans]{.correct data-explanation="✅ The rule asks for n > 9 × 0.98/0.02 = 441. Among these sizes only 500 is large enough."}
+- 30 loans
+- 100 loans
+- 400 loans
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- The mgf of $U_n$ is $[m_Z(t/\sqrt n)]^n$, and it tends to $e^{t^2/2}$
+
+- Standardising fixes two moments; the power $n$ washes out all the others, skewness last
+
+- A binomial count is a sum of zeros and ones, so it is approximately normal with mean $np$ and variance $npq$
+
+- Add or subtract $\tfrac12$ so that whole bars are counted
+
+- Trust it when $n > 9\max(p/q,\, q/p)$; near $p = 0$ or $1$ go back to the exact binomial
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** we now know how $\bar Y$, $S^2$ and $Y/n$ behave. Which statistic is a **good** guess for an unknown parameter, and what does good mean? Bias and mean square error (Wackerly §§8.1 to 8.4).
+:::
+
+---
+
+## 📚 Practice Problems {.tight}
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §§7.4 to 7.6:** Exercises 7.64 to 7.87, and the supplementary 7.88 to 7.105. Start with 7.70, 7.73, 7.76, 7.80, 7.86, 7.96, 7.97 and 7.100.
+
+**To try on your own:**
+
+- An event has probability 0.04. How large must $n$ be under the rule? *(Answer: more than 216)*
+
+- A tenth of 500 loans are expected to default. Approximate $P(Y > 60)$ with the correction. *(Answer: 0.059; exact 0.062)*
+
+- Carry out the proof for the 0-1 population with $p = \tfrac12$. Show that $m_Z(t) = \tfrac12(e^t + e^{-t})$ and expand it.
+:::
+
+::: {style="font-size: 26px"}
+Questions: **sorujov@ada.edu.az**, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

@@ -1,0 +1,58 @@
+{%- comment -%} Lecture cards. Use: {% raw %}{% include lecture-cards.html data="lectures_mathstat2" %}{% endraw %} {%- endcomment -%}
+{%- assign set = site.data[include.data] -%}
+<div class="lec" data-lec>
+  <p class="lec-next" data-next hidden><span>Next class</span> <strong></strong> <span></span></p>
+  <div class="lec-bar">
+    {% for part in set.parts %}<a class="lec-chip" href="#{{ part.id }}">{{ part.short }}</a>{% endfor %}
+    <input class="lec-search" type="search" placeholder="Find a topic" aria-label="Find a topic" data-find>
+  </div>
+  <p class="lec-none" data-none hidden>No lecture matches this search. Try one word, such as &ldquo;variance&rdquo;.</p>
+  {% for part in set.parts %}
+  <section class="lec-part" id="{{ part.id }}">
+    <div class="lec-part__head"><h3>{{ part.name }}</h3><p>{{ part.about }}</p></div>
+    <div class="lec-grid">
+      {% for l in part.lectures %}
+      {% if l.exam %}
+      <div class="lec-exam" data-card data-date="{{ l.iso }}" data-title="{{ l.title | escape }}"><span>{{ l.date }}</span><strong>{{ l.title }}</strong><span>{{ l.text }}</span></div>
+      {% else %}
+      <article class="lec-card" data-card{% if l.iso %} data-date="{{ l.iso }}"{% endif %} data-title="{{ l.title | escape }}">
+        <img class="lec-card__pic" src="{{ set.base }}/thumbs/{{ l.n }}.jpg" alt="" loading="lazy" width="640" height="360">
+        <div class="lec-card__body">
+          <div class="lec-card__meta"><span>Lecture {{ l.n | plus: 0 }}</span>{% if l.date %}<span>{{ l.date }}</span>{% endif %}</div>
+          <h4><a href="{{ set.base }}/{{ l.slides }}" target="_blank" rel="noopener">{{ l.title }}</a></h4>
+          <p class="lec-card__desc">{{ l.text }}</p>
+          <div class="lec-card__foot">{% if l.quiz %}<strong>{{ l.quiz }}</strong>{% endif %}{% if l.read %}<span>{{ l.read }}</span>{% endif %}{% if l.data %}<span>Data: {{ l.data }}</span>{% endif %}{% if l.ps %}<a href="{{ set.base }}/{{ l.ps }}" target="_blank" rel="noopener">Problems</a>{% endif %}{% if l.film %}<a href="{{ set.base }}/{{ l.film }}" target="_blank" rel="noopener">Film</a>{% endif %}</div>
+        </div>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<script>
+(function () {
+  document.querySelectorAll('[data-lec]').forEach(function (root) {
+    var cards = Array.prototype.slice.call(root.querySelectorAll('[data-card]'));
+    var parts = Array.prototype.slice.call(root.querySelectorAll('.lec-part'));
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var next = cards.filter(function (c) { return c.dataset.date && new Date(c.dataset.date + 'T00:00:00') >= now; })[0];
+    if (next) {
+      var box = root.querySelector('[data-next]');
+      box.querySelector('strong').textContent = next.dataset.title;
+      box.lastElementChild.textContent = new Date(next.dataset.date + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+      box.hidden = false; next.classList.add('is-next');
+    }
+    root.querySelector('[data-find]').addEventListener('input', function () {
+      var words = this.value.toLowerCase().split(/\s+/).filter(Boolean), any = false;
+      cards.forEach(function (c) {
+        var t = c.textContent.toLowerCase();
+        c.hidden = !words.every(function (w) { return t.indexOf(w) > -1; });
+        if (!c.hidden) any = true;
+      });
+      parts.forEach(function (p) { p.hidden = !p.querySelector('[data-card]:not([hidden])'); });
+      root.querySelector('[data-none]').hidden = any;
+    });
+  });
+})();
+</script>

@@ -1,0 +1,653 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Moment-Generating Functions: Sums Become Products"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-10"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Moment-Generating Functions"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Identify** a distribution from its moment-generating function (Theorem 6.1)
+
+- **Turn** a sum of independent variables into a product of functions (Theorem 6.2)
+
+- **Derive** the distributions of sums of exponential, Poisson and normal variables, and of squared normals
+
+- **Judge** when the method gives no answer, and why
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time we transformed one variable, or two with one held still. Today the number of variables can be anything.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+$Y$ is exponential with mean 1. What is the distribution of $U = e^{-Y}$?
+
+- [uniform on $(0, 1)$]{.correct data-explanation="✅ y = −ln u and |dy/du| = 1/u, so f(u) = e^(ln u)·(1/u) = 1 on (0, 1). It is also 1 − F(Y)."}
+- exponential with mean 1
+- lognormal
+- uniform on $(-1, 0)$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Five calls and half an hour
+A Baku call centre closes in 30 minutes. Five customers are waiting for one agent. Call lengths $Y_1, \ldots, Y_5$ are independent, each exponential with mean 4 minutes.
+
+What is the chance that the agent stays late?
+:::
+
+::: {.fragment style="font-size: 30px"}
+We want $P(U > 30)$ for $U = Y_1 + Y_2 + Y_3 + Y_4 + Y_5$. We know that $E(U) = 20$ and $V(U) = 5 \cdot 16 = 80$. We do not know the **shape** of the distribution.
+:::
+
+::: {.fragment style="font-size: 30px"}
+The methods of the last two lectures would need an integral over a region in five dimensions. There is a shorter road.
+:::
+
+---
+
+## 🧬 One Function, All the Moments {.tight}
+
+::: {style="font-size: 29px"}
+The **moment-generating function** of $Y$ is $m(t) = E(e^{tY})$. It exists if this is finite for all $t$ in some interval around 0. Then $m'(0) = E(Y)$, $m''(0) = E(Y^2)$, and so on.
+
+| distribution | $m(t)$ | mean | variance |
+|---------|------------------|-----|--------|
+| Poisson, $\lambda$ | $\exp[\lambda(e^t - 1)]$ | $\lambda$ | $\lambda$ |
+| binomial, $n, p$ | $[pe^t + (1 - p)]^n$ | $np$ | $np(1 - p)$ |
+| exponential, $\beta$ | $(1 - \beta t)^{-1}$, $\;t < 1/\beta$ | $\beta$ | $\beta^2$ |
+| gamma, $\alpha, \beta$ | $(1 - \beta t)^{-\alpha}$, $\;t < 1/\beta$ | $\alpha\beta$ | $\alpha\beta^2$ |
+| normal, $\mu, \sigma^2$ | $\exp(\mu t + \sigma^2 t^2/2)$ | $\mu$ | $\sigma^2$ |
+| $\chi^2$, $\nu$ | $(1 - 2t)^{-\nu/2}$, $\;t < 1/2$ | $\nu$ | $2\nu$ |
+
+::: {.fragment}
+Compare the gamma and $\chi^2$ rows: $\chi^2_\nu$ is the gamma with $\alpha = \nu/2$ and $\beta = 2$.
+:::
+:::
+
+---
+
+## 📐 Theorem 6.1: The Function Names the Distribution
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 6.1 (uniqueness)
+Suppose the moment-generating functions $m_X(t)$ and $m_Y(t)$ both exist. If $m_X(t) = m_Y(t)$ for all values of $t$, then $X$ and $Y$ have the **same probability distribution**.
+:::
+
+So: compute the function, then look it up. The proof needs tools beyond this course, and we accept it.
+
+::: {.fragment}
+**First use.** Let $Y$ be normal with mean $\mu$ and variance $\sigma^2$, and $Z = (Y - \mu)/\sigma$. Then
+$$m_Z(t) = E\!\left[e^{t(Y - \mu)/\sigma}\right] = e^{-\mu t/\sigma}\, m_Y\!\left(\tfrac{t}{\sigma}\right) = e^{-\mu t/\sigma}\, e^{\mu t/\sigma + t^2/2} = e^{t^2/2}.$$
+This is the normal row with $\mu = 0$ and $\sigma = 1$. Standardising a normal variable gives a **standard normal** variable.
+:::
+:::
+
+---
+
+## 📐 Theorem 6.2: Sums Become Products
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 6.2
+Let $Y_1, \ldots, Y_n$ be **independent** with moment-generating functions $m_{Y_1}(t), \ldots, m_{Y_n}(t)$. If $U = Y_1 + \cdots + Y_n$, then
+$$m_U(t) = m_{Y_1}(t) \times m_{Y_2}(t) \times \cdots \times m_{Y_n}(t).$$
+:::
+
+::: {.fragment}
+**Proof.** The exponential turns the sum into a product, and independence takes the expectation inside:
+$$E\!\left[e^{t(Y_1 + \cdots + Y_n)}\right] = E\!\left[e^{tY_1} e^{tY_2} \cdots e^{tY_n}\right] = E\!\left[e^{tY_1}\right] E\!\left[e^{tY_2}\right] \cdots E\!\left[e^{tY_n}\right]. \;\blacksquare$$
+:::
+
+::: {.fragment}
+If the variables are identically distributed as well, $m_U(t) = [m_Y(t)]^n$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Sum Lives on the Diagonal {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><select id="d1"><option value="ee">two exponentials, mean 1</option><option value="nn">two normals, mean 1, variance 1</option><option value="en">exponential + normal</option></select><label for="s1">t</label><input id="s1" type="range" min="-1" max="0.5" step="0.05" value="0.4" style="width:230px"><span id="t1"></span></div>
+<script>
+(function(){
+  const E=t=>1/(1-t), N=t=>Math.exp(t+t*t/2);
+  const P={ee:[E,E,"gamma with α = 2, β = 1"],nn:[N,N,"normal with mean 2, variance 2"],en:[E,N,"no entry in the table"]};
+  const A=document.getElementById("p1a"),B=document.getElementById("p1b"),d=document.getElementById("d1"),s=document.getElementById("s1"),g=S3.seq(-1,.5,24);
+  function draw(){
+    const [a,b,nm]=P[d.value], t=+s.value, dg=g.map(v=>a(v)*b(v)), up=S3.seq(-1,t,24);
+    Plotly.react(A,[S3.surface(g,g,(x,y)=>a(x)*b(y),{opacity:.5}),S3.sheet(g,g,dg,S3.RED,.45),S3.line3(g,g,dg,S3.RED,8),
+      S3.line3([t,t],[t,t],[0,a(t)*b(t)],S3.DARK,9),{type:"scatter3d",mode:"markers",x:[t],y:[t],z:[a(t)*b(t)],marker:{size:7,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout3("t₁","t₂","m₁(t₁) m₂(t₂)",4.2,{x:{range:[-1,.5],tickvals:[-.5,0,.5]},y:{range:[-1,.5],tickvals:[-1,-.5,0]},camera:{eye:{x:1.7,y:-1.1,z:.85},center:{x:0,y:0,z:-.18}}}),S3.cfg);
+    const L=(f,c,w,ds)=>({x:g,y:g.map(f),mode:"lines",line:{color:c,width:w,dash:ds||"solid"},hoverinfo:"skip"}), pt=(y,c)=>({x:[t],y:[y],mode:"markers",marker:{size:13,color:c},hoverinfo:"skip"});
+    Plotly.react(B,[L(a,S3.GOLD,4),L(b,"#4f74a8",4,"dash"),L(v=>a(v)*b(v),S3.RED,5),{x:[t,t],y:[0,a(t)*b(t)],mode:"lines",line:{color:S3.DARK,width:2,dash:"dot"},hoverinfo:"skip"},pt(a(t),S3.GOLD),pt(b(t),"#4f74a8"),pt(a(t)*b(t),S3.RED)],
+      S3.layout2("t","m(t)",[-1,.5],4.2),S3.cfg);
+    document.getElementById("t1").innerHTML="t = "+t.toFixed(2)+": &nbsp;"+a(t).toFixed(2)+" × "+b(t).toFixed(2)+" = <b>"+(a(t)*b(t)).toFixed(2)+"</b> &nbsp;→ sum: <b>"+nm+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The surface is $E(e^{t_1Y_1 + t_2Y_2}) = m_1(t_1)\,m_2(t_2)$. The sum uses the same $t$ for both variables, so its function is the cut along the diagonal (red). Right: gold times blue is red.
+:::
+
+---
+
+## ✏️ Example 1: The Call Centre {.tight}
+
+::: {style="font-size: 30px"}
+Each call has $m_{Y_i}(t) = (1 - 4t)^{-1}$ for $t < \tfrac14$. By Theorem 6.2,
+$$m_U(t) = \left[(1 - 4t)^{-1}\right]^5 = (1 - 4t)^{-5}.$$
+
+::: {.fragment}
+This is the gamma row with $\alpha = 5$ and $\beta = 4$. By Theorem 6.1, $U$ **is** that gamma variable:
+$$f_U(u) = \frac{u^4 e^{-u/4}}{\Gamma(5)\,4^5}, \quad u > 0, \qquad P(U > 30) = 0.132.$$
+:::
+
+::: {.fragment}
+**The same number by counting.** Call endings form a Poisson process with rate $\tfrac14$ per minute. The agent stays late if at most 4 calls end in 30 minutes, and a Poisson variable with mean 7.5 gives $P(X \le 4) = 0.132$.
+:::
+
+::: {.fragment}
+In general, the sum of $n$ independent exponentials with the **same** mean $\beta$ is gamma with $\alpha = n$ and $\beta$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Densities of a Growing Sum {.tight}
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><select id="d2"><option value="1">exponential calls</option><option value="4">steadier calls (gamma, α = 4, β = 1)</option></select><label for="s2">calls n</label><input id="s2" type="range" min="1" max="12" step="1" value="5" style="width:230px"><span id="t2"></span></div>
+<script>
+(function(){
+  const lg=z=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let x=z,y=z,t=x+5.5;t-=(x+.5)*Math.log(t);let q=1.000000000190015;c.forEach(v=>{q+=v/++y;});return -t+Math.log(2.5066282746310005*q/x);};
+  const A=document.getElementById("p2a"),B=document.getElementById("p2b"),d=document.getElementById("d2"),s=document.getElementById("s2");
+  const u=S3.seq(.02,60,90), N=S3.seq(1,12,22);
+  function draw(){
+    const k=+d.value, b=4/k, n=+s.value, f=(x,m)=>Math.exp((k*m-1)*Math.log(x)-x/b-lg(k*m)-k*m*Math.log(b)), h=u.map(x=>f(x,n));
+    const tr=[S3.surface(u,N,f,{opacity:.75,cmin:0,cmax:.08})];
+    for(let m=1;m<=12;m++) if(m!==n) tr.push(S3.line3(u,u.map(()=>m),u.map(x=>f(x,m)),"#4f74a8",3));
+    tr.push(S3.sheet(u,u.map(()=>n),h,S3.RED,.85),S3.line3(u,u.map(()=>n),h,S3.DARK,6));
+    Plotly.react(A,tr,S3.layout3("total u, minutes","number n","density",.14,{x:{range:[0,60]},y:{range:[1,12],tickvals:[1,4,8,12]},camera:{eye:{x:.95,y:-1.6,z:.95},center:{x:0,y:0,z:-.17}}}),S3.cfg);
+    const mu=4*n, sd=Math.sqrt(k*n)*b, no=u.map(x=>Math.exp(-(x-mu)*(x-mu)/2/sd/sd)/sd/Math.sqrt(2*Math.PI));
+    Plotly.react(B,[{x:u,y:h,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},{x:u,y:no,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],
+      Object.assign(S3.layout2("total u, minutes","density",[0,60],Math.max(...h)*1.12),{margin:{l:88,r:10,t:12,b:58}}),S3.cfg);
+    let p=0,m=6000,w=60/m;for(let i=0;i<m;i++){const x=(i+.5)*30/m;p+=f(x,n)*30/m;}
+    document.getElementById("t2").innerHTML="n = "+n+": mean "+mu+", sd "+sd.toFixed(1)+", P(U > 30) = <b>"+Math.max(0,1-p).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+As $n$ grows the hill moves right, spreads like $\sqrt n$, and loses its skew. Dashed: the normal curve with the same mean and variance. Lecture 9 explains why they meet.
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-calls
+#| code-fold: false
+set.seed(2027)
+U <- replicate(1e5, sum(rexp(5, rate = 1/4)))        # five calls, added up
+c(simulated = mean(U > 30),
+  gamma     = pgamma(30, shape = 5, scale = 4, lower.tail = FALSE),
+  poisson   = ppois(4, 30/4)) |> round(4)
+
+m_hat <- function(t) mean(exp(t * U))                # E(e^{tU}), estimated
+t <- c(-0.10, -0.05, 0.05)
+round(rbind(estimated = sapply(t, m_hat), product = (1 - 4*t)^(-5)), 3)
+```
+
+::: {style="font-size: 28px"}
+R's `scale` is the book's $\beta$. The average of $e^{tU}$ over the simulated totals agrees with the product of five functions at each $t$.
+:::
+
+---
+
+## 👨‍👩‍👧 Families That Are Closed Under Addition {.tight}
+
+::: {style="font-size: 29px"}
+For **independent** variables, multiply the functions and read the result:
+
+| add | product of the functions | the sum is |
+|----------------|------------------|-------------|
+| Poisson, $\lambda_1$ and $\lambda_2$ | $\exp[(\lambda_1 + \lambda_2)(e^t - 1)]$ | Poisson, $\lambda_1 + \lambda_2$ |
+| binomial, $n_1$ and $n_2$, same $p$ | $[pe^t + 1 - p]^{n_1 + n_2}$ | binomial, $n_1 + n_2$ |
+| gamma, $\alpha_1$ and $\alpha_2$, same $\beta$ | $(1 - \beta t)^{-(\alpha_1 + \alpha_2)}$ | gamma, $\alpha_1 + \alpha_2$ |
+| $\chi^2$, $\nu_1$ and $\nu_2$ | $(1 - 2t)^{-(\nu_1 + \nu_2)/2}$ | $\chi^2$, $\nu_1 + \nu_2$ |
+
+::: {.fragment}
+**When the method is silent.** Two exponentials with means 2 and 5 give $(1 - 2t)^{-1}(1 - 5t)^{-1}$. This is correct, but it is in no row of our table.
+:::
+
+::: {.fragment}
+A lognormal variable has no moment-generating function: $E(e^{tU}) = \infty$ for all $t > 0$.
+:::
+:::
+
+---
+
+## 📐 Theorem 6.3: Linear Functions of Normals {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 6.3
+Let $Y_1, \ldots, Y_n$ be **independent normal** variables with $E(Y_i) = \mu_i$ and $V(Y_i) = \sigma_i^2$, and let $a_1, \ldots, a_n$ be constants. Then $U = \sum a_i Y_i$ is **normal** with
+$$E(U) = \sum_{i=1}^n a_i\mu_i, \qquad V(U) = \sum_{i=1}^n a_i^2\sigma_i^2.$$
+:::
+
+**Proof.** $m_{a_iY_i}(t) = m_{Y_i}(a_i t) = \exp\!\left(\mu_i a_i t + \frac12 a_i^2\sigma_i^2 t^2\right)$. The terms are independent, so exponents add:
+$$m_U(t) = \exp\!\left(t \sum a_i\mu_i + \frac{t^2}{2}\sum a_i^2\sigma_i^2\right),$$
+the normal row again. $\blacksquare$ $\;$ The mean and variance are from Lecture 3. The new word is **normal**.
+:::
+
+---
+
+## ✏️ Example 2: Will the Month End in the Red?
+
+::: {style="font-size: 30px"}
+A furniture exporter's monthly receipts $Y_1$ are normal with mean 500 and standard deviation 60 (thousand manat). Its payments $Y_2$ are normal with mean 430 and standard deviation 40, independent of $Y_1$. The surplus is $U = Y_1 - Y_2$.
+
+::: {.fragment}
+Here $a_1 = 1$, $a_2 = -1$, so $U$ is normal with
+$$E(U) = 500 - 430 = 70, \quad V(U) = 60^2 + (-1)^2\,40^2 = 5200, \quad \sigma_U = 72.1.$$
+:::
+
+::: {.fragment}
+$$P(U < 0) = P\!\left(Z < \frac{0 - 70}{72.1}\right) = \Phi(-0.971) = 0.166.$$
+:::
+
+::: {.fragment}
+**How large a credit line?** To fail only 1 month in 100, cover the shortfall down to $70 - 2.326 \cdot 72.1 = -97.8$, that is, about 98 thousand manat.
+:::
+
+::: {.fragment}
+The variances **add**, although the variables are subtracted.
+:::
+:::
+
+---
+
+## 🔔 From a Bell to a Square {.tight}
+
+::: {style="font-size: 29px"}
+Let $Z$ be standard normal. What is the distribution of $Z^2$? The map folds the axis, so the method of transformations does not apply directly. The moment-generating function does not mind:
+$$m_{Z^2}(t) = \int_{-\infty}^{\infty} e^{tz^2}\,\frac{e^{-z^2/2}}{\sqrt{2\pi}}\,dz = \int_{-\infty}^{\infty} \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}(1 - 2t)}\,dz.$$
+
+::: {.fragment}
+For $t < \tfrac12$ the integrand is a normal density with variance $s^2 = (1 - 2t)^{-1}$, short of its constant $1/s$. Multiply and divide by $s$:
+$$m_{Z^2}(t) = s \underbrace{\int_{-\infty}^{\infty} \frac{1}{s\sqrt{2\pi}}\, e^{-z^2/(2s^2)}\,dz}_{=\,1} = (1 - 2t)^{-1/2}.$$
+:::
+
+::: {.fragment}
+This is the $\chi^2$ row with $\nu = 1$: **the square of a standard normal variable is $\chi^2$ with 1 degree of freedom.**
+:::
+:::
+
+---
+
+## 📐 Theorem 6.4: Adding Up Squared Errors {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 6.4
+Let $Y_1, \ldots, Y_n$ be independent normal variables with means $\mu_i$ and variances $\sigma_i^2$, and let $Z_i = (Y_i - \mu_i)/\sigma_i$. Then $\sum_{i=1}^n Z_i^2$ has a $\chi^2$ distribution with $n$ degrees of freedom.
+:::
+
+**Proof.** Each $Z_i^2$ contributes a factor $(1 - 2t)^{-1/2}$. The product of $n$ of them is $(1 - 2t)^{-n/2}$. $\blacksquare$
+
+::: {.fragment}
+**Use it.** A ministry forecasts four quarters of inflation. If its model is right, the standardised errors $Z_1, \ldots, Z_4$ are independent standard normals, and $V = \sum Z_i^2$ is $\chi^2_4$ with mean 4.
+
+This year $V = 9$. Under the model $P(V \ge 9) = 0.061$. That is unusual, though not proof that the model is wrong. The 5% limit is 9.49.
+:::
+
+::: {.fragment}
+"Degrees of freedom" counts how many independent squares were added.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An insurer has two branches. Weekly claims are independent Poisson variables: $Y_1$ with mean 3 in Sumgait, $Y_2$ with mean 5 in Baku.
+
+**Five minutes, in pairs:**
+
+1. Use moment-generating functions to find the distribution of $U = Y_1 + Y_2$.
+2. Head office can process at most 11 claims a week. How would you compute the chance that this is not enough?
+3. Head office sees only the total, $U = 8$. Given this, what is the distribution of $Y_1$?
+
+*Hint for 3: write* $P(Y_1 = k \mid U = 8) = \dfrac{P(Y_1 = k)\,P(Y_2 = 8 - k)}{P(U = 8)}$.
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. $m_U(t) = e^{3(e^t - 1)} \cdot e^{5(e^t - 1)} = e^{8(e^t - 1)}$, so $U$ is Poisson with mean 8.
+
+::: {.fragment}
+2. $P(U \ge 12) = 1 - P(U \le 11) = 0.112$, about one week in nine.
+:::
+
+::: {.fragment}
+3. The factors $e^{-3}e^{-5}$ and $e^{-8}$ cancel:
+$$P(Y_1 = k \mid U = 8) = \frac{\dfrac{3^k}{k!}\cdot\dfrac{5^{8-k}}{(8-k)!}}{\dfrac{8^8}{8!}} = \binom{8}{k}\left(\frac38\right)^k\left(\frac58\right)^{8-k}.$$
+Binomial with 8 trials and $p = \tfrac38$. Each claim came from Sumgait with probability $3/(3+5)$.
+:::
+
+::: {.fragment}
+So the best guess for Sumgait is 3 claims, and $P(Y_1 = 4 \mid U = 8) = 0.211$.
+:::
+:::
+
+---
+
+## 💰 Case Study: A Month Is a Sum of Days
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+An exporter is paid in euros and reports in dollars. The log change of the rate over a month is the **sum** of 21 daily log changes.
+
+1. If days are independent normals, what does Theorem 6.3 say about months?
+2. Are real days normal?
+3. Are real months normal?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** US dollars per euro, daily (FRED `DEXUSEU`)
+
+**Period:** 26 September 2016 to 18 September 2026
+
+**Variables:** $Y_i$ = daily log change, %; $U$ = sum over 21 consecutive trading days, blocks not overlapping
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Days, Weeks, Months {.tight}
+
+```{r}
+#| label: case-sums
+#| results: hold
+#| code-fold: false
+eur <- read.csv("data/eurusd.csv")$eur
+y   <- 100 * diff(log(eur))
+kurt  <- function(v) mean((v - mean(v))^4) / mean((v - mean(v))^2)^2
+block <- function(h) colSums(matrix(y[1:(h * (length(y) %/% h))], nrow = h))
+
+tab <- t(sapply(c(day = 1, week = 5, month = 21), function(h) {
+  u <- block(h); z <- (u - mean(u)) / sd(u)
+  c(sums = length(u), sd = sd(u), sd_theory = sqrt(h) * sd(y),
+    kurtosis = kurt(u), beyond_3sd = 100 * mean(abs(z) > 3)) }))
+round(tab, 2)
+```
+
+::: {style="font-size: 28px"}
+`sd_theory` is $\sqrt{n}\,\sigma$, from Theorem 6.3 with all $a_i = 1$. **Kurtosis** is $E(Y - \mu)^4/\sigma^4$. It equals 3 for every normal variable, and it is larger when extreme days are common. The last column is in per cent; a normal variable gives 0.27.
+:::
+
+---
+
+## 💰 Case Study: The Tails Wash Out {.tight .nostretch}
+
+```{r}
+#| label: case-plot
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.5
+#| out-width: "1000px"
+z <- function(h) { u <- block(h); (u - mean(u)) / sd(u) }
+dd <- rbind(data.frame(z = z(1), what = "one day (2491 values)"), data.frame(z = z(21), what = "21 days added (118 values)"))
+dd$what <- factor(dd$what, levels = unique(dd$what))
+ggplot(dd, aes(sample = z)) + facet_wrap(~what) +
+  geom_abline(colour = "#8b2635", linewidth = 1.2) +
+  stat_qq(colour = "#4f74a8", size = 1.8, alpha = .7) +
+  coord_cartesian(xlim = c(-3.6, 3.6), ylim = c(-6, 6)) +
+  labs(x = "quantile of the standard normal", y = "standardised data") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.spacing = unit(2, "lines"), strip.text = element_text(size = 18))
+```
+
+::: {style="font-size: 28px"}
+On the red line the data are normal. **What the data say:** single days are not normal. They have kurtosis `r sprintf("%.1f", tab["day","kurtosis"])` and leave the line in both tails. Months are close to it, with kurtosis `r sprintf("%.1f", tab["month","kurtosis"])`. Theorem 6.3 cannot explain this, since it starts from normal days. It fails in a second way: calm and nervous days come in clusters, so days are not independent.
+:::
+
+---
+
+## 🏛️ Economics Option: Expected Utility Is an MGF {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+An investor with wealth $W$ and risk aversion $a > 0$ has utility $u(w) = -e^{-aw}$, so $E[u(W)] = -m_W(-a)$.
+
+Her **certainty equivalent** $c$ is the sure amount she likes equally well: $e^{-ac} = m_W(-a)$. Hence
+$$c = -\frac1a \ln m_W(-a) \qquad\text{and for normal } W: \quad c = E(W) - \frac a2 V(W).$$
+
+::: {.fragment}
+**The problem.** She has 100 thousand manat; the safe rate is 2%. She puts $x$ thousand into a fund with normal excess return $R$, mean 0.06, standard deviation 0.20. So $W = 102 + xR$. With $a = 0.05$:
+$$\max_x\; c(x) = 102 + 0.06x - \frac{0.05}{2}\,(0.04)\,x^2.$$
+:::
+
+::: {.fragment}
+**First-order condition:** $0.06 - 0.05 \cdot 0.04\,x = 0$, so $x^* = \frac{0.06}{0.002} = 30$ and $c(30) = 102.9$.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+```{r}
+#| label: econ-cara
+#| results: hold
+#| code-fold: false
+a <- 0.05
+m <- function(x) integrate(function(r) exp(-a * (102 + x*r)) *
+                             dnorm(r, .06, .2), -3, 3)$value       # m_W(-a)
+best <- optimize(function(x) -log(m(x)) / a, c(0, 100), maximum = TRUE)
+c(x_star = best$maximum, cert_equiv = best$objective,
+  one_loss = log(1 / (1 - 2*a)) / a) |> round(3)
+```
+
+::: {style="font-size: 29px"}
+**What would she pay for insurance?** Her loss $L$ is exponential with mean 2 thousand manat. The largest acceptable premium $\pi$ solves $e^{a\pi} = m_L(a)$:
+$$\pi = \frac1a \ln m_L(a) = 20 \ln\frac{1}{1 - 0.1} = 2.107, \quad \text{more than the mean loss of } 2.$$
+
+For two independent losses the functions multiply, the logarithms add, and the premium doubles to 4.214.
+
+**The statistical point:** with this utility, to compare risks is to compare moment-generating functions.
+:::
+
+---
+
+## 📝 Quiz #1: Name the Sum {.quiz-question}
+
+Ten insurance claims are independent, each exponential with mean 5 (thousand manat). Their total has
+
+- [a gamma distribution with $\alpha = 10$, $\beta = 5$]{.correct data-explanation="✅ The product of ten factors (1 − 5t)⁻¹ is (1 − 5t)⁻¹⁰, the gamma function with α = 10 and β = 5."}
+- an exponential distribution with mean 50
+- a gamma distribution with $\alpha = 5$, $\beta = 10$
+- a $\chi^2$ distribution with 10 degrees of freedom
+
+---
+
+## 📝 Quiz #2: Subtract Two Normals {.quiz-question}
+
+$Y_1$ is normal with mean 10 and variance 9. $Y_2$ is normal with mean 4 and variance 16. They are independent. Then $Y_1 - Y_2$ is normal with
+
+- [mean 6 and variance 25]{.correct data-explanation="✅ The coefficient −1 is squared, so the variances add: 9 + 16 = 25. The means subtract: 10 − 4 = 6."}
+- mean 6 and variance $-7$
+- mean 6 and variance 7
+- mean 14 and variance 25
+
+---
+
+## 📝 Quiz #3: Where Does Independence Enter? {.quiz-question}
+
+Which step in the proof of $m_{Y_1 + Y_2}(t) = m_{Y_1}(t)\,m_{Y_2}(t)$ uses independence?
+
+- [$E(e^{tY_1}e^{tY_2}) = E(e^{tY_1})\,E(e^{tY_2})$]{.correct data-explanation="✅ The expectation of a product equals the product of expectations when the factors are independent (Theorem 5.9). The other steps are algebra and definitions."}
+- $e^{t(Y_1 + Y_2)} = e^{tY_1}e^{tY_2}$
+- $m_{Y_1 + Y_2}(t) = E(e^{t(Y_1 + Y_2)})$
+- $m_{Y_1}(0) = 1$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | Formula |
+|---|---|
+| definition | $m_Y(t) = E(e^{tY})$ |
+| linear change | $m_{aY + b}(t) = e^{bt}\,m_Y(at)$ |
+| independent sum | $m_U(t) = \prod_{i=1}^n m_{Y_i}(t)$ |
+| $n$ exponentials, mean $\beta$ | sum is gamma, $\alpha = n$ and $\beta$ |
+| independent normals | $\sum a_iY_i$ is normal, mean $\sum a_i\mu_i$, variance $\sum a_i^2\sigma_i^2$ |
+| $n$ squared standard normals | sum is $\chi^2$ with $n$ degrees of freedom |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A moment-generating function, when it exists, identifies the distribution
+
+- For independent variables, a sum of variables is a product of functions
+
+- Poisson, binomial (same $p$), gamma (same $\beta$), normal and $\chi^2$ stay in their family under addition
+
+- Sums of squared standard normals are $\chi^2$: the starting point for all inference about variances
+
+- If the product is in no table, the method stops there
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** we ask for **two** functions of the data at once, and then for the largest and the smallest value of a sample (Wackerly §6.6 and §6.7).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §6.5:** Exercises 6.37 to 6.62. Start with 6.37, 6.40, 6.43, 6.45, 6.52 and 6.56.
+
+**To hand yourself:**
+
+- The agent of Example 1 has 3 calls waiting and 15 minutes left. Find the chance that she stays late. *(Answer: 0.277)*
+
+- $Y_1, Y_2$ are independent, exponential with means 2 and 5. Find $E(U)$ and $V(U)$ for their sum from $m_U(t)$. *(Answer: 7 and 29)*
+
+- Show that the average of $n$ independent exponentials with mean $\beta$ is gamma with $\alpha = n$ and scale $\beta/n$.
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

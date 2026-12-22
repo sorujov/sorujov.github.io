@@ -1,0 +1,614 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 2: Randomisation, by Nature and by Design"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Randomisation, by Nature and by Design"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(estimatr)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+d <- read.csv("data/insurance.csv")
+a <- anova(lm(buys ~ village, d)); k <- table(d$village)            # analysis of variance: similarity inside villages
+n0  <- (sum(k) - sum(k^2) / sum(k)) / (length(k) - 1)
+rho <- (a[1, 3] - a[2, 3]) / (a[1, 3] + (n0 - 1) * a[2, 3])
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Judge** whether a lottery run by nature or by an administrator answers your question
+
+- **Test** whether an experiment is balanced, and know what a failed test means
+
+- **Compute** the smallest effect an experiment can detect, before spending any money
+
+- **Correct** power and standard errors when whole branches, villages or schools are randomised
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A bank invites customers to a savings course. Those who come save more a year later. In last lecture's terms, the selection bias in this comparison is
+
+- [the gap in savings that would exist between the two groups if nobody had taken the course]{.correct data-explanation="✅ E(Y₀ | D=1) − E(Y₀ | D=0): the difference in untreated outcomes. Today a coin makes it zero."}
+- the effect of the course on those who came
+- the sampling error, which disappears in a large sample
+- the share of customers who refused the invitation
+
+---
+
+## ❓ Will a Reminder Raise Savings?
+
+::: {.callout-important}
+## A decision that needs an experiment
+A Baku bank wants to know whether a monthly text message makes customers open a savings account. Today **20%** have one. The bank can spare **4,000** customers in **40** branches of 100 each.
+:::
+
+::: {style="font-size: 30px"}
+The board would be pleased with a rise to 23%. Two questions must be settled **before** the first message is sent.
+
+1. Are 4,000 customers enough to see a rise of 3 points?
+2. IT finds it easier to switch the messages on for whole **branches**. Does it matter?
+
+The answers will be "not quite" and "very much". We need three tools: balance, power and the design effect.
+:::
+
+---
+
+## 🌍 Coins That Others Flipped {.tight}
+
+::: {style="font-size: 30px"}
+Sometimes an administrator has already run the experiment.
+
+| Who flipped the coin | What it moved | Who is compared |
+|---|---|---|
+| US visa office, too many applications | work in the US or in India | lottery winners and losers in one firm |
+| Indian states, reserved council seats | a woman as head of the village | reserved and other villages |
+| US army, draft numbers by birthday | military service | men with low and high numbers |
+
+(Clemens 2013; Chattopadhyay and Duflo 2004; Angrist 1990.)
+
+The analysis can be a difference in means. The work lies in **finding the coin** and showing that it was one.
+:::
+
+---
+
+## 🔍 Three Questions for Any Lottery
+
+::: {style="font-size: 30px"}
+**1. Was it random?** Ask for the rule, not for a promise. Then compare the groups on facts fixed before the draw.
+
+**2. Did the winners take the treatment?** A visa winner may decline to move. Comparing winners with losers still gives a causal effect, the effect of **being offered** the treatment, called the *intention to treat* (ITT). Comparing takers with non-takers brings selection back.
+
+**3. Who was in the draw?** The lottery says nothing about those who never applied.
+
+::: {.callout-tip}
+## Two kinds of validity
+**Internal:** the estimate is right for the people studied. Randomisation gives this. **External:** it carries over to other people and places. Randomisation does not give this.
+:::
+:::
+
+---
+
+## 📐 The Difference in Means and Its Error {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## What the coin gives us
+Let $D_i$ be assigned at random, independently of $(Y_{0i}, Y_{1i})$, to individuals drawn independently from a large population, with $n_1$ treated and $n_0$ controls. Then $\hat\tau = \bar Y_1 - \bar Y_0$ satisfies
+$$E(\hat\tau) = E(Y_{1i} - Y_{0i}), \qquad V(\hat\tau) = \frac{\sigma_1^2}{n_1} + \frac{\sigma_0^2}{n_0}.$$
+:::
+
+**Why.** By independence, $E(Y_i \mid D_i = d) = E(Y_{di} \mid D_i = d) = E(Y_{di})$ for $d = 0, 1$. The two sample means come from different people, so their variances add.
+
+**The bank.** Suppose 2,000 customers get the message and 23% save; of the other 2,000, 20% do.
+$$\hat\tau = 0.03, \qquad \text{SE} = \sqrt{\frac{0.23 \times 0.77}{2000} + \frac{0.20 \times 0.80}{2000}} = 0.0130, \qquad t = 2.31.$$
+:::
+
+---
+
+## 🔬 Interactive: How Unlucky Can a Coin Be?
+
+```{=html}
+<div class="s3row"><div id="r2a"></div><div id="r2b" style="width:400px;font-size:28px;line-height:1.45"></div></div>
+<div class="s3ctl"><label for="r2s">people in the lottery</label><input id="r2s" type="range" min="0" max="6" step="1" value="1"><span id="r2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r2a"), s=document.getElementById("r2s"), Ns=[50,100,200,500,1000,2000,5000];
+  let sd=2027; const u=()=>{sd=(sd*16807)%2147483647;return sd/2147483647}, g=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
+  const P=Array.from({length:400},()=>[g(),g(),g()]);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const k=.1, E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]], V=[[-k,-k,-k],[k,-k,-k],[k,k,-k],[-k,k,-k],[-k,-k,k],[k,-k,k],[k,k,k],[-k,k,k]];
+  const cx=[],cy=[],cz=[];E.forEach(e=>{e.forEach(i=>{cx.push(V[i][0]);cy.push(V[i][1]);cz.push(V[i][2])});cx.push(null);cy.push(null);cz.push(null)});
+  function draw(){
+    const n=Ns[+s.value], c=2/Math.sqrt(n), I=[[],[],[]],O=[[],[],[]];
+    P.forEach(p=>{const q=p.map(v=>v*c), T=q.every(v=>Math.abs(v)<=k)?I:O; if(q.every(v=>Math.abs(v)<=.6)) q.forEach((v,i)=>T[i].push(v))});
+    const m=(T,col,z)=>({type:"scatter3d",mode:"markers",x:T[0],y:T[1],z:T[2],marker:{size:z,color:col,opacity:.85},hoverinfo:"skip"});
+    const a={range:[-.6,.6],tickvals:[-.5,0,.5]}, L=S3.layout3("age","income","ambition",.6,{w:700,h:425,x:a,y:a,camera:{eye:{x:1.12,y:-1.12,z:.56},center:{x:0,y:0,z:-.1}}});
+    Object.assign(L.scene.zaxis,a);L.scene.aspectratio={x:1,y:1,z:.85};
+    Plotly.react(A,[m(O,"#4f74a8",3.4),m(I,S3.RED,3.8),{type:"scatter3d",mode:"lines",x:cx,y:cy,z:cz,line:{color:S3.DARK,width:5},hoverinfo:"skip"}],L,S3.cfg);
+    const one=erf(k/c/Math.SQRT2);
+    document.getElementById("r2t").innerHTML="n = <b>"+n.toLocaleString("en-US")+"</b>";
+    document.getElementById("r2b").innerHTML="Each dot is one possible lottery.<br>Position: treated minus control, in standard deviations.<br><br>Typical gap in one trait: <b style='color:#8b2635'>"+c.toFixed(3)+"</b><br>All three gaps within 0.1: <b style='color:#8b2635'>"+(100*one**3).toFixed(1)+"%</b> of lotteries";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The cloud is centred at zero for every $n$: that is unbiasedness. It shrinks like $2/\sqrt n$ in **every** direction, including ambition, which no survey records.
+:::
+
+---
+
+## ⚖️ Balance: What to Test and What to Expect
+
+::: {style="font-size: 30px"}
+A **balance table** compares the groups on variables fixed **before** the draw.
+
+- Under a fair coin each test rejects at the 5% level with probability 0.05. With ten independent traits, at least one "failure" has probability $1 - 0.95^{10} = 0.40$.
+
+- So one star in a long table is not a scandal. Look at the **size** of the gap in standard deviations, and test all traits jointly.
+
+- A trait that is out of balance by chance and predicts the outcome can be added to the regression.
+
+::: {.callout-tip}
+## Better: do not leave it to chance
+**Stratify.** Sort customers into blocks, say by age and account size, and flip the coin inside each block. The blocks are balanced by construction. Variance between blocks no longer enters the error.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Power, the Chance to See It {.tight}
+
+::: {style="font-size: 28px"}
+**Definition.** The *power* against an effect $\tau$ is the probability of rejecting $\tau = 0$ when the true effect is $\tau$. For a two-sided 5% test and large samples it is $\;\Phi(\tau/\text{SE} - 1.96) + \Phi(-\tau/\text{SE} - 1.96)$. The second term counts only near $\tau = 0$.
+:::
+
+```{=html}
+<div class="s3row"><div id="p2a"></div></div>
+<div class="s3ctl"><label for="p2e">true effect</label><input id="p2e" type="range" min="0" max="8" step="0.5" value="3" style="width:200px"><label for="p2n">customers</label><input id="p2n" type="range" min="500" max="8000" step="500" value="4000" style="width:200px"><span id="p2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p2a"),e=document.getElementById("p2e"),n=document.getElementById("p2n"), X=S3.seq(-10,16,520), f=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/s/Math.sqrt(2*Math.PI);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const Ph=x=>.5*(1+erf(x/Math.SQRT2));
+  function draw(){
+    const t=+e.value,N=+n.value,se=80/Math.sqrt(N),c=1.96*se,pw=Ph(t/se-1.96)+Ph(-t/se-1.96);
+    const R=[c].concat(X.filter(x=>x>c)), ar={type:"scatter",mode:"lines",x:[c].concat(R),y:[0].concat(R.map(x=>f(x,t,se))),fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"};
+    const Q=X.filter(x=>x<-c).concat([-c]), al={type:"scatter",mode:"lines",x:Q,y:Q.map(x=>f(x,t,se)),fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"};
+    const top=f(0,0,se)*1.16, ln=(m,col,d)=>({type:"scatter",mode:"lines",x:X,y:X.map(x=>f(x,m,se)),line:{color:col,width:4,dash:d},hoverinfo:"skip"});
+    const v=x=>({type:"scatter",mode:"lines",x:[x,x],y:[0,top],line:{color:S3.GOLD,width:3,dash:"dash"},hoverinfo:"skip"});
+    const L=S3.layout2("estimated effect, percentage points","",[-10,16],top,{w:1120,h:305});L.yaxis.showticklabels=false;L.margin.l=20;
+    L.annotations=[{x:c,y:top*.96,text:"reject beyond "+c.toFixed(1),showarrow:false,xanchor:"left",xshift:8,font:{size:20,color:"#8a6300"}},{x:-c,y:top*.96,text:"no effect",showarrow:false,xanchor:"right",xshift:-8,font:{size:20,color:"#4f74a8"}}];
+    Plotly.react(A,[al,ar,ln(0,"#4f74a8","solid"),ln(t,S3.RED,"solid"),v(c),v(-c)],L,S3.cfg);
+    document.getElementById("p2t").innerHTML=t.toFixed(1)+" points, n = "+N.toLocaleString("en-US")+": power <b>"+pw.toFixed(2)+"</b>";
+  }
+  S3.hold(A);[e,n].forEach(z=>{S3.hold(z);z.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Blue: estimates if the message does nothing. Red: if it works. Shaded: the red ones we call significant. When power is low, those few **exaggerate**: only large estimates pass.
+:::
+
+---
+
+## 📐 The Smallest Effect We Can Detect {.tight}
+
+::: {style="font-size: 29px"}
+By custom we ask for power 0.80. Dropping the small term, we need $\Phi(\tau/\text{SE} - 1.96) = 0.80$, so $\tau/\text{SE} - 1.96 = 0.84$.
+
+::: {.callout-note}
+## Minimum detectable effect (MDE)
+At the 5% level with power 80%, the smallest detectable effect is $\;\text{MDE} = (1.96 + 0.84)\,\text{SE} = 2.8\,\text{SE}$.
+With $n$ people split equally and variance $\sigma^2$ in both groups, $\text{SE} = 2\sigma/\sqrt n$, so
+$$\text{MDE} = \frac{5.6\,\sigma}{\sqrt n}, \qquad\qquad n = \left(\frac{5.6\,\sigma}{\tau}\right)^{2}.$$
+:::
+
+- Half the effect needs **four times** the sample.
+- An unequal split costs power: a share $p$ treated replaces $2/\sqrt n$ by $1/\sqrt{n\,p(1-p)}$.
+- Baseline variables that explain a share $R^2$ of the outcome replace $\sigma$ by $\sigma\sqrt{1 - R^2}$.
+:::
+
+---
+
+## 🏦 The Bank's First Answer {.tight}
+
+::: {style="font-size: 30px"}
+The outcome is 0 or 1, with 20% ones, so $\sigma = \sqrt{0.2 \times 0.8} = 0.4$.
+
+**4,000 customers, each drawn separately:**
+$$\text{SE} = \frac{2 \times 0.4}{\sqrt{4000}} = 0.01265, \qquad \text{MDE} = 2.8 \times 0.01265 = 0.035.$$
+
+The bank can detect 3.5 points, not 3. Against 3 points the power is $\Phi(2.37 - 1.96) = 0.66$.
+
+**To detect 3 points:**
+$$n = \left(\frac{5.6 \times 0.4}{0.03}\right)^2 \approx 5{,}575 \text{ customers.}$$
+
+If a survey of past savings explains 30% of the outcome, $5{,}575 \times 0.7 \approx 3{,}900$ are enough. A good baseline is often cheaper than more people.
+:::
+
+---
+
+## 🏘️ When Whole Groups Are Drawn {.tight}
+
+::: {style="font-size: 29px"}
+Customers of one branch share a manager, a district and a shock. Let $\sigma^2$ be the variance of one outcome and $\rho$ the correlation between two outcomes in the **same** branch (the *intra-class correlation*). For the mean of a branch with $m$ customers,
+
+$$V(\bar Y_{\text{branch}}) = \frac{1}{m^2}\Big[\underbrace{m\,\sigma^2}_{\text{variances}} + \underbrace{m(m-1)\,\rho\,\sigma^2}_{\text{covariances}}\Big] = \frac{\sigma^2}{m}\,\big[1 + (m-1)\rho\big].$$
+
+::: {.callout-note}
+## Design effect
+If groups of equal size $m$ are assigned as a whole and outcomes are independent across groups, the variance of $\hat\tau$ is multiplied by
+$$\text{deff} = 1 + (m-1)\,\rho,$$
+compared with drawing individuals. The $n$ people are worth only $n/\text{deff}$ independent ones.
+:::
+
+A small $\rho$ is not harmless: it is multiplied by $m - 1$.
+:::
+
+---
+
+## 🏦 The Bank's Second Answer
+
+::: {style="font-size: 30px"}
+Forty branches of $m = 100$ customers, 20 of them with the message.
+
+| $\rho$ | design effect | 4,000 customers are worth | MDE | power at 3 points |
+|---|---|---|---|---|
+| 0 | 1 | 4,000 | 3.5 points | 0.66 |
+| 0.01 | 1.99 | 2,010 | 5.0 points | 0.39 |
+| 0.05 | 5.95 | 672 | 8.6 points | 0.16 |
+| 0.10 | 10.9 | 367 | 11.7 points | 0.11 |
+
+At $\rho = 0.05$ the message would have to raise the share of savers from 20% to nearly 29% to be noticed reliably.
+
+**What helps is more branches, not more customers.** As $m \to \infty$ with $J$ branches fixed, the variance tends to $4\rho\sigma^2/J$, not to 0.
+:::
+
+---
+
+## 🔬 Interactive: The Power Surface
+
+```{=html}
+<div class="s3row"><div id="c2a"></div><div id="c2b"></div></div>
+<div class="s3ctl"><label for="c2s">similarity ρ</label><input id="c2s" type="range" min="0" max="0.2" step="0.01" value="0.05"><span id="c2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c2a"),B=document.getElementById("c2b"),s=document.getElementById("c2s"), X=S3.seq(0,15,45), Y=S3.seq(500,8000,45);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const Ph=x=>.5*(1+erf(x/Math.SQRT2)), pw=(t,n,r)=>{const se=80/Math.sqrt(n)*Math.sqrt(1+99*r);return Ph(t/se-1.96)+Ph(-t/se-1.96)}, mde=(n,r)=>2.8*80/Math.sqrt(n)*Math.sqrt(1+99*r);
+  function draw(){
+    const r=+s.value, C=S3.surface(X,Y,(a,b)=>pw(a,b,r),{opacity:.96,cmin:0,cmax:1,colorscale:[[0,"#eef1f6"],[.5,"#8ba3c7"],[.799,"#4f74a8"],[.8,"#c4717d"],[1,"#8b2635"]]});
+    const ny=S3.seq(500,8000,80), m=ny.map(n=>[mde(n,r),n]).filter(q=>q[0]<=15), m0=ny.map(n=>[mde(n,0),n]).filter(q=>q[0]<=15);
+    const T=[C]; if(m.length>1)T.push(S3.line3(m.map(q=>q[0]),m.map(q=>q[1]),m.map(()=>.815),S3.GOLD,9));
+    const L=S3.layout3("effect, points","customers","power",1,{w:670,h:410,x:{tickvals:[0,5,10,15]},y:{tickvals:[2000,4000,6000],ticktext:["2k","4k","6k"]},camera:{eye:{x:-1.12,y:-1.3,z:.66},center:{x:0,y:0,z:-.14}}});
+    Plotly.react(A,T,L,S3.cfg);
+    const ln=(q,col,d)=>({type:"scatter",mode:"lines",x:X,y:X.map(a=>pw(a,4000,q)),line:{color:col,width:4,dash:d},hoverinfo:"skip"});
+    const M=S3.layout2("effect, points (4,000 customers)","power",[0,15],1.02,{w:480,h:400});
+    M.annotations=[{x:1.1,y:.845,text:"80%",showarrow:false,font:{size:19,color:"#8a6300"}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:[0,15],y:[.8,.8],line:{color:S3.GOLD,width:3,dash:"dot"},hoverinfo:"skip"},ln(0,"#4f74a8","dash"),ln(r,S3.RED,"solid")],M,S3.cfg);
+    document.getElementById("c2t").innerHTML="ρ = "+r.toFixed(2)+", &nbsp;deff = <b>"+(1+99*r).toFixed(2)+"</b>, &nbsp;MDE = <b>"+mde(4000,r).toFixed(1)+"</b> points";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red roof: power above 80%, with the gold line as its edge. Raise $\rho$ and the roof shrinks. Right: dashed, customers drawn; red, branches drawn.
+:::
+
+---
+
+## 💻 What If We Ignore the Branches?
+
+```{r}
+#| label: false-positives
+#| code-fold: false
+one <- function(J = 40, m = 100, rho = 0.05) {
+  branch <- rep(1:J, each = m)
+  y <- sqrt(rho) * rnorm(J)[branch] + sqrt(1 - rho) * rnorm(J * m)   # no effect at all
+  D <- sample(rep(0:1, J / 2))[branch]                               # branches drawn
+  naive   <- lm_robust(y ~ D)$p.value[["D"]]
+  cluster <- lm_robust(y ~ D, clusters = branch)$p.value[["D"]]
+  c(naive = naive < 0.05, clustered = cluster < 0.05)
+}
+rowMeans(replicate(1000, one()))
+```
+
+::: {style="font-size: 30px"}
+The message does **nothing** here. The usual standard error still announces an effect in about four experiments out of ten. The clustered one is close to the promised 5%.
+
+::: {.callout-warning}
+## Rule
+Cluster the standard errors at the level at which the treatment was **assigned**.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A telecom operator tests a new **customer-care script** in its call centre. There are 30 teams of 20 agents. The outcome is a satisfaction score with $\sigma = 10$. Two agents in the same team have correlation $\rho = 0.10$.
+
+**Five minutes, in pairs:**
+
+1. Half of the 600 **agents** are drawn at random. Find the SE and the MDE.
+2. Half of the 30 **teams** are drawn instead. Find the design effect, the effective sample and the new MDE.
+3. Agents in one team hear each other's calls. Which of the two designs would you choose, and why?
+4. After the draw, treated teams turn out to have longer experience, $p = 0.04$. It was one of 12 traits tested. Is the experiment ruined?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\text{SE} = 2 \times 10/\sqrt{600} = 0.816$ and $\text{MDE} = 2.8 \times 0.816 = 2.29$ points.
+
+2. $\text{deff} = 1 + 19 \times 0.10 = 2.9$. The 600 agents are worth $600/2.9 \approx 207$, and
+$$\text{MDE} = 2.29 \times \sqrt{2.9} = 3.89 \text{ points.}$$
+
+3. **Teams**, in spite of the cost. If untreated agents pick up the script from their neighbours, the control group is partly treated and the gap understates the effect. A precise answer to the wrong question is no bargain. With 30 teams, first ask whether an effect below 3.9 points would matter.
+
+4. **No.** With 12 independent tests, $1 - 0.95^{12} = 0.46$: one low p-value is almost an even bet. Report it, check how large the gap is, and show the estimate with experience as a control. The choice of control should be explained, or better, fixed in advance.
+:::
+
+---
+
+## 💰 Case Study: Do Neighbours Sell Insurance?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+In 2010 rice farmers in Jiangxi, China, were offered subsidised **weather insurance** at village sessions. In some villages, drawn at random, first-round farmers were signed up **unless they opted out**.
+
+1. Did this change what their **neighbours** did three days later?
+2. How sure can we be, when villages were drawn, not farmers?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Rows:** 1,410 second-round households in 166 natural villages
+
+**Drawn by village:** `default_buy`, the opt-out rule of the first round
+
+**Drawn by household:** `intensive`, a longer session that explained insurance
+
+**Source:** Cai, de Janvry and Sadoulet (2015), file in the R package `causaldata`
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Was the Coin Fair? {.tight}
+
+```{r}
+#| label: balance
+#| code-summary: "📦 Balance of the village lottery"
+x <- c("age of head" = "age", "household size" = "hh_size", "rice area (mu)" = "rice_area",
+       "disaster risk (%)" = "disaster_prob", "literate" = "literate", "risk aversion" = "risk_averse")
+row <- function(v) { m <- lm_robust(reformulate("default_buy", v), d, clusters = village)
+  data.frame(opt_in = coef(m)[[1]], opt_out = sum(coef(m)),
+             gap_in_sd = coef(m)[[2]] / sd(d[[v]], na.rm = TRUE), p_value = m$p.value[[2]]) }
+b <- do.call(rbind, lapply(x, row)); rownames(b) <- names(x)
+knitr::kable(b, digits = 2, col.names = c("opt-in villages", "opt-out villages", "gap in SD", "p-value"))
+```
+
+::: {style="font-size: 29px"}
+No gap reaches a tenth of a standard deviation, and no p-value is below 0.05. The table does not **prove** that the draw was random. It shows no sign that it was not.
+:::
+
+---
+
+## 💰 Case Study: The Same Data, Two Errors {.tight}
+
+```{r}
+#| label: two-errors
+#| code-summary: "📦 One regression, two standard errors"
+fit <- function(v, by_village) {
+  f <- reformulate(v, "buys")
+  m <- if (by_village) lm_robust(f, d, clusters = village) else lm_robust(f, d)
+  round(c(effect = coef(m)[[2]], se = m$std.error[[2]], p = m$p.value[[2]]), 4)
+}
+tab <- rbind("village lottery, usual SE"       = fit("default_buy", FALSE),
+      "village lottery, clustered SE"   = fit("default_buy", TRUE),
+      "household lottery, usual SE"     = fit("intensive", FALSE),
+      "household lottery, clustered SE" = fit("intensive", TRUE))
+knitr::kable(tab, digits = 4, col.names = c("effect", "standard error", "p-value"))
+```
+
+::: {style="font-size: 28px"}
+Neighbours of farmers who had to opt out bought more often: 51.8% against 41.3%, a gap of **10.6 points**.
+
+Is the growth of the error a surprise? A typical village has $m = `r sprintf("%.1f", n0)`$ households and $\rho = `r sprintf("%.3f", rho)`$. The formula predicts a factor $\sqrt{1 + (m-1)\rho} = `r sprintf("%.2f", sqrt(1 + (n0 - 1) * rho))`$. The table gives $0.0339/0.0265 = 1.28$. For the household lottery nothing changes: that coin fell **inside** each village.
+:::
+
+---
+
+## 💰 Case Study: Draw the Lottery Again {.tight .nostretch}
+
+```{r}
+#| label: permutation
+#| code-summary: "📦 5,000 lotteries that could have happened"
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: 84%
+gap <- function(z) mean(d$buys[z == 1]) - mean(d$buys[z == 0])
+v   <- tapply(d$default_buy, d$village, max)
+by_village   <- replicate(5000, { w <- setNames(sample(v), names(v)); gap(w[d$village]) })
+by_household <- replicate(5000, gap(sample(d$default_buy)))
+h <- data.frame(g = 100 * c(by_village, by_household), how = rep(c("villages reshuffled", "households reshuffled"), each = 5000))
+ggplot(h, aes(g, colour = how, fill = how)) + geom_density(alpha = 0.18, linewidth = 1.2) +
+  geom_vline(xintercept = 100 * gap(d$default_buy), colour = "#d99a00", linewidth = 1.6) +
+  annotate("text", x = 10.2, y = 0.135, label = "observed: 10.6", hjust = 1, size = 6, colour = "#8a6300") +
+  scale_colour_manual(values = c("#4f74a8", "#8b2635"), name = NULL) +
+  scale_fill_manual(values = c("#4f74a8", "#8b2635"), name = NULL) +
+  labs(x = "gap in take-up if the rule had no effect, percentage points", y = NULL) +
+  theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), plot.margin = margin(0, 5, 0, 5), axis.text.y = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** only `r sum(abs(by_village) >= gap(d$default_buy))` of 5,000 village lotteries give a gap this large. The red curve is the honest one: villages were drawn. **What they do not say:** why neighbours follow. Trust, talk and imitation would look the same here.
+:::
+
+---
+
+## 📝 Quiz #1: Four Times {.quiz-question}
+
+A trial with 1,000 customers can detect an effect of 6 points with power 80%. How many customers are needed to detect 3 points, everything else equal?
+
+- [4,000]{.correct data-explanation="✅ MDE = 5.6σ/√n. Halving the MDE requires multiplying n by 4."}
+- 2,000
+- 1,414
+- 8,000
+
+---
+
+## 📝 Quiz #2: Where Does the Money Go? {.quiz-question}
+
+An insurer randomises 20 regional offices with 200 clients each, and ρ = 0.05. It can afford 4,000 more clients. What helps the power most?
+
+- [20 more offices with 200 clients each]{.correct data-explanation="✅ Doubling the offices halves the variance. With 400 clients per office, deff goes from 10.95 to 20.95, so 8,000 clients are worth 382 instead of 365."}
+- 200 more clients in each of the 20 offices
+- Both are the same, since n is 8,000 either way
+- Neither, because only the effect size matters
+
+---
+
+## 📝 Quiz #3: Winners Who Stay Home {.quiz-question}
+
+A lottery offers 500 of 1,000 exporters a free trade-fair stand. Only 300 winners use it. Which comparison is protected by the randomisation?
+
+- [All 500 winners against all 500 losers]{.correct data-explanation="✅ It gives the effect of the offer, the ITT. The 300 who used the stand chose to do so, which is selection again."}
+- The 300 who used the stand against the 500 losers
+- The 300 who used it against the 200 who did not
+- The 300 who used it against the 700 who were not at the fair
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| Quantity | Formula |
+|---|---|
+| SE of a difference in means, equal split | $2\sigma/\sqrt n$ |
+| Power, two-sided 5% test | $\Phi(\tau/\text{SE} - 1.96)$ |
+| Minimum detectable effect, power 80% | $2.8\,\text{SE} = 5.6\,\sigma/\sqrt n$ |
+| Sample size for effect $\tau$ | $n = (5.6\,\sigma/\tau)^2$ |
+| Baseline variables with $R^2$ | replace $\sigma$ by $\sigma\sqrt{1 - R^2}$ |
+| Design effect, groups of size $m$ | $1 + (m-1)\rho$ |
+| MDE when groups are drawn | $5.6\,\sigma\sqrt{1 + (m-1)\rho}\,/\sqrt n$ |
+
+Here $\sigma$ is the standard deviation of the outcome. For a 0/1 outcome with share $p$ it is $\sqrt{p(1-p)}$.
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- A coin removes selection bias whoever flips it. Look for lotteries in rules and shortages
+
+- Compare people **as assigned**, not as treated
+
+- Balance tables check the coin. Expect one failure in twenty, and judge the size of the gap
+
+- Decide the sample before the experiment: MDE = 2.8 standard errors
+
+- If groups are drawn, the groups are the sample. Cluster at the level of assignment
+
+**The question that remains.** Most data come without any coin. If treated and untreated people look alike in everything we can measure, may we compare them as if a coin had been flipped?
+
+**Next lecture:** matching and the propensity score.
+:::
+
+---
+
+## 📚 Exercises and Reading {.tight}
+
+::: {style="font-size: 27px"}
+1. A mortgage desk tests a shorter form. Completion is now 50%. Show that $n = 7.84/\tau^2$, and find $n$ for $\tau = 0.04$.
+2. Use the 1,410 farmers. With $m = 8.5$, $\rho = 0.083$ and $\sigma = 0.5$, find the MDE of the village rule.
+3. Change `one()` so that 4 branches of 1,000 customers are drawn. What happens to each rejection rate, and why?
+
+**Reading**
+
+- Angrist and Pischke (2009). *Mostly Harmless Econometrics*, ch. 2 and §8.2.
+- Duflo, Glennerster and Kremer (2007), *Handbook of Development Economics* 4: a toolkit.
+- Cai, de Janvry and Sadoulet (2015), *AEJ: Applied Economics* 7(2): the insurance villages.
+- Chattopadhyay and Duflo (2004), *Econometrica* 72(5); Clemens (2013), *AER* 103(3); Angrist (1990), *AER* 80(3).
+
+The visa and village examples follow Patrick Gaulé's course. Slides, code and errors are mine.
+:::

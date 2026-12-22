@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 2: Randomisation, by Nature and by Design</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Judge</strong> whether a lottery run by nature or by an administrator answers your question</p></li>
+<li><p><strong>Test</strong> whether an experiment is balanced, and know what a failed test means</p></li>
+<li><p><strong>Compute</strong> the smallest effect an experiment can detect, before spending any money</p></li>
+<li><p><strong>Correct</strong> power and standard errors when whole branches, villages or schools are randomised</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up" class="slide level2 quiz-question">
+<h2>🔁 Warm-up</h2>
+<p>A bank invites customers to a savings course. Those who come save more a year later. In last lecture’s terms, the selection bias in this comparison is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ E(Y₀ | D=1) − E(Y₀ | D=0): the difference in untreated outcomes. Today a coin makes it zero.">the gap in savings that would exist between the two groups if nobody had taken the course</span></li>
+<li>the effect of the course on those who came</li>
+<li>the sampling error, which disappears in a large sample</li>
+<li>the share of customers who refused the invitation</li>
+</ul>
+</section>
+<section id="will-a-reminder-raise-savings" class="slide level2">
+<h2>❓ Will a Reminder Raise Savings?</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>A decision that needs an experiment</strong></p>
+</div>
+<div class="callout-content">
+<p>A Baku bank wants to know whether a monthly text message makes customers open a savings account. Today <strong>20%</strong> have one. The bank can spare <strong>4,000</strong> customers in <strong>40</strong> branches of 100 each.</p>
+</div>
+</div>
+</div>
+<div style="font-size: 30px">
+<p>The board would be pleased with a rise to 23%. Two questions must be settled <strong>before</strong> the first message is sent.</p>
+<ol type="1">
+<li>Are 4,000 customers enough to see a rise of 3 points?</li>
+<li>IT finds it easier to switch the messages on for whole <strong>branches</strong>. Does it matter?</li>
+</ol>
+<p>The answers will be “not quite” and “very much”. We need three tools: balance, power and the design effect.</p>
+</div>
+</section>
+<section id="coins-that-others-flipped" class="slide level2 tight">
+<h2>🌍 Coins That Others Flipped</h2>
+<div style="font-size: 30px">
+<p>Sometimes an administrator has already run the experiment.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Who flipped the coin</th>
+<th>What it moved</th>
+<th>Who is compared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>US visa office, too many applications</td>
+<td>work in the US or in India</td>
+<td>lottery winners and losers in one firm</td>
+</tr>
+<tr class="even">
+<td>Indian states, reserved council seats</td>
+<td>a woman as head of the village</td>
+<td>reserved and other villages</td>
+</tr>
+<tr class="odd">
+<td>US army, draft numbers by birthday</td>
+<td>military service</td>
+<td>men with low and high numbers</td>
+</tr>
+</tbody>
+</table>
+<p>(Clemens 2013; Chattopadhyay and Duflo 2004; Angrist 1990.)</p>
+<p>The analysis can be a difference in means. The work lies in <strong>finding the coin</strong> and showing that it was one.</p>
+</div>
+</section>
+<section id="three-questions-for-any-lottery" class="slide level2">
+<h2>🔍 Three Questions for Any Lottery</h2>
+<div style="font-size: 30px">
+<p><strong>1. Was it random?</strong> Ask for the rule, not for a promise. Then compare the groups on facts fixed before the draw.</p>
+<p><strong>2. Did the winners take the treatment?</strong> A visa winner may decline to move. Comparing winners with losers still gives a causal effect, the effect of <strong>being offered</strong> the treatment, called the <em>intention to treat</em> (ITT). Comparing takers with non-takers brings selection back.</p>
+<p><strong>3. Who was in the draw?</strong> The lottery says nothing about those who never applied.</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Two kinds of validity</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Internal:</strong> the estimate is right for the people studied. Randomisation gives this. <strong>External:</strong> it carries over to other people and places. Randomisation does not give this.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-difference-in-means-and-its-error" class="slide level2 tight">
+<h2>📐 The Difference in Means and Its Error</h2>
+<div style="font-size: 29px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>What the coin gives us</strong></p>
+</div>
+<div class="callout-content">
+<p>Let <span class="math inline">\(D_i\)</span> be assigned at random, independently of <span class="math inline">\((Y_{0i}, Y_{1i})\)</span>, to individuals drawn independently from a large population, with <span class="math inline">\(n_1\)</span> treated and <span class="math inline">\(n_0\)</span> controls. Then <span class="math inline">\(\hat\tau = \bar Y_1 - \bar Y_0\)</span> satisfies <span class="math display">\[E(\hat\tau) = E(Y_{1i} - Y_{0i}), \qquad V(\hat\tau) = \frac{\sigma_1^2}{n_1} + \frac{\sigma_0^2}{n_0}.\]</span></p>
+</div>
+</div>
+</div>
+<p><strong>Why.</strong> By independence, <span class="math inline">\(E(Y_i \mid D_i = d) = E(Y_{di} \mid D_i = d) = E(Y_{di})\)</span> for <span class="math inline">\(d = 0, 1\)</span>. The two sample means come from different people, so their variances add.</p>
+<p><strong>The bank.</strong> Suppose 2,000 customers get the message and 23% save; of the other 2,000, 20% do. <span class="math display">\[\hat\tau = 0.03, \qquad \text{SE} = \sqrt{\frac{0.23 \times 0.77}{2000} + \frac{0.20 \times 0.80}{2000}} = 0.0130, \qquad t = 2.31.\]</span></p>
+</div>
+</section>
+<section id="interactive-how-unlucky-can-a-coin-be" class="slide level2">
+<h2>🔬 Interactive: How Unlucky Can a Coin Be?</h2>
+<div class="s3row"><div id="r2a"></div><div id="r2b" style="width:400px;font-size:28px;line-height:1.45"></div></div>
+<div class="s3ctl"><label for="r2s">people in the lottery</label><input id="r2s" type="range" min="0" max="6" step="1" value="1"><span id="r2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r2a"), s=document.getElementById("r2s"), Ns=[50,100,200,500,1000,2000,5000];
+  let sd=2027; const u=()=>{sd=(sd*16807)%2147483647;return sd/2147483647}, g=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
+  const P=Array.from({length:400},()=>[g(),g(),g()]);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const k=.1, E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]], V=[[-k,-k,-k],[k,-k,-k],[k,k,-k],[-k,k,-k],[-k,-k,k],[k,-k,k],[k,k,k],[-k,k,k]];
+  const cx=[],cy=[],cz=[];E.forEach(e=>{e.forEach(i=>{cx.push(V[i][0]);cy.push(V[i][1]);cz.push(V[i][2])});cx.push(null);cy.push(null);cz.push(null)});
+  function draw(){
+    const n=Ns[+s.value], c=2/Math.sqrt(n), I=[[],[],[]],O=[[],[],[]];
+    P.forEach(p=>{const q=p.map(v=>v*c), T=q.every(v=>Math.abs(v)<=k)?I:O; if(q.every(v=>Math.abs(v)<=.6)) q.forEach((v,i)=>T[i].push(v))});
+    const m=(T,col,z)=>({type:"scatter3d",mode:"markers",x:T[0],y:T[1],z:T[2],marker:{size:z,color:col,opacity:.85},hoverinfo:"skip"});
+    const a={range:[-.6,.6],tickvals:[-.5,0,.5]}, L=S3.layout3("age","income","ambition",.6,{w:700,h:425,x:a,y:a,camera:{eye:{x:1.12,y:-1.12,z:.56},center:{x:0,y:0,z:-.1}}});
+    Object.assign(L.scene.zaxis,a);L.scene.aspectratio={x:1,y:1,z:.85};
+    Plotly.react(A,[m(O,"#4f74a8",3.4),m(I,S3.RED,3.8),{type:"scatter3d",mode:"lines",x:cx,y:cy,z:cz,line:{color:S3.DARK,width:5},hoverinfo:"skip"}],L,S3.cfg);
+    const one=erf(k/c/Math.SQRT2);
+    document.getElementById("r2t").innerHTML="n = <b>"+n.toLocaleString("en-US")+"</b>";
+    document.getElementById("r2b").innerHTML="Each dot is one possible lottery.<br>Position: treated minus control, in standard deviations.<br><br>Typical gap in one trait: <b style='color:#8b2635'>"+c.toFixed(3)+"</b><br>All three gaps within 0.1: <b style='color:#8b2635'>"+(100*one**3).toFixed(1)+"%</b> of lotteries";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>The cloud is centred at zero for every <span class="math inline">\(n\)</span>: that is unbiasedness. It shrinks like <span class="math inline">\(2/\sqrt n\)</span> in <strong>every</strong> direction, including ambition, which no survey records.</p>
+</div>
+</section>
+<section id="balance-what-to-test-and-what-to-expect" class="slide level2">
+<h2>⚖️ Balance: What to Test and What to Expect</h2>
+<div style="font-size: 30px">
+<p>A <strong>balance table</strong> compares the groups on variables fixed <strong>before</strong> the draw.</p>
+<ul>
+<li><p>Under a fair coin each test rejects at the 5% level with probability 0.05. With ten independent traits, at least one “failure” has probability <span class="math inline">\(1 - 0.95^{10} = 0.40\)</span>.</p></li>
+<li><p>So one star in a long table is not a scandal. Look at the <strong>size</strong> of the gap in standard deviations, and test all traits jointly.</p></li>
+<li><p>A trait that is out of balance by chance and predicts the outcome can be added to the regression.</p></li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Better: do not leave it to chance</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Stratify.</strong> Sort customers into blocks, say by age and account size, and flip the coin inside each block. The blocks are balanced by construction. Variance between blocks no longer enters the error.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="interactive-power-the-chance-to-see-it" class="slide level2 tight">
+<h2>🔬 Interactive: Power, the Chance to See It</h2>
+<div style="font-size: 28px">
+<p><strong>Definition.</strong> The <em>power</em> against an effect <span class="math inline">\(\tau\)</span> is the probability of rejecting <span class="math inline">\(\tau = 0\)</span> when the true effect is <span class="math inline">\(\tau\)</span>. For a two-sided 5% test and large samples it is <span class="math inline">\(\;\Phi(\tau/\text{SE} - 1.96) + \Phi(-\tau/\text{SE} - 1.96)\)</span>. The second term counts only near <span class="math inline">\(\tau = 0\)</span>.</p>
+</div>
+<div class="s3row"><div id="p2a"></div></div>
+<div class="s3ctl"><label for="p2e">true effect</label><input id="p2e" type="range" min="0" max="8" step="0.5" value="3" style="width:200px"><label for="p2n">customers</label><input id="p2n" type="range" min="500" max="8000" step="500" value="4000" style="width:200px"><span id="p2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p2a"),e=document.getElementById("p2e"),n=document.getElementById("p2n"), X=S3.seq(-10,16,520), f=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/s/Math.sqrt(2*Math.PI);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const Ph=x=>.5*(1+erf(x/Math.SQRT2));
+  function draw(){
+    const t=+e.value,N=+n.value,se=80/Math.sqrt(N),c=1.96*se,pw=Ph(t/se-1.96)+Ph(-t/se-1.96);
+    const R=[c].concat(X.filter(x=>x>c)), ar={type:"scatter",mode:"lines",x:[c].concat(R),y:[0].concat(R.map(x=>f(x,t,se))),fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"};
+    const Q=X.filter(x=>x<-c).concat([-c]), al={type:"scatter",mode:"lines",x:Q,y:Q.map(x=>f(x,t,se)),fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"};
+    const top=f(0,0,se)*1.16, ln=(m,col,d)=>({type:"scatter",mode:"lines",x:X,y:X.map(x=>f(x,m,se)),line:{color:col,width:4,dash:d},hoverinfo:"skip"});
+    const v=x=>({type:"scatter",mode:"lines",x:[x,x],y:[0,top],line:{color:S3.GOLD,width:3,dash:"dash"},hoverinfo:"skip"});
+    const L=S3.layout2("estimated effect, percentage points","",[-10,16],top,{w:1120,h:305});L.yaxis.showticklabels=false;L.margin.l=20;
+    L.annotations=[{x:c,y:top*.96,text:"reject beyond "+c.toFixed(1),showarrow:false,xanchor:"left",xshift:8,font:{size:20,color:"#8a6300"}},{x:-c,y:top*.96,text:"no effect",showarrow:false,xanchor:"right",xshift:-8,font:{size:20,color:"#4f74a8"}}];
+    Plotly.react(A,[al,ar,ln(0,"#4f74a8","solid"),ln(t,S3.RED,"solid"),v(c),v(-c)],L,S3.cfg);
+    document.getElementById("p2t").innerHTML=t.toFixed(1)+" points, n = "+N.toLocaleString("en-US")+": power <b>"+pw.toFixed(2)+"</b>";
+  }
+  S3.hold(A);[e,n].forEach(z=>{S3.hold(z);z.addEventListener("input",draw)});draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Blue: estimates if the message does nothing. Red: if it works. Shaded: the red ones we call significant. When power is low, those few <strong>exaggerate</strong>: only large estimates pass.</p>
+</div>
+</section>
+<section id="the-smallest-effect-we-can-detect" class="slide level2 tight">
+<h2>📐 The Smallest Effect We Can Detect</h2>
+<div style="font-size: 29px">
+<p>By custom we ask for power 0.80. Dropping the small term, we need <span class="math inline">\(\Phi(\tau/\text{SE} - 1.96) = 0.80\)</span>, so <span class="math inline">\(\tau/\text{SE} - 1.96 = 0.84\)</span>.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Minimum detectable effect (MDE)</strong></p>
+</div>
+<div class="callout-content">
+<p>At the 5% level with power 80%, the smallest detectable effect is <span class="math inline">\(\;\text{MDE} = (1.96 + 0.84)\,\text{SE} = 2.8\,\text{SE}\)</span>. With <span class="math inline">\(n\)</span> people split equally and variance <span class="math inline">\(\sigma^2\)</span> in both groups, <span class="math inline">\(\text{SE} = 2\sigma/\sqrt n\)</span>, so <span class="math display">\[\text{MDE} = \frac{5.6\,\sigma}{\sqrt n}, \qquad\qquad n = \left(\frac{5.6\,\sigma}{\tau}\right)^{2}.\]</span></p>
+</div>
+</div>
+</div>
+<ul>
+<li>Half the effect needs <strong>four times</strong> the sample.</li>
+<li>An unequal split costs power: a share <span class="math inline">\(p\)</span> treated replaces <span class="math inline">\(2/\sqrt n\)</span> by <span class="math inline">\(1/\sqrt{n\,p(1-p)}\)</span>.</li>
+<li>Baseline variables that explain a share <span class="math inline">\(R^2\)</span> of the outcome replace <span class="math inline">\(\sigma\)</span> by <span class="math inline">\(\sigma\sqrt{1 - R^2}\)</span>.</li>
+</ul>
+</div>
+</section>
+<section id="the-banks-first-answer" class="slide level2 tight">
+<h2>🏦 The Bank’s First Answer</h2>
+<div style="font-size: 30px">
+<p>The outcome is 0 or 1, with 20% ones, so <span class="math inline">\(\sigma = \sqrt{0.2 \times 0.8} = 0.4\)</span>.</p>
+<p><strong>4,000 customers, each drawn separately:</strong> <span class="math display">\[\text{SE} = \frac{2 \times 0.4}{\sqrt{4000}} = 0.01265, \qquad \text{MDE} = 2.8 \times 0.01265 = 0.035.\]</span></p>
+<p>The bank can detect 3.5 points, not 3. Against 3 points the power is <span class="math inline">\(\Phi(2.37 - 1.96) = 0.66\)</span>.</p>
+<p><strong>To detect 3 points:</strong> <span class="math display">\[n = \left(\frac{5.6 \times 0.4}{0.03}\right)^2 \approx 5{,}575 \text{ customers.}\]</span></p>
+<p>If a survey of past savings explains 30% of the outcome, <span class="math inline">\(5{,}575 \times 0.7 \approx 3{,}900\)</span> are enough. A good baseline is often cheaper than more people.</p>
+</div>
+</section>
+<section id="when-whole-groups-are-drawn" class="slide level2 tight">
+<h2>🏘️ When Whole Groups Are Drawn</h2>
+<div style="font-size: 29px">
+<p>Customers of one branch share a manager, a district and a shock. Let <span class="math inline">\(\sigma^2\)</span> be the variance of one outcome and <span class="math inline">\(\rho\)</span> the correlation between two outcomes in the <strong>same</strong> branch (the <em>intra-class correlation</em>). For the mean of a branch with <span class="math inline">\(m\)</span> customers,</p>
+<p><span class="math display">\[V(\bar Y_{\text{branch}}) = \frac{1}{m^2}\Big[\underbrace{m\,\sigma^2}_{\text{variances}} + \underbrace{m(m-1)\,\rho\,\sigma^2}_{\text{covariances}}\Big] = \frac{\sigma^2}{m}\,\big[1 + (m-1)\rho\big].\]</span></p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Design effect</strong></p>
+</div>
+<div class="callout-content">
+<p>If groups of equal size <span class="math inline">\(m\)</span> are assigned as a whole and outcomes are independent across groups, the variance of <span class="math inline">\(\hat\tau\)</span> is multiplied by <span class="math display">\[\text{deff} = 1 + (m-1)\,\rho,\]</span> compared with drawing individuals. The <span class="math inline">\(n\)</span> people are worth only <span class="math inline">\(n/\text{deff}\)</span> independent ones.</p>
+</div>
+</div>
+</div>
+<p>A small <span class="math inline">\(\rho\)</span> is not harmless: it is multiplied by <span class="math inline">\(m - 1\)</span>.</p>
+</div>
+</section>
+<section id="the-banks-second-answer" class="slide level2">
+<h2>🏦 The Bank’s Second Answer</h2>
+<div style="font-size: 30px">
+<p>Forty branches of <span class="math inline">\(m = 100\)</span> customers, 20 of them with the message.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\rho\)</span></th>
+<th>design effect</th>
+<th>4,000 customers are worth</th>
+<th>MDE</th>
+<th>power at 3 points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1</td>
+<td>4,000</td>
+<td>3.5 points</td>
+<td>0.66</td>
+</tr>
+<tr class="even">
+<td>0.01</td>
+<td>1.99</td>
+<td>2,010</td>
+<td>5.0 points</td>
+<td>0.39</td>
+</tr>
+<tr class="odd">
+<td>0.05</td>
+<td>5.95</td>
+<td>672</td>
+<td>8.6 points</td>
+<td>0.16</td>
+</tr>
+<tr class="even">
+<td>0.10</td>
+<td>10.9</td>
+<td>367</td>
+<td>11.7 points</td>
+<td>0.11</td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="math inline">\(\rho = 0.05\)</span> the message would have to raise the share of savers from 20% to nearly 29% to be noticed reliably.</p>
+<p><strong>What helps is more branches, not more customers.</strong> As <span class="math inline">\(m \to \infty\)</span> with <span class="math inline">\(J\)</span> branches fixed, the variance tends to <span class="math inline">\(4\rho\sigma^2/J\)</span>, not to 0.</p>
+</div>
+</section>
+<section id="interactive-the-power-surface" class="slide level2">
+<h2>🔬 Interactive: The Power Surface</h2>
+<div class="s3row"><div id="c2a"></div><div id="c2b"></div></div>
+<div class="s3ctl"><label for="c2s">similarity ρ</label><input id="c2s" type="range" min="0" max="0.2" step="0.01" value="0.05"><span id="c2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c2a"),B=document.getElementById("c2b"),s=document.getElementById("c2s"), X=S3.seq(0,15,45), Y=S3.seq(500,8000,45);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const Ph=x=>.5*(1+erf(x/Math.SQRT2)), pw=(t,n,r)=>{const se=80/Math.sqrt(n)*Math.sqrt(1+99*r);return Ph(t/se-1.96)+Ph(-t/se-1.96)}, mde=(n,r)=>2.8*80/Math.sqrt(n)*Math.sqrt(1+99*r);
+  function draw(){
+    const r=+s.value, C=S3.surface(X,Y,(a,b)=>pw(a,b,r),{opacity:.96,cmin:0,cmax:1,colorscale:[[0,"#eef1f6"],[.5,"#8ba3c7"],[.799,"#4f74a8"],[.8,"#c4717d"],[1,"#8b2635"]]});
+    const ny=S3.seq(500,8000,80), m=ny.map(n=>[mde(n,r),n]).filter(q=>q[0]<=15), m0=ny.map(n=>[mde(n,0),n]).filter(q=>q[0]<=15);
+    const T=[C]; if(m.length>1)T.push(S3.line3(m.map(q=>q[0]),m.map(q=>q[1]),m.map(()=>.815),S3.GOLD,9));
+    const L=S3.layout3("effect, points","customers","power",1,{w:670,h:410,x:{tickvals:[0,5,10,15]},y:{tickvals:[2000,4000,6000],ticktext:["2k","4k","6k"]},camera:{eye:{x:-1.12,y:-1.3,z:.66},center:{x:0,y:0,z:-.14}}});
+    Plotly.react(A,T,L,S3.cfg);
+    const ln=(q,col,d)=>({type:"scatter",mode:"lines",x:X,y:X.map(a=>pw(a,4000,q)),line:{color:col,width:4,dash:d},hoverinfo:"skip"});
+    const M=S3.layout2("effect, points (4,000 customers)","power",[0,15],1.02,{w:480,h:400});
+    M.annotations=[{x:1.1,y:.845,text:"80%",showarrow:false,font:{size:19,color:"#8a6300"}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:[0,15],y:[.8,.8],line:{color:S3.GOLD,width:3,dash:"dot"},hoverinfo:"skip"},ln(0,"#4f74a8","dash"),ln(r,S3.RED,"solid")],M,S3.cfg);
+    document.getElementById("c2t").innerHTML="ρ = "+r.toFixed(2)+", &nbsp;deff = <b>"+(1+99*r).toFixed(2)+"</b>, &nbsp;MDE = <b>"+mde(4000,r).toFixed(1)+"</b> points";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Red roof: power above 80%, with the gold line as its edge. Raise <span class="math inline">\(\rho\)</span> and the roof shrinks. Right: dashed, customers drawn; red, branches drawn.</p>
+</div>
+</section>
+<section id="what-if-we-ignore-the-branches" class="slide level2">
+<h2>💻 What If We Ignore the Branches?</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>one <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">J =</span> <span class="dv">40</span>, <span class="at">m =</span> <span class="dv">100</span>, <span class="at">rho =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>  branch <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>J, <span class="at">each =</span> m)</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>  y <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(rho) <span class="sc">*</span> <span class="fu">rnorm</span>(J)[branch] <span class="sc">+</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> rho) <span class="sc">*</span> <span class="fu">rnorm</span>(J <span class="sc">*</span> m)   <span class="co"># no effect at all</span></span>
+<span id="cb1-4"><a href="" aria-label="4"></a>  D <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, J <span class="sc">/</span> <span class="dv">2</span>))[branch]                               <span class="co"># branches drawn</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a>  naive   <span class="ot">&lt;-</span> <span class="fu">lm_robust</span>(y <span class="sc">~</span> D)<span class="sc">$</span>p.value[[<span class="st">"D"</span>]]</span>
+<span id="cb1-6"><a href="" aria-label="6"></a>  cluster <span class="ot">&lt;-</span> <span class="fu">lm_robust</span>(y <span class="sc">~</span> D, <span class="at">clusters =</span> branch)<span class="sc">$</span>p.value[[<span class="st">"D"</span>]]</span>
+<span id="cb1-7"><a href="" aria-label="7"></a>  <span class="fu">c</span>(<span class="at">naive =</span> naive <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="at">clustered =</span> cluster <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>}</span>
+<span id="cb1-9"><a href="" aria-label="9"></a><span class="fu">rowMeans</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">one</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    naive clustered 
+    0.422     0.053 </code></pre>
+</div>
+</div>
+<div style="font-size: 30px">
+<p>The message does <strong>nothing</strong> here. The usual standard error still announces an effect in about four experiments out of ten. The clustered one is close to the promised 5%.</p>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Rule</strong></p>
+</div>
+<div class="callout-content">
+<p>Cluster the standard errors at the level at which the treatment was <strong>assigned</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_827a1e68" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>A telecom operator tests a new <strong>customer-care script</strong> in its call centre. There are 30 teams of 20 agents. The outcome is a satisfaction score with <span class="math inline">\(\sigma = 10\)</span>. Two agents in the same team have correlation <span class="math inline">\(\rho = 0.10\)</span>.</p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>Half of the 600 <strong>agents</strong> are drawn at random. Find the SE and the MDE.</li>
+<li>Half of the 30 <strong>teams</strong> are drawn instead. Find the design effect, the effective sample and the new MDE.</li>
+<li>Agents in one team hear each other’s calls. Which of the two designs would you choose, and why?</li>
+<li>After the draw, treated teams turn out to have longer experience, <span class="math inline">\(p = 0.04\)</span>. It was one of 12 traits tested. Is the experiment ruined?</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2 tight">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 29px">
+<ol type="1">
+<li><p><span class="math inline">\(\text{SE} = 2 \times 10/\sqrt{600} = 0.816\)</span> and <span class="math inline">\(\text{MDE} = 2.8 \times 0.816 = 2.29\)</span> points.</p></li>
+<li><p><span class="math inline">\(\text{deff} = 1 + 19 \times 0.10 = 2.9\)</span>. The 600 agents are worth <span class="math inline">\(600/2.9 \approx 207\)</span>, and <span class="math display">\[\text{MDE} = 2.29 \times \sqrt{2.9} = 3.89 \text{ points.}\]</span></p></li>
+<li><p><strong>Teams</strong>, in spite of the cost. If untreated agents pick up the script from their neighbours, the control group is partly treated and the gap understates the effect. A precise answer to the wrong question is no bargain. With 30 teams, first ask whether an effect below 3.9 points would matter.</p></li>
+<li><p><strong>No.</strong> With 12 independent tests, <span class="math inline">\(1 - 0.95^{12} = 0.46\)</span>: one low p-value is almost an even bet. Report it, check how large the gap is, and show the estimate with experience as a control. The choice of control should be explained, or better, fixed in advance.</p></li>
+</ol>
+</div>
+</section>
+<section id="case-study-do-neighbours-sell-insurance" class="slide level2">
+<h2>💰 Case Study: Do Neighbours Sell Insurance?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>In 2010 rice farmers in Jiangxi, China, were offered subsidised <strong>weather insurance</strong> at village sessions. In some villages, drawn at random, first-round farmers were signed up <strong>unless they opted out</strong>.</p>
+<ol type="1">
+<li>Did this change what their <strong>neighbours</strong> did three days later?</li>
+<li>How sure can we be, when villages were drawn, not farmers?</li>
+</ol>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Rows:</strong> 1,410 second-round households in 166 natural villages</p>
+<p><strong>Drawn by village:</strong> <code>default_buy</code>, the opt-out rule of the first round</p>
+<p><strong>Drawn by household:</strong> <code>intensive</code>, a longer session that explained insurance</p>
+<p><strong>Source:</strong> Cai, de Janvry and Sadoulet (2015), file in the R package <code>causaldata</code></p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="case-study-was-the-coin-fair" class="slide level2 tight">
+<h2>💰 Case Study: Was the Coin Fair?</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>📦 Balance of the village lottery</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"age of head"</span> <span class="ot">=</span> <span class="st">"age"</span>, <span class="st">"household size"</span> <span class="ot">=</span> <span class="st">"hh_size"</span>, <span class="st">"rice area (mu)"</span> <span class="ot">=</span> <span class="st">"rice_area"</span>,</span>
+<span id="cb3-2"><a href="" aria-label="2"></a>       <span class="st">"disaster risk (%)"</span> <span class="ot">=</span> <span class="st">"disaster_prob"</span>, <span class="st">"literate"</span> <span class="ot">=</span> <span class="st">"literate"</span>, <span class="st">"risk aversion"</span> <span class="ot">=</span> <span class="st">"risk_averse"</span>)</span>
+<span id="cb3-3"><a href="" aria-label="3"></a>row <span class="ot">&lt;-</span> <span class="cf">function</span>(v) { m <span class="ot">&lt;-</span> <span class="fu">lm_robust</span>(<span class="fu">reformulate</span>(<span class="st">"default_buy"</span>, v), d, <span class="at">clusters =</span> village)</span>
+<span id="cb3-4"><a href="" aria-label="4"></a>  <span class="fu">data.frame</span>(<span class="at">opt_in =</span> <span class="fu">coef</span>(m)[[<span class="dv">1</span>]], <span class="at">opt_out =</span> <span class="fu">sum</span>(<span class="fu">coef</span>(m)),</span>
+<span id="cb3-5"><a href="" aria-label="5"></a>             <span class="at">gap_in_sd =</span> <span class="fu">coef</span>(m)[[<span class="dv">2</span>]] <span class="sc">/</span> <span class="fu">sd</span>(d[[v]], <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">p_value =</span> m<span class="sc">$</span>p.value[[<span class="dv">2</span>]]) }</span>
+<span id="cb3-6"><a href="" aria-label="6"></a>b <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(x, row)); <span class="fu">rownames</span>(b) <span class="ot">&lt;-</span> <span class="fu">names</span>(x)</span>
+<span id="cb3-7"><a href="" aria-label="7"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(b, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"opt-in villages"</span>, <span class="st">"opt-out villages"</span>, <span class="st">"gap in SD"</span>, <span class="st">"p-value"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 23%">
+<col style="width: 24%">
+<col style="width: 14%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">opt-in villages</th>
+<th style="text-align: right;">opt-out villages</th>
+<th style="text-align: right;">gap in SD</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">age of head</td>
+<td style="text-align: right;">51.92</td>
+<td style="text-align: right;">51.02</td>
+<td style="text-align: right;">-0.07</td>
+<td style="text-align: right;">0.23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">household size</td>
+<td style="text-align: right;">4.97</td>
+<td style="text-align: right;">4.83</td>
+<td style="text-align: right;">-0.07</td>
+<td style="text-align: right;">0.32</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rice area (mu)</td>
+<td style="text-align: right;">13.11</td>
+<td style="text-align: right;">13.77</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">disaster risk (%)</td>
+<td style="text-align: right;">33.11</td>
+<td style="text-align: right;">33.09</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">literate</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.48</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">risk aversion</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>No gap reaches a tenth of a standard deviation, and no p-value is below 0.05. The table does not <strong>prove</strong> that the draw was random. It shows no sign that it was not.</p>
+</div>
+</section>
+<section id="case-study-the-same-data-two-errors" class="slide level2 tight">
+<h2>💰 Case Study: The Same Data, Two Errors</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>📦 One regression, two standard errors</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="" aria-label="1"></a>fit <span class="ot">&lt;-</span> <span class="cf">function</span>(v, by_village) {</span>
+<span id="cb4-2"><a href="" aria-label="2"></a>  f <span class="ot">&lt;-</span> <span class="fu">reformulate</span>(v, <span class="st">"buys"</span>)</span>
+<span id="cb4-3"><a href="" aria-label="3"></a>  m <span class="ot">&lt;-</span> <span class="cf">if</span> (by_village) <span class="fu">lm_robust</span>(f, d, <span class="at">clusters =</span> village) <span class="cf">else</span> <span class="fu">lm_robust</span>(f, d)</span>
+<span id="cb4-4"><a href="" aria-label="4"></a>  <span class="fu">round</span>(<span class="fu">c</span>(<span class="at">effect =</span> <span class="fu">coef</span>(m)[[<span class="dv">2</span>]], <span class="at">se =</span> m<span class="sc">$</span>std.error[[<span class="dv">2</span>]], <span class="at">p =</span> m<span class="sc">$</span>p.value[[<span class="dv">2</span>]]), <span class="dv">4</span>)</span>
+<span id="cb4-5"><a href="" aria-label="5"></a>}</span>
+<span id="cb4-6"><a href="" aria-label="6"></a>tab <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="st">"village lottery, usual SE"</span>       <span class="ot">=</span> <span class="fu">fit</span>(<span class="st">"default_buy"</span>, <span class="cn">FALSE</span>),</span>
+<span id="cb4-7"><a href="" aria-label="7"></a>      <span class="st">"village lottery, clustered SE"</span>   <span class="ot">=</span> <span class="fu">fit</span>(<span class="st">"default_buy"</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb4-8"><a href="" aria-label="8"></a>      <span class="st">"household lottery, usual SE"</span>     <span class="ot">=</span> <span class="fu">fit</span>(<span class="st">"intensive"</span>, <span class="cn">FALSE</span>),</span>
+<span id="cb4-9"><a href="" aria-label="9"></a>      <span class="st">"household lottery, clustered SE"</span> <span class="ot">=</span> <span class="fu">fit</span>(<span class="st">"intensive"</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb4-10"><a href="" aria-label="10"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(tab, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"effect"</span>, <span class="st">"standard error"</span>, <span class="st">"p-value"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">effect</th>
+<th style="text-align: right;">standard error</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">village lottery, usual SE</td>
+<td style="text-align: right;">0.1056</td>
+<td style="text-align: right;">0.0265</td>
+<td style="text-align: right;">0.0001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">village lottery, clustered SE</td>
+<td style="text-align: right;">0.1056</td>
+<td style="text-align: right;">0.0339</td>
+<td style="text-align: right;">0.0022</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">household lottery, usual SE</td>
+<td style="text-align: right;">0.0016</td>
+<td style="text-align: right;">0.0266</td>
+<td style="text-align: right;">0.9518</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">household lottery, clustered SE</td>
+<td style="text-align: right;">0.0016</td>
+<td style="text-align: right;">0.0265</td>
+<td style="text-align: right;">0.9518</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Neighbours of farmers who had to opt out bought more often: 51.8% against 41.3%, a gap of <strong>10.6 points</strong>.</p>
+<p>Is the growth of the error a surprise? A typical village has <span class="math inline">\(m = 8.5\)</span> households and <span class="math inline">\(\rho = 0.083\)</span>. The formula predicts a factor <span class="math inline">\(\sqrt{1 + (m-1)\rho} = 1.27\)</span>. The table gives <span class="math inline">\(0.0339/0.0265 = 1.28\)</span>. For the household lottery nothing changes: that coin fell <strong>inside</strong> each village.</p>
+</div>
+</section>
+<section id="case-study-draw-the-lottery-again" class="slide level2 tight nostretch">
+<h2>💰 Case Study: Draw the Lottery Again</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>📦 5,000 lotteries that could have happened</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a>gap <span class="ot">&lt;-</span> <span class="cf">function</span>(z) <span class="fu">mean</span>(d<span class="sc">$</span>buys[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(d<span class="sc">$</span>buys[z <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>v   <span class="ot">&lt;-</span> <span class="fu">tapply</span>(d<span class="sc">$</span>default_buy, d<span class="sc">$</span>village, max)</span>
+<span id="cb5-3"><a href="" aria-label="3"></a>by_village   <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, { w <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">sample</span>(v), <span class="fu">names</span>(v)); <span class="fu">gap</span>(w[d<span class="sc">$</span>village]) })</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>by_household <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">gap</span>(<span class="fu">sample</span>(d<span class="sc">$</span>default_buy)))</span>
+<span id="cb5-5"><a href="" aria-label="5"></a>h <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">g =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(by_village, by_household), <span class="at">how =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"villages reshuffled"</span>, <span class="st">"households reshuffled"</span>), <span class="at">each =</span> <span class="dv">5000</span>))</span>
+<span id="cb5-6"><a href="" aria-label="6"></a><span class="fu">ggplot</span>(h, <span class="fu">aes</span>(g, <span class="at">colour =</span> how, <span class="at">fill =</span> how)) <span class="sc">+</span> <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.18</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb5-7"><a href="" aria-label="7"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">gap</span>(d<span class="sc">$</span>default_buy), <span class="at">colour =</span> <span class="st">"#d99a00"</span>, <span class="at">linewidth =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb5-8"><a href="" aria-label="8"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">10.2</span>, <span class="at">y =</span> <span class="fl">0.135</span>, <span class="at">label =</span> <span class="st">"observed: 10.6"</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">6</span>, <span class="at">colour =</span> <span class="st">"#8a6300"</span>) <span class="sc">+</span></span>
+<span id="cb5-9"><a href="" aria-label="9"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#4f74a8"</span>, <span class="st">"#8b2635"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="" aria-label="10"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#4f74a8"</span>, <span class="st">"#8b2635"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="" aria-label="11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"gap in take-up if the rule had no effect, percentage points"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="" aria-label="12"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>, <span class="at">legend.margin =</span> <span class="fu">margin</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">5</span>), <span class="at">axis.text.y =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="randomisation_lecture2_files/figure-revealjs/permutation-1.png" class="quarto-figure quarto-figure-center" style="width:84.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p><strong>What the data say:</strong> only 12 of 5,000 village lotteries give a gap this large. The red curve is the honest one: villages were drawn. <strong>What they do not say:</strong> why neighbours follow. Trust, talk and imitation would look the same here.</p>
+</div>
+</section>
+<section id="quiz-1-four-times" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: Four Times</h2>
+<p>A trial with 1,000 customers can detect an effect of 6 points with power 80%. How many customers are needed to detect 3 points, everything else equal?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ MDE = 5.6σ/√n. Halving the MDE requires multiplying n by 4.">4,000</span></li>
+<li>2,000</li>
+<li>1,414</li>
+<li>8,000</li>
+</ul>
+</section>
+<section id="quiz-2-where-does-the-money-go" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: Where Does the Money Go?</h2>
+<p>An insurer randomises 20 regional offices with 200 clients each, and ρ = 0.05. It can afford 4,000 more clients. What helps the power most?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Doubling the offices halves the variance. With 400 clients per office, deff goes from 10.95 to 20.95, so 8,000 clients are worth 382 instead of 365.">20 more offices with 200 clients each</span></li>
+<li>200 more clients in each of the 20 offices</li>
+<li>Both are the same, since n is 8,000 either way</li>
+<li>Neither, because only the effect size matters</li>
+</ul>
+</section>
+<section id="quiz-3-winners-who-stay-home" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: Winners Who Stay Home</h2>
+<p>A lottery offers 500 of 1,000 exporters a free trade-fair stand. Only 300 winners use it. Which comparison is protected by the randomisation?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ It gives the effect of the offer, the ITT. The 300 who used the stand chose to do so, which is selection again.">All 500 winners against all 500 losers</span></li>
+<li>The 300 who used the stand against the 500 losers</li>
+<li>The 300 who used it against the 200 who did not</li>
+<li>The 300 who used it against the 700 who were not at the fair</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 30px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SE of a difference in means, equal split</td>
+<td><span class="math inline">\(2\sigma/\sqrt n\)</span></td>
+</tr>
+<tr class="even">
+<td>Power, two-sided 5% test</td>
+<td><span class="math inline">\(\Phi(\tau/\text{SE} - 1.96)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Minimum detectable effect, power 80%</td>
+<td><span class="math inline">\(2.8\,\text{SE} = 5.6\,\sigma/\sqrt n\)</span></td>
+</tr>
+<tr class="even">
+<td>Sample size for effect <span class="math inline">\(\tau\)</span></td>
+<td><span class="math inline">\(n = (5.6\,\sigma/\tau)^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>Baseline variables with <span class="math inline">\(R^2\)</span></td>
+<td>replace <span class="math inline">\(\sigma\)</span> by <span class="math inline">\(\sigma\sqrt{1 - R^2}\)</span></td>
+</tr>
+<tr class="even">
+<td>Design effect, groups of size <span class="math inline">\(m\)</span></td>
+<td><span class="math inline">\(1 + (m-1)\rho\)</span></td>
+</tr>
+<tr class="odd">
+<td>MDE when groups are drawn</td>
+<td><span class="math inline">\(5.6\,\sigma\sqrt{1 + (m-1)\rho}\,/\sqrt n\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Here <span class="math inline">\(\sigma\)</span> is the standard deviation of the outcome. For a 0/1 outcome with share <span class="math inline">\(p\)</span> it is <span class="math inline">\(\sqrt{p(1-p)}\)</span>.</p>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>📋 Summary</h2>
+<div style="font-size: 30px">
+<ul>
+<li><p>A coin removes selection bias whoever flips it. Look for lotteries in rules and shortages</p></li>
+<li><p>Compare people <strong>as assigned</strong>, not as treated</p></li>
+<li><p>Balance tables check the coin. Expect one failure in twenty, and judge the size of the gap</p></li>
+<li><p>Decide the sample before the experiment: MDE = 2.8 standard errors</p></li>
+<li><p>If groups are drawn, the groups are the sample. Cluster at the level of assignment</p></li>
+</ul>
+<p><strong>The question that remains.</strong> Most data come without any coin. If treated and untreated people look alike in everything we can measure, may we compare them as if a coin had been flipped?</p>
+<p><strong>Next lecture:</strong> matching and the propensity score.</p>
+</div>
+</section>
+<section id="exercises-and-reading" class="slide level2 tight">
+<h2>📚 Exercises and Reading</h2>
+<div style="font-size: 27px">
+<ol type="1">
+<li>A mortgage desk tests a shorter form. Completion is now 50%. Show that <span class="math inline">\(n = 7.84/\tau^2\)</span>, and find <span class="math inline">\(n\)</span> for <span class="math inline">\(\tau = 0.04\)</span>.</li>
+<li>Use the 1,410 farmers. With <span class="math inline">\(m = 8.5\)</span>, <span class="math inline">\(\rho = 0.083\)</span> and <span class="math inline">\(\sigma = 0.5\)</span>, find the MDE of the village rule.</li>
+<li>Change <code>one()</code> so that 4 branches of 1,000 customers are drawn. What happens to each rejection rate, and why?</li>
+</ol>
+<p><strong>Reading</strong></p>
+<ul>
+<li>Angrist and Pischke (2009). <em>Mostly Harmless Econometrics</em>, ch.&nbsp;2 and §8.2.</li>
+<li>Duflo, Glennerster and Kremer (2007), <em>Handbook of Development Economics</em> 4: a toolkit.</li>
+<li>Cai, de Janvry and Sadoulet (2015), <em>AEJ: Applied Economics</em> 7(2): the insurance villages.</li>
+<li>Chattopadhyay and Duflo (2004), <em>Econometrica</em> 72(5); Clemens (2013), <em>AER</em> 103(3); Angrist (1990), <em>AER</em> 80(3).</li>
+</ul>
+<p>The visa and village examples follow Patrick Gaulé’s course. Slides, code and errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Randomisation, by Nature and by Design</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

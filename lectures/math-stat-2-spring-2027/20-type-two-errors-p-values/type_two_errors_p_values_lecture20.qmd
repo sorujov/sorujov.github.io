@@ -1,0 +1,660 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Type II Errors and p-Values: What a Test Can See"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-10"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Type II Errors and p-Values"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Compute** $\beta$ for a large-sample $Z$ test at a chosen alternative $\theta_a$
+
+- **Choose** the sample size that gives both $\alpha$ and $\beta$ the values you want
+
+- **Translate** between a two-sided test and a confidence interval
+
+- **Find** and **interpret** a $p$-value (Definition 10.2), and say what it is not
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time $\alpha$ was chosen and $\beta$ was whatever came. Today we choose both.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A test of $H_0: \mu = 180$ against $H_a: \mu > 180$ rejects when $\bar y > k$. You want a smaller $\beta$ **without** a larger $\alpha$. What can you do?
+
+- [take a larger sample and recompute $k$]{.correct data-explanation="✅ A larger n narrows both densities, so with α fixed the boundary moves towards 180 and β falls."}
+- lower $k$
+- raise $k$
+- switch to a two-tailed test
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## "The test found nothing"
+A Baku bank knows that 40% of customers who open its loan application finish it. A redesigned form is shown to 500 customers, and the rise is "not statistically significant" at $\alpha = 0.05$. The manager cancels the redesign.
+
+A rise of **2 percentage points** would have paid for the project many times over. Would this test have seen it?
+:::
+
+::: {.fragment style="font-size: 30px"}
+The report gives $\alpha$. It says nothing about $\beta$, the probability of missing a real improvement of that size. Without $\beta$, "found nothing" may only mean "did not look hard enough".
+:::
+
+---
+
+## 🧮 Computing $\beta$ for a $Z$ Test {.tight}
+
+::: {style="font-size: 30px"}
+Test $H_0: \theta = \theta_0$ against $H_a: \theta > \theta_0$ with RR $= \{\hat\theta > k\}$ and $k = \theta_0 + z_\alpha\sigma_{\hat\theta}$.
+
+Choose one alternative $\theta_a > \theta_0$. If $\theta = \theta_a$, then $(\hat\theta - \theta_a)/\sigma_{\hat\theta}$ is approximately standard normal, so
+$$\beta = P(\hat\theta \le k \mid \theta = \theta_a) = P\!\left(Z \le \frac{k - \theta_a}{\sigma_{\hat\theta}}\right).$$
+
+::: {.fragment}
+When the standard error is the same under $\theta_0$ and $\theta_a$, substitute $k$:
+$$\beta = P\!\left(Z \le z_\alpha - \frac{\theta_a - \theta_0}{\sigma_{\hat\theta}}\right).$$
+:::
+
+::: {.fragment}
+Only one quantity matters: the distance $\theta_a - \theta_0$ **counted in standard errors**. A larger effect or a smaller standard error lowers $\beta$; a stricter $\alpha$ raises it.
+:::
+:::
+
+---
+
+## 🏦 The Loan Form: What the Test Could See {.tight}
+
+::: {style="font-size: 30px"}
+$H_0: p = 0.40$ against $H_a: p > 0.40$, with $n = 500$ and $\alpha = 0.05$.
+
+**Boundary.** Under $H_0$, $\sigma_{\hat p} = \sqrt{0.4 \times 0.6/500} = 0.0219$, so $k = 0.40 + 1.645 \times 0.0219 = 0.436$.
+
+::: {.fragment}
+**Type II error at $p_a = 0.42$.** The standard error is now $\sqrt{0.42 \times 0.58/500} = 0.0221$, and
+$$\beta = P\!\left(Z \le \frac{0.436 - 0.42}{0.0221}\right) = P(Z \le 0.73) = 0.77.$$
+:::
+
+::: {.fragment}
+The bank's experiment would miss a 2-point improvement **three times in four**.
+:::
+
+::: {.fragment}
+At $p_a = 0.45$ the same test has $\beta = 0.27$. It was built to see large effects, and the manager read it as if it could see small ones.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Detection Surface {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><label for="s1">customers n</label><input id="s1" type="range" min="200" max="6000" step="100" value="500"><label for="d1">α</label><select id="d1"><option value="0.01">0.01</option><option value="0.05" selected>0.05</option><option value="0.1">0.10</option></select><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1a"), B=document.getElementById("p1b"), s=document.getElementById("s1"), d=document.getElementById("d1");
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),q=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-q:q};
+  const za={"0.01":2.326348,"0.05":1.644854,"0.1":1.281552};
+  const gx=S3.seq(0,6,36), gn=S3.seq(200,6000,40);
+  function draw(){
+    const n=+s.value, z=za[d.value];
+    const W=(x,m)=>{const pa=.4+x/100;return 1-Phi((z*Math.sqrt(.24/m)-x/100)/Math.sqrt(pa*(1-pa)/m))};
+    const h=gx.map(x=>W(x,n)), k=gx.map(()=>n), G=gn.map(m=>{let a=0,b=12;for(let i=0;i<40;i++){const c=(a+b)/2;W(c,m)<.9?a=c:b=c}return [a,m]}).filter(v=>v[0]<=6);
+    Plotly.react(A,[S3.surface(gx,gn,W,{opacity:.65}),S3.sheet(gx,k,h,S3.RED,.75),S3.line3(gx,k,h,S3.DARK,7),S3.line3(G.map(v=>v[0]),G.map(v=>v[1]),G.map(()=>.915),S3.GOLD,11)],
+      S3.layout3("rise, points","n","1 − β",1.02,{h:415,x:{tickvals:[0,2,4,6]},y:{tickvals:[2000,4000]},camera:{eye:{x:-.85,y:-1.6,z:.95},center:{x:0,y:0,z:-.17}}}),S3.cfg);
+    const w2=W(2,n), L=S3.layout2("true rise, points","P(reject H₀)",[0,6],1.02,{h:415});
+    L.annotations=[{x:2.15,y:(1+w2)/2,text:"β",showarrow:false,xanchor:"left",font:{size:26,color:"#9a6d00"}}];
+    if(1-w2<.12)L.annotations=[];
+    Plotly.react(B,[{x:gx,y:h,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.25)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[2,2],y:[w2,1],mode:"lines",line:{color:S3.GOLD,width:7},hoverinfo:"skip"},{x:[2],y:[w2],mode:"markers",marker:{size:14,color:S3.DARK},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t1").innerHTML="n = "+n+": &nbsp;<span style='color:#9a6d00;font-weight:650'>β at +2 points = "+(1-w2).toFixed(3)+"</span>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Height is the chance of detecting the rise; what is missing up to 1 is $\beta$. The gold line marks $\beta = 0.10$: small effects reach it only with very large $n$. At a rise of 0 every slice starts at height $\alpha$.
+:::
+
+---
+
+## 🧮 Two Equations, Two Unknowns {.tight}
+
+::: {style="font-size: 29px"}
+Fix $\alpha$, and fix $\beta$ at a chosen alternative $\mu_a > \mu_0$. The unknowns are the boundary $k$ and the sample size $n$.
+
+$$\alpha = P(\bar Y > k \mid \mu_0) \Rightarrow \frac{k - \mu_0}{\sigma/\sqrt n} = z_\alpha, \quad\; \beta = P(\bar Y \le k \mid \mu_a) \Rightarrow \frac{k - \mu_a}{\sigma/\sqrt n} = -z_\beta.$$
+
+::: {.fragment}
+Solve each for $k$ and equate: $\;\mu_0 + z_\alpha\,\sigma/\sqrt n = \mu_a - z_\beta\,\sigma/\sqrt n$.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## Sample size for an upper-tail $\alpha$-level test
+$$n = \frac{(z_\alpha + z_\beta)^2\,\sigma^2}{(\mu_a - \mu_0)^2}$$
+The same formula holds for a lower-tail test, with $\mu_a < \mu_0$.
+:::
+:::
+
+::: {.fragment}
+The boundary sits $z_\alpha$ standard errors from $\mu_0$ and $z_\beta$ from $\mu_a$. The gap must hold both.
+:::
+:::
+
+---
+
+## 🏦 How Many Customers? {.tight}
+
+::: {style="font-size: 30px"}
+The bank wants $\alpha = 0.05$ and only a 10% chance of missing a 2-point rise. For a yes/no variable take $\sigma^2 \approx 0.4 \times 0.6 = 0.24$:
+$$n = \frac{(1.645 + 1.282)^2 \times 0.24}{(0.02)^2} = 5140.4, \quad \text{so } n = 5141.$$
+
+::: {.fragment}
+| smallest rise that matters | customers needed |
+|---|---|
+| 4 points | 1286 |
+| 2 points | 5141 |
+| 1 point | 20 562 |
+:::
+
+::: {.fragment}
+Halve the effect and the sample **quadruples**, because the effect enters squared.
+:::
+
+::: {.fragment}
+So the first question is not statistical. **How small an effect would still change the decision?** The bank must answer it before the first customer sees the form.
+:::
+:::
+
+---
+
+## 🔗 A Test Hidden in Every Interval {.tight}
+
+::: {style="font-size: 30px"}
+A two-tailed level-$\alpha$ test does **not** reject $H_0: \theta = \theta_0$ when
+$$-z_{\alpha/2} \;\le\; \frac{\hat\theta - \theta_0}{\sigma_{\hat\theta}} \;\le\; z_{\alpha/2}.$$
+
+::: {.fragment}
+Multiply by $\sigma_{\hat\theta}$ and solve for $\theta_0$:
+$$\hat\theta - z_{\alpha/2}\,\sigma_{\hat\theta} \;\le\; \theta_0 \;\le\; \hat\theta + z_{\alpha/2}\,\sigma_{\hat\theta}.$$
+:::
+
+::: {.fragment}
+::: {.callout-tip}
+## Duality
+Reject $H_0: \theta = \theta_0$ against $H_a: \theta \ne \theta_0$ at level $\alpha$ exactly when $\theta_0$ lies **outside** the $100(1-\alpha)\%$ confidence interval.
+:::
+:::
+
+::: {.fragment}
+The interval lists **every** value the test would not reject, so not rejecting one of them does not prove it. One-tailed tests match one-sided bounds in the same way.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Move the Hypothesis, Keep the Data {.tight}
+
+```{=html}
+<div class="s3row"><div id="p2"></div></div>
+<div class="s3ctl"><label for="s2">hypothesis μ₀</label><input id="s2" type="range" min="174" max="208" step="0.5" value="180"><label for="d2">α</label><select id="d2"><option value="0.05">0.05</option><option value="0.01">0.01</option></select><span id="t2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p2"), s=document.getElementById("s2"), d=document.getElementById("d2"), e=5, y=191;
+  const phi=(x,m)=>Math.exp(-.5*((x-m)/e)**2)/(e*Math.sqrt(2*Math.PI)), top=.093, base=-.022;
+  const fill=(a,b,m)=>{const g=S3.seq(a,b,80);return {x:[a,...g,b],y:[0,...g.map(v=>phi(v,m)),0],mode:"lines",fill:"toself",fillcolor:"rgba(139,38,53,.6)",line:{width:0},hoverinfo:"skip"}};
+  function draw(){
+    const m=+s.value, z=d.value==="0.05"?1.959964:2.575829, lo=y-z*e, hi=y+z*e, g=S3.seq(155,227,300), rej=m<lo||m>hi;
+    const L=S3.layout2("mean handling time, seconds","",[155,227],top,{w:1060,h:400}); L.yaxis.range=[-.034,top]; L.yaxis.visible=false; L.margin.l=20;
+    L.shapes=[{type:"line",x0:y,x1:y,y0:base,y1:top*.93,line:{color:S3.GOLD,width:4}},{type:"line",x0:m,x1:m,y0:base,y1:phi(0,0),line:{color:"#4f74a8",width:3,dash:"dash"}}];
+    L.annotations=[{x:y+.6,y:top*.97,text:"observed ȳ = 191",showarrow:false,xanchor:"left",font:{size:21,color:"#9a6d00"}},{x:hi+1,y:base,text:"confidence interval",showarrow:false,xanchor:"left",font:{size:21,color:"#9a6d00"}}];
+    Plotly.react(A,[fill(155,m-z*e,m),fill(m+z*e,227,m),{x:g,y:g.map(v=>phi(v,m)),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},
+      {x:[lo,hi],y:[base,base],mode:"lines+markers",line:{color:S3.GOLD,width:9},marker:{size:15,color:S3.GOLD},hoverinfo:"skip"},
+      {x:[m],y:[base],mode:"markers",marker:{size:20,color:rej?S3.RED:"#4f74a8"},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t2").innerHTML="μ₀ = "+m.toFixed(1)+", z = <b>"+((y-m)/e).toFixed(2)+"</b>: &nbsp;"+(rej?"<b>reject</b>":"do not reject")+", interval ("+lo.toFixed(1)+", "+hi.toFixed(1)+")";
+  }
+  S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The call centre again, $n = 64$. The curve is centred where $H_0$ puts it. The observed mean enters a red tail at the moment the dot leaves the interval.
+:::
+
+---
+
+## 📐 Definition 10.2: The $p$-Value {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 10.2
+If $W$ is a test statistic, the **$p$-value**, or attained significance level, is the smallest level of significance $\alpha$ for which the observed data indicate that the null hypothesis should be rejected.
+:::
+
+::: {.fragment}
+It is the level of the test whose boundary sits **at the observed value** $w_0$:
+
+| We reject for | $p$-value |
+|---|---|
+| large $W$ | $P(W \ge w_0 \mid H_0)$ |
+| small $W$ | $P(W \le w_0 \mid H_0)$ |
+| large $\lvert Z\rvert$ | $2\,P(Z \ge \lvert z_0\rvert)$ |
+:::
+
+::: {.fragment}
+**How to use it:** reject $H_0$ for every $\alpha \ge p$-value, and for no smaller $\alpha$. "Reject at 5%" is of no use to a reader who prefers 1%; a $p$-value serves both.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The $p$-Value Is an Area {.tight}
+
+```{=html}
+<div class="s3row"><div id="p3"></div></div>
+<div class="s3ctl"><label for="s3">observed z</label><input id="s3" type="range" min="-3" max="3" step="0.05" value="2"><select id="d3"><option value="t">Hₐ: θ ≠ θ₀</option><option value="u">Hₐ: θ &gt; θ₀</option><option value="l">Hₐ: θ &lt; θ₀</option></select><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3"), s=document.getElementById("s3"), d=document.getElementById("d3");
+  const phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI), Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),q=phi(z)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-q:q};
+  const fill=(a,b)=>{const g=S3.seq(a,b,100);return {x:[a,...g,b],y:[0,...g.map(phi),0],mode:"lines",fill:"toself",fillcolor:"rgba(139,38,53,.6)",line:{width:0},hoverinfo:"skip"}};
+  function draw(){
+    const z=+s.value, m=d.value, a=Math.abs(z), g=S3.seq(-4,4,300), c=m==="t"?1.96:1.645;
+    const tr=[]; if(m!=="l")tr.push(fill(m==="t"?a:z,4)); if(m!=="u")tr.push(fill(-4,m==="t"?-a:z));
+    tr.push({x:g,y:g.map(phi),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:[z],y:[0],mode:"markers",marker:{size:18,color:S3.DARK},cliponaxis:false,hoverinfo:"skip"});
+    const L=S3.layout2("standard errors from θ₀","",[-4,4],.44,{w:1060,h:390}); L.yaxis.visible=false; L.margin.l=20;
+    const cs=m==="t"?[-c,c]:m==="u"?[c]:[-c];
+    L.shapes=cs.map(v=>({type:"line",x0:v,x1:v,y0:0,y1:.3,line:{color:S3.GOLD,width:3,dash:"dash"}}));
+    L.annotations=cs.map(v=>({x:v,y:.325,text:"5% boundary "+(v>0?"":"−")+Math.abs(v),showarrow:false,xanchor:v>0?"left":"right",font:{size:20,color:"#9a6d00"}}));
+    Plotly.react(A,tr,L,S3.cfg);
+    const p=m==="t"?2*(1-Phi(a)):m==="u"?1-Phi(z):Phi(z);
+    document.getElementById("t3").innerHTML="z = "+z.toFixed(2).replace("-","−")+": &nbsp;p-value = red area = <b>"+p.toFixed(4)+"</b>";
+  }
+  S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The area shrinks below 0.05 exactly when the dot passes the gold line. With $z = 2$, the alternative decides: two tails give 0.0455, the upper tail 0.0228, the lower tail 0.9772.
+:::
+
+---
+
+## 💻 A $p$-Value Is a Random Variable {.tight}
+
+```{r}
+#| label: p-sim
+#| code-fold: false
+pval <- function(mu, B = 20000)                      # B studies, n = 64, sigma = 40
+  1 - pnorm((rnorm(B, mu, 40/8) - 180) / (40/8))     # H0: mu = 180, upper tail
+p <- list("true mean 180" = pval(180), "true mean 190" = pval(190))
+round(sapply(p, function(v) mean(v < 0.05)), 3)     # share of p-values below 0.05
+```
+
+::: {style="text-align:center"}
+```{r}
+#| label: p-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.5
+#| out-width: "900px"
+d <- data.frame(p = unlist(p), g = rep(names(p), each = 20000))
+ggplot(d, aes(p, after_stat(density) / 20, fill = after_stat(x) < 0.05)) + geom_histogram(breaks = seq(0, 1, .05), colour = "#fbf9f6") + facet_wrap(~g) +
+  scale_fill_manual(values = c("#a9bcd8", "#8b2635"), guide = "none") + labs(x = "p-value", y = "share of studies") +
+  theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank(), panel.spacing = unit(3, "lines"))
+```
+:::
+
+::: {style="font-size: 28px"}
+If $H_0$ is true, $p$ is uniform on $(0,1)$ and 5% fall below 0.05. If $\mu = 190$, about 64% do: the red bar is $1 - \beta$. The $p$-value is **not** the probability that $H_0$ is true.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Customs clearance took 5.0 days on average. After a reform, $n = 100$ shipments took $\bar y = 4.7$ days on average, with $s = 1.5$. The exporters' association hopes that the mean has **fallen**.
+
+**Five minutes, in pairs:**
+
+1. State $H_0$ and $H_a$, then find $z$ and the $p$-value. Who rejects: a reader with $\alpha = 0.05$, or one with $\alpha = 0.01$?
+
+2. For the reader with $\alpha = 0.01$, find $\beta$ if the true mean is now 4.6 days.
+
+3. How many shipments give $\alpha = 0.01$ and $\beta = 0.05$ at 4.6 days?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $H_0: \mu = 5$ against $H_a: \mu < 5$. The standard error is $1.5/\sqrt{100} = 0.15$, so
+$$z = \frac{4.7 - 5}{0.15} = -2.0, \qquad p\text{-value} = P(Z \le -2.0) = 0.0228.$$
+The 5% reader rejects; the 1% reader does not.
+
+::: {.fragment}
+2. At $\alpha = 0.01$ the boundary is $k = 5 - 2.326 \times 0.15 = 4.651$. A type II error means $\bar Y$ stays **above** it:
+$$\beta = P\!\left(Z > \frac{4.651 - 4.6}{0.15}\right) = P(Z > 0.34) = 0.367.$$
+:::
+
+::: {.fragment}
+3. $n = \dfrac{(2.326 + 1.645)^2 \times 1.5^2}{(4.6 - 5)^2} = 221.7$, so 222 shipments.
+:::
+
+::: {.fragment}
+The cautious reader has bought a small $\alpha$ with a $\beta$ of more than one in three.
+:::
+:::
+
+---
+
+## 💰 Case Study: Does the Market Go Up?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+Everyone "knows" that shares rise on average. Can daily returns show it?
+
+1. Is the mean daily return of the S&P 500 zero?
+2. What would one year of data have told us?
+3. How much data does the question need?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 daily close (FRED `SP500`)
+
+**Period:** 26 September 2016 to 22 September 2026
+
+**Variable:** daily log return, in per cent. It excludes dividends.
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Test, Interval, $\beta$ {.tight}
+
+```{r}
+#| label: case-test
+#| results: hold
+#| code-fold: false
+s  <- read.csv("data/sp500.csv")
+r  <- 100 * diff(log(s$close));  n <- length(r)
+se <- sd(r) / sqrt(n);           z <- mean(r) / se
+cat("n =", n, "  mean =", round(mean(r), 4), "  sd =", round(sd(r), 3), "\n")
+cat("z =", round(z, 2), "  two-tailed p-value =", round(2 * pnorm(-abs(z)), 4), "\n")
+cat("95% interval:", round(mean(r) + c(-1.96, 1.96) * se, 4), "\n")
+# suppose the true mean is 0.05% a day: the chance of missing it with m days
+beta <- function(m) { d <- 0.05 * sqrt(m) / sd(r); pnorm(1.96 - d) - pnorm(-1.96 - d) }
+cat("beta, all days:", round(beta(n), 3), "  beta, one year:", round(beta(252), 3), "\n")
+cat("days needed for beta = 0.10:", ceiling((1.96 + 1.282)^2 * var(r) / 0.05^2), "\n")
+```
+
+::: {style="font-size: 28px"}
+Zero lies just outside the 95% interval, and the $p$-value is just below 0.05: two views of one fact. Yet if the true mean is 0.05% a day, a single year misses it nine times in ten, and $\beta = 0.10$ would take over 21 years of data.
+:::
+
+---
+
+## 💰 Case Study: Year by Year {.tight}
+
+::: {style="text-align:center"}
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: "960px"
+yr <- substr(s$date[-1], 1, 4)
+d <- do.call(rbind, lapply(split(r, yr), function(v) data.frame(m = mean(v), h = 1.96 * sd(v) / sqrt(length(v)))))
+d$year <- rownames(d); d <- rbind(d, data.frame(m = mean(r), h = 1.96 * se, year = "all")); d$rej <- abs(d$m) > d$h
+nrej <- sum(d$rej[d$year != "all"]); ny <- sum(d$year != "all")
+ggplot(d, aes(year, m, colour = rej)) + geom_hline(yintercept = 0, linewidth = .9, colour = "#14130f") +
+  geom_errorbar(aes(ymin = m - h, ymax = m + h), width = .25, linewidth = 1.4) + geom_point(size = 4) +
+  scale_colour_manual(values = c("#4f74a8", "#8b2635"), guide = "none") + labs(x = NULL, y = "mean daily return, %") +
+  theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.major.x = element_blank(), panel.grid.minor = element_blank())
+```
+:::
+
+::: {style="font-size: 28px"}
+**What the data say:** the ten years together reject a zero mean, but only `r nrej` of the `r ny` calendar years (red; the first and last are incomplete) do so alone. The other years do not show that shares stood still; each had little chance of showing anything.
+
+**Where the model fails:** the test assumes independent days with one variance. Compare the widths for 2017 and 2020: the variance changes, and calm and wild days come in clusters.
+:::
+
+---
+
+## 🏛️ Economics Option: Is Price Equal to Marginal Cost? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+A competition authority studies regional cement markets. In each, inverse demand is $P = 100 - Q$ and marginal cost is 40 (AZN per tonne). Firm $i$ chooses $q_i$ to maximise $(100 - Q)\,q_i - 40\,q_i$.
+
+::: {.fragment}
+**Price taker.** The firm treats $P$ as given: $P - 40 = 0$, so the margin $P - MC$ is $0$.
+:::
+
+::: {.fragment}
+**Cournot firm.** It knows that its output moves the price. The first-order condition is
+$$100 - Q - q_i - 40 = 0 \quad\Longrightarrow\quad P - MC = q_i.$$
+With $N$ equal firms, $Q = Nq$, so $q = \dfrac{60}{N + 1}$, and that is also the margin.
+:::
+
+::: {.fragment}
+| market structure | competition | 11 firms | 5 firms | monopoly |
+|---|---|---|---|---|
+| margin $\mu = P - MC$ | 0 | 5 | 10 | 30 |
+
+Theory hands us both hypotheses: $H_0: \mu = 0$ against $H_a: \mu > 0$, and specific values $\mu_a$ at which to compute $\beta$.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**Illustrative sample, not real data:** in $n = 64$ markets the estimated margins have mean $\bar y = 4$ and $s = 20$ AZN per tonne. The standard error is $20/\sqrt{64} = 2.5$.
+
+::: {.fragment}
+$$z = \frac{4 - 0}{2.5} = 1.6, \qquad p\text{-value} = P(Z \ge 1.6) = 0.055.$$
+At $\alpha = 0.05$ we do not reject $P = MC$. Is the industry competitive, then?
+:::
+
+::: {.fragment}
+The test rejects when $\bar y > 1.645 \times 2.5 = 4.11$. What would it have missed?
+
+| true structure | $\mu_a$ | $\beta = P\big(Z \le (4.11 - \mu_a)/2.5\big)$ |
+|---|---|---|
+| 5 Cournot firms | 10 | $P(Z \le -2.36) = 0.009$ |
+| 11 Cournot firms | 5 | $P(Z \le -0.36) = 0.36$ |
+:::
+
+::: {.fragment}
+**The statistical point:** the same "not rejected" is strong evidence against five-firm market power and weak evidence against the milder kind. A verdict means little until $\beta$ is stated at an alternative that theory cares about.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Read the $p$-Value {.quiz-question}
+
+A two-tailed test of $H_0: \theta = 0$ gives a $p$-value of 0.03. Which statement is correct?
+
+- [The 95% confidence interval excludes 0; the 99% interval contains it]{.correct data-explanation="✅ 0.01 < 0.03 < 0.05: reject at the 5% level but not at 1%. By duality 0 is outside the 95% interval and inside the 99% one."}
+- The probability that $H_0$ is true is 0.03
+- $H_0$ is rejected at $\alpha = 0.01$
+- The probability of a type II error is 0.97
+
+---
+
+## 📝 Quiz #2: Plan the Study {.quiz-question}
+
+A study needs $n = 200$ to detect a difference of 6 minutes with given $\alpha$ and $\beta$. To detect 3 minutes with the same $\alpha$, $\beta$ and $\sigma$ it needs
+
+- [$n = 800$]{.correct data-explanation="✅ n is proportional to 1/(μa − μ0)². Halving the difference multiplies n by 4."}
+- $n = 400$
+- $n = 283$
+- $n = 100$
+
+---
+
+## 📝 Quiz #3: Compute $\beta$ {.quiz-question}
+
+$H_0: \mu = 50$ is rejected when $\bar y > 53.3$. The standard error is 2. If the true mean is 56, then $\beta$ is about
+
+- [$P(Z \le -1.35) = 0.089$]{.correct data-explanation="✅ β = P(Ȳ ≤ 53.3 when μ = 56) = P(Z ≤ (53.3 − 56)/2) = P(Z ≤ −1.35) = 0.089."}
+- $P(Z > 1.65) = 0.049$
+- $P(Z \le 1.35) = 0.911$
+- $P(Z \le -3) = 0.001$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 29px"}
+| | Formula |
+|---|---|
+| type II error, upper tail | $\beta = P\!\left(Z \le \dfrac{k - \theta_a}{\sigma_{\hat\theta}}\right)$, $\;k = \theta_0 + z_\alpha\sigma_{\hat\theta}$ |
+| sample size, one tail | $n = \dfrac{(z_\alpha + z_\beta)^2\sigma^2}{(\mu_a - \mu_0)^2}$ |
+| duality | reject $\theta_0$ (two tails, level $\alpha$) $\iff \theta_0 \notin \hat\theta \pm z_{\alpha/2}\,\sigma_{\hat\theta}$ |
+| $p$-value, one tail | $P(Z \ge z_0)$ or $P(Z \le z_0)$ |
+| $p$-value, two tails | $2\,P(Z \ge \lvert z_0\rvert)$ |
+| decision | reject $H_0$ when $\alpha \ge p$-value |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- $\beta$ belongs to a **particular** alternative; it depends on the distance in standard errors
+
+- Decide the smallest effect that matters, then compute $n$. Half the effect costs four times the data
+
+- A confidence interval is the set of hypotheses that the data do not reject
+
+- The $p$-value is the smallest $\alpha$ at which the data reject; it is computed assuming $H_0$
+
+- "Not significant" without $\beta$ says little
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** all of this leaned on large samples. A regulator with eight measurements has no such comfort. What replaces $Z$? (Wackerly §§10.7–10.8)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §10.4, Exercises 10.37 to 10.44; §10.5, 10.45 to 10.49; §10.6, 10.50 to 10.58. Start with 10.41, 10.42, 10.46, 10.50, 10.51 and 10.55.
+
+**To hand yourself:**
+
+- For the call centre ($\mu_0 = 180$, $\mu_a = 190$, $\sigma = 40$), find $n$ for $\alpha = 0.05$ and $\beta = 0.10$. *(Answer: 138)*
+
+- Show that when $\mu_a$ sits exactly on the boundary $k$, $\beta = 0.5$ whatever $n$ is.
+
+- Twenty honest tests are run with all twenty null hypotheses true, independently, at $\alpha = 0.05$. What is the chance that at least one rejects? *(Answer: 0.642)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

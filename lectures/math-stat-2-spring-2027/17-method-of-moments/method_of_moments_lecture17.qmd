@@ -1,0 +1,588 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "The Method of Moments: Match and Solve"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-03-31"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Method of Moments"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Derive** estimators by equating population moments and sample moments
+
+- **Solve** the equations for one and for two parameters, with the gamma as the main case
+
+- **Justify** the method: explain why its estimators are usually consistent
+
+- **Recognise** its weak points: bias, lost efficiency, impossible answers, missing moments
+:::
+
+::: {.fragment style="font-size: 28px"}
+Rao–Blackwell improves an estimator that you already have. Today's method gives you one to begin with.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Five days of Poisson outages have total $u = 8$. What is the MVUE of $P(Y = 0) = e^{-\lambda}$?
+
+- [$(4/5)^8 = 0.168$]{.correct data-explanation="✅ Condition the indicator of Y1 = 0 on the total: ((n − 1)/n) to the power u, with n = 5 and u = 8."}
+- $e^{-8/5} = 0.202$
+- $(4/5)^5 = 0.328$
+- $1/5 = 0.200$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Two numbers, two unknowns
+A Baku bank models the monthly spending on a credit card as **gamma** with parameters $\alpha$ and $\beta$: positive, skewed to the right, flexible. It needs both parameters to price the card.
+
+The analyst has only a summary: mean 300 manat, standard deviation 240 manat. Which gamma is it?
+:::
+
+::: {.fragment style="font-size: 30px"}
+Factor the gamma likelihood and you find that $\sum Y_i$ and $\prod Y_i$ are sufficient. Finding unbiased functions of these two is hard work.
+:::
+
+::: {.fragment style="font-size: 30px"}
+A simpler idea: a gamma has mean $\alpha\beta$ and variance $\alpha\beta^2$. Choose the $\alpha$ and $\beta$ that **reproduce the two numbers we have**.
+:::
+
+---
+
+## 📐 The Method of Moments {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Moments, and the method
+The $k$th **population moment** is $\mu_k' = E(Y^k)$. The $k$th **sample moment** is $m_k' = \frac1n \sum_{i=1}^n Y_i^k$.
+
+**Method of moments.** To estimate $t$ parameters, take as estimates the values that solve
+$$\mu_k' = m_k', \qquad k = 1, 2, \dots, t.$$
+:::
+
+Unknown parameters on the left, numbers from the sample on the right, and as many equations as unknowns.
+
+::: {.fragment}
+**One parameter.** Calls until a salesman's first sale are geometric with success probability $p$, so $\mu_1' = 1/p$. The equation $1/p = \bar Y$ gives $\hat p = 1/\bar Y$. If a sale takes 8 calls on average, $\hat p = 0.125$.
+:::
+
+::: {.fragment}
+**The call centre again.** For a uniform on $(0, \theta)$, $\theta/2 = \bar Y$ gives $\hat\theta = 2\bar Y$. Analyst A was using the method of moments.
+:::
+:::
+
+---
+
+## 🧮 Two Parameters: The Gamma {.tight}
+
+::: {style="font-size: 29px"}
+For a gamma, $\mu_1' = \alpha\beta$ and $\mu_2' = V(Y) + \mu^2 = \alpha\beta^2 + \alpha^2\beta^2$. Set
+$$\alpha\beta = \bar Y, \qquad \alpha\beta^2 + \alpha^2\beta^2 = \frac1n \sum Y_i^2.$$
+
+::: {.fragment}
+Square the first and subtract it from the second. What remains is the variance:
+$$\alpha\beta^2 = \frac1n \sum Y_i^2 - \bar Y^2 = \frac1n \sum (Y_i - \bar Y)^2 =: \hat\sigma^2.$$
+:::
+
+::: {.fragment}
+Divide by $\alpha\beta = \bar Y$ to get $\beta$, then divide $\bar Y$ by it to get $\alpha$:
+$$\hat\beta = \frac{\hat\sigma^2}{\bar Y}, \qquad\qquad \hat\alpha = \frac{\bar Y^2}{\hat\sigma^2}.$$
+:::
+
+::: {.fragment}
+**The card desk:** $\hat\beta = 240^2/300 = 192$ manat and $\hat\alpha = (300/240)^2 = 1.5625$. Check: $\alpha\beta = 300$ and $\sqrt{\alpha}\,\beta = 1.25 \times 192 = 240$.
+:::
+
+::: {.fragment}
+Matching the mean and the **variance** (with divisor $n$) is the same as matching the first two moments, and it is often shorter.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Where Two Curves Cross
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><select id="d1"><option value="m">surface: mean αβ</option><option value="s">surface: st. dev. √α·β</option></select><label for="s1m">mean</label><input id="s1m" type="range" min="200" max="350" step="10" value="300" style="width:170px"><label for="s1s">sd</label><input id="s1s" type="range" min="180" max="350" step="10" value="240" style="width:170px"><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1a"),B=document.getElementById("p1b"),d=document.getElementById("d1"),sm=document.getElementById("s1m"),ss=document.getElementById("s1s");
+  const a=S3.seq(.05,4,40),b=S3.seq(10,650,40),AM=4,BM=650,Z=600,BL="#4f74a8";
+  const cut=(g)=>{const x=[],y=[];S3.seq(.05,AM,160).forEach(t=>{const v=g(t);if(v<=BM){x.push(t);y.push(v)}});return[x,y]};
+  function draw(){
+    const m=+sm.value,s=+ss.value,M=d.value==="m",f=M?(p,q)=>p*q:(p,q)=>Math.sqrt(p)*q,h=M?m:s,ah=m*m/s/s,bh=s*s/m;
+    const c1=cut(t=>m/t),c2=cut(t=>s/Math.sqrt(t)),cc=M?c1:c2,col=M?BL:S3.RED,k=c=>c[0].map(()=>0);
+    const pl={type:"surface",x:[0,AM],y:[0,BM],z:[[h,h],[h,h]],opacity:.3,showscale:false,hoverinfo:"skip",colorscale:[[0,S3.GOLD],[1,S3.GOLD]]};
+    const sf=S3.surface(a,b,f,{opacity:.6,cmin:0,cmax:600});
+    Plotly.react(A,[sf,pl,S3.line3(cc[0],cc[1],cc[0].map(()=>h),col,10),S3.line3(c1[0],c1[1],k(c1),BL,7),S3.line3(c2[0],c2[1],k(c2),S3.RED,7),
+      S3.line3([ah,ah],[bh,bh],[0,h],S3.DARK,5),{type:"scatter3d",mode:"markers",x:[ah,ah],y:[bh,bh],z:[0,h],marker:{size:7,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout3("α","β",M?"mean":"st. dev.",Z,{h:410,x:{range:[0,AM]},y:{range:[0,BM]},camera:{eye:{x:1.25,y:-1.25,z:.95},center:{x:0,y:0,z:-.25}}}),S3.cfg);
+    Plotly.react(B,[{x:c1[0],y:c1[1],mode:"lines",line:{color:BL,width:5},hoverinfo:"skip"},{x:c2[0],y:c2[1],mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[ah],y:[bh],mode:"markers",marker:{size:16,color:S3.DARK},hoverinfo:"skip"}],S3.layout2("α","β",[0,AM],BM,{h:410}),S3.cfg);
+    document.getElementById("t1").innerHTML="mean "+m+", sd "+s+": &nbsp;estimates α = <b>"+ah.toFixed(2)+"</b>, β = <b>"+bh.toFixed(0)+"</b>";
+  }
+  S3.hold(A);[d,sm,ss].forEach(S3.hold);d.addEventListener("change",draw);[sm,ss].forEach(e=>e.addEventListener("input",draw));draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+A plane at the sample mean cuts out every gamma with that mean (blue). The sample sd gives the red curve. One curve leaves a whole family; **two curves leave one point**.
+:::
+
+---
+
+## 📜 Why the Method Works {.tight}
+
+::: {style="font-size: 30px"}
+**Consistency.** If $E(Y^{2k})$ is finite, $m_k'$ is a mean of $n$ independent terms $Y_i^k$ with finite variance. By the law of large numbers, $m_k' \to \mu_k'$ in probability.
+
+::: {.fragment}
+The estimators are functions of the sample moments. If those functions are **continuous**, Theorem 9.2 finishes the argument. For the gamma, in probability,
+$$\hat\alpha = \frac{\bar Y^2}{\hat\sigma^2} \longrightarrow \frac{(\alpha\beta)^2}{\alpha\beta^2} = \alpha, \qquad \hat\beta = \frac{\hat\sigma^2}{\bar Y} \longrightarrow \frac{\alpha\beta^2}{\alpha\beta} = \beta.$$
+:::
+
+::: {.fragment}
+**Bias.** Nothing in the method promises unbiased estimators. For a normal sample it gives $\hat\mu = \bar Y$ and
+$$\hat\sigma^2 = \frac1n \sum (Y_i - \bar Y)^2, \qquad E(\hat\sigma^2) = \frac{n-1}{n}\,\sigma^2 < \sigma^2.$$
+The bias vanishes as $n$ grows, which consistency allows.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Cloud of Estimates
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><label for="s2">sample size</label><input id="s2" type="range" min="0" max="4" step="1" value="1" style="width:240px"><span id="t2"></span></div>
+<script>
+(function(){
+  const NS=[20,50,100,200,500],R=2000,A=document.getElementById("p2a"),B=document.getElementById("p2b"),s=document.getElementById("s2");
+  let seed=2027;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return (seed+.5)/4294967296};
+  const D=NS.map(n=>{const o=[];for(let r=0;r<R;r++){let S=0,Q=0;for(let i=0;i<n;i++){const y=-100*Math.log(rnd()*rnd());S+=y;Q+=y*y;}const m=S/n,v=Q/n-m*m;o.push([m*m/v,v/m]);}return o});
+  const da=.25,db=10,sd=x=>{const m=x.reduce((p,q)=>p+q,0)/x.length;return Math.sqrt(x.reduce((p,q)=>p+(q-m)*(q-m),0)/x.length)};
+  function draw(){
+    const i=+s.value,E=D[i],H={};
+    E.forEach(e=>{const p=Math.floor(e[0]/da),q=Math.floor(e[1]/db);if(e[0]<5&&e[1]<220)H[p+","+q]=(H[p+","+q]||0)+1/R});
+    const cells=Object.keys(H).map(k=>{const t=k.split(",");return{x:(+t[0]+.5)*da,y:(+t[1]+.5)*db,h:H[k]}});
+    // boxes with separate half-widths on the two axes
+    const X=[],Y=[],Z=[],I=[],J=[],K=[];
+    cells.forEach(c=>{const o=X.length;[0,1].forEach(z=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(g=>{X.push(c.x+g[0]*da*.46);Y.push(c.y+g[1]*db*.46);Z.push(z?c.h:0)}));
+      [[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]].forEach(g=>{I.push(o+g[0]);J.push(o+g[1]);K.push(o+g[2])})});
+    const zm=1.08*Math.max(...cells.map(c=>c.h)), ca=S3.seq(.95,5,60);
+    Plotly.react(A,[{type:"mesh3d",x:X,y:Y,z:Z,i:I,j:J,k:K,color:"#6f8fbd",flatshading:true,hoverinfo:"skip"},S3.line3(ca,ca.map(v=>200/v),ca.map(()=>0),S3.GOLD,8),S3.line3([2,2],[100,100],[0,zm],S3.RED,9)],
+      S3.layout3("α̂","β̂","share",zm,{x:{range:[0,5]},y:{range:[0,220]},camera:{eye:{x:1.3,y:1.15,z:.9},center:{x:0,y:0,z:-.16}}}),S3.cfg);
+    Plotly.react(B,[{x:E.slice(0,900).map(e=>e[0]),y:E.slice(0,900).map(e=>e[1]),mode:"markers",marker:{size:5,color:"rgba(79,116,168,.45)"},hoverinfo:"skip"},
+      {x:ca,y:ca.map(v=>200/v),mode:"lines",line:{color:S3.GOLD,width:4},hoverinfo:"skip"},{x:[2],y:[100],mode:"markers",marker:{size:15,color:S3.RED},hoverinfo:"skip"}],S3.layout2("α̂","β̂",[0,5],220),S3.cfg);
+    document.getElementById("t2").innerHTML="n = "+NS[i]+": &nbsp;sd of α <b>"+sd(E.map(e=>e[0])).toFixed(2)+"</b>, of β <b>"+sd(E.map(e=>e[1])).toFixed(1)+"</b>, of the product <b>"+sd(E.map(e=>e[0]*e[1])).toFixed(1)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+2,000 samples from a gamma with $\alpha = 2$, $\beta = 100$ (red). The estimates err **together**, along $\alpha\beta = 200$ (gold): the mean is easy to learn, the two parameters are not.
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: mom-check
+#| code-fold: false
+mom <- function(y) {
+  v <- mean((y - mean(y))^2)                       # divisor n: the second central moment
+  c(alpha = mean(y)^2 / v, beta = v / mean(y))
+}
+for (n in c(50, 500)) {
+  e <- replicate(20000, mom(rgamma(n, shape = 2, scale = 100)))
+  cat("n =", n, " mean of estimates:", round(rowMeans(e), 2),
+      "  standard errors:", round(apply(e, 1, sd), 2), "\n")
+}
+```
+
+::: {style="font-size: 29px"}
+The truth is $(2, 100)$. At $n = 50$ the estimator of $\alpha$ is too high by about 9% on average. At $n = 500$ the bias is almost gone, and the standard errors are about a third of what they were, since $\sqrt{10} = 3.2$.
+:::
+
+---
+
+## ⚠️ Three Ways to Get a Bad Answer
+
+::: {style="font-size: 30px"}
+**1. An impossible estimate.** Delays $2, 3, 4, 5, 26$ from a uniform on $(0, \theta)$ give $\hat\theta = 2\bar y = 16$, but one delay was 26. The method looks at averages and never at the support.
+
+::: {.fragment}
+**2. More than one answer.** A Poisson has mean $\lambda$ **and** variance $\lambda$. Match the first and $\hat\lambda = \bar Y$; match the second and $\hat\lambda = \hat\sigma^2$. The rule says to use the **lowest** moments, and there is a reason: high powers magnify the largest observations.
+:::
+
+::: {.fragment}
+**3. No moment to match.** Very heavy tails can have $E(Y) = \infty$. The sample mean is still a number, so the method returns an answer that estimates nothing.
+:::
+
+::: {.fragment}
+A large gap between two moment estimates of the **same** parameter is useful. It suggests that the model is wrong.
+:::
+:::
+
+---
+
+## 📉 What the Method Leaves on the Table {.tight}
+
+::: {style="font-size: 29px"}
+Moment estimators are often **not functions of the sufficient statistic**, so by Rao–Blackwell something is lost.
+
+::: {.fragment}
+**Exponential claims, mean $\theta$.** Here $\sum Y_i$ is sufficient.
+
+| Moment used | Equation | Estimator | Large-sample variance |
+|---|---|---|---|
+| first | $\theta = m_1'$ | $\bar Y$ | $\theta^2/n$ |
+| second | $2\theta^2 = m_2'$ | $\sqrt{m_2'/2}$ | $1.25\,\theta^2/n$ |
+
+The second estimator has efficiency $1/1.25 = 0.80$: it wastes one claim in five.
+:::
+
+::: {.fragment}
+**Gamma.** The sufficient statistics are $\sum Y_i$ and $\prod Y_i$. The moment estimators use $\sum Y_i$ and $\sum Y_i^2$. The product is ignored, and with it the information in the **small** observations.
+:::
+
+::: {.fragment}
+So why use the method? It takes two lines, needs only summary figures, and gives good starting values for better methods.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Large fire claims, in units of the deductible, follow a **Pareto** law:
+$$f(y \mid \alpha) = \alpha\, y^{-(\alpha+1)}, \quad y \ge 1, \qquad P(Y > y) = y^{-\alpha}.$$
+A small $\alpha$ means a heavy tail. Five claims: $1.2,\; 1.5,\; 2.1,\; 3.4,\; 8.8$.
+
+**Five minutes, in pairs:**
+
+1. Show that $E(Y) = \dfrac{\alpha}{\alpha - 1}$ if $\alpha > 1$. What happens if $\alpha \le 1$?
+2. Find the method-of-moments estimator and its value.
+3. Estimate $P(Y > 10)$. Then change the last claim to $18.8$ and repeat.
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $E(Y) = \displaystyle\int_1^\infty \alpha\, y^{-\alpha}\,dy = \frac{\alpha}{\alpha - 1}$ for $\alpha > 1$. Otherwise it diverges: no mean.
+
+::: {.fragment}
+2. $\dfrac{\alpha}{\alpha-1} = \bar Y$ gives $\hat\alpha = \dfrac{\bar Y}{\bar Y - 1}$. With $\bar y = 17/5 = 3.4$, $\;\hat\alpha = 3.4/2.4 = 1.417$.
+:::
+
+::: {.fragment}
+3. $\hat P(Y > 10) = 10^{-1.417} = 0.038$. With the last claim at 18.8, $\bar y = 5.4$, $\hat\alpha = 5.4/4.4 = 1.227$ and $\hat P(Y > 10) = 0.059$. **One** claim raised the estimated tail by half.
+:::
+
+::: {.fragment}
+- $\bar Y/(\bar Y - 1)$ is above 1 for **every** sample. It can never report $\alpha = 0.8$.
+- The likelihood is $\alpha^n \big(\prod y_i\big)^{-(\alpha+1)}$, so the **product** is sufficient, not the mean. We return to this next time.
+:::
+:::
+
+---
+
+## 💰 Case Study: Spending on a Credit Card
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A card issuer wants a distribution for monthly spending, to set limits and reserves.
+
+1. Which gamma has the same mean and variance as the data?
+2. Does it reproduce the share of customers above \$500 and \$1,000?
+3. Where does it go wrong?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** `CreditCard` in the R package `AER`, from W. Greene, *Econometric Analysis* (2003)
+
+**Units:** 1,319 card applicants in the United States
+
+**Variable:** average monthly card expenditure in dollars
+
+**Sample used:** the 1,002 accepted applicants with positive spending
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Computation
+
+```{r}
+#| label: case-compute
+#| results: hold
+#| code-summary: "📦 Match two moments, then compare tails"
+y <- read.csv("data/card_spending.csv")$spending
+v <- mean((y - mean(y))^2)
+a <- mean(y)^2 / v;  b <- v / mean(y)
+cat("n =", length(y), "  mean =", round(mean(y), 1), "  sd =", round(sqrt(v), 1),
+    "  alpha =", round(a, 3), "  beta =", round(b, 1), "\n\n")
+cut <- c(50, 200, 500, 1000)
+rbind(observed = sapply(cut, function(t) mean(y > t)),
+      gamma    = 1 - pgamma(cut, shape = a, scale = b)) |>
+  `colnames<-`(paste0("P(Y>", cut, ")")) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+Mean and variance agree by construction. The four probabilities were not used in the fit, so they are a test.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-figure
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.3
+#| out-width: 960px
+g <- data.frame(x = seq(4, 1500, length = 600)); g$d <- dgamma(g$x, a, scale = b)
+ggplot(data.frame(y), aes(y)) +
+  geom_histogram(aes(y = after_stat(density)), breaks = seq(0, 1500, 50), fill = "#8ba3c7", colour = "#fbf9f6") +
+  geom_line(data = g, aes(x, d), colour = "#8b2635", linewidth = 1.4) +
+  coord_cartesian(ylim = c(0, .0065)) +
+  labs(x = "monthly spending, dollars", y = "density") + theme_minimal(base_size = 19) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** two moments place the bulk, and the tail probabilities are roughly right.
+
+**Where the model fails:** a few very large spenders inflate the variance, which pushes $\hat\alpha$ down to `r sprintf("%.2f", a)`. A gamma with $\alpha < 1$ rises without limit at 0, but the data do not: it puts `r sprintf("%.0f%%", 100*pgamma(50, a, scale=b))` of customers below \$50, and `r sprintf("%.0f%%", 100*mean(y<=50))` are there.
+:::
+
+---
+
+## 🏛️ Economics Option: Budget Shares {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A household spends income $m$ on food $x$ at price $p_x$ and on everything else $z$ at price $p_z$:
+$$\max_{x, z}\; x^{S} z^{1-S} \qquad \text{subject to} \qquad p_x x + p_z z = m, \qquad 0 < S < 1.$$
+
+::: {.fragment}
+Maximise $S \ln x + (1 - S) \ln z - \lambda(p_x x + p_z z - m)$. **First-order conditions:**
+$$\frac{S}{x} = \lambda p_x, \qquad \frac{1 - S}{z} = \lambda p_z \quad\Longrightarrow\quad \lambda m = 1, \qquad \frac{p_x x}{m} = S.$$
+The budget share of food **is** the taste parameter, at any prices and income.
+:::
+
+::: {.fragment}
+Tastes differ: across households $S$ is **beta** with mean $\mu = \frac{\alpha}{\alpha + \beta}$ and variance $\frac{\mu(1 - \mu)}{\alpha + \beta + 1}$. **Your task:** estimate $\alpha$ and $\beta$ from observed food shares.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+$$\hat\alpha + \hat\beta = \frac{\bar S(1 - \bar S)}{\hat\sigma^2} - 1, \qquad \hat\alpha = \bar S\,(\hat\alpha + \hat\beta), \qquad \hat\beta = (1 - \bar S)(\hat\alpha + \hat\beta).$$
+
+```{r}
+#| label: econ-shares
+#| code-fold: false
+s <- read.csv("data/food_shares.csv")$food       # 1,519 British households with children
+v <- mean((s - mean(s))^2);  k <- mean(s) * (1 - mean(s)) / v - 1
+a <- mean(s) * k;  b <- (1 - mean(s)) * k
+c(mean = mean(s), sd = sqrt(v), alpha = a, beta = b) |> round(3)
+c(over_half_observed = mean(s > 0.5), over_half_beta = 1 - pbeta(0.5, a, b)) |> round(3)
+```
+
+::: {.fragment}
+The fit also predicts a figure it did not use: the share of families who spend over half their budget on food.
+:::
+
+::: {.fragment}
+**The statistical point:** two published numbers, a mean and a variance, are enough to recover a distribution of preferences, provided the family is right.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Solve the Equations {.quiz-question}
+
+Repair costs are modelled as gamma. The sample mean is 20 and $\frac1n\sum(y_i - \bar y)^2 = 80$. What are the method-of-moments estimates?
+
+- [$\hat\alpha = 5,\; \hat\beta = 4$]{.correct data-explanation="✅ β̂ = 80/20 = 4 and α̂ = 20/4 = 5. Check: αβ² = 5 × 16 = 80."}
+- $\hat\alpha = 4,\; \hat\beta = 5$
+- $\hat\alpha = 0.25,\; \hat\beta = 80$
+- $\hat\alpha = 20,\; \hat\beta = 1$
+
+---
+
+## 📝 Quiz #2: Why Consistent? {.quiz-question}
+
+Why are method-of-moments estimators usually consistent?
+
+- [Sample moments converge to population moments, and the estimators are continuous functions of them]{.correct data-explanation="✅ The law of large numbers gives the first part and Theorem 9.2(d) the second."}
+- They are unbiased and their variance tends to 0
+- They are functions of a sufficient statistic
+- By the central limit theorem they are normal for large $n$
+
+---
+
+## 📝 Quiz #3: Second Moment Only {.quiz-question}
+
+$Y_1, \dots, Y_n$ are normal with **known** mean 0 and unknown variance $\sigma^2$. The first moment gives $0 = \bar Y$, which says nothing about $\sigma^2$. What does the second moment give?
+
+- [$\hat\sigma^2 = \frac1n \sum Y_i^2$]{.correct data-explanation="✅ E(Y²) = σ² when the mean is 0, so equate it to the second sample moment. This one is also unbiased."}
+- $\hat\sigma^2 = \frac{1}{n-1}\sum (Y_i - \bar Y)^2$
+- $\hat\sigma^2 = \bar Y^2$
+- $\hat\sigma^2 = \sqrt{\frac1n \sum Y_i^2}$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| Model | Moments | Estimators |
+|---|---|---|
+| any, $t$ parameters | $\mu_k' = m_k'$, $\;k = 1, \dots, t$ | solve for the parameters |
+| uniform $(0, \theta)$ | $\theta/2$ | $\hat\theta = 2\bar Y$ |
+| geometric $p$ | $1/p$ | $\hat p = 1/\bar Y$ |
+| normal $\mu, \sigma^2$ | $\mu,\; \sigma^2 + \mu^2$ | $\bar Y,\; \hat\sigma^2 = \frac1n\sum(Y_i - \bar Y)^2$ |
+| gamma $\alpha, \beta$ | $\alpha\beta,\; \alpha\beta^2$ | $\hat\alpha = \bar Y^2/\hat\sigma^2,\; \hat\beta = \hat\sigma^2/\bar Y$ |
+| Pareto $\alpha > 1$ on $y \ge 1$ | $\alpha/(\alpha - 1)$ | $\hat\alpha = \bar Y/(\bar Y - 1)$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- Equate as many moments as there are parameters, starting with the lowest, and solve
+
+- Each equation is a curve in the parameter space; the estimate is where the curves cross
+
+- Consistent by the law of large numbers and Theorem 9.2, but often biased
+
+- Usually not a function of the sufficient statistic, so some information is lost
+
+- Check the answer: is it possible, and do unused features of the data agree with it?
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** the likelihood already told us what to keep. What if we let it choose the parameter as well? That is **maximum likelihood** (Wackerly §§9.7–9.8).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §9.6:** Exercises 9.69 to 9.79. Start with 9.69, 9.70, 9.72, 9.74 and 9.77.
+
+**To hand yourself:**
+
+- A sample from a gamma has mean 12 and $\hat\sigma = 6$. Find $\hat\alpha$ and $\hat\beta$. *(Answer: 4 and 3)*
+
+- $Y$ is uniform on $(\theta_1, \theta_2)$. Show that the method of moments gives $\bar Y \pm \sqrt3\,\hat\sigma$. Can an observation lie outside?
+
+- The number of loans that default in a pool of $n$ is binomial with **both** $n$ and $p$ unknown. Match the mean and the variance. When is $\hat n$ negative?
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

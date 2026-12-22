@@ -1,0 +1,1 @@
+Average hourly earnings in 2004 of 61,395 US full-time workers aged 21-64, by region and gender: Current Population Survey, March 2005 (US Bureau of Labor Statistics), data set `CPSSW8` in the R package AER, from the online complements to Stock and Watson (2007), https://cran.r-project.org/package=AER, obtained 22 December 2026.

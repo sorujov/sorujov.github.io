@@ -1,0 +1,659 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 12: Peers, Networks and Parents"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Peers, Networks and Parents"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(AER)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+ins <- read.csv("data/insurance.csv")
+gal <- read.csv("data/galton.csv") * 2.54
+sch <- read.csv("data/schooling.csv")
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Separate** three reasons why friends behave alike
+
+- **Prove** that group averages cannot tell them apart (the reflection problem)
+
+- **Compute** a social multiplier, and say when a small push has a large effect
+
+- **Interpret** the slope that links parents to children, and correct it for noisy data
+:::
+
+---
+
+## 🔁 Warm-up: Last Time {.quiz-question}
+
+A paper reports one significant effect among 20 outcomes, at the 5% level. If the treatment did nothing at all, and the tests are independent, the chance of at least one such "finding" is about
+
+- [64%]{.correct data-explanation="✅ 1 − 0.95²⁰ = 0.64. This is why we asked for corrections and for outcomes named in advance."}
+- 5%
+- 20%
+- 100%
+
+---
+
+## ❓ Why Do Friends Look Alike?
+
+::: {style="font-size: 29px"}
+In a Baku bank, clerks whose desk-mates joined the pension plan are far more likely to join themselves. Did the desk-mates **cause** it? Manski (1993) lists three stories.
+
+| Name | Story | Would a push to one clerk spread? |
+|---|---|---|
+| **Endogenous** effect | she joined **because they joined** | yes, and it feeds back |
+| **Contextual** effect | their age or education changes her view | no: only who sits there matters |
+| **Correlated** effect | same boss, same salary, same hiring round | no |
+
+::: {.fragment}
+Until now each person's outcome depended on **her own** treatment only. Today it depends on other people, and the direction of the arrow is part of the question.
+:::
+:::
+
+---
+
+## 📐 The Reflection Problem {.tight}
+
+::: {style="font-size: 28px"}
+Person $i$ in group $g$ has a characteristic $z_i$. In a large group, let $\bar y_g$ and $\bar z_g$ be the expected outcome and characteristic:
+$$y_i = \alpha + \beta\,\bar y_g + \gamma\,\bar z_g + \eta\, z_i + e_i, \qquad E(e_i \mid g, z_i) = 0,\quad \beta \ne 1.$$
+
+**Take the mean over the group:** $\;\bar y_g = \alpha + \beta \bar y_g + (\gamma + \eta)\,\bar z_g$, so $\;\bar y_g = \dfrac{\alpha + (\gamma+\eta)\,\bar z_g}{1-\beta}$.
+
+**Put it back:**
+$$y_i = \frac{\alpha}{1-\beta} + \underbrace{\frac{\gamma + \beta\eta}{1-\beta}}_{\text{one number}}\;\bar z_g + \eta\, z_i + e_i.$$
+
+::: {.callout-important}
+## The reflection problem (Manski, 1993)
+The data reveal $\eta$ and **one** number that mixes $\beta$ and $\gamma$. The average outcome is a mirror image of the average characteristic: it carries no news of its own.
+:::
+:::
+
+---
+
+## 💻 Two Worlds, One Data Set
+
+```{r}
+#| label: two-worlds
+#| code-fold: false
+g    <- rep(1:400, each = 50)                      # 400 offices, 50 clerks each
+zbar <- rnorm(400)[g];  z <- zbar + rnorm(20000);  e <- rnorm(20000)
+make <- function(beta, gamma, eta = 1) {
+  ybar <- (gamma + eta) * zbar / (1 - beta)        # the equilibrium mean of the office
+  beta * ybar + gamma * zbar + eta * z + e }
+imitation  <- make(beta = 0.5, gamma = 0)
+background <- make(beta = 0,   gamma = 1)
+rbind(imitation  = coef(lm(imitation  ~ zbar + z)),
+      background = coef(lm(background ~ zbar + z))) |> round(3)
+all.equal(imitation, background)
+```
+
+::: {style="font-size: 28px"}
+The two worlds agree person by person, since $(0 + 0.5)/(1 - 0.5) = (1 + 0)/1 = 1$. Yet persuading one clerk to join spreads in the first world, and stops with her in the second.
+:::
+
+---
+
+## 💻 The Coefficient That Is Always 1
+
+::: {style="font-size: 28px"}
+A tempting regression: my outcome on the average of my group. The data are 1,410 Chinese rice farmers in 166 villages; $y = 1$ if the farmer bought insurance.
+:::
+
+```{r}
+#| label: always-one
+#| code-fold: false
+slope  <- function(y, x) unname(coef(lm(y ~ x))[2])
+others <- function(y, g) { n <- ave(y, g, FUN = length); (n * ave(y, g) - y) / (n - 1) }
+y    <- ins$bought
+fake <- sample(ins$natural_village)                 # villages dealt out at random
+
+both <- function(g) c(group_mean = slope(y, ave(y, g)), mean_of_others = slope(y, others(y, g)))
+rbind(real_villages = both(ins$natural_village), fake_villages = both(fake)) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+**Left:** exactly 1, even among strangers. The mean contains $y_i$, so this is algebra, not influence. **Right:** without $y_i$, strangers do not predict and neighbours do. *Why* neighbours do is still open.
+:::
+
+---
+
+## 📐 The Social Multiplier {.tight}
+
+::: {style="font-size: 29px"}
+Why insist on $\beta$? Because an endogenous effect **amplifies** policy.
+
+::: {.callout-note}
+## Social multiplier
+Let $0 \le \beta < 1$. If a policy moves everybody's outcome directly by $d$, the group moves by
+$$d + \beta d + \beta^2 d + \cdots = \frac{d}{1-\beta}. \qquad \text{The factor } \frac{1}{1-\beta} \text{ is the social multiplier.}$$
+:::
+
+**Example.** A leaflet raises pension enrolment directly by $d = 4$ percentage points, and $\beta = 0.5$. The first reaction is 4 points; colleagues answer with 2, then 1, then 0.5, … The total is $4/(1-0.5) = 8$ points.
+
+::: {.fragment}
+**A warning for the analyst.** Offer the leaflet to half of each office and compare the halves: the difference is 4, not 8. Both halves enjoy the echo. To see it, whole offices must be treated or not.
+:::
+:::
+
+---
+
+## 🔬 Interactive: A Small Push, a Large Effect {.tight}
+
+```{=html}
+<div class="s3row"><div id="m1"></div><div id="m2"></div></div>
+<div class="s3ctl"><label for="m3">peer strength β</label><input id="m3" type="range" min="0" max="0.8" step="0.05" value="0.5" style="width:260px"><label for="m4">direct push d</label><input id="m4" type="range" min="0.5" max="4" step="0.5" value="3" style="width:260px"></div>
+<div class="s3ctl"><span id="m5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m1"),B=document.getElementById("m2"),b=document.getElementById("m3"),d=document.getElementById("m4");
+  const X=S3.seq(0,.8,32),Y=S3.seq(0,4,16),f=(x,y)=>y/(1-x);
+  function draw(){
+    const p=+b.value,q=+d.value,t=f(p,q),L=S3.layout3("peer strength β","direct push d","total effect",20,{w:640,h:405,camera:{eye:{x:-1.35,y:-1.45,z:.75},center:{x:0,y:0,z:-.12}}});
+    Plotly.react(A,[S3.surface(X,Y,f,{opacity:.8,colorscale:[[0,"#dfe6f1"],[.35,"#8ba3c7"],[1,"#8b2635"]]}),
+      S3.line3(X,X.map(()=>q),X.map(x=>f(x,q)+.08),S3.DARK,7),
+      S3.line3([p,p],[q,q],[0,t],S3.GOLD,9),
+      {type:"scatter3d",mode:"markers",x:[p],y:[q],z:[t],marker:{size:8,color:S3.GOLD},hoverinfo:"skip"}],L,S3.cfg);
+    const bars=[];let c=0;
+    for(let k=0;k<=8;k++){const h=q*Math.pow(p,k);
+      const box=(lo,hi,col)=>({type:"scatter",mode:"lines",x:[k-.38,k-.38,k+.38,k+.38,k-.38],y:[lo,hi,hi,lo,lo],fill:"toself",fillcolor:col,line:{color:col,width:1},hoverinfo:"skip"});
+      if(c>0)bars.push(box(0,c,"#c9d5e8"));bars.push(box(c,c+h,S3.RED));c+=h;}
+    bars.push({type:"scatter",mode:"lines",x:[-.6,8.6],y:[t,t],line:{color:S3.GOLD,width:4,dash:"dash"},hoverinfo:"skip"});
+    const L2=S3.layout2("round of reactions","effect so far",[-.6,8.6],Math.max(t*1.15,4.5),{w:500,h:405});L2.xaxis.dtick=1;
+    Plotly.react(B,bars,L2,S3.cfg);
+    document.getElementById("m5").innerHTML="multiplier 1/(1 − "+p.toFixed(2)+") = <b>"+(1/(1-p)).toFixed(2)+"</b>, &nbsp;total effect = "+q.toFixed(1)+" × "+(1/(1-p)).toFixed(2)+" = <b>"+t.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(B);[b,d].forEach(e=>{S3.hold(e);e.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Along the black line the direct push is the same and only imitation grows. The surface is gentle until $\beta \approx 0.5$, then climbs like a wall: small errors in $\beta$ become large errors in the total.
+:::
+
+---
+
+## 🧭 Three Designs That Break the Mirror
+
+::: {style="font-size: 28px"}
+| Design | What it removes | Example |
+|---|---|---|
+| **Peers by lottery**, measured **before** they meet | sorting; reflection, since the past cannot respond | college room-mates, Sacerdote (2001) |
+| **Peers by roster** | sorting; watch output change as a fast colleague arrives | supermarket cashiers, Mas and Moretti (2009) |
+| **A nudge to some**, look at the others | sorting, reflection and common shocks | insurance in rural China, Cai et al. (2015) |
+
+::: {.fragment}
+A lottery alone is not enough. Randomly paired room-mates still share a noisy corridor and still influence **each other**: regressing my grade on his grade in the same year remains reflection.
+:::
+
+::: {.fragment}
+Hence the rule: use the peer's **predetermined** quality, or something that moved **him and not me**.
+:::
+:::
+
+---
+
+## 🕸️ Networks Help: Friends of Friends {.tight}
+
+```{=html}
+<div style="text-align:center"><svg width="1000" height="150" viewBox="0 0 1000 150" font-family="Inter Variable,sans-serif" font-size="25">
+<g stroke="#14130f" stroke-width="4"><line x1="190" y1="58" x2="440" y2="58"/><line x1="560" y1="58" x2="810" y2="58"/></g>
+<g fill="#fff" stroke-width="5"><circle cx="150" cy="58" r="42" stroke="#8b2635"/><circle cx="500" cy="58" r="42" stroke="#d99a00"/><circle cx="850" cy="58" r="42" stroke="#4f74a8"/></g>
+<g text-anchor="middle" fill="#14130f" font-weight="600"><text x="150" y="67">Aysel</text><text x="500" y="67">Bahar</text><text x="850" y="67">Jalal</text></g>
+<g text-anchor="middle" fill="#6f675b"><text x="150" y="134">her outcome is studied</text><text x="500" y="134">her friend</text><text x="850" y="134">friend of her friend</text></g></svg></div>
+```
+
+::: {style="font-size: 28px"}
+In an office everybody is everybody's peer. In a **network** the circles differ: Jalal knows Bahar but not Aysel.
+
+::: {.callout-note}
+## Identification from the network (Bramoullé, Djebbari and Fortin, 2009)
+If links are exogenous, there are no common shocks, and some friends of friends are **not** friends, then the characteristics $z$ of friends of friends are instruments for the friends' average outcome (provided $\gamma + \beta\eta \neq 0$).
+:::
+
+**First stage:** Jalal's $z$ moves Bahar's outcome. **Exclusion:** it reaches Aysel only through her.
+
+::: {.fragment}
+**The weak point:** people choose their friends. If Aysel would get on with Jalal too, his $z$ says something about her, and the exclusion fails.
+:::
+:::
+
+---
+
+## 💰 Case Study: Do Farmers Copy Farmers?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 🌾 The question
+
+Weather insurance for rice was new in rural China. It was offered in **two rounds**, a few days apart. In each village some farmers were invited early, the rest later.
+
+1. Do later farmers buy more when more **early** farmers bought?
+2. How much of that is imitation, and how much is a village where everybody likes insurance?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data and the lever
+
+**1,410** second-round farmers in **166** natural villages; `early_rate` is the share of first-round farmers who bought
+
+**The lever:** a coin decided the form used in the **first** round. "Buy" was the default (`nudged = 1`), or "do not buy" was
+
+**Source:** Cai, de Janvry and Sadoulet (2015); R package `causaldata`
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+Early farmers decide **first**, so there is no mirror. Common tastes remain, and the coin deals with those.
+:::
+
+---
+
+## 💰 Case Study: From Nudge to Neighbours
+
+```{r}
+#| label: peers-iv
+#| code-fold: false
+fit <- list(
+  first_stage  = lm(early_rate ~ nudged + admin_village, ins),
+  reduced_form = lm(bought ~ nudged + admin_village, ins),
+  OLS          = lm(bought ~ early_rate + admin_village, ins),
+  IV           = ivreg(bought ~ early_rate + admin_village | nudged + admin_village,
+                       data = ins))
+tab <- t(sapply(fit, function(m) {
+  b <- coef(m)[2]; se <- sqrt(vcovCL(m, cluster = ins$natural_village)[2, 2])
+  setNames(c(b, se, b - 1.96 * se, b + 1.96 * se), c("estimate", "se", "low", "high")) }))
+round(tab, 3)
+```
+
+::: {style="font-size: 28px"}
+The default form raised **early** purchases by 12 points. Farmers who never saw that form then bought 11 points more. The ratio is the peer effect: $0.106 / 0.119 = 0.89$. Errors are clustered by natural village, the unit the coin was tossed for; the first-stage $F$ is `r round((tab[1,1]/tab[1,2])^2, 1)`.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: peers-fig
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 3.7
+#| out-width: "900px"
+r <- transform(ins, x = resid(lm(early_rate ~ admin_village, ins)) + mean(early_rate), y = resid(lm(bought ~ admin_village, ins)) + mean(bought))
+r$bin <- cut(r$x, quantile(r$x, 0:14 / 14), include.lowest = TRUE)
+b <- aggregate(cbind(x, y) ~ bin, r, mean)
+ln <- function(s, n) data.frame(x = c(.08, .82), y = mean(r$y) + s * (c(.08, .82) - mean(r$x)), k = n)
+L <- rbind(ln(tab["OLS", 1], "OLS, slope 0.45"), ln(tab["IV", 1], "IV, slope 0.89"))
+ggplot(b, aes(x, y)) + geom_line(data = L, aes(colour = k), linewidth = 1.6) + geom_point(size = 4, colour = "#14130f") +
+  scale_colour_manual(values = c("OLS, slope 0.45" = "#4f74a8", "IV, slope 0.89" = "#8b2635"), name = NULL) +
+  scale_x_continuous(labels = scales::percent) + scale_y_continuous(labels = scales::percent) +
+  labs(x = "early farmers who bought (within administrative village)", y = "later farmers who bought") + theme(legend.position = "top")
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** where the coin made more farmers buy early, more of the others bought later. So neighbours matter.
+
+**What they do not say.** The interval, 0.35 to 1.44, is wide, and we do not see **how** neighbours matter. From further random variation the authors conclude that farmers passed on **knowledge**, rather than copied a purchase.
+:::
+
+---
+
+## 👪 The Closest Peers: Parents {.tight}
+
+::: {style="font-size: 29px"}
+Here the arrow of time is clear. The question is **how much** passes from one generation to the next.
+
+::: {.callout-note}
+## Intergenerational elasticity
+With log lifetime earnings of child ($y_1$) and parent ($y_0$), $\;y_1 = \alpha + \beta\,y_0 + u$, $\;E(u \mid y_0) = 0$. Then
+$$\beta = \frac{\operatorname{Cov}(y_0, y_1)}{\sigma_0^2} = \rho\,\frac{\sigma_1}{\sigma_0}.$$
+$\beta$ is **persistence**, $1-\beta$ is **mobility**.
+:::
+
+Parents who are $x$ above average have children who are, on average, $\beta x$ above average. With $\beta = 0.4$, a 50% advantage in log terms becomes 20%, then 8% among the grandchildren (if nothing but parents matters).
+
+::: {.fragment}
+When inequality grows between generations ($\sigma_1 > \sigma_0$), $\beta$ rises even if $\rho$ does not. For this reason many studies use **percentile ranks** instead of logs.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Galton's Mountain {.tight}
+
+```{r}
+#| label: galton-data
+#| echo: false
+#| results: asis
+T <- as.data.frame(table(p = round(gal$parent, 2), c = round(gal$child, 2)), stringsAsFactors = FALSE); T <- T[T$Freq > 0, ]
+cat(sprintf('<script>window.GAL={cells:[%s],m0:%.4f,m1:%.4f,s0:%.4f,s1:%.4f,r:%.5f};</script>\n',
+  paste(sprintf("{x:%s,y:%s,h:%d}", T$p, T$c, T$Freq), collapse = ","), mean(gal$parent), mean(gal$child), sd(gal$parent), sd(gal$child), cor(gal$parent, gal$child)))
+```
+
+```{=html}
+<div class="s3row"><div id="g1"></div><div id="g2"></div></div>
+<div class="s3ctl"><label for="g3">parents' height</label><input id="g3" type="range" min="164" max="183" step="0.5" value="178" style="width:300px"><select id="g4"><option value="n">normal density, fitted</option><option value="c">the 928 children, counted</option></select></div>
+<div class="s3ctl"><span id="g5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("g1"),B=document.getElementById("g2"),s=document.getElementById("g3"),m=document.getElementById("g4"),G=GAL;
+  const b=G.r*G.s1/G.s0,sc=G.s1*Math.sqrt(1-G.r*G.r),phi=(x,mu,sd)=>Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+  const X=S3.seq(162,186,48),Y=S3.seq(155,190,56),f=(x,y)=>1000*phi(x,G.m0,G.s0)*phi(y,G.m1+b*(x-G.m0),sc);
+  const tx=x=>G.m1+b*(x-G.m0),PX=[...new Set(G.cells.map(c=>c.x))];
+  function draw(){
+    const p=+s.value,c=tx(p),cnt=m.value==="c",top=cnt?52:7,lift=cnt?.6:.08,tr=[];
+    if(cnt){const near=PX.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a);
+      tr.push(S3.bars(G.cells.filter(c=>c.x!==near),1.05,"#b9c8de",1),S3.bars(G.cells.filter(c=>c.x===near),1.05,S3.RED,1));}
+    else{const R=S3.seq(163,185,44);tr.push(S3.surface(X,Y,f,{opacity:.75}),S3.line3(R,R.map(tx),R.map(x=>f(x,tx(x))+lift),S3.GOLD,11),S3.line3(R,R,R.map(x=>f(x,x)+lift),S3.DARK,7));}
+    if(!cnt)tr.push(S3.sheet(Y.map(()=>p),Y,Y.map(y=>f(p,y)+.02),S3.RED,.9));
+    Plotly.react(A,tr,S3.layout3("parents, cm","child, cm",cnt?"children":"density",top,{w:660,h:395,x:{range:[162,186]},y:{range:[155,190]},z:{},camera:{eye:{x:1.32,y:-1.18,z:.76},center:{x:.02,y:.02,z:-.2}}}),S3.cfg);
+    const Z=S3.seq(155,190,140),ln=(mu,sd,col,w)=>({type:"scatter",mode:"lines",x:Z,y:Z.map(z=>phi(z,mu,sd)),line:{color:col,width:w},fill:"tozeroy",fillcolor:col+"22",hoverinfo:"skip"});
+    const v=(x,h,col,d)=>({type:"scatter",mode:"lines",x:[x,x],y:[0,h],line:{color:col,width:4,dash:d},hoverinfo:"skip"});
+    const L=S3.layout2("child's height, cm","density",[155,190],.092,{w:500,h:395});L.margin.l=66;
+    L.annotations=[{x:p,y:.09,text:"parents",showarrow:false,font:{size:19,color:S3.DARK},xanchor:p>G.m0?"left":"right",xshift:p>G.m0?6:-6},{x:c,y:.081,text:"mean child",showarrow:false,font:{size:19,color:S3.RED},xanchor:p>G.m0?"right":"left",xshift:p>G.m0?-6:6}];
+    Plotly.react(B,[ln(G.m1,G.s1,"#8ba3c7",3),ln(c,sc,S3.RED,4),v(p,.092,S3.DARK,"solid"),v(c,.083,S3.RED,"dash")],L,S3.cfg);
+    const a=p-G.m0,e=c-G.m1;
+    document.getElementById("g5").innerHTML="parents "+p.toFixed(1)+" cm, "+Math.abs(a).toFixed(1)+(a>=0?" above":" below")+" average &nbsp;→&nbsp; children "+c.toFixed(1)+" cm, <b>"+Math.abs(e).toFixed(1)+(e>=0?" above":" below")+"</b>";
+  }
+  S3.hold(A);S3.hold(B);S3.hold(s);S3.hold(m);s.addEventListener("input",draw);m.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+On the mountain, black: children as tall as their parents. Gold: the mean child, slope **0.65**. This is **regression to the mean**. It does not make people more alike: the spread of children (6.4 cm) is no smaller than that of parent pairs (4.5 cm).
+:::
+
+---
+
+## 📐 Noisy Fathers Look Unimportant {.tight}
+
+::: {style="font-size: 29px"}
+Lifetime earnings are rarely observed. We see one year: $x = y_0 + v$, with $v$ (illness, a bonus) unrelated to $y_0$, $u$. Then
+$$\frac{\operatorname{Cov}(x, y_1)}{\operatorname{Var}(x)} = \frac{\operatorname{Cov}(y_0 + v,\; \alpha + \beta y_0 + u)}{\sigma_0^2 + \sigma_v^2} = \beta \cdot \underbrace{\frac{\sigma_0^2}{\sigma_0^2 + \sigma_v^2}}_{\text{reliability } \lambda \,<\, 1}.$$
+
+::: {.callout-note}
+## Attenuation, and its cure
+Averaging $T$ years of independent noise divides its variance by $T$: $\;\lambda_T = \sigma_0^2 \big/ \left(\sigma_0^2 + \sigma_v^2/T\right) \to 1.$
+:::
+
+**Example.** $\beta = 0.5$, $\sigma_0^2 = 0.36$, $\sigma_v^2 = 0.24$. One year: $\lambda = 0.60$ and we report $0.30$. Five years: $\lambda = 0.36/0.408 = 0.88$ and we report $0.44$.
+
+::: {.fragment}
+Noise in the **child's** earnings only widens the interval. Noise in the parent's makes a rigid society look mobile.
+:::
+:::
+
+---
+
+## 🔬 Interactive: How Many Years of Income? {.tight}
+
+```{r}
+#| label: noise-data
+#| echo: false
+#| results: asis
+n <- 400; y0 <- rnorm(n, 0, .6); y0 <- (y0 - mean(y0)) / sd(y0) * .6
+v <- resid(lm(rnorm(n) ~ y0)); v <- v / sd(v) * sqrt(.24); u <- resid(lm(rnorm(n) ~ y0 + v)); u <- u / sd(u) * .45
+cat(sprintf('<script>window.NOI={p:[%s],v:[%s],c:[%s]};</script>\n', paste(round(y0, 3), collapse = ","), paste(round(v, 3), collapse = ","), paste(round(.5 * y0 + u, 3), collapse = ",")))
+```
+
+```{=html}
+<div class="s3row"><div id="n1"></div></div>
+<div class="s3ctl"><label for="n2">years averaged T</label><input id="n2" type="range" min="1" max="20" step="1" value="1"><span id="n3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("n1"),s=document.getElementById("n2"),D=NOI;
+  function draw(){
+    const T=+s.value,x=D.p.map((p,i)=>p+D.v[i]/Math.sqrt(T)),lam=.36/(.36+.24/T),k=.5*lam;
+    const L=S3.layout2("parent's log income, average of T years (deviation from mean)","child's log income",[-2.2,2.2],1,{w:1060,h:415});L.yaxis.range=[-1.7,1.7];
+    L.annotations=[{x:2.15,y:1.08+.18,text:"truth, 0.50",showarrow:false,font:{size:20,color:S3.DARK},xanchor:"right"},{x:2.15,y:2.15*k-.46,text:"estimate, "+k.toFixed(2),showarrow:false,font:{size:20,color:S3.RED},xanchor:"right"}];
+    Plotly.react(A,[{type:"scatter",mode:"markers",x,y:D.c,marker:{size:7,color:"#8ba3c7",opacity:.75},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:[-2.2,2.2],y:[-1.1,1.1],line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:[-2.2,2.2],y:[-2.2*k,2.2*k],line:{color:S3.RED,width:5},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("n3").innerHTML="T = "+T+", &nbsp;reliability "+lam.toFixed(2)+", &nbsp;estimated elasticity <b>"+k.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The same 400 families each time (simulated, with the variances of the example). Noise pushes the points **sideways** and flattens the line. More years pull the cloud together and the slope rises to the truth.
+:::
+
+---
+
+## 💻 Schooling Across Generations {.tight .nostretch}
+
+```{r}
+#| label: school-reg
+#| code-fold: false
+sch$parents <- (sch$motheduc + sch$fatheduc) / 2          # 1,230 working men, US, 1991
+b <- function(f) round(coef(lm(f, sch))[["parents"]], 3)
+c(years = b(educ ~ parents), given_test_score = b(educ ~ parents + abil),
+  rank_rank = round(cor(rank(sch$parents), rank(sch$educ)), 3))
+```
+
+```{r}
+#| label: school-fig
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 2.6
+#| out-width: "980px"
+sch$P <- cut(sch$parents, c(-1, 11.99, 12, 15.99, 21), labels = c("under 12", "12", "over 12, under 16", "16 or more"))
+sch$C <- cut(sch$educ, c(0, 11, 12, 15, 21), labels = c("under 12", "12", "13 to 15", "16 or more"))
+q <- as.data.frame(prop.table(table(P = sch$P, C = sch$C), 1))
+ggplot(q, aes(Freq, P, fill = factor(C, rev(levels(sch$C))))) + geom_col(width = .72, colour = "#fbf9f6") +
+  geom_text(aes(label = ifelse(Freq > .04, scales::percent(Freq, 1), "")), position = position_stack(vjust = .5), size = 5.6, colour = ifelse(q$C %in% c("under 12", "16 or more"), "white", "#14130f")) +
+  scale_fill_manual(values = c("under 12" = "#8b2635", "12" = "#dba9af", "13 to 15" = "#b9c8de", "16 or more" = "#4f74a8"), name = "son's years", guide = guide_legend(reverse = TRUE)) +
+  scale_x_continuous(labels = NULL) + labs(x = NULL, y = "parents' years") + theme(panel.grid = element_blank(), legend.position = "right")
+```
+
+::: {style="font-size: 27px"}
+A year more for the parents goes with **0.47** of a year for the son. Holding his test score fixed gives 0.28, but the score may be the parents' work: a possible **bad control**.
+:::
+
+---
+
+## 🧬 Persistence Is Not a Cause
+
+::: {style="font-size: 29px"}
+A slope of 0.47 mixes genes, money, advice, neighbourhood and schools. Three ways forward:
+
+- **Adopted children.** Björklund, Lindahl and Plug (2006) know both the biological and the adoptive parents of Swedish adoptees. Birth and upbringing can then enter one regression. Condition: placement was not matched to the child.
+
+- **Shocks to parents.** Change the parents' schooling or income by a reform, and follow the children. Here the instruments of Lecture 4 return.
+
+- **Places.** Chetty, Hendren, Kline and Saez (2014) use tax records of 40 million US children and their parents. Mobility differs greatly between areas. This is **description**, and it was worth a leading journal.
+
+::: {.fragment}
+Ask of each paper: does it measure persistence, or explain it? Both are useful. Only the second supports "raise parents' income and the children will follow".
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A Baku call centre finds that an agent whose desk neighbour handles one more call per hour handles 0.4 more herself.
+
+**Five minutes, in pairs:**
+
+1. Give an endogenous, a contextual and a correlated story for the 0.4.
+2. Next month, seats are drawn by lot. Which problems disappear, and which stay, if you still use this month's output of the neighbour?
+3. Suppose $\beta = 0.3$ is the truth, and training adds 2 calls per hour directly. **Everyone** is trained. What is the total effect?
+4. In a pair of desks only **one** agent is trained. Solve for both outputs.
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 28px"}
+1. She speeds up to keep pace (endogenous). Experienced neighbours give good tips, whatever their own speed today (contextual). The night shift gets easier calls, or a good supervisor picks both (correlated).
+
+::: {.fragment}
+2. Sorting disappears. Common shocks (a broken line in that corner) and reflection stay. Use the neighbour's output from **before** they sat together.
+:::
+
+::: {.fragment}
+3. $2/(1 - 0.3) = 2.86$ calls per hour each.
+:::
+
+::: {.fragment}
+4. $\Delta_1 = 2 + 0.3\,\Delta_2$ and $\Delta_2 = 0.3\,\Delta_1$, so $\Delta_1 = 2/(1 - 0.09) = 2.20$ and $\Delta_2 = 0.66$. A trained-minus-untrained comparison shows $1.54$, **less** than the direct effect of 2: the control group was treated a little too.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Room-mates by Lottery {.quiz-question}
+
+Students are assigned to rooms at random. You regress a student's final grade on the room-mate's final grade in the same year. What still prevents a causal reading?
+
+- [Reflection and common shocks]{.correct data-explanation="✅ The lottery removes sorting. Each student still influences the other, and both live with the same noise and the same teachers."}
+- Sorting into rooms
+- Nothing: the lottery solves every problem
+- The sample is too small by construction
+
+---
+
+## 📝 Quiz #2: Multiply {.quiz-question}
+
+In a village the endogenous peer effect is $\beta = 0.6$. A campaign raises everybody's saving rate directly by 3 percentage points. The saving rate finally rises by
+
+- [7.5 points]{.correct data-explanation="✅ 3/(1 − 0.6) = 7.5. The multiplier is 2.5."}
+- 4.8 points
+- 3 points
+- 5 points
+
+---
+
+## 📝 Quiz #3: More Years of Data {.quiz-question}
+
+The estimated elasticity between fathers and sons rises from 0.30 to 0.44 when the father's income is averaged over five years instead of one. The most likely reason is
+
+- [One year of income is a noisy measure of lifetime income, which biases the slope towards zero]{.correct data-explanation="✅ Averaging raises the reliability from 0.60 to about 0.88, exactly the ratio 0.30 to 0.44 of a true 0.50."}
+- Mobility fell while the data were being collected
+- Averaging adds noise and inflates the slope
+- The standard error became smaller
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | |
+|---|---|
+| Linear in means | $y_i = \alpha + \beta \bar y_g + \gamma \bar z_g + \eta z_i + e_i$ |
+| What the data identify | $\eta$ and $\dfrac{\gamma + \beta\eta}{1-\beta}$ |
+| Social multiplier | $\dfrac{1}{1-\beta}$, for $0 \le \beta < 1$ |
+| Peer effect from a nudge | $\dfrac{\text{effect of the nudge on the others}}{\text{effect of the nudge on the nudged}}$ |
+| Intergenerational slope | $\beta = \rho\,\sigma_1/\sigma_0$ |
+| Attenuation with $T$ years | $\beta \cdot \dfrac{\sigma_0^2}{\sigma_0^2 + \sigma_v^2/T}$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- Friends look alike through imitation, background or common shocks; policy depends on which
+
+- Group averages cannot separate imitation from background: the mean outcome mirrors the mean characteristic
+
+- Imitation multiplies a direct effect by $1/(1-\beta)$, and contaminates the control group
+
+- Move the peers and not the person: lotteries with **past** outcomes, nudges, friends of friends
+
+- Parents and children: the slope measures persistence, noise pulls it to zero, and it is not a cause
+
+**Next lecture:** the units become whole countries. There are about a hundred of them, no lottery, and more explanations than data. We shall also meet Galton again.
+:::
+
+---
+
+## 📚 Practice and Reading {.tight}
+
+::: {style="font-size: 26px"}
+1. Show that when $\beta = 0.25$, $\eta = 2$ and $\gamma = 1$, the coefficient on $\bar z_g$ is 2. Find a world with $\beta = 0$ that gives the same data.
+2. With `insurance.csv`, re-estimate the first stage and the IV without village effects. What changes?
+3. Regress Galton's **parents** on **children**. The slope is 0.33. Why is this no paradox?
+
+**Reading**
+
+- Manski, C. (1993). Identification of endogenous social effects: the reflection problem. *REStud* 60(3), 531–542.
+- Sacerdote, B. (2001). Peer effects with random assignment: results for Dartmouth roommates. *QJE* 116(2), 681–704.
+- Cai, J., de Janvry, A. and Sadoulet, E. (2015). Social networks and the decision to insure. *AEJ: Applied Economics* 7(2), 81–108.
+- Björklund, A., Lindahl, M. and Plug, E. (2006). The origins of intergenerational associations: lessons from Swedish adoption data. *QJE* 121(3), 999–1028.
+
+Topics follow Patrick Gaulé's course; the slides, the code and any errors are mine.
+:::

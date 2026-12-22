@@ -1,0 +1,653 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Sufficiency and Rao-Blackwell: What the Data Must Keep"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-03-27"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Sufficiency and Rao-Blackwell"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Decide** whether a statistic is sufficient, by conditioning (Definition 9.3) or by factoring the likelihood (Theorem 9.4)
+
+- **Explain** why the rest of the sample is noise once a sufficient statistic is known
+
+- **Improve** an unbiased estimator by conditioning on a sufficient statistic (Rao–Blackwell)
+
+- **Find** a minimum-variance unbiased estimator (MVUE)
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time the maximum beat the mean by a wide margin. Today we learn why, and how to find the winner without a contest.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+For uniform delays on $(0, \theta)$, $V(2\bar Y) = \theta^2/(3n)$ and $V\big(\frac{n+1}{n}Y_{(n)}\big) = \theta^2/[n(n+2)]$. How many calls does $2\bar Y$ need to match the stretched maximum of **10** calls?
+
+- [40]{.correct data-explanation="✅ Set 3m = 10 × 12 = 120, so m = 40. Four times the data for the same precision."}
+- 12
+- 30
+- 120
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## What may the archive delete?
+A bank has recorded 1,000 similar loans as a string of zeros and ones: $0, 0, 1, 0, 0, 0, 1, \dots$ (1 = default). Storage is expensive. The risk team wants to keep only what is needed to estimate the default probability $p$.
+
+Is the **number** of defaults enough? Or does the **order** say something more?
+:::
+
+::: {.fragment style="font-size: 30px"}
+A summary is safe if the deleted part cannot tell us anything about $p$. That is, if the deleted part has the **same distribution whatever $p$ is**.
+:::
+
+---
+
+## 📐 Definition 9.3: Sufficiency {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 9.3
+Let $Y_1, \dots, Y_n$ be a random sample from a distribution with unknown parameter $\theta$. A statistic $U = g(Y_1, \dots, Y_n)$ is **sufficient** for $\theta$ if the conditional distribution of $Y_1, \dots, Y_n$ given $U$ does not depend on $\theta$.
+:::
+
+**The loan archive.** Let $U = \sum Y_i$, the number of defaults. For a string with $\sum y_i = u$,
+
+$$P(Y_1 = y_1, \dots, Y_n = y_n \mid U = u) = \frac{p^u (1-p)^{n-u}}{\binom{n}{u}\, p^u (1-p)^{n-u}} = \frac{1}{\binom{n}{u}}.$$
+
+::: {.fragment}
+The parameter has cancelled. Given the number of defaults, **every arrangement is equally likely**, for a safe bank and for a reckless one. The order carries no information about $p$, so $U$ is sufficient.
+:::
+
+::: {.fragment}
+Someone who knows only $U$ could shuffle $u$ ones among $n$ places and produce a data set as good as the original.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Eight Samples on Four Planes
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><label for="s1">default probability p</label><input id="s1" type="range" min="0.1" max="0.9" step="0.05" value="0.3"><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1a"),B=document.getElementById("p1b"),s=document.getElementById("s1");
+  const col=["#14130f","#4f74a8","#d99a00","#8b2635"];
+  const pts=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]], sm=q=>q[0]+q[1]+q[2];
+  const tri=(v,c)=>({type:"mesh3d",x:v.map(q=>q[0]),y:v.map(q=>q[1]),z:v.map(q=>q[2]),i:[0],j:[1],k:[2],color:c,opacity:.35,hoverinfo:"skip",lighting:{ambient:1,diffuse:0}});
+  const E=[];[[0,1],[0,2],[0,3],[1,4],[1,5],[2,4],[2,6],[3,5],[3,6],[4,7],[5,7],[6,7]].forEach(e=>E.push(S3.line3([pts[e[0]][0],pts[e[1]][0]],[pts[e[0]][1],pts[e[1]][1]],[pts[e[0]][2],pts[e[1]][2]],"#b9ae9c",4)));
+  const t={tickvals:[0,1]};
+  function draw(){
+    const p=+s.value,P=pts.map(q=>Math.pow(p,sm(q))*Math.pow(1-p,3-sm(q)));
+    const L=S3.layout3("loan 1","loan 2","loan 3",1.15,{h:420,x:{tickvals:[0,1],range:[-.15,1.15]},y:{tickvals:[0,1],range:[-.15,1.15]},camera:{eye:{x:1.78,y:-.95,z:.95},center:{x:0,y:0,z:-.12}}});
+    L.scene.zaxis.range=[-.15,1.15];L.scene.zaxis.tickvals=[0,1];L.scene.aspectratio={x:1,y:1,z:1};
+    Plotly.react(A,E.concat([tri(pts.slice(1,4),col[1]),tri(pts.slice(4,7),col[2]),{type:"scatter3d",mode:"markers",x:pts.map(q=>q[0]),y:pts.map(q=>q[1]),z:pts.map(q=>q[2]),marker:{size:P.map(v=>7+44*Math.sqrt(v)),color:pts.map(q=>col[sm(q)]),opacity:1,line:{width:0}},hoverinfo:"skip"}]),L,S3.cfg);
+    const L2=S3.layout2("sample (loan 1, loan 2, loan 3)","probability",[-.6,7.6],.76,{h:420});
+    L2.xaxis.tickvals=[0,1,2,3,4,5,6,7];L2.xaxis.ticktext=pts.map(q=>q.join(""));
+    Plotly.react(B,pts.map((q,i)=>({x:[i-.38,i-.38,i+.38,i+.38],y:[0,P[i],P[i],0],mode:"lines",fill:"tozeroy",fillcolor:col[sm(q)],line:{color:col[sm(q)],width:1},hoverinfo:"skip"})),L2,S3.cfg);
+    document.getElementById("t1").innerHTML="p = "+p.toFixed(2)+": &nbsp;each sample with one default <b>"+P[1].toFixed(3)+"</b>; given one default <b>1/3</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each colour is one sum, and equal sums share a plane. As $p$ moves, the balls on a plane change **together**. Which plane tells you about $p$; where on the plane does not.
+:::
+
+---
+
+## 🔬 Interactive: Two Ways to Cut a Joint Density
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><select id="d2"><option value="s">know the sum: y₁ + y₂ = 10</option><option value="f">know only y₁ = 5</option></select><label for="s2">μ</label><input id="s2" type="range" min="3.5" max="6.5" step="0.1" value="4" style="width:240px"><span id="t2"></span></div>
+<script>
+(function(){
+  const S=1.5,A=document.getElementById("p2a"),B=document.getElementById("p2b"),s=document.getElementById("s2"),d=document.getElementById("d2");
+  const n1=(x,m,v)=>Math.exp(-(x-m)*(x-m)/(2*v))/Math.sqrt(2*Math.PI*v), G=S3.seq(0,10,40), T=S3.seq(0,10,60);
+  function draw(){
+    const m=+s.value,W=d.value==="s",f=(a,b)=>n1(a,m,S*S)*n1(b,m,S*S);
+    const px=W?T:T.map(()=>5), py=W?T.map(t=>10-t):T, h=T.map((t,i)=>f(px[i],py[i]));
+    const area=W?n1(10,2*m,2*S*S):n1(5,m,S*S);
+    Plotly.react(A,[S3.surface(G,G,f,{opacity:.6}),S3.sheet(px,py,h,S3.RED,.9),S3.line3(px,py,h,S3.DARK,7)],
+      S3.layout3("y₁","y₂","f",.075,{x:{range:[0,10]},y:{range:[0,10]},camera:{eye:{x:1.35,y:.95,z:.8},center:{x:0,y:0,z:-.14}}}),S3.cfg);
+    Plotly.react(B,[{x:T,y:h,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},{x:T,y:h.map(v=>v/area),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      S3.layout2(W?"y₁, given the sum":"y₂, given y₁","density",[0,10],.42),S3.cfg);
+    document.getElementById("t2").innerHTML="μ = "+m.toFixed(1)+", &nbsp;centre of the red curve <b>"+(W?5:m).toFixed(1)+"</b>";
+  }
+  S3.hold(A);[s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Two normal deposits with mean $\mu$. Cut along a constant **sum**: the rescaled slice ignores $\mu$. Cut at $y_1 = 5$: the slice follows $\mu$, so $Y_1$ alone is **not** sufficient.
+:::
+
+---
+
+## 📜 Theorem 9.4: Factor the Likelihood {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 9.4 and Theorem 9.4
+The **likelihood** $L(\theta) = L(y_1, \dots, y_n \mid \theta)$ is the joint probability (discrete case) or the joint density (continuous case) of the observed sample.
+
+$U$ is sufficient for $\theta$ **if and only if** $L$ factors into two nonnegative functions
+$$L(y_1, \dots, y_n \mid \theta) = g(u, \theta) \times h(y_1, \dots, y_n),$$
+where $g$ depends on the data only through $u$, and $h$ does not involve $\theta$.
+:::
+
+::: {.fragment}
+**Outages at an internet provider.** Daily counts are Poisson with mean $\lambda$:
+$$L(\lambda) = \prod_{i=1}^n \frac{\lambda^{y_i} e^{-\lambda}}{y_i!} = \underbrace{\lambda^{\sum y_i}\, e^{-n\lambda}}_{g(\sum y_i,\; \lambda)} \times \underbrace{\frac{1}{\prod y_i!}}_{h(y_1, \dots, y_n)}$$
+The total $\sum Y_i$ is sufficient. So is $\bar Y$, or any one-to-one function of the total.
+:::
+:::
+
+---
+
+## 🗂️ What Each Model Tells You to Keep {.tight}
+
+::: {style="font-size: 28px"}
+| Model | Part of $L$ that involves the parameter | Keep |
+|---|---|---|
+| Bernoulli $p$ | $p^{\sum y_i}(1-p)^{n - \sum y_i}$ | $\sum Y_i$ |
+| exponential, mean $\theta$ | $\theta^{-n} e^{-\sum y_i/\theta}$ | $\sum Y_i$ |
+| uniform on $(0, \theta)$ | $\theta^{-n}$ if $y_{(n)} \le \theta$, otherwise 0 | $Y_{(n)}$ |
+| normal $\mu, \sigma^2$ | $\sigma^{-n} \exp\!\big[-\frac{\sum y_i^2 - 2\mu\sum y_i + n\mu^2}{2\sigma^2}\big]$ | $\sum Y_i$ and $\sum Y_i^2$, jointly |
+
+::: {.fragment}
+**Uniform.** The parameter sits in the **support**. All delays must be below $\theta$, and that holds exactly when the largest is. So the maximum is sufficient, and $2\bar Y$ is not a function of it: this is why Analyst A lost.
+:::
+
+::: {.fragment}
+**Normal.** Two parameters, two statistics. $(\bar Y, S^2)$ is a one-to-one function of the pair, so it keeps everything.
+:::
+
+::: {.fragment}
+Sufficiency always refers to a **model**. Change the model and the list changes.
+:::
+:::
+
+---
+
+## 📜 Theorem 9.5: Rao–Blackwell {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Theorem 9.5 (Rao–Blackwell)
+Let $\hat\theta$ be an unbiased estimator of $\theta$ with $V(\hat\theta) < \infty$, and let $U$ be sufficient for $\theta$. Define $\hat\theta^* = E(\hat\theta \mid U)$. Then, for all $\theta$,
+$$E(\hat\theta^*) = \theta \qquad \text{and} \qquad V(\hat\theta^*) \le V(\hat\theta).$$
+:::
+
+**Proof.** *It is a statistic.* Since $U$ is sufficient, the distribution of $\hat\theta$ given $U$ is free of $\theta$. So $\hat\theta^*$ can be computed from the data alone.
+
+::: {.fragment}
+*It is unbiased.* By Theorem 5.14, $\;E(\hat\theta^*) = E[E(\hat\theta \mid U)] = E(\hat\theta) = \theta$.
+:::
+
+::: {.fragment}
+*It varies less.* By Theorem 5.15 (Lecture 3),
+$$V(\hat\theta) = V[E(\hat\theta \mid U)] + E[V(\hat\theta \mid U)] = V(\hat\theta^*) + \underbrace{E[V(\hat\theta \mid U)]}_{\ge\, 0}. \qquad \blacksquare$$
+:::
+
+::: {.fragment}
+The last term is the noise **inside** the planes. Averaging over each plane removes it.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Averaging Along the Diagonals
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><select id="d3"><option value="a">before: 1 if y₁ = 0</option><option value="b">after: averaged at each sum</option></select><label for="s3">λ</label><input id="s3" type="range" min="0.2" max="2" step="0.1" value="1" style="width:200px"><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3a"),B=document.getElementById("p3b"),s=document.getElementById("s3"),d=document.getElementById("d3");
+  const col=["#5c1420","#8b2635","#b5663a","#d99a00","#a9a45c","#7fa08a","#5f8db0","#4f74a8","#3d5a88"];
+  const tk={tickvals:[0,1,2,3,4]}, fac=n=>n<2?1:n*fac(n-1);
+  const bar=(x,h,w,c)=>({x:[x-w,x-w,x+w,x+w],y:[0,h,h,0],mode:"lines",fill:"tozeroy",fillcolor:c,line:{color:c,width:1},hoverinfo:"skip"});
+  function draw(){
+    const l=+s.value,aft=d.value==="b",G={};
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++){const t=i+j;(G[t]=G[t]||[]).push({x:i,y:j,h:aft?Math.pow(.5,t):(i===0?1:.012)});}
+    Plotly.react(A,Object.keys(G).map(t=>S3.bars(G[t],.38,col[t])),S3.layout3("y₁","y₂","estimate",1.02,{x:tk,y:tk,camera:{eye:{x:1.35,y:1.05,z:.95},center:{x:0,y:0,z:-.16}}}),S3.cfg);
+    const th=Math.exp(-l),tr=[bar(0,1-th,.022,"#4f74a8"),bar(1,th,.022,"#4f74a8")];
+    for(let t=0;t<9;t++)tr.push(bar(Math.pow(.5,t),Math.exp(-2*l)*Math.pow(2*l,t)/fac(t),.016,S3.RED));
+    tr.push({x:[th,th],y:[0,1],mode:"lines",line:{color:S3.DARK,width:2.5,dash:"dash"},hoverinfo:"skip"});
+    Plotly.react(B,tr,S3.layout2("value of the estimate","probability",[-.05,1.06],.9),S3.cfg);
+    document.getElementById("t3").innerHTML="variance before <b>"+(th*(1-th)).toFixed(3)+"</b>, after <b>"+(Math.exp(-1.5*l)-Math.exp(-2*l)).toFixed(3)+"</b>";
+  }
+  S3.hold(A);[s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Two days of Poisson outages, target $P(Y = 0) = e^{-\lambda}$ (dashed). One colour is one sum. The crude estimator (blue) says 0 or 1; the averaged one (red) says $(1/2)^{y_1 + y_2}$.
+:::
+
+---
+
+## 🧮 Worked Example: The Chance of a Quiet Day {.tight}
+
+::: {style="font-size: 29px"}
+A provider promises $\theta = P(\text{no outage in a day}) = e^{-\lambda}$. With $n$ days of Poisson counts, start from a poor but unbiased estimator that looks only at day 1:
+$$\hat\theta = 1 \text{ if } Y_1 = 0, \quad 0 \text{ otherwise}, \qquad E(\hat\theta) = P(Y_1 = 0) = \theta.$$
+
+::: {.fragment}
+Condition on the sufficient total $U = \sum Y_i$. The sum of the other $n - 1$ days is Poisson with mean $(n-1)\lambda$, so
+$$\hat\theta^* = P(Y_1 = 0 \mid U = u) = \frac{e^{-\lambda} \cdot e^{-(n-1)\lambda}[(n-1)\lambda]^u/u!}{e^{-n\lambda}(n\lambda)^u/u!} = \Big(\frac{n-1}{n}\Big)^u.$$
+:::
+
+::: {.fragment}
+Again $\lambda$ cancels, as it must. For $n = 30$ days with 36 outages in all, $\hat\theta^* = (29/30)^{36} = 0.295$.
+:::
+
+::: {.fragment}
+Day 1 was a silly place to start, and it did not matter. Conditioning on the total used all thirty days.
+:::
+:::
+
+---
+
+## 📞 Back to the Call Centre
+
+::: {style="font-size: 30px"}
+Delays are uniform on $(0, \theta)$. Analyst A uses $2\bar Y$, which ignores the sufficient statistic $Y_{(n)}$. Apply Rao–Blackwell to it.
+
+::: {.fragment}
+Given $Y_{(n)} = m$, one observation equals $m$ and the other $n - 1$ are uniform on $(0, m)$, with mean $m/2$ each:
+$$E(2\bar Y \mid Y_{(n)} = m) = \frac2n\Big[m + (n-1)\frac m2\Big] = \frac{n+1}{n}\,m.$$
+:::
+
+::: {.fragment}
+Analyst A, averaged over what does not matter, **becomes Analyst B**. At $n = 5$ and $\theta = 30$ the standard error falls from 7.75 to 5.07 minutes, with no new calls.
+:::
+
+::: {.fragment}
+Applying the theorem a second time with the same $U$ changes nothing: $\hat\theta^*$ is already a function of $U$.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: rb-check
+#| code-fold: false
+n <- 30; lambda <- 1.2
+Y <- matrix(rpois(50000 * n, lambda), ncol = n)      # 50,000 months of daily outages
+est <- cbind(day_1_only = Y[, 1] == 0,
+             share_of_quiet_days = rowMeans(Y == 0),
+             rao_blackwell = ((n - 1) / n)^rowSums(Y))
+rbind(mean = colMeans(est), std_error = apply(est, 2, sd)) |> round(4)
+c(target = exp(-lambda)) |> round(4)
+```
+
+::: {style="font-size: 29px"}
+All three are unbiased for $e^{-1.2} = 0.3012$. The share of quiet days looks natural, but it throws away the difference between one outage and five. The total does not, and its standard error is about a quarter smaller.
+:::
+
+---
+
+## 🏆 From Sufficient to Best: The MVUE {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-tip}
+## A recipe that works for the families in this course
+1. Factor the likelihood to find the statistic $U$ that best summarises the data.
+2. Find a function $h(U)$ with $E[h(U)] = \theta$. Then $h(U)$ is the **minimum-variance unbiased estimator (MVUE)** of $\theta$.
+:::
+
+Step 2 rests on *completeness*: only one function of $U$ is unbiased for $\theta$. The models on our list have it.
+
+::: {.fragment}
+**The variance of a claim.** Claims are exponential with mean $\theta$, so $V(Y_i) = \theta^2$ and $U = \sum Y_i$. Try $\bar Y^2$:
+$$E(\bar Y^2) = V(\bar Y) + [E(\bar Y)]^2 = \frac{\theta^2}{n} + \theta^2 = \frac{n+1}{n}\,\theta^2.$$
+So $\frac{n}{n+1}\bar Y^2$ is unbiased and a function of $U$: the MVUE.
+:::
+
+::: {.fragment}
+With $n = 20$ claims and $\bar y = 3.4$ thousand manat: $\frac{20}{21}(3.4)^2 = 11.0$.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A mortgage application passes through two desks. The total processing time $Y$ (days) has the gamma density with $\alpha = 2$:
+$$f(y \mid \theta) = \frac{1}{\theta^2}\, y\, e^{-y/\theta}, \quad y > 0, \qquad E(Y) = 2\theta, \quad V(Y) = 2\theta^2.$$
+
+You have $n$ independent applications.
+
+**Five minutes, in pairs:**
+
+1. Use the factorization criterion to find a sufficient statistic for $\theta$.
+2. Show that $\hat\theta = Y_1/2$ is unbiased. Then find $E(\hat\theta \mid U)$. *(Hint: no integral. Given the total, does any application play a special role?)*
+3. By what factor does the variance fall?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\displaystyle L(\theta) = \underbrace{\theta^{-2n}\, e^{-\sum y_i/\theta}}_{g(\sum y_i,\; \theta)} \times \underbrace{\prod y_i}_{h}$, so $U = \sum Y_i$ is sufficient.
+
+::: {.fragment}
+2. $E(Y_1/2) = 2\theta/2 = \theta$. Given $U$, the variables $Y_1, \dots, Y_n$ are exchangeable, so all $E(Y_i \mid U)$ are equal. They add to $E(\sum Y_i \mid U) = U$. Hence
+$$E(Y_1 \mid U) = \frac Un = \bar Y, \qquad \hat\theta^* = \frac{\bar Y}{2}.$$
+:::
+
+::: {.fragment}
+3. $V(Y_1/2) = \dfrac{2\theta^2}{4} = \dfrac{\theta^2}{2}$ and $V(\bar Y/2) = \dfrac{\theta^2}{2n}$. The variance falls by the factor $n$.
+:::
+
+::: {.fragment}
+The symmetry argument works for any random sample whose **sum** is sufficient: conditioning one observation on the total always returns the sample mean.
+:::
+:::
+
+---
+
+## 💰 Case Study: What an Insurer Kept
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+An insurer of coal miners needs $P(\text{a year without a disaster}) = e^{-\lambda}$.
+
+1. If yearly counts are Poisson, the **total** is all we need. What does it give?
+2. Does that agree with the share of quiet years?
+3. What did the total delete?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** coal-mine explosions in Britain that killed 10 or more people (`coal` in the R package `boot`)
+
+**Period:** 1852 to 1961, 110 full calendar years, 186 disasters
+
+**Variable:** $Y$ = number of disasters in a year
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Computation
+
+```{r}
+#| label: case-compute
+#| results: hold
+#| code-summary: "📦 Two estimates of P(no disaster in a year)"
+d <- read.csv("data/coal_disasters.csv")
+f <- function(z) { n <- length(z); T <- sum(z)
+  c(years = n, total = T, mean = T / n, variance = var(z),
+    MVUE_quiet = ((n - 1) / n)^T, share_quiet = mean(z == 0)) }
+tab <- rbind("1852-1961" = f(d$disasters),
+             "1852-1890" = f(d$disasters[d$year <= 1890]),
+             "1891-1961" = f(d$disasters[d$year >  1890]))
+round(tab, 3)
+```
+
+::: {style="font-size: 28px"}
+Over the whole period the best estimator says `r sprintf("%.0f%%", 100*tab[1,5])` of years are quiet, yet `r sprintf("%.0f%%", 100*tab[1,6])` were. The variance is also well above the mean, although a Poisson count has the two equal. Within each half, the two estimates nearly agree.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-figure
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: 960px
+m <- data.frame(x = c(1851.5, 1890.5), xe = c(1890.5, 1961.5), y = tab[2:3, 3])
+ggplot(d, aes(year, disasters)) +
+  geom_col(fill = "#4f74a8", width = .8) +
+  geom_hline(yintercept = tab[1, 3], colour = "#14130f", linetype = 2, linewidth = .9) +
+  geom_segment(data = m, aes(x = x, xend = xe, y = y, yend = y), colour = "#8b2635", linewidth = 2) +
+  labs(x = NULL, y = "disasters per year") + theme_minimal(base_size = 18) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** if one $\lambda$ held for 110 years, the total (dashed: 1.69 a year) would be all we need. It did not: the rate fell from `r sprintf("%.1f", tab[2,3])` to `r sprintf("%.1f", tab[3,3])` around 1890 (red).
+
+**Where the model fails:** the total deleted the **order** of the years, and the order held the news. A statistic is sufficient for a model, never for the truth. Keep the raw data until the model is checked.
+:::
+
+---
+
+## 🏛️ Economics Option: What Must a Bakery Remember?
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+Each morning a bakery bakes $q$ loaves at cost $c = 2$ and sells at price $p = 5$. Unsold bread is worthless. Demand $D$ is exponential with unknown mean $\theta$. Expected sales are
+$$E[\min(D, q)] = \int_0^q P(D > t)\,dt = \int_0^q e^{-t/\theta}\,dt = \theta\,(1 - e^{-q/\theta}).$$
+
+::: {.fragment}
+**The problem:** $\displaystyle\max_q\; \pi(q) = p\,\theta\,(1 - e^{-q/\theta}) - c\,q.$
+:::
+
+::: {.fragment}
+**First-order condition:** $\;p\,e^{-q/\theta} = c$, so $\;q^* = \theta \ln(p/c) = 0.916\,\theta$. The profit is concave, so this is the maximum.
+:::
+
+::: {.fragment}
+**Your task:** the bakery has notes on demand for 25 days, 3,000 loaves in total. Must it keep all 25 numbers to choose $q$ as well as possible?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution
+
+::: {style="font-size: 30px"}
+The likelihood of 25 exponential demands is $\theta^{-25} e^{-\sum d_i/\theta}$. The **total** is sufficient, so the daily figures may go.
+
+::: {.fragment}
+The optimal batch $q^*$ is a constant times $\theta$, and $\bar D$ is the MVUE of $\theta$. Therefore
+$$\hat q = \bar D\,\ln(p/c) = 120 \times 0.916 = 110 \text{ loaves}$$
+is unbiased for $q^*$ and a function of the total: it is the **MVUE of the optimal decision**.
+:::
+
+::: {.fragment}
+| Rule | Unbiased for $q^*$? | Standard error at $\theta = 120$ |
+|---|---|---|
+| $0.916 \times$ first day's demand | yes | $0.916 \cdot 120 = 110$ |
+| $0.916 \times$ mean of 25 days | yes | $110/\sqrt{25} = 22$ |
+:::
+
+::: {.fragment}
+**The statistical point:** a firm that knows the form of its demand needs only the sufficient statistic, and conditioning on it gives the least variable unbiased decision.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Which One Loses Information? {.quiz-question}
+
+$Y_1, \dots, Y_5$ are Poisson with mean $\lambda$. Which statistic is **not** sufficient for $\lambda$?
+
+- [$\max(Y_1, \dots, Y_5)$]{.correct data-explanation="✅ The likelihood depends on the data through the total, and the total cannot be recovered from the maximum. The other three all determine the total."}
+- $\bar Y$
+- $(Y_1,\; Y_2 + Y_3 + Y_4 + Y_5)$
+- the five values sorted in increasing order
+
+---
+
+## 📝 Quiz #2: Condition on the Total {.quiz-question}
+
+Four exponential claims have total 20, and the first was $y_1 = 9$. The estimator $\hat\theta = Y_1$ is replaced by $E(Y_1 \mid \sum Y_i)$. What is the new estimate?
+
+- [5]{.correct data-explanation="✅ Given the total, the four claims are exchangeable, so each has conditional mean 20/4 = 5."}
+- 9
+- 11/3
+- 20
+
+---
+
+## 📝 Quiz #3: How Much Was Gained? {.quiz-question}
+
+$\hat\theta$ is unbiased with $V(\hat\theta) = 12$, $U$ is sufficient, and $E[V(\hat\theta \mid U)] = 9$. What is the variance of $E(\hat\theta \mid U)$?
+
+- [3]{.correct data-explanation="✅ Total variance: 12 = V(E(θ̂ | U)) + 9, so the variance of the improved estimator is 3."}
+- 9
+- 21
+- 12, because both are unbiased
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | Formula |
+|---|---|
+| sufficiency | the distribution of $Y_1, \dots, Y_n$ given $U$ is free of $\theta$ |
+| factorization | $L(y_1, \dots, y_n \mid \theta) = g(u, \theta)\, h(y_1, \dots, y_n)$ |
+| Rao–Blackwell | $\hat\theta^* = E(\hat\theta \mid U)$ |
+| variance removed | $V(\hat\theta) - V(\hat\theta^*) = E[V(\hat\theta \mid U)] \ge 0$ |
+| MVUE | an unbiased function of the best sufficient statistic |
+| Poisson, $P(Y = 0)$ | $\big(\frac{n-1}{n}\big)^{\sum Y_i}$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A sufficient statistic keeps everything the sample says about $\theta$; given it, the rest is noise
+
+- Factor the likelihood: whatever meets $\theta$ must be kept
+
+- Averaging an unbiased estimator over that noise keeps the mean and lowers the variance
+
+- An unbiased function of the best sufficient statistic is the MVUE
+
+- All of this is relative to the model, so the model must be checked first
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** the recipe says "find an unbiased function of $U$", which can be hard. We need a method that produces an estimator every time. The oldest one is the **method of moments** (Wackerly §9.6).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §9.4, Exercises 9.37 to 9.55, starting with 9.37, 9.39, 9.42 and 9.49. §9.5, Exercises 9.56 to 9.68, starting with 9.56, 9.59, 9.61, 9.64 and 9.65.
+
+**To hand yourself:**
+
+- For Poisson outages, find the MVUE of $P(Y = 1) = \lambda e^{-\lambda}$ by conditioning. *(Answer: $\frac un \big(\frac{n-1}{n}\big)^{u-1}$ when the total is $u$)*
+
+- Show that $\sum Y_i$ is sufficient for $\mu$ in a normal sample with known $\sigma^2$, and find $E(Y_1 \mid \sum Y_i)$.
+
+- In a normal sample with **known** $\mu$, which statistic is sufficient for $\sigma^2$? Is $S^2$ a function of it?
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

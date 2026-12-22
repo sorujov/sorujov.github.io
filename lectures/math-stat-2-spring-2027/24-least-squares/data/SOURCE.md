@@ -1,0 +1,1 @@
+88 houses sold in the Boston area, 1990, from the real estate pages of the Boston Globe: price (thousand US dollars) and living area (square feet); dataset `hprice1` in R package wooldridge (J. M. Wooldridge, Introductory Econometrics), https://cran.r-project.org/package=wooldridge, exported 22 December 2026.

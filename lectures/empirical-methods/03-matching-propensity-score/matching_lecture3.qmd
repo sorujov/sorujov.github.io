@@ -1,0 +1,623 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 3: Matching and the Propensity Score"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Matching and the Propensity Score"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(MatchIt)
+library(sandwich)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), plot.margin = margin(0, 5, 0, 5), legend.margin = margin(0, 0, 0, 0)))
+d <- read.csv("data/lalonde.csv")
+s <- subset(d, group != "experimental control")     # trained men and survey men
+s$nojob75 <- as.numeric(s$re75 == 0)
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **State** the two assumptions that let us compare like with like
+
+- **Compute** the effect on the treated by matching inside cells and by weighting
+
+- **Prove** that one number, the propensity score, can replace a long list of covariates
+
+- **Check** overlap and balance, and say when a matched estimate should not be believed
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+An insurer randomises 50 offices of 41 clients each. Outcomes within an office have correlation ρ = 0.05. The variance of the estimated effect, compared with drawing clients one by one, is multiplied by
+
+- [3]{.correct data-explanation="✅ deff = 1 + (41 − 1) × 0.05 = 3. The 2,050 clients are worth about 683."}
+- 2.05
+- 1.05
+- 50
+
+---
+
+## ❓ Did the Guarantee Help the Firms? {.tight}
+
+::: {style="font-size: 29px"}
+A state fund guarantees bank loans to firms. No lottery: firms apply. A year later the fund compares sales growth.
+
+| | firms with guarantee | their growth | firms without | their growth |
+|---|---|---|---|---|
+| **small** | 80 | 10% | 120 | 6% |
+| **large** | 20 | 3% | 380 | 1% |
+| **all** | 100 | **8.6%** | 500 | **2.2%** |
+
+::: {.callout-important}
+## The press release says 6.4 points. Is that the effect?
+Small firms grow faster anyway, and small firms take the guarantee. But look **inside** a row: small firms are compared with small firms.
+:::
+
+If size were all that set applicants apart, each row would be an honest comparison. How do we combine the rows? And what if there are 20 characteristics, not one?
+:::
+
+---
+
+## 📐 The Two Assumptions {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Selection on observables
+Let $X_i$ be characteristics fixed **before** the treatment.
+
+1. **Conditional independence:** $\;(Y_{0i}, Y_{1i}) \perp D_i \mid X_i$.
+2. **Overlap:** $\;0 < P(D_i = 1 \mid X_i = x) < 1$ for every $x$ that occurs.
+:::
+
+Among firms with the same $X$, the treatment is as good as a coin. And at every $x$ the coin has two sides.
+
+**Consequence.** By assumption 1, $E(Y_{0i} \mid D_i = 1, X_i) = E(Y_{0i} \mid D_i = 0, X_i)$. By assumption 2 the right-hand side can be estimated. So the gap within a cell is a causal effect,
+$$\tau(x) = E(Y_i \mid D_i = 1, X_i = x) - E(Y_i \mid D_i = 0, X_i = x),$$
+and averages of $\tau(x)$ are causal effects too. **Matching only chooses the weights.**
+:::
+
+---
+
+## 🧮 Two Cells, Three Averages {.tight}
+
+::: {style="font-size: 29px"}
+The effect is $10 - 6 = 4$ points for small firms and $3 - 1 = 2$ points for large ones.
+
+| Average over | weights small : large | effect |
+|---|---|---|
+| firms **with** the guarantee (ATT) | 80 : 20 | $0.8 \times 4 + 0.2 \times 2 = \mathbf{3.6}$ |
+| **all** firms (ATE) | 200 : 400 | $\tfrac13 \times 4 + \tfrac23 \times 2 = \mathbf{2.67}$ |
+| firms **without** it (ATU) | 120 : 380 | $0.24 \times 4 + 0.76 \times 2 = \mathbf{2.48}$ |
+
+The naive gap splits as in Lecture 1:
+$$6.4 = \underbrace{3.6}_{\text{ATT}} + \underbrace{2.8}_{\text{selection bias}}.$$
+
+The three averages answer different questions. "Was the programme worth it for those it served?" asks for the ATT. "Should we extend it to everyone?" asks for the ATU.
+:::
+
+---
+
+## 💻 And Regression?
+
+```{r}
+#| label: cells
+#| code-fold: false
+f <- data.frame(small = c(1, 1, 0, 0), D = c(1, 0, 1, 0),
+                n = c(80, 120, 20, 380), growth = c(10, 6, 3, 1))
+naive <- coef(lm(growth ~ D, f, weights = n))[["D"]]
+ols   <- coef(lm(growth ~ D + small, f, weights = n))[["D"]]
+
+N <- c(200, 400); p <- c(80 / 200, 20 / 400)             # small, large
+v <- N * p * (1 - p)                                     # weight of a cell in OLS
+round(c(naive = naive, ols = ols, by_hand = sum(v * c(4, 2)) / sum(v)), 3)
+```
+
+::: {style="font-size: 29px"}
+Regression with a dummy for each cell also averages 4 and 2, but with weights $n_x\, p(x)\,[1 - p(x)]$. Cells where the treatment is close to 50:50 count most, because they are the most informative.
+
+So **OLS and matching differ in weights, not in magic**. Both rest on the same first assumption. Matching has one advantage: it shows openly for whom there is nobody to compare with.
+:::
+
+---
+
+## 🧱 The Curse of Dimensionality {.tight}
+
+```{r}
+#| label: curse
+#| code-summary: "📦 How many trained men have an exact twin in the survey?"
+x <- c("black", "hisp", "married", "nodegree", "educ", "age")
+s$re75k <- round(s$re75 / 1000)
+steps <- list("race" = x[1:2], "+ married, no degree" = x[1:4], "+ years of schooling" = x[1:5],
+              "+ age" = x, "+ 1975 earnings, to $1,000" = c(x, "re75k"))
+tw <- t(sapply(steps, function(v) { cell <- do.call(paste, s[v])
+  c(length(unique(cell)), 100 * mean(cell[s$treat == 1] %in% cell[s$treat == 0])) }))
+knitr::kable(tw, digits = 0, col.names = c("cells that occur", "trained men with a twin, %"), format.args = list(big.mark = ","))
+```
+
+::: {style="font-size: 29px"}
+LaLonde's 297 trained men and 2,490 survey men. With six traits half of the trained are alone; with earnings, nine out of ten.
+
+**A partial cure** is to coarsen: age in bands, earnings in classes (*coarsened exact matching*). Men without a partner are dropped: we learn the effect on the rest.
+:::
+
+---
+
+## 📐 One Number Is Enough {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Propensity score theorem (Rosenbaum and Rubin, 1983)
+Let $p(X_i) = P(D_i = 1 \mid X_i)$. If $(Y_{0i}, Y_{1i}) \perp D_i \mid X_i$, then $(Y_{0i}, Y_{1i}) \perp D_i \mid p(X_i)$.
+:::
+
+**Proof.** Write $p$ for $p(X_i)$. We show that $P(D_i = 1 \mid Y_{0i}, Y_{1i}, p)$ does not depend on the outcomes. By iterated expectations,
+$$\begin{aligned}
+P(D_i = 1 \mid Y_{0i}, Y_{1i}, p) &= E\big[\,E(D_i \mid Y_{0i}, Y_{1i}, X_i) \mid Y_{0i}, Y_{1i}, p\,\big] \\
+&= E\big[\,E(D_i \mid X_i) \mid Y_{0i}, Y_{1i}, p\,\big] \quad \text{(cond. independence)}\\
+&= E\big[\,p(X_i) \mid Y_{0i}, Y_{1i}, p\,\big] = p. \qquad \blacksquare
+\end{aligned}$$
+
+The same steps with $X_i$ in place of the outcomes give $X_i \perp D_i \mid p(X_i)$, the **balancing property**. It holds without any assumption about the outcomes, so it can be checked in the data.
+
+The score is not known. We estimate it, usually with a logit, and the check of balance is also a check of the logit.
+:::
+
+---
+
+## 🔬 Interactive: Same Height, Different People
+
+```{r}
+#| label: score-surface
+#| echo: false
+#| results: asis
+m2 <- glm(treat ~ age + I(re75 / 1000), binomial, s)
+k <- subset(s, age <= 55 & re75 <= 30000)
+k <- rbind(subset(k, treat == 1), subset(k, treat == 0)[sample(sum(k$treat == 0), 320), ])
+arr <- function(v, f) paste0("[", paste(sprintf(f, v), collapse = ","), "]")
+cat(sprintf('<script>window.PS={b:%s,a:%s,e:%s,t:%s};</script>\n', arr(coef(m2), "%.6f"),
+  arr(k$age, "%d"), arr(k$re75 / 1000, "%.2f"), arr(k$treat, "%d")))
+```
+
+```{=html}
+<div class="s3row"><div id="h3a"></div><div id="h3b"></div></div>
+<div class="s3ctl"><label for="h3s">propensity score</label><input id="h3s" type="range" min="0.05" max="0.75" step="0.05" value="0.4" style="width:210px"><span id="h3t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("h3a"),B=document.getElementById("h3b"),s=document.getElementById("h3s"),b=PS.b;
+  const p=(a,e)=>1/(1+Math.exp(-(b[0]+b[1]*a+b[2]*e))), X=S3.seq(17,55,38), Y=S3.seq(0,30,30);
+  const ix=v=>PS.t.map((t,i)=>t===v?i:-1).filter(i=>i>=0), g=(q,i)=>i.map(j=>q[j]), T=ix(1), C=ix(0), Z=PS.a.map((a,i)=>p(a,PS.e[i]));
+  function draw(){
+    const c=+s.value, L=Math.log(c/(1-c)), eA=a=>(L-b[0]-b[1]*a)/b[2], q=S3.seq(17,55,380).filter(a=>eA(a)>=0&&eA(a)<=30);
+    const pts=(i,col,z)=>({type:"scatter3d",mode:"markers",x:g(PS.a,i),y:g(PS.e,i),z:g(Z,i).map(v=>v+.012),marker:{size:z,color:col},hoverinfo:"skip"});
+    Plotly.react(A,[S3.surface(X,Y,p,{opacity:.85,colorscale:[[0,"#eef1f6"],[.3,"#c3d0e4"],[1,"#6f8fc0"]]}),pts(C,"#4f74a8",2.6),pts(T,S3.RED,3.4),S3.line3(q,q.map(eA),q.map(()=>c+.02),S3.GOLD,11)],
+      S3.layout3("age","earnings","score",.85,{w:640,h:415,x:{tickvals:[20,30,40,50]},y:{tickvals:[10,20,30]},camera:{eye:{x:1.27,y:1.27,z:.8},center:{x:0,y:0,z:-.17}}}),S3.cfg);
+    const m=(i,col,z)=>({type:"scatter",mode:"markers",x:g(PS.a,i),y:g(PS.e,i),marker:{size:z,color:col,opacity:.75},hoverinfo:"skip"});
+    const M=S3.layout2("age","1975 earnings, $1000",[16.5,55.5],30.5,{w:500,h:405}); M.yaxis.range=[-.8,30.5];
+    Plotly.react(B,[m(C,"#4f74a8",6),m(T,S3.RED,7),{type:"scatter",mode:"lines",x:q,y:q.map(eA),line:{color:S3.GOLD,width:6},hoverinfo:"skip"}],M,S3.cfg);
+    const a1=18, e1=eA(a1), a0=(L-b[0])/b[1];
+    document.getElementById("h3t").innerHTML="score <b>"+c.toFixed(2)+"</b>: age 18 with $"+(1000*e1).toLocaleString("en-US",{maximumFractionDigits:0})+", or age "+a0.toFixed(0)+" with $0";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: trained men. Blue: 320 survey men. Along the gold line people differ in age and in earnings, but not in the probability of being trained. For the comparison, that is what counts.
+:::
+
+---
+
+## 🔬 Interactive: Two Hills and Their Overlap
+
+```{=html}
+<div class="s3row"><div id="o3a"></div><div id="o3b"></div></div>
+<div class="s3ctl"><label for="o3s">distance</label><input id="o3s" type="range" min="0.5" max="4" step="0.25" value="1.5" style="width:210px"><span id="o3t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("o3a"),B=document.getElementById("o3b"),s=document.getElementById("o3s"),X=S3.seq(-4.2,4.2,56);
+  function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
+  const Ph=x=>.5*(1+erf(x/Math.SQRT2)), n1=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+  function draw(){
+    const D=+s.value,c=D/2/Math.SQRT2, h=k=>(a,b)=>{const v=Math.exp(-.5*((a-k)**2+(b-k)**2))/(2*Math.PI);return v<.0012?null:v};
+    Plotly.react(A,[S3.surface(X,X,h(c),{opacity:.8,colorscale:[[0,"#e3eaf4"],[1,"#4f74a8"]]}),S3.surface(X,X,h(-c),{opacity:.8,colorscale:[[0,"#f3dfe2"],[1,"#8b2635"]]})],
+      S3.layout3("age","earnings","density",.17,{w:640,h:410,x:{tickvals:[-2,0,2]},y:{tickvals:[-2,0,2]},camera:{eye:{x:1.3,y:-1.2,z:.62},center:{x:0,y:0,z:-.15}}}),S3.cfg);
+    const P=S3.seq(.004,.996,248), f=(p,m)=>n1(Math.log(p/(1-p))/D-m)/(D*p*(1-p));
+    const ar=(m,col,fc,sg)=>({type:"scatter",mode:"lines",x:P,y:P.map(p=>sg*Math.min(f(p,m),6)),fill:"tozeroy",fillcolor:fc,line:{color:col,width:3},hoverinfo:"skip"});
+    const M=S3.layout2("propensity score","",[0,1],6,{w:500,h:400});M.yaxis.range=[-6,6];M.yaxis.showticklabels=false;M.margin.l=20;
+    M.annotations=[{x:.5,y:5.3,text:"treated",showarrow:false,font:{size:21,color:S3.RED}},{x:.5,y:-5.3,text:"untreated",showarrow:false,font:{size:21,color:"#4f74a8"}}];
+    Plotly.react(B,[ar(D/2,S3.RED,"rgba(139,38,53,.28)",1),ar(-D/2,"#4f74a8","rgba(79,116,168,.28)",-1)],M,S3.cfg);
+    const k=Math.log(9)/D, t=1-Ph(k-D/2), u=1-Ph(k+D/2);
+    document.getElementById("o3t").innerHTML="score above 0.9: <b>"+(100*t).toFixed(1)+"%</b> of treated, <b>"+(100*u).toFixed(1)+"%</b> of untreated";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+A model with equal groups. Close hills: middling scores, everyone has a counterpart. Distant hills: scores near 0 and 1, and the treated have almost nobody opposite.
+:::
+
+---
+
+## 🧰 Using the Score: Match {.tight}
+
+::: {style="font-size: 30px"}
+**Nearest neighbour.** For each treated person take the untreated person with the closest score, and average the differences in outcomes.
+
+| Choice | Gains | Costs |
+|---|---|---|
+| with replacement | closer matches, less bias | few people used many times, more variance |
+| several neighbours | less variance | worse matches, more bias |
+| a **caliper**: no match beyond a set distance | no bad matches | some treated are dropped |
+
+::: {.callout-warning}
+## Order of work
+Choose the method by looking at **balance**, with the outcome column out of sight. Look at the outcome once, at the end. Trying methods until the effect looks right is a way of choosing the answer.
+:::
+:::
+
+---
+
+## 📐 Using the Score: Weight {.tight}
+
+::: {style="font-size: 28px"}
+Keep everybody, and give an untreated person the weight $\;w(X_i) = \dfrac{p(X_i)}{1 - p(X_i)}$.
+
+::: {.callout-note}
+## Weighting recovers the missing average
+Under selection on observables, $\quad\dfrac{E[(1 - D_i)\,w(X_i)\,Y_i]}{P(D_i = 1)} = E(Y_{0i} \mid D_i = 1).$
+:::
+
+**Proof.** Condition on $X_i$. The probability $1 - p(X_i)$ of being untreated cancels:
+$$E[(1 - D_i)\,w(X_i)\,Y_i] = E\big[p(X_i)\,E(Y_{0i} \mid X_i)\big] = E[D_i Y_{0i}].$$
+Divide by $P(D_i = 1)$.
+
+**The guarantee again.** Scores 0.4 (small) and 0.05 (large); weights 0.667 and 0.0526.
+$$\frac{120 \times 0.667 \times 6 + 380 \times 0.0526 \times 1}{120 \times 0.667 + 380 \times 0.0526} = \frac{480 + 20}{100} = 5.0, \qquad 8.6 - 5.0 = \mathbf{3.6}.$$
+
+The same ATT. The danger: a score of 0.95 gives a weight of 19.
+:::
+
+---
+
+## 🔎 What Matching Cannot Do {.tight}
+
+::: {style="font-size: 29px"}
+**It does not balance what you did not measure.** Azoulay, Graff Zivin and Manso (2011) compare scientists funded by the Howard Hughes institute, which tolerates failure, with prize winners who look alike on paper. Applicants also submit a **research plan**. An exciting plan may win the grant and later the citations, and no data set records it.
+
+**Can a design supply the match?** Two ideas from the literature:
+
+- **Twins.** Ashenfelter and Krueger (1994) compare wages of identical twins with different schooling: same genes, same home. Still, *why* did one twin study longer?
+- **Losing bidders.** Firms that lost a privatisation auction resemble the one that won. Fons-Rosen (2012) compares the two.
+
+::: {.callout-tip}
+## A good question for every matched study
+If two people are alike in all of $X$, **why** was one treated and the other not? If you cannot name an innocent reason, suspect a guilty one.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A bank asks whether its **mobile app** raises savings. Average savings, in thousand manat:
+
+| | with app | savings | without app | savings |
+|---|---|---|---|---|
+| under 40 | 300 | 1.2 | 200 | 1.0 |
+| 40 and over | 100 | 3.0 | 900 | 2.9 |
+
+**Five minutes, in pairs:**
+
+1. Find the naive gap. Why does it have the wrong sign?
+2. Find the ATT by cells.
+3. Find the two propensity scores and the weights $p/(1-p)$, and check the ATT by weighting.
+4. A colleague wants to match also on **the number of transfers made in the app**. Is this a good idea?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. With app: $660/400 = 1.65$. Without: $2810/1100 = 2.555$. The gap is $-0.905$. App users are mostly young, and the young have less to save.
+
+2. Within cells the effects are $0.2$ and $0.1$. With weights $300:100$, $\text{ATT} = 0.75 \times 0.2 + 0.25 \times 0.1 = 0.175$, that is 175 manat.
+
+3. Scores $0.6$ and $0.1$; weights $1.5$ and $0.111$. The weighted mean of non-users is
+$$\frac{200 \times 1.5 \times 1.0 + 900 \times 0.111 \times 2.9}{300 + 100} = \frac{300 + 290}{400} = 1.475,$$
+    and $1.65 - 1.475 = 0.175$, as before.
+
+4. **No.** Transfers come after the treatment, and people without the app have none. It is a bad control, and there is no overlap either.
+:::
+
+---
+
+## 💰 Case Study: Can Matching Beat the Survey?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+Lecture 1 left us with two answers on job training. The lottery said **+\$886** a year. Trained men against survey men said **−&#8288;\$15,578**.
+
+1. If we match on what we know from before the programme, do we get near the lottery?
+2. Would we notice, without the lottery, if we did not?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Trained:** 297 men, programme of the mid-1970s
+
+**Pool of controls:** 2,490 men from the PSID survey
+
+**Known before:** age, schooling, race, marriage, earnings in 1975
+
+**Outcome:** earnings in 1978
+
+**Source:** LaLonde (1986), files from R. Dehejia's page
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Is There Overlap? {.tight .nostretch}
+
+```{r}
+#| label: scores
+#| code-summary: "📦 A logit for the score, drawn as two histograms"
+#| fig-width: 10
+#| fig-height: 3.5
+#| out-width: 86%
+score <- treat ~ age + I(age^2) + educ + I(educ^2) + black + hisp + married + nodegree + re75 + I(re75^2) + nojob75
+s$p <- fitted(glm(score, binomial, s))
+bin <- cut(s$p, seq(0, 1, 0.05), include.lowest = TRUE, labels = seq(0.025, 0.975, 0.05))
+h <- as.data.frame(prop.table(table(bin, s$treat), 2))
+h$x <- as.numeric(as.character(h$bin)); h$y <- 100 * h$Freq * ifelse(h$Var2 == 1, 1, -1)
+ggplot(h, aes(x, y, fill = Var2)) + geom_col(width = 0.046) + geom_hline(yintercept = 0) +
+  scale_fill_manual(values = c("#4f74a8", "#8b2635"), guide = "none") +
+  coord_cartesian(ylim = c(-30, 25)) + scale_y_continuous(breaks = c(-20, 0, 20), labels = c(20, 0, 20)) +
+  annotate("text", x = 0.5, y = 20, label = "trained men", colour = "#8b2635", size = 7) +
+  annotate("text", x = 0.5, y = -20, label = "survey men", colour = "#4f74a8", size = 7) +
+  annotate("text", x = 0.065, y = -27, label = sprintf("%.0f%% in the first bin", -min(h$y)), colour = "#4f74a8", size = 6, hjust = 0) +
+  labs(x = "estimated propensity score", y = "% of the group")
+```
+
+::: {style="font-size: 28px"}
+`r round(100 * mean(s$p[s$treat == 1] > 0.5))`% of the trained men have a score above one half. Among the 2,490 survey men there are only **`r sum(s$p > 0.5 & s$treat == 0)`** such men. There is overlap, but it hangs on a handful of people.
+:::
+
+---
+
+## 💰 Case Study: Balance, Before and After {.tight .nostretch}
+
+```{r}
+#| label: love
+#| code-summary: "📦 Nearest neighbour on the score, with replacement"
+#| fig-width: 10
+#| fig-height: 3.8
+#| out-width: 82%
+mt  <- matchit(score, s, method = "nearest", replace = TRUE)
+sm  <- summary(mt)
+key <- c("1975 earnings" = "re75", "married" = "married", "age" = "age", "black" = "black", "no degree" = "nodegree",
+         "schooling" = "educ", "no job in 1975" = "nojob75", "hispanic" = "hisp")
+b <- rbind(data.frame(v = names(key), g = abs(sm$sum.all[key, 3]), w = "all survey men"),
+           data.frame(v = names(key), g = abs(sm$sum.matched[key, 3]), w = "matched survey men"))
+ggplot(b, aes(g, factor(v, rev(names(key))), colour = w)) + geom_line(aes(group = v), colour = "grey75", linewidth = 1) +
+  geom_vline(xintercept = 0.1, linetype = 2, colour = "#d99a00", linewidth = 1) + geom_point(size = 4.5) +
+  scale_colour_manual(values = c("#4f74a8", "#8b2635"), name = NULL) +
+  labs(x = "gap to the trained men, in standard deviations", y = NULL) + theme(legend.position = "top")
+```
+
+::: {style="font-size: 28px"}
+Before: up to three standard deviations apart. After: about 0.1 or less in every trait. By the usual standards this is a successful match, and nobody has looked at an outcome yet.
+:::
+
+---
+
+## 💰 Case Study: The Verdict of the Lottery {.tight}
+
+```{r}
+#| label: estimates
+#| code-summary: "📦 Five estimates of one effect"
+md   <- get_matches(mt)
+nn   <- lm(re78 ~ treat, md)
+s$w  <- ifelse(s$treat == 1, 1, s$p / (1 - s$p))
+ipw  <- lm(re78 ~ treat, s, weights = w)
+ols  <- lm(update(score, re78 ~ treat + .), s)
+raw  <- lm(re78 ~ treat, s)
+rct  <- lm(re78 ~ treat, subset(d, group != "survey comparison"))
+row  <- function(m, V = vcovHC(m, "HC1")) c(coef(m)[["treat"]], sqrt(V["treat", "treat"]))
+used <- table(md$id[md$treat == 0])                       # how often each survey man serves
+tab  <- rbind("survey, no adjustment" = row(raw), "survey, regression" = row(ols),
+              "survey, weighting" = row(ipw), "survey, matching" = row(nn, vcovCL(nn, ~ subclass + id)),
+              "**lottery**" = row(rct))
+knitr::kable(tab, digits = 0, col.names = c("effect on 1978 earnings, $", "standard error"), format.args = list(big.mark = ","))
+```
+
+::: {style="font-size: 28px"}
+Matching removes most of the bias: from −15,578 to about −1,200. It does **not** find the +886. The matched estimate still has the wrong sign, and its standard error is wide, because `r length(used)` survey men stand in for 297 trained men and one of them is used **`r max(used)` times**.
+
+Balance looked perfect. Nothing on the previous slide warned us.
+:::
+
+---
+
+## 💰 Case Study: One More Year of History {.tight}
+
+```{r}
+#| label: dw
+#| code-summary: "📦 The 185 trained men whose 1974 earnings are known (Dehejia and Wahba, 1999)"
+e  <- read.csv("data/lalonde_1974.csv"); e0 <- subset(e, group != "experimental control")
+e0$u74 <- +(e0$re74 == 0); e0$u75 <- +(e0$re75 == 0)
+base <- c("age", "I(age^2)", "educ", "black", "hisp", "married", "nodegree")
+sets <- list("traits only" = base, "traits, 1975" = c(base, "re75", "I(re75^2)", "u75"),
+             "traits, 1975, 1974" = c(base, "re75", "I(re75^2)", "u75", "re74", "I(re74^2)", "u74"),
+             "the same, no squares" = c(base[-2], "re75", "re74"))
+r <- t(sapply(sets, function(v) {
+  p  <- suppressWarnings(fitted(glm(reformulate(v, "treat"), binomial, e0)))
+  mm <- get_matches(matchit(reformulate(v, "treat"), e0, distance = p, replace = TRUE))
+  m  <- lm(re78 ~ treat, mm); row(m, vcovCL(m, ~ subclass + id)) }))
+x  <- subset(e, group != "survey comparison"); r <- rbind(r, "**lottery**" = row(lm(re78 ~ treat, x)))
+knitr::kable(r, digits = 0, col.names = c("effect, $", "standard error"), format.args = list(big.mark = ","))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** traits alone fail badly. Earnings **histories** carry the information: with them the estimate has the right sign and lies within about one standard error of the lottery. **Where it fails:** the last two rows of matching use the same variables and differ by \$1,400. Without the lottery we would not know which to report.
+:::
+
+---
+
+## 📝 Quiz #1: Whose Average? {.quiz-question}
+
+A training effect is 6 for juniors and 2 for seniors. Among the trained, 25% are juniors; among all staff, 50% are. The ATT is
+
+- [3]{.correct data-explanation="✅ Weights come from the treated: 0.25 × 6 + 0.75 × 2 = 3. The ATE would be 4."}
+- 4
+- 5
+- 8
+
+---
+
+## 📝 Quiz #2: A Heavy Control {.quiz-question}
+
+To estimate the ATT by weighting, an untreated exporter with propensity score 0.8 receives the weight
+
+- [4]{.correct data-explanation="✅ p/(1−p) = 0.8/0.2 = 4. For each untreated firm of this kind there are four treated ones to be represented."}
+- 0.8
+- 1.25
+- 5
+
+---
+
+## 📝 Quiz #3: A Perfect Love Plot {.quiz-question}
+
+After matching on the score, all 15 measured traits have gaps below 0.02 standard deviations. What does this establish?
+
+- [The score model balances the measured traits; unmeasured ones may still differ]{.correct data-explanation="✅ Balance can be checked only for what is in the data. LaLonde's matched sample was balanced and still wrong."}
+- The matched estimate has no selection bias
+- Conditional independence holds
+- The treatment has a small effect
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 30px"}
+| Object | Formula |
+|---|---|
+| Conditional independence | $(Y_{0i}, Y_{1i}) \perp D_i \mid X_i$ |
+| Overlap | $0 < p(x) < 1$ |
+| Propensity score | $p(x) = P(D_i = 1 \mid X_i = x)$ |
+| Effect in a cell | $\tau(x) = E(Y_i \mid 1, x) - E(Y_i \mid 0, x)$ |
+| ATT | $\sum_x \tau(x)\,P(X_i = x \mid D_i = 1)$ |
+| ATE | $\sum_x \tau(x)\,P(X_i = x)$ |
+| OLS weight of a cell | $n_x\,p(x)\,[1 - p(x)]$ |
+| Weight of an untreated person, ATT | $p(x)\,/\,[1 - p(x)]$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- Matching compares like with like. It needs conditional independence **and** overlap
+
+- The propensity score reduces many traits to one number, without loss for the comparison
+
+- Matching, weighting and regression share the assumption and differ in weights
+
+- Check overlap, then balance, then look at the outcome once
+
+- LaLonde's lesson, second part: balance on what we see says nothing about what we do not see
+
+**The question that remains.** When people choose the treatment for reasons we cannot observe, is there any part of the treatment that was **not** their choice?
+
+**Next lecture:** instrumental variables.
+:::
+
+---
+
+## 📚 Exercises and Reading {.tight}
+
+::: {style="font-size: 27px"}
+1. In the guarantee example, find the weights that turn untreated firms into the population of **all** firms, and recover the ATE of 2.67.
+2. Repeat the match with `caliper = 0.05, replace = FALSE`. How many trained men are left, and whose effect do you now estimate?
+3. Take 1975 earnings as the outcome and match on the other traits only. What should the "effect" be, and what is it?
+
+**Reading**
+
+- Angrist and Pischke (2009). *Mostly Harmless Econometrics*, §3.3.
+- Rosenbaum and Rubin (1983), *Biometrika* 70(1): the theorem.
+- Dehejia and Wahba (1999), *JASA* 94(448); Smith and Todd (2005), *J. Econometrics* 125.
+- Azoulay, Graff Zivin and Manso (2011), *RAND Journal* 42(3); Ashenfelter and Krueger (1994), *AER* 84(5).
+
+Several examples follow Patrick Gaulé's course. Slides, code and errors are mine.
+:::

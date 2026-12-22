@@ -1,0 +1,645 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 5: Weak Instruments, and Whose Effect We Estimate"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Weak Instruments and LATE"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+suppressPackageStartupMessages(library(AER))       # ivreg, coeftest, vcovHC
+theme_set(theme_minimal(base_size = 19))
+card  <- read.csv("data/card.csv"); card$expersq <- card$exper^2
+paper <- theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Recognise** a weak instrument, and say what it does to the estimate and to its confidence interval
+
+- **Build** a confidence interval that stays honest however weak the instrument is
+
+- **Prove** that an instrument estimates the average effect on the compliers
+
+- **Count** the compliers in real data, and describe them
+:::
+
+---
+
+## 🔁 Warm-Up: Last Lecture {.quiz-question}
+
+An instrument raises the treatment rate by 0.25 and the outcome by 2. It also has a direct effect of 0.5 on the outcome. What does the instrumental estimate converge to, and what is the true effect?
+
+- [It converges to 8, and the truth is 6]{.correct data-explanation="✅ The ratio is 2 / 0.25 = 8. Without the direct effect the reduced form is 1.5, and 1.5 / 0.25 = 6."}
+- It converges to 8, and the truth is 7.5
+- It converges to 6, and the truth is 8
+- It converges to 2, and the truth is 1.5
+
+---
+
+## ❓ Two Questions Card Left Us
+
+::: {style="font-size: 30px"}
+Growing up near a college added **0.32 years** of school and 4.2% to wages, so a year of school was worth about **13%**. Least squares said 7.5%.
+
+::: {.fragment}
+::: {.callout-important}
+## Is the first stage big enough?
+The estimate is a ratio, and its denominator is itself an estimate: 0.32, with a standard error of 0.085. What if the truth is close to zero?
+:::
+:::
+
+::: {.fragment}
+::: {.callout-important}
+## Whose effect is it?
+Most boys would have studied, or not studied, wherever they lived. The estimate is made by the few whose decision **depended** on the college nearby. Are they like everybody else?
+:::
+:::
+
+::: {.fragment}
+The first half of today answers the first question, the second half the second.
+:::
+:::
+
+---
+
+## 📐 A Ratio of Two Noisy Numbers {.tight}
+
+::: {style="font-size: 28px"}
+With one instrument and no covariates, the error of the estimate is
+$$\hat\tau_{IV} - \tau = \frac{\widehat{\operatorname{Cov}}(Z, u)}{\widehat{\operatorname{Cov}}(Z, D)}.$$
+
+::: {.fragment}
+The numerator is pure noise. If the denominator is mostly noise too, and $u$ is correlated with the first-stage error $v$, **both noises come from the same people**. The ratio then settles near the bias of least squares.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## How strong is the instrument?
+Let $F$ be the first-stage $F$ statistic for the hypothesis that the instrument has no effect on $D$. With one instrument, $F = t^2$, and in large samples $E(F) \approx 1 + \mu^2$, where $\mu$ is the true first-stage effect in units of its standard error.
+:::
+:::
+
+::: {.fragment}
+**Three symptoms** when $\mu$ is small: the estimate leans towards least squares; it is wildly spread, with heavy tails; and the usual 95% interval does not cover 95% of the time.
+:::
+:::
+
+---
+
+## 🔬 The Weak-Instrument Landscape {.tight}
+
+```{r}
+#| label: weak-surface
+#| echo: false
+#| results: asis
+Fg <- c(1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40); Rg <- seq(0, 0.95, 0.05)
+v0 <- rnorm(5e4); e0 <- rnorm(5e4)
+v1 <- c(v0, -v0, v0, -v0); e1 <- c(e0, e0, -e0, -e0)
+one <- function(FF, r) { a <- r * v1 + sqrt(1 - r^2) * e1; b <- sqrt(FF - 1) + v1; x <- a / b
+  q <- quantile(x, c(.25, .5, .75), names = FALSE)
+  c(q[2], q[3] - q[1], mean(abs(a) > 1.96 * sqrt(1 - 2 * r * x + x^2))) }
+G <- outer(seq_along(Fg), seq_along(Rg), Vectorize(function(i, j) list(one(Fg[i], Rg[j]))))
+js <- function(k) paste0("[", paste(sapply(seq_along(Rg), function(j) paste0("[", paste(sprintf("%.4f",
+  sapply(seq_along(Fg), function(i) G[[i, j]][k])), collapse = ","), "]")), collapse = ","), "]")
+cat(sprintf('<script>window.WK={F:[%s],R:[%s],bias:%s,spread:%s,size:%s};</script>\n',
+  paste(Fg, collapse = ","), paste(Rg, collapse = ","), js(1), js(2), js(3)))
+```
+
+```{=html}
+<div class="s3row"><div id="w1"></div><div id="w2"></div></div>
+<div class="s3ctl"><select id="w3"><option value="bias">typical error (median)</option><option value="spread">spread (middle half)</option><option value="size">false alarms of a 5% test</option></select><label for="w4">strength E(F)</label><input id="w4" type="range" min="0" max="14" step="1" value="2" style="width:190px"><label for="w5">endogeneity ρ</label><input id="w5" type="range" min="0" max="19" step="1" value="14" style="width:190px"></div>
+<div class="s3ctl"><span id="w6"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("w1"),B=document.getElementById("w2"),m=document.getElementById("w3"),s=document.getElementById("w4"),r=document.getElementById("w5");
+  const X=WK.F.map(f=>Math.sqrt(f-1)),top={bias:1,spread:2.2,size:.65},nm={bias:"error",spread:"spread",size:"false alarms"};
+  const n=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI),g=S3.seq(-9,9,720),T=S3.seq(-2,2,160);
+  function dens(t,mu,rho){const q=Math.sqrt(1-rho*rho);let k=0;for(const w of g){const b=mu+w;k+=Math.abs(b)*n(w)*n((t*b-rho*w)/q)/q}return k*.025}
+  function draw(){
+    const k=m.value,i=+s.value,j=+r.value,Z=WK[k],h=Z[j][i],rho=WK.R[j],mu=X[i],u=top[k];
+    Plotly.react(A,[{type:"surface",x:X,y:WK.R,z:Z,showscale:false,opacity:.88,hoverinfo:"skip",cmin:0,cmax:u,colorscale:[[0,"#dfe6f1"],[.4,"#8ba3c7"],[1,"#8b2635"]]},
+      S3.line3(X,X.map(()=>rho),Z[j].map(z=>z+.012*u),S3.DARK,7),S3.line3([mu,mu],[rho,rho],[0,h],S3.GOLD,7),
+      {type:"scatter3d",mode:"markers",x:[mu],y:[rho],z:[h+.02*u],marker:{size:9,color:S3.GOLD,line:{color:"#fff",width:1}},hoverinfo:"skip"}],
+      S3.layout3("strength E(F)","endogeneity ρ",nm[k],u,{w:650,h:405,camera:{eye:{x:-1.25,y:-1.35,z:.72},center:{x:0,y:0,z:-.14}},x:{tickvals:[0,2,3,4.36,6.245],ticktext:["1","5","10","20","40"]},y:{tickvals:[0,.4,.8]}}),S3.cfg);
+    const y=T.map(t=>dens(t,mu,rho)),ym=Math.max(1.3,Math.max(...y)*1.12);
+    const L=S3.layout2("estimate − truth","density",[-2,2],ym,{w:470,h:395});
+    L.annotations=[{x:0,y:ym*.97,text:"truth",showarrow:false,xanchor:"right",xshift:-6,font:{size:20,color:S3.DARK}},{x:rho,y:ym*.97,text:"least squares",showarrow:false,xanchor:"left",xshift:6,font:{size:20,color:S3.GOLD}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:T,y,fill:"tozeroy",fillcolor:"rgba(139,38,53,.16)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:[0,0],y:[0,ym],line:{color:S3.DARK,width:3},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[rho,rho],y:[0,ym],line:{color:S3.GOLD,width:3,dash:"dash"},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("w6").innerHTML="E(F) = "+WK.F[i]+", ρ = "+rho.toFixed(2)+": &nbsp; median error <b>"+WK.bias[j][i].toFixed(2)+"</b>, &nbsp; spread <b>"+WK.spread[j][i].toFixed(2)+"</b>, &nbsp; false alarms <b>"+(100*WK.size[j][i]).toFixed(0)+"%</b>";
+  }
+  [A,m,s,r].forEach(S3.hold);m.addEventListener("change",draw);[s,r].forEach(x=>x.addEventListener("input",draw));draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+At $E(F) = 1$ the estimates centre on **least squares**. Strengthen it and they walk back to the truth. ($\rho$: correlation of $u$ and $v$, each with variance 1.)
+:::
+
+---
+
+## 💻 Weak, Strong, and Too Many {.tight}
+
+```{r}
+#| label: weak-sim
+#| code-fold: false
+sim <- function(pi, K = 1, n = 500, reps = 2000) {          # the true effect is 0
+  out <- replicate(reps, {
+    Z <- matrix(rnorm(n * K), n);  v <- rnorm(n)            # only column 1 of Z matters
+    D <- pi * Z[, 1] + v;  Y <- 0.8 * v + 0.6 * rnorm(n)
+    Dhat <- Z %*% solve(crossprod(Z), crossprod(Z, D))
+    b <- sum(Dhat * Y) / sum(Dhat * D);  se <- sqrt(mean((Y - b * D)^2) / sum(Dhat^2))
+    c(b, b / se, sum(Dhat^2) / K / mean((D - Dhat)^2)) })             # estimate, t, F
+  c(pi = pi, instruments = K, mean_F = mean(out[3, ]), median_error = median(out[1, ]),
+    spread = IQR(out[1, ]), false_alarm = mean(abs(out[2, ]) > 1.96)) }
+round(rbind(sim(0.02), sim(0.10), sim(0.50), sim(0.10, K = 10), sim(0.10, K = 40)), 2)
+```
+
+::: {style="font-size: 28px"}
+Least squares errs by about 0.8. One weak instrument is noisy. **Adding useless ones is worse:** the estimates crowd around a wrong value, and most tests raise a false alarm.
+:::
+
+---
+
+## 📏 How Strong Is Strong Enough? {.tight}
+
+::: {style="font-size: 28px"}
+| First-stage $F$ | What it buys (one instrument) | Source |
+|---|---|---|
+| above 10 | a rule of thumb: little bias towards least squares | Staiger and Stock (1997) |
+| above 16.4 | a nominal 5% test rejects at most 10% of the time | Stock and Yogo (2005) |
+| above 104.7 | $\pm 1.96$ standard errors are right in every case | Lee et al. (2022) |
+
+::: {.fragment}
+These bounds guard against the **worst** endogeneity. With one instrument, the 5% test goes badly wrong only if $F$ is small **and** $\rho$ is large: in the calculation behind our landscape the false-alarm rate stays below about 10% whenever $|\rho| \le 0.76$.
+:::
+
+::: {.fragment}
+Card's $F$ is **14.1**: above the rule of thumb, below the rest.
+:::
+
+::: {.fragment}
+Use the $F$ with robust standard errors, on the **excluded instruments only**. Better still, use an interval that does not need the first stage to be strong.
+:::
+:::
+
+---
+
+## 📐 An Interval That Does Not Care
+
+::: {style="font-size: 29px"}
+Anderson and Rubin (1949) avoid the ratio altogether. To test $H_0\colon \tau = \tau_0$, look at $Y_i - \tau_0 D_i$.
+
+::: {.fragment}
+If $\tau_0$ is the true effect, this is $\alpha + u_i$, which has nothing to do with $Z_i$. So **regress $Y_i - \tau_0 D_i$ on $Z_i$** and test whether the slope is zero.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## Anderson–Rubin confidence set
+All values $\tau_0$ for which the slope of $Z_i$ in the regression of $Y_i - \tau_0 D_i$ on $Z_i$ (and covariates) is **not** rejected at the 5% level.
+:::
+:::
+
+::: {.fragment}
+The first stage does not appear in the test, so its weakness cannot spoil the coverage. If the instrument is hopeless, the set becomes very wide or **unbounded**. That is the honest answer.
+:::
+:::
+
+---
+
+## 💻 Card's Interval, Done Honestly {.tight .nostretch}
+
+```{r}
+#| label: ar
+#| code-summary: "📦 Anderson–Rubin statistic on a grid of values"
+#| results: hold
+#| fig-show: hold
+#| fig-width: 10
+#| fig-height: 3.3
+#| out-width: "900px"
+X  <- paste("exper + expersq + black + smsa + south + smsa66 +", paste0("reg66", 2:9, collapse = " + "))
+AR <- function(t0) { card$y0 <- card$lwage - t0 * card$educ
+  m <- lm(as.formula(paste("y0 ~ nearc4 +", X)), card)
+  coeftest(m, vcov = vcovHC(m, "HC1"))["nearc4", "t value"]^2 }
+crit <- qchisq(0.95, 1)
+lo <- uniroot(function(t) AR(t) - crit, c(-0.2, 0.13))$root
+hi <- uniroot(function(t) AR(t) - crit, c(0.14, 0.60))$root
+iv <- ivreg(as.formula(paste("lwage ~ educ +", X, "| nearc4 +", X)), data = card)
+b  <- coeftest(iv, vcov = vcovHC(iv, "HC1"))["educ", 1:2]
+round(c(usual_low = b[[1]] - 1.96 * b[[2]], usual_high = b[[1]] + 1.96 * b[[2]], AR_low = lo, AR_high = hi), 3)
+g  <- data.frame(t0 = seq(-0.05, 0.45, 0.005)); g$AR <- sapply(g$t0, AR)
+ggplot(g, aes(t0, AR)) + geom_hline(yintercept = crit, linetype = 2, colour = "grey45") +
+  annotate("rect", xmin = lo, xmax = hi, ymin = 0, ymax = crit, fill = "#8b2635", alpha = 0.12) +
+  geom_line(colour = "#8b2635", linewidth = 1.4) +
+  annotate("segment", x = b[1] - 1.96 * b[2], xend = b[1] + 1.96 * b[2], y = 7.6, yend = 7.6, colour = "#4f74a8", linewidth = 2) +
+  annotate("text", x = b[1], y = 8.7, label = "usual interval", colour = "#4f74a8", size = 6) +
+  annotate("text", x = (lo + hi) / 2, y = 2.6, label = "Anderson-Rubin set", colour = "#8b2635", size = 6) +
+  labs(x = expression("hypothesised effect " * tau[0]), y = "test statistic") + paper
+```
+
+::: {style="font-size: 28px"}
+The curve touches zero at the estimate, 0.132. The honest interval is longer **on the right**: 0.28 instead of 0.24. The effect is still positive; its size remains uncertain.
+:::
+
+---
+
+## ❓ Whose Effect? {.tight}
+
+::: {style="font-size: 29px"}
+So far $\tau$ was the same for everybody. Now each person has an own effect $Y_{1i} - Y_{0i}$.
+
+::: {.fragment}
+Let $Z_i \in \{0, 1\}$ and let $D_{1i}$, $D_{0i}$ be the treatment person $i$ **would take** with the instrument on and off. Two yes-or-no answers make four kinds of people. Take $Z$ = first two children of the same sex, $D$ = a third child:
+
+| Type | $D_{0i}$ | $D_{1i}$ | A mother of two who |
+|:-----|:--|:--|:-----------|
+| **Never-taker** | 0 | 0 | stops at two in any case |
+| **Always-taker** | 1 | 1 | wants three in any case |
+| **Complier** | 0 | 1 | has a third only if the first two are alike |
+| **Defier** | 1 | 0 | has a third only if the first two differ |
+:::
+
+::: {.fragment}
+Nobody carries a label: we see $D_{1i}$ or $D_{0i}$, never both.
+:::
+:::
+
+---
+
+## 📐 The LATE Theorem {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Theorem (Imbens and Angrist, 1994)
+Let $Z_i \in \{0,1\}$ and suppose
+
+1. **Independence:** $(Y_{0i}, Y_{1i}, D_{0i}, D_{1i})$ is independent of $Z_i$.
+2. **Exclusion:** $Y_i$ depends on $Z_i$ only through $D_i$, so that $Y_i = Y_{0i} + (Y_{1i} - Y_{0i}) D_i$.
+3. **First stage:** $E(D_{1i} - D_{0i}) \neq 0$.
+4. **Monotonicity:** $D_{1i} \ge D_{0i}$ for every $i$. There are no defiers.
+
+$$\text{Then}\quad \frac{E(Y_i \mid Z_i = 1) - E(Y_i \mid Z_i = 0)}{E(D_i \mid Z_i = 1) - E(D_i \mid Z_i = 0)} = E(Y_{1i} - Y_{0i} \mid D_{1i} > D_{0i}).$$
+:::
+
+This is the **local average treatment effect**, the average effect on the compliers. Another instrument has other compliers, and may honestly give another answer.
+:::
+
+---
+
+## 📐 Proof in Three Lines
+
+::: {style="font-size: 29px"}
+By exclusion, $Y_i = Y_{0i} + (Y_{1i} - Y_{0i})D_{1i}$ when $Z_i = 1$, and the same with $D_{0i}$ when $Z_i = 0$. By independence, conditioning on $Z_i$ can then be dropped:
+
+$$\begin{aligned}
+E(Y_i \mid Z_i = 1) - E(Y_i \mid Z_i = 0)
+&= E\big[(Y_{1i} - Y_{0i})(D_{1i} - D_{0i})\big] \\
+&= E(Y_{1i} - Y_{0i} \mid D_{1i} > D_{0i})\; P(D_{1i} > D_{0i}).
+\end{aligned}$$
+
+::: {.fragment}
+The last step uses **monotonicity**: $D_{1i} - D_{0i}$ is 0 or 1, never $-1$.
+:::
+
+::: {.fragment}
+The first stage is $E(D_{1i} - D_{0i}) = P(D_{1i} > D_{0i})$, the **share of compliers**. Divide. $\blacksquare$
+:::
+
+::: {.fragment}
+**With defiers**, their effects enter with a minus sign. Everyone could gain from the treatment and the ratio could still be negative.
+:::
+:::
+
+---
+
+## 🔬 Only One Block Moves {.tight}
+
+```{=html}
+<div class="s3row"><div id="k1"></div><div id="k2"></div></div>
+<div class="s3ctl"><label for="k3">share of compliers</label><input id="k3" type="range" min="0.05" max="0.8" step="0.05" value="0.4" style="width:220px"><label for="k4">effect on them</label><input id="k4" type="range" min="-12" max="12" step="1" value="-10" style="width:220px"></div>
+<div class="s3ctl"><span id="k5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("k1"),B=document.getElementById("k2"),c=document.getElementById("k3"),t=document.getElementById("k4");
+  const EA=16,EN=21,E0=21,AT="#8ba3c7",NT="#cfc4b3";
+  function box(x0,x1,y0,y1,h,col){return {type:"mesh3d",x:[x0,x1,x1,x0,x0,x1,x1,x0],y:[y0,y0,y1,y1,y0,y0,y1,y1],z:[0,0,0,0,h,h,h,h],
+    i:[4,4,0,0,1,1,2,2,3,3],j:[5,6,1,5,2,6,3,7,0,4],k:[6,7,5,4,6,5,7,6,4,7],color:col,flatshading:true,opacity:1,hoverinfo:"skip",lighting:{ambient:.72,diffuse:.55}}}
+  function draw(){
+    const p=+c.value,e=+t.value,a=(1-p)*.37,m=1-p-a,g=.004,x=[0,a,a+p,1],E1=E0+e;
+    const row=(y,h)=>[box(x[0],x[1]-g,y-.27,y+.27,EA,AT),box(x[1]+g,x[2]-g,y-.27,y+.27,h,h===E0&&y===0?S3.GOLD:S3.RED),box(x[2]+g,x[3],y-.27,y+.27,EN,NT)];
+    const L=S3.layout3("share of people","","average outcome",34,{w:660,h:420,camera:{eye:{x:-.36,y:-1.62,z:1.36},center:{x:.03,y:0,z:-.2}},x:{tickvals:[0,.5,1],range:[0,1.32]},y:{tickvals:[],showticklabels:false,range:[-.4,1.4]}});
+    L.scene.aspectratio={x:1.45,y:1.15,z:.62};const gx=[x[1]+g,x[2]-g,x[2]-g,x[1]+g,x[1]+g],gy=[.73,.73,1.27,1.27,.73];
+    const lab=(q,s,h,col)=>({type:"scatter3d",mode:"text",x:[q],y:[1],z:[h+2.6],text:[s],textfont:{size:18,color:col},hoverinfo:"skip"});
+    Plotly.react(A,[...row(0,E0),...row(1,E1),lab(a/2,"always",16,"#4f74a8"),lab(a+p/2,"compliers",Math.max(E1,E0),S3.RED),lab(1-m/2,"never",21,"#7d7363"),S3.line3(gx,gy,gx.map(()=>E0),S3.GOLD,6),
+      ...[[0,"Z = 0"],[1,"Z = 1"]].map(q=>({type:"scatter3d",mode:"text",x:[1.2],y:[q[0]],z:[3],text:["<b>"+q[1]+"</b>"],textfont:{size:20,color:S3.DARK},hoverinfo:"skip"}))],L,S3.cfg);
+    const seg=(k,lo,hi,col)=>({type:"scatter",mode:"lines",x:[k-.3,k-.3,k+.3,k+.3,k-.3],y:[lo,hi,hi,lo,lo],fill:"toself",fillcolor:col,line:{color:"#fbf9f6",width:1},hoverinfo:"skip"});
+    const vA=a*EA,vN=m*EN,m0=vA+vN+p*E0,m1=vA+vN+p*E1;
+    Plotly.react(B,[seg(0,0,vA,AT),seg(0,vA,vA+vN,NT),seg(0,vA+vN,m0,S3.GOLD),seg(1,0,vA,AT),seg(1,vA,vA+vN,NT),seg(1,vA+vN,m1,S3.RED)],
+      {width:430,height:410,margin:{l:58,r:8,t:14,b:44},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",xaxis:{tickvals:[0,1],ticktext:["Z = 0","Z = 1"],range:[-.5,1.5],tickfont:{size:21},showgrid:false,zeroline:false,fixedrange:true},
+       yaxis:{title:{text:"mean of the whole group",font:{size:20}},range:[0,34],tickfont:{size:18},fixedrange:true},
+       annotations:[[0,m0],[1,m1]].map(q=>({x:q[0],y:q[1]+1.4,text:"<b>"+q[1].toFixed(1)+"</b>",showarrow:false,font:{size:21,color:S3.DARK}}))},S3.cfg);
+    document.getElementById("k5").innerHTML="reduced form = share × effect = "+p.toFixed(2)+" × ("+e+") = "+(p*e).toFixed(2)+"; &nbsp; divide by the first stage "+p.toFixed(2)+": <b>"+e+"</b>";
+  }
+  [A,c,t].forEach(S3.hold);[c,t].forEach(x=>x.addEventListener("input",draw));draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Width is the share of each type, height its average outcome. Switching $Z$ on moves **one** block away from its old height, the gold frame. The other two cancel.
+:::
+
+---
+
+## 🧮 Worked Example: Counting the Types {.tight}
+
+::: {style="font-size: 27px"}
+A Baku insurer offers a random half of its drivers a discount for fitting a **driving monitor**. $Y$ is the yearly claim cost per driver, in manats.
+
+| | with monitor | mean $Y$ | $Y$, monitor | $Y$, no monitor |
+|:------|:---|:---|:---|:----|
+| offer, $Z = 1$ | 0.45 | 186 | 164 | **204** |
+| no offer, $Z = 0$ | 0.15 | 195 | **150** | 202.9 |
+
+::: {.fragment}
+- **Always-takers:** 0.15, with a monitor even without an offer. They cost **150**: careful drivers.
+- **Never-takers:** $1 - 0.45 = 0.55$, without one even when offered. They cost **204**.
+- **Compliers:** $0.45 - 0.15 = 0.30$.
+:::
+
+::: {.fragment}
+$$\text{LATE} = \frac{186 - 195}{0.45 - 0.15} = \frac{-9}{0.30} = -30 \text{ manats a year.}$$
+:::
+
+::: {.fragment}
+The compliers with a monitor cost $(0.45 \cdot 164 - 0.15 \cdot 150)/0.30 = 171$, so without one they would cost 201. 
+:::
+:::
+
+---
+
+## 💰 Case Study: Two Boys, Two Girls, or One of Each
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+What does a **third child** do to a mother's paid work? Mothers who have a third may care less for a career to begin with.
+
+Angrist and Evans (1998): many parents want **both** sexes. If the first two are alike, they are more likely to try again, and the sexes are nature's coin.
+
+1. How many mothers are compliers?
+2. What is the effect on them?
+3. Who are they?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+**Who:** 254,654 married women aged 21–35 with at least two children, US Census 1980
+
+**$Z$:** the first two children have the same sex
+
+**$D$:** more than two children
+
+**$Y$:** weeks worked in 1979
+
+**Source:** R package `AER`, data set `Fertility`, stored here as counts of identical rows
+:::
+:::
+::::
+
+---
+
+## 💰 The Compliers, Counted {.tight}
+
+```{r}
+#| label: fert
+#| code-fold: false
+#| results: hold
+cells <- read.csv("data/fertility_cells.csv")
+f <- cells[rep(seq_len(nrow(cells)), cells$n), ];  f$same <- as.numeric(f$boy1 == f$boy2)
+D <- tapply(f$more, f$same, mean);  Y <- tapply(f$weeks, f$same, mean)
+round(c(always = D[["0"]], never = 1 - D[["1"]], compliers = D[["1"]] - D[["0"]]), 3)
+round(c(reduced_form = diff(Y)[[1]], LATE = diff(Y)[[1]] / diff(D)[[1]]), 2)
+rob <- function(m, v) coeftest(m, vcov = vcovHC(m, "HC1"))[v, 1:3]
+round(rbind(first_stage   = rob(lm(more ~ same, f), "same"),
+            instrument    = rob(ivreg(weeks ~ more | same, data = f), "more"),
+            least_squares = rob(lm(weeks ~ more, f), "more")), 3)
+```
+
+::: {style="font-size: 28px"}
+Same-sex children raise the chance of a third by **6.8 points**; with this sample $F = 35.19^2 \approx 1{,}238$. For the compliers a third child costs about **6.3 weeks** of work a year.
+:::
+
+---
+
+## 💰 Who Are They? {.tight .nostretch}
+
+```{r}
+#| label: who
+#| code-summary: "📦 First stage by group, relative to the overall first stage"
+#| fig-width: 10
+#| fig-height: 2.8
+#| out-width: "880px"
+fs <- function(i) with(f[i, ], mean(more[same == 1]) - mean(more[same == 0]))
+grp <- list("aged 21-25" = f$age <= 25, "aged 26-30" = f$age > 25 & f$age <= 30, "aged 31-35" = f$age > 30,
+            "Black" = f$black == 1, "Hispanic" = f$hisp == 1, "first child a boy" = f$boy1 == 1, "first child a girl" = f$boy1 == 0)
+g <- data.frame(who = factor(names(grp), levels = rev(names(grp))), r = sapply(grp, fs) / fs(TRUE))
+ggplot(g, aes(r, who)) + geom_vline(xintercept = 1, colour = "grey55", linetype = 2) +
+  geom_segment(aes(x = 1, xend = r, yend = who), colour = "#c98a94", linewidth = 2) + geom_point(size = 5, colour = "#8b2635") +
+  geom_text(aes(label = sprintf("%.2f", r), hjust = ifelse(r > 1, -0.5, 1.5)), size = 6) + xlim(0.55, 1.3) +
+  labs(x = "Frequency among compliers / frequency among all mothers", y = NULL) + paper
+```
+
+::: {style="font-size: 27px"}
+No complier has a name, yet by Bayes' rule $P(x \mid \text{complier})/P(x)$ is the first stage in group $x$ divided by the overall one.
+
+**What the data say:** compliers are less often under 26, and more often have a first-born girl. The estimate, 6.3 weeks (95% interval 3.8 to 8.8), speaks for **6.8%** of these mothers.
+
+**Where it may fail:** if two boys are cheaper to raise, and that changes work, exclusion fails.
+:::
+
+---
+
+## 🧠 Think–Pair–Share {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+Angrist and Evans had a second instrument for a third child: **twins at the second birth**. A mother of one who gives birth to twins has three children, whatever she had planned.
+
+**Five minutes, in pairs:**
+
+1. With $Z$ = twins, which of the four types cannot exist? Why?
+2. In the 1980 data about 35% of mothers with mixed-sex children had a third child. If about the same share would have a third without twins, what is the first stage of the twins instrument?
+3. For **whom** does the twins instrument estimate the effect?
+4. Suppose twins gave a smaller effect than same-sex children. Must one of them be invalid?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. **Never-takers** and **defiers**. With twins everybody has $D_{1i} = 1$, so nobody can have $D_{1i} = 0$.
+
+::: {.fragment}
+2. $1 - 0.35 = 0.65$. Almost ten times the first stage of the same-sex instrument.
+:::
+
+::: {.fragment}
+3. The compliers are all mothers who would **not** have had a third child otherwise. So it is the effect on the untreated: a large and ordinary group.
+:::
+
+::: {.fragment}
+4. **No.** The compliers differ: here, mothers who had planned to stop; there, parents who want both sexes. The third child comes differently too, at once with twins and some years later otherwise. Two valid instruments can disagree when effects differ between people.
+:::
+
+::: {.fragment}
+This is why a test that compares several instruments cannot tell a bad instrument from a different group of compliers.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: More Instruments {.quiz-question}
+
+Your instrument has $F = 3$. A colleague suggests adding 30 more variables that are unrelated to the treatment. Two-stage least squares will
+
+- [move towards the least-squares estimate and look more precise]{.correct data-explanation="✅ With many useless instruments the fitted treatment reproduces the treatment's own noise, so 2SLS approaches OLS while its reported standard error falls."}
+- become unbiased, because more instruments mean more information
+- stay where it is, because the new variables are irrelevant
+- have a first-stage F of about 93
+
+---
+
+## 📝 Quiz #2: Find the Shares {.quiz-question}
+
+Among people offered a training place, 70% train. Among those not offered one, 20% train. Under monotonicity, the shares of always-takers, compliers and never-takers are
+
+- [20%, 50%, 30%]{.correct data-explanation="✅ Always-takers train without an offer: 20%. Never-takers refuse an offer: 30%. The rest, 70 − 20 = 50%, are compliers."}
+- 20%, 70%, 10%
+- 70%, 20%, 10%
+- 50%, 20%, 30%
+
+---
+
+## 📝 Quiz #3: Nobody Else Can Get In {.quiz-question}
+
+A lottery offers places in a programme that is closed to everybody else. Some winners do not come. The instrumental estimate with $Z$ = winning is the average effect on
+
+- [the treated]{.correct data-explanation="✅ Without an offer nobody is treated, so there are no always-takers. All treated people are compliers, and LATE = ATT."}
+- the whole population
+- the winners, whether they came or not
+- the never-takers
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | |
+|:-------|:--------------------|
+| Error of the estimate | $\hat\tau_{IV} - \tau = \widehat{\operatorname{Cov}}(Z, u) \,/\, \widehat{\operatorname{Cov}}(Z, D)$ |
+| Strength, one instrument | $F = t^2$, with $E(F) \approx 1 + \mu^2$ in large samples |
+| Anderson–Rubin | keep $\tau_0$ if $Z$ does not predict $Y - \tau_0 D$ |
+| LATE | $\dfrac{E(Y \mid Z = 1) - E(Y \mid Z = 0)}{E(D \mid Z = 1) - E(D \mid Z = 0)} = E(Y_1 - Y_0 \mid D_1 > D_0)$ |
+| Shares of types | always $P(D{=}1 \mid Z{=}0)$; never $P(D{=}0 \mid Z{=}1)$; compliers: first stage |
+| Who complies | $\dfrac{P(x \mid \text{complier})}{P(x)} = \dfrac{\text{first stage in group } x}{\text{first stage}}$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 29px"}
+- A weak instrument leans towards least squares, spreads widely, and breaks the usual interval
+
+- Report the first-stage $F$. If it is not large, report the **Anderson–Rubin** interval
+
+- Do not repair weakness with many weak instruments
+
+- When effects differ, an instrument gives the average effect on its **compliers**, provided nobody defies it
+
+- Compliers cannot be named, but they can be counted and described. Always say who they are
+
+**Next lecture:** what if there is no instrument, but we see the same places **before and after** a change? A second difference takes the place of the coin.
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- Angrist and Pischke (2009). *Mostly Harmless Econometrics*, §4.4–4.6. Imbens and Angrist (1994). Identification and estimation of local average treatment effects. *Econometrica* 62(2), 467–475.
+- Angrist and Evans (1998). Children and their parents' labor supply. *American Economic Review* 88(3), 450–477.
+- Stock and Yogo (2005), in *Identification and Inference for Econometric Models*, Cambridge UP. Lee, McCrary, Moreira and Porter (2022). Valid t-ratio inference for IV. *American Economic Review* 112(10), 3260–3290.
+
+**Practice**
+
+1. In `fertility_cells.csv`, use "two boys" and "two girls" as two instruments. Compare the two first stages, and the two Wald estimates against mixed-sex families.
+2. Show that $E(Y \mid D = 1, Z = 0) = E(Y_1 \mid \text{always-taker})$. Which conditions do you use?
+3. Repeat the Anderson–Rubin interval for Card without the region dummies.
+
+The structure follows Patrick Gaulé's course. The slides, the code and any errors are mine.
+:::

@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 8: Regression Discontinuity</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Recognise</strong> a sharp regression discontinuity design: a score, a cutoff and a rule</p></li>
+<li><p><strong>Prove</strong> that the jump at the cutoff is a causal effect, and state the assumption it rests on</p></li>
+<li><p><strong>Estimate</strong> the jump with two regression lines, and read the picture that comes with it</p></li>
+<li><p><strong>Check</strong> the design by looking for jumps where there should be none</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up-staggered-adoption" class="slide level2 quiz-question">
+<h2>🔁 Warm-up: Staggered Adoption</h2>
+<p>A reform reaches regions in different years, and its effect grows with time. Why can the two-way fixed effects estimate go wrong even if trends are parallel?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Their outcomes are still moving because of the treatment, so subtracting them subtracts part of the effect.">Regions treated early serve as controls for regions treated later</span></li>
+<li>Region effects absorb the whole treatment effect</li>
+<li>The regression has no untreated observations at all</li>
+<li>Clustered standard errors bias the coefficient</li>
+</ul>
+</section>
+<section id="does-winning-help-you-win" class="slide level2">
+<h2>❓ Does Winning Help You Win?</h2>
+<div style="font-size: 30px">
+<p>A US Senate seat comes up every six years. When a Democrat won the seat, the party’s next candidate for it received <strong>62.6%</strong> of the vote on average. When the Democrat lost, <strong>40.9%</strong>.</p>
+<div class="fragment">
+<p>Is holding the seat worth 22 points? Of course not. Democrats win in states that like Democrats, and those states still like them six years later.</p>
+</div>
+<div class="fragment">
+<p>Matching cannot help: at any given vote margin, the party either always holds the seat or never does. <strong>There is no overlap.</strong></p>
+</div>
+<div class="fragment">
+<p>Differences-in-differences needed a date that split time in two. Today’s lever is a <strong>line on a scale</strong> that splits people in two.</p>
+</div>
+</div>
+</section>
+<section id="a-rule-with-a-line-in-it" class="slide level2">
+<h2>📐 A Rule With a Line in It</h2>
+<div style="font-size: 30px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Sharp regression discontinuity design</strong></p>
+</div>
+<div class="callout-content">
+<p>Each unit has a <strong>running variable</strong> (score) <span class="math inline">\(X_i\)</span>. A known <strong>cutoff</strong> <span class="math inline">\(c\)</span> decides the treatment, with no exceptions: <span class="math display">\[D_i = \begin{cases} 1 &amp; \text{if } X_i \ge c \\ 0 &amp; \text{if } X_i &lt; c. \end{cases}\]</span></p>
+</div>
+</div>
+</div>
+<ul>
+<li>A bank lends automatically above a credit score of 620.</li>
+<li>A village with 1,000 inhabitants or more qualifies for a fibre subsidy.</li>
+<li>The candidate with more votes than the opponent takes the seat.</li>
+</ul>
+<div class="fragment">
+<p>We know <strong>exactly</strong> how treatment was assigned. That is rare.</p>
+</div>
+</div>
+</section>
+<section id="the-jump-is-an-effect" class="slide level2">
+<h2>📐 The Jump Is an Effect</h2>
+<div style="font-size: 30px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Theorem (Hahn, Todd and Van der Klaauw, 2001)</strong></p>
+</div>
+<div class="callout-content">
+<p>In a sharp design, suppose <span class="math inline">\(X_i\)</span> has positive density around <span class="math inline">\(c\)</span>, and both <span class="math display">\[x \mapsto E(Y_{0i} \mid X_i = x) \quad\text{and}\quad x \mapsto E(Y_{1i} \mid X_i = x)\]</span> are <strong>continuous at</strong> <span class="math inline">\(c\)</span>. Then <span class="math display">\[\tau = E(Y_{1i} - Y_{0i} \mid X_i = c) = \lim_{x \downarrow c} E(Y_i \mid X_i = x) - \lim_{x \uparrow c} E(Y_i \mid X_i = x).\]</span></p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The score <strong>may</strong> affect the outcome directly. States that lean Democratic do vote for Democrats. It must only do so without a jump at <span class="math inline">\(c\)</span>.</p>
+</div>
+<div class="fragment">
+<p>In words: without the treatment, nothing special would have happened at the cutoff.</p>
+</div>
+</div>
+</section>
+<section id="why-it-is-true" class="slide level2">
+<h2>📐 Why It Is True</h2>
+<div style="font-size: 30px">
+<p><strong>Just below.</strong> For <span class="math inline">\(x &lt; c\)</span> everybody is untreated, so <span class="math inline">\(E(Y_i \mid X_i = x) = E(Y_{0i} \mid X_i = x)\)</span>. Let <span class="math inline">\(x\)</span> rise to <span class="math inline">\(c\)</span>. By continuity <span class="math display">\[\lim_{x \uparrow c} E(Y_i \mid X_i = x) = E(Y_{0i} \mid X_i = c).\]</span></p>
+<div class="fragment">
+<p><strong>Just above.</strong> For <span class="math inline">\(x \ge c\)</span> everybody is treated, so in the same way <span class="math display">\[\lim_{x \downarrow c} E(Y_i \mid X_i = x) = E(Y_{1i} \mid X_i = c).\]</span></p>
+</div>
+<div class="fragment">
+<p><strong>Subtract.</strong> The difference is <span class="math inline">\(E(Y_{1i} - Y_{0i} \mid X_i = c) = \tau\)</span>. <span class="math inline">\(\qquad\blacksquare\)</span></p>
+</div>
+<div class="fragment">
+<p>Each limit uses only data we have. Continuity carries them the last step, to the one point where both curves are needed.</p>
+</div>
+</div>
+</section>
+<section id="what-we-see-and-what-we-do-not" class="slide level2 tight nostretch">
+<h2>📊 What We See and What We Do Not</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="regression_discontinuity_lecture8_files/figure-revealjs/seen-unseen-1.png" class="quarto-figure quarto-figure-center" width="1060"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>The gap between the curves changes along the score. We learn its height at <strong>one point</strong>. The dashed curves would tell us the rest, and no data set contains them.</p>
+</div>
+</section>
+<section id="luck-does-the-randomising" class="slide level2 tight">
+<h2>🎲 Luck Does the Randomising</h2>
+<div style="font-size: 29px">
+<p>Why should the potential outcomes be continuous? Because nobody has <strong>exact</strong> control of the score. Let <span class="math inline">\(W\)</span> be everything fixed in advance (talent, money, the state’s leaning).</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Local randomisation (Lee, 2008)</strong></p>
+</div>
+<div class="callout-content">
+<p>Suppose that for every type <span class="math inline">\(w\)</span> the density <span class="math inline">\(f(x \mid w)\)</span> is bounded, and continuous in <span class="math inline">\(x\)</span> at <span class="math inline">\(c\)</span>, and that <span class="math inline">\(f(c) &gt; 0\)</span>. Then the distribution of types is continuous at <span class="math inline">\(c\)</span> as well, by Bayes’ rule: <span class="math display">\[f(w \mid x) = \frac{f(x \mid w)\, g(w)}{f(x)}.\]</span></p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>So the types just above the line are the types just below it, <strong>observed or not</strong>.</p>
+</div>
+<div class="fragment">
+<p>Strong candidates may campaign hard and usually win. All we ask is that they cannot turn 49.9% into 50.1% at will.</p>
+</div>
+</div>
+</section>
+<section id="interactive-close-races-are-a-lottery" class="slide level2 tight">
+<h2>🔬 Interactive: Close Races Are a Lottery</h2>
+<div class="s3row"><div id="k1"></div><div id="k2"></div></div>
+<div class="s3ctl"><label for="k3">window h</label><input id="k3" type="range" min="0.1" max="2.5" step="0.1" value="2"><label for="k5">luck</label><select id="k5"><option value="1">as large as strength</option><option value="0.4">small</option></select></div>
+<div class="s3ctl"><span id="k4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("k1"),B=document.getElementById("k2"),r=document.getElementById("k3"),l=document.getElementById("k5");
+  const ph=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),p=ph(z)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p;};
+  const W=S3.seq(-3,3,48);
+  function draw(){
+    const h=+r.value,u=+l.value,s=Math.sqrt(1+u*u),f=(x,w)=>ph(w)*ph((x-w)/u)/u;
+    const part=(a,b,n,c0,c1,op)=>S3.surface(S3.seq(a,b,n),W,f,{colorscale:[[0,c0],[1,c1]],opacity:op,cmin:0,cmax:.17*1/u});
+    Plotly.react(A,[part(-3.2,-h,24,"#eceae5","#c9c4ba",.55),part(-h,0,12,"#c5d3e8","#4f74a8",1),part(0,h,12,"#e9ccd0","#8b2635",1),part(h,3.2,24,"#eceae5","#c9c4ba",.55)],
+      S3.layout3("vote margin","strength","density",.17/u,{w:650,h:390,camera:{eye:{x:.6,y:-1.75,z:.95},center:{x:0,y:0,z:-.22}}}),S3.cfg);
+    const P=cdf(h/s)-.5, up=W.map(w=>ph(w)*(cdf((h-w)/u)-cdf(-w/u))/P), lo=W.map(w=>ph(w)*(cdf(-w/u)-cdf((-h-w)/u))/P);
+    const L=S3.layout2("strength of the candidate","density",[-3,3],u<1?1.15:.75,{w:500,h:390});
+    L.annotations=[{x:-1.55,y:u<1?.95:.64,text:"narrow losers",showarrow:false,font:{size:19,color:"#4f74a8"}},{x:1.6,y:u<1?.95:.64,text:"narrow winners",showarrow:false,font:{size:19,color:S3.RED}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:W,y:lo,line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:W,y:up,line:{color:S3.RED,width:4},hoverinfo:"skip"}],L,S3.cfg);
+    const m=s*(ph(0)-ph(h/s))/P/(s*s);
+    document.getElementById("k4").innerHTML="h = "+h.toFixed(1)+": &nbsp;mean strength of losers "+(-m).toFixed(2).replace("-","−")+", of winners "+m.toFixed(2)+", &nbsp;gap <b>"+(2*m).toFixed(2)+"</b>";
+  }
+  [A,B,r,l].forEach(S3.hold);r.addEventListener("input",draw);l.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 27px">
+<p>Shrink the window. The two strips become neighbours and the two groups become the same people. With less luck the window has to be narrower.</p>
+</div>
+</section>
+<section id="two-lines-and-a-gap" class="slide level2">
+<h2>📐 Two Lines and a Gap</h2>
+<div style="font-size: 30px">
+<p>Keep the observations within <span class="math inline">\(h\)</span> of the cutoff. Fit one line on each side, in a single regression: <span class="math display">\[Y_i = \alpha + \tau D_i + \beta\,(X_i - c) + \gamma\, D_i\,(X_i - c) + e_i, \qquad |X_i - c| \le h.\]</span></p>
+<div class="fragment">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>At <span class="math inline">\(X = c\)</span></th>
+<th>Fitted value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>from the left</td>
+<td><span class="math inline">\(\alpha\)</span></td>
+</tr>
+<tr class="even">
+<td>from the right</td>
+<td><span class="math inline">\(\alpha + \tau\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The coefficient on <span class="math inline">\(D_i\)</span> is the jump. Centring the score at <span class="math inline">\(c\)</span> is what makes it so.</p>
+</div>
+<div class="fragment">
+<p>The interaction <span class="math inline">\(\gamma\)</span> lets the slopes differ. Leave it out and the data on one side bend the line on the other.</p>
+</div>
+</div>
+</section>
+<section id="worked-example-fibre-for-villages" class="slide level2 tight">
+<h2>✏️ Worked Example: Fibre for Villages</h2>
+<div style="font-size: 29px">
+<p>Villages with at least 1,000 inhabitants get a fibre subsidy. The outcome is internet subscriptions per 100 households. Within <span class="math inline">\(h = 500\)</span> of the cutoff the fitted lines are</p>
+<p><span class="math display">\[\text{left: } 31 + 0.010\,(x - 1000), \qquad \text{right: } 37 + 0.006\,(x - 1000).\]</span></p>
+<div class="fragment">
+<p><strong>The jump:</strong> <span class="math inline">\(\hat\tau = 37 - 31 = 6\)</span> subscriptions per 100 households.</p>
+</div>
+<div class="fragment">
+<p><strong>Difference in means instead.</strong> With populations spread evenly, the average village is 250 from the cutoff: <span class="math display">\[(37 + 0.006 \cdot 250) - (31 - 0.010 \cdot 250) = 38.5 - 28.5 = 10.\]</span></p>
+</div>
+<div class="fragment">
+<p>The extra 4 is the slope: larger villages subscribe more anyway. In general the means are off by <span class="math display">\[\tfrac{h}{2}\,(\beta_{\text{left}} + \beta_{\text{right}}) = 250 \times 0.016 = 4 .\]</span> It shrinks with <span class="math inline">\(h\)</span>. The lines remove it at once, <strong>if the truth is close to a line</strong>.</p>
+</div>
+</div>
+</section>
+<section id="interactive-a-bend-is-not-a-jump" class="slide level2 tight">
+<h2>🔬 Interactive: A Bend Is Not a Jump</h2>
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="b2">window h</label><input id="b2" type="range" min="10" max="100" step="5" value="100"><label for="b3">fit</label><select id="b3"><option value="1">lines</option><option value="0">means</option><option value="2">quadratics</option></select></div>
+<div class="s3ctl"><span id="b4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),r=document.getElementById("b2"),d=document.getElementById("b3");
+  const f=x=>12+8*Math.tanh(x/22), X=S3.seq(-100,100,200);
+  function fit(xs,p){ // least squares on the noise-free curve, scaled score
+    const n=p+1,M=Array.from({length:n},()=>Array(n+1).fill(0));
+    xs.forEach(x=>{const t=x/100,b=[1,t,t*t];for(let i=0;i<n;i++){for(let j=0;j<n;j++)M[i][j]+=b[i]*b[j];M[i][n]+=b[i]*f(x);}});
+    for(let i=0;i<n;i++){let q=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[q][i]))q=k;[M[i],M[q]]=[M[q],M[i]];
+      for(let k=0;k<n;k++)if(k!==i){const c=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=c*M[i][j];}}
+    const c=M.map((v,i)=>v[n]/v[i]);return x=>c.reduce((a,v,i)=>a+v*Math.pow(x/100,i),0);
+  }
+  function draw(){
+    const h=+r.value,p=+d.value,R=S3.seq(0,h,200),Lx=R.map(v=>-v),g=fit(Lx,p),k=fit(R,p),j=k(0)-g(0);
+    const L=S3.layout2("credit score minus cutoff","sales growth, %",[-102,102],26,{w:1000,h:390});
+    L.shapes=[{type:"rect",x0:-h,x1:h,y0:0,y1:26,fillcolor:"#f1e6d2",opacity:.55,line:{width:0},layer:"below"},{type:"line",x0:0,x1:0,y0:0,y1:26,line:{color:"#8a8175",width:1.5}}];
+    L.annotations=[{x:62,y:23,text:"the truth: no jump",showarrow:false,font:{size:21,color:S3.GOLD}}];
+    Plotly.react(A,[{type:"scatter",mode:"lines",x:X,y:X.map(f),line:{color:S3.GOLD,width:9},opacity:.65,hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:Lx,y:Lx.map(g),line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:R,y:R.map(k),line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:[0,0],y:[g(0),k(0)],line:{color:S3.DARK,width:6},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("b4").innerHTML="within ±"+h+" points: &nbsp;estimated jump <b>"+j.toFixed(1)+"</b>, &nbsp;true jump 0";
+  }
+  [A,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 27px">
+<p>Sales growth rises steeply but smoothly with the score. Lines fitted over a wide window invent a jump. <strong>Always look at the picture before you believe the coefficient.</strong></p>
+</div>
+</section>
+<section id="case-study-the-senate-19142010" class="slide level2">
+<h2>💰 Case Study: The Senate, 1914–2010</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>What does <strong>holding a seat</strong> do for the party at the next election for the same seat?</p>
+<p><strong>Score:</strong> Democratic margin of victory, in points</p>
+<p><strong>Cutoff:</strong> 0</p>
+<p><strong>Outcome:</strong> Democratic share of the vote at that next election, normally six years later</p>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Units:</strong> 1,390 Senate elections in 50 states; the outcome is known for 1,297</p>
+<p><strong>Also recorded:</strong> the vote for the same seat six years <strong>before</strong>, the state’s vote for president, and more</p>
+<p><strong>Source:</strong> Cattaneo, Frandsen and Titiunik (2015); extract in the R package <code>rdrobust</code></p>
+</div>
+</div>
+</div>
+</div></div>
+<div style="font-size: 28px">
+<p>Lee (2008) asked the same question for the House of Representatives, and made the design famous.</p>
+</div>
+</section>
+<section id="case-study-the-estimate" class="slide level2">
+<h2>💰 Case Study: The Estimate</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>jump <span class="ot">&lt;-</span> <span class="cf">function</span>(f, data, h) {</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>  m <span class="ot">&lt;-</span> <span class="fu">lm</span>(f, data[<span class="fu">abs</span>(data<span class="sc">$</span>margin) <span class="sc">&lt;=</span> h, ])</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>  <span class="fu">c</span>(<span class="at">window =</span> h, <span class="at">n =</span> <span class="fu">nobs</span>(m), <span class="at">jump =</span> <span class="fu">coef</span>(m)[[<span class="st">"win"</span>]],</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>    <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="fu">vcovHC</span>(m, <span class="st">"HC1"</span>)[<span class="st">"win"</span>, <span class="st">"win"</span>]))</span>
+<span id="cb1-5"><a href="" aria-label="5"></a>}</span>
+<span id="cb1-6"><a href="" aria-label="6"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="st">"difference in means, all"</span> <span class="ot">=</span> <span class="fu">jump</span>(next_vote <span class="sc">~</span> win, s, <span class="dv">100</span>),</span>
+<span id="cb1-7"><a href="" aria-label="7"></a>            <span class="st">"difference in means"</span>      <span class="ot">=</span> <span class="fu">jump</span>(next_vote <span class="sc">~</span> win, s, <span class="dv">15</span>),</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>            <span class="st">"two lines"</span>                <span class="ot">=</span> <span class="fu">jump</span>(next_vote <span class="sc">~</span> win <span class="sc">*</span> margin, s, <span class="dv">15</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         window    n  jump   se
+difference in means, all    100 1297 21.70 0.79
+difference in means          15  607 10.45 0.79
+two lines                    15  607  6.96 1.50</code></pre>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>Closing in on tight races halves the gap, from 21.7 to 10.5. Taking out the slopes leaves <strong>7.0 points</strong>, with a 95% interval from 4.0 to 9.9.</p>
+<div class="fragment">
+<p>So about a third of the first number was the seat, and two thirds were the kind of state that wins it.</p>
+</div>
+</div>
+</section>
+<section id="case-study-the-picture" class="slide level2 tight nostretch">
+<h2>💰 Case Study: The Picture</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="regression_discontinuity_lecture8_files/figure-revealjs/senate-fig-1.png" class="quarto-figure quarto-figure-center" width="1060"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p><strong>What the data say:</strong> the vote rises gently with the margin, and at zero it steps up by about 7 points. The estimate concerns <strong>close races only</strong>; it says nothing about a safe seat. It mixes every advantage of the seat: a known name, staff, donors, and strong challengers who stay away.</p>
+</div>
+</section>
+<section id="interactive-the-cliff-in-real-data" class="slide level2 tight">
+<h2>🔬 Interactive: The Cliff in Real Data</h2>
+<div class="cell" data-layout-align="center">
+<script>window.CLF={next:{L:[[38.80,39.31,39.67,40.00,40.35,40.58,40.86,41.19,41.60,41.92,42.16,42.08,41.79],[38.28,38.82,39.27,39.71,40.14,40.42,40.78,41.20,41.67,42.07,42.36,42.34,42.11],[37.93,38.53,39.07,39.61,40.11,40.45,40.85,41.32,41.82,42.27,42.59,42.63,42.48],[37.79,38.45,39.07,39.69,40.25,40.63,41.06,41.55,42.07,42.55,42.90,43.01,42.94],[37.85,38.56,39.24,39.93,40.54,40.95,41.39,41.89,42.41,42.91,43.30,43.49,43.51],[38.09,38.82,39.54,40.27,40.92,41.37,41.81,42.31,42.83,43.35,43.78,44.05,44.17],[38.47,39.20,39.94,40.69,41.36,41.83,42.27,42.76,43.29,43.84,44.31,44.65,44.87],[38.93,39.63,40.39,41.13,41.81,42.29,42.73,43.21,43.76,44.34,44.85,45.25,45.56],[39.44,40.09,40.84,41.55,42.22,42.70,43.13,43.62,44.18,44.79,45.34,45.80,46.18],[39.92,40.51,41.24,41.91,42.56,43.03,43.47,43.96,44.54,45.17,45.74,46.23,46.68],[40.33,40.87,41.58,42.20,42.82,43.26,43.70,44.21,44.80,45.44,46.03,46.53,47.01],[40.65,41.14,41.82,42.40,42.98,43.40,43.83,44.36,44.95,45.59,46.17,46.66,47.16],[40.85,41.31,41.96,42.51,43.05,43.44,43.88,44.41,45.00,45.61,46.17,46.64,47.13],[40.93,41.37,42.01,42.54,43.06,43.42,43.84,44.38,44.96,45.54,46.07,46.50,46.97],[40.89,41.32,41.95,42.49,42.99,43.34,43.76,44.30,44.87,45.41,45.91,46.30,46.73],[40.73,41.17,41.80,42.35,42.87,43.22,43.64,44.19,44.75,45.26,45.74,46.10,46.51],[40.44,40.89,41.54,42.13,42.67,43.06,43.50,44.06,44.63,45.14,45.62,45.97,46.37],[40.01,40.50,41.16,41.81,42.41,42.85,43.33,43.93,44.53,45.07,45.59,45.96,46.37]],R:[[55.13,55.38,55.70,56.08,56.21,56.06,56.08,56.42,56.93,57.53,58.09,58.62,59.21],[54.53,54.79,55.12,55.51,55.69,55.64,55.72,56.05,56.49,57.00,57.45,57.88,58.38],[53.91,54.22,54.59,55.01,55.24,55.29,55.44,55.76,56.18,56.61,56.99,57.35,57.77],[53.34,53.69,54.12,54.58,54.88,55.01,55.24,55.57,55.97,56.36,56.70,57.03,57.41],[52.86,53.26,53.73,54.24,54.60,54.82,55.11,55.46,55.87,56.25,56.58,56.90,57.26],[52.51,52.94,53.45,54.00,54.42,54.71,55.06,55.44,55.86,56.24,56.58,56.92,57.28],[52.31,52.76,53.29,53.86,54.34,54.69,55.08,55.50,55.94,56.33,56.69,57.05,57.42],[52.26,52.70,53.23,53.81,54.33,54.73,55.16,55.61,56.07,56.48,56.85,57.24,57.62],[52.32,52.75,53.25,53.84,54.39,54.83,55.29,55.76,56.23,56.66,57.05,57.46,57.85],[52.46,52.86,53.33,53.91,54.48,54.96,55.43,55.91,56.39,56.84,57.25,57.67,58.08],[52.64,53.00,53.44,54.00,54.59,55.09,55.57,56.07,56.55,57.02,57.44,57.89,58.31],[52.81,53.15,53.55,54.10,54.71,55.23,55.71,56.21,56.70,57.19,57.62,58.10,58.56],[52.98,53.29,53.66,54.20,54.83,55.36,55.84,56.35,56.86,57.38,57.83,58.35,58.86],[53.13,53.43,53.79,54.32,54.97,55.51,55.99,56.50,57.03,57.59,58.09,58.66,59.23],[53.27,53.57,53.93,54.47,55.15,55.68,56.15,56.68,57.24,57.87,58.42,59.07,59.70],[53.43,53.74,54.13,54.69,55.40,55.90,56.37,56.93,57.53,58.23,58.85,59.58,60.30],[53.63,53.98,54.41,55.00,55.74,56.20,56.66,57.25,57.92,58.71,59.40,60.20,61.00],[53.92,54.31,54.81,55.44,56.20,56.60,57.05,57.68,58.40,59.28,60.05,60.93,61.79]],y:[36.1,45.5,45.6,39.8,53.2,52.0,51.7,57.5,51.3,64.6,54.3,41.2,46.1,64.8,49.8,67.0,65.1,null,null,42.5,39.6,30.4,49.3,41.3,33.3,36.5,38.4,60.2,33.9,25.9,43.9,31.1,41.6,38.6,null,46.7,48.6,41.0,55.6,46.6,39.7,51.3,49.0,73.2,43.5,38.7,55.1,65.0,57.1,52.2,72.7,80.0,40.2,37.7,41.9,47.7,45.8,45.4,49.1,41.2,38.0,39.8,39.7,40.7,56.9,48.5,41.0,32.4,28.2,46.4,51.6,null,null,52.2,49.3,49.2,57.1,48.6,55.2,58.0,55.1,59.3,59.3,64.5,68.9,48.8,45.4,35.5,63.5,53.5,null,33.6,40.2,49.8,47.2,63.2,29.8,72.2,25.4,40.6,39.1,46.2,53.0,50.6,44.9,44.8,50.9,45.5,56.9,46.7,49.3,48.3,40.9,50.5,43.6,58.0,44.2,60.1,37.9,62.7,55.5,58.2,67.1,64.7,54.9,33.7,45.8,47.3,43.6,48.5,51.4,43.2,61.9,37.0,60.7,50.9,64.2,50.3,52.7,50.1,53.9,56.0,null,null,32.9,52.6,46.5,54.5,53.1,47.4,36.1,46.7,48.4,40.1,53.5,32.7,54.2,43.5,65.1,38.4,47.8,54.6,55.3,71.2,67.0,27.2,44.4,51.8,50.0,39.8,47.7,48.0,50.1,48.4,51.1,49.1,45.8,45.4,46.8,48.0,39.2,42.9,32.4,46.3,34.8,45.5,58.6,null,null,26.8,51.3,52.6,55.1,45.8,53.6,45.7,54.6,47.1,43.9,46.6,37.3,50.1,65.1,65.1,47.5,60.3,70.0,67.8,null,50.9,49.0,55.6,51.5,49.8,49.1,43.4,46.4,46.8,44.4,56.5,50.3,54.3,51.7,50.1,50.7,40.5,46.2,45.6,38.5,31.9,63.7,null,47.0,47.2,32.0,48.5,50.8,53.6,51.7,64.4,52.1,57.7,51.8,60.4,57.5,42.7,58.4,49.5,60.6,56.9,62.7,null,47.7,46.6,39.1,46.4,47.6,49.7,42.5,45.4,52.5,61.6,50.2,48.5,47.4,49.5,56.7,57.0,39.2,43.5,35.9,36.1,null,null,24.7,42.8,46.2,45.6,41.2,52.6,53.3,61.7,70.8,61.8,47.4,52.6,58.3,50.5,61.5,55.4,47.0,null,37.4,50.5,41.7,48.4,57.8,44.7,47.5,46.1,48.1,46.6,37.8,50.2,55.1,52.0,47.9,45.5,55.5,33.6,54.5,51.8,54.2,62.7,33.4,40.3,40.7,42.7,41.8,40.5,43.8,35.9,22.0,49.1,21.2,null,17.9,20.6,44.1,48.8,58.1,42.4,null,null,51.4,47.9,59.5,51.2,49.9,53.6,54.0,56.4,66.5,51.0,42.5,52.0,49.1,47.4,31.8,44.9,43.8,42.8,39.2,null,null,37.6,38.7,18.4,41.5,29.2,41.1,38.6,38.8,47.4,46.8,52.9,67.6,41.7,63.9,null,0.0,47.7,23.2,33.7,61.3,62.1,29.0,63.2,61.4,68.8,20.0,31.2,48.8,41.3,36.1,42.7,47.6,33.7,56.8,53.0,33.2,39.4,51.6,64.9,51.3,49.6,62.5,0.0,38.3,49.8,48.8,29.9,71.2,47.7,0.0,49.6,null,87.0,70.0,50.3,64.9,45.5,39.8,36.5,84.9,99.8,55.1,53.9,55.9,79.5,36.9,null,43.4,63.0,54.7,49.6,65.4,29.5,60.3,null,49.4,45.2,45.9,42.6,39.0,null,null,52.8,73.1,50.2,51.7,52.1,37.7,null,null,39.1,0.0,31.2,null,57.5,61.6,60.5,60.6,70.8,55.6,60.6,46.0,62.1,47.8,47.4,46.3,45.9,51.2,45.0,47.0,52.7,43.0,null,null,69.5,31.8,52.7,44.2,44.1,42.2,27.6,null,53.5,44.3,56.8,49.3,58.6,41.4,59.2,37.4,43.9,32.3,43.3,42.8,null,49.7,48.4,51.8,59.1,58.8,62.0,49.7,47.2,35.5,61.0,65.1,47.8,42.8,35.3,49.3,44.2,null,null,43.3,52.6,57.6,45.2,66.2,56.1,65.9,46.0,47.5,47.0,49.0,62.0,62.8,56.6,33.8,63.5,71.0,59.1,63.2,null,44.6,35.4,54.8,65.6,68.0,62.3,54.8,55.3,54.8,53.2,46.2,47.6,48.9,65.5,44.8,38.2,31.3,36.3,39.2,26.1,null,68.0,63.4,47.4,37.8,60.7,65.1,32.2,31.6,null,51.1,47.7,49.2,61.9,55.1,56.3,50.3,57.0,53.6,54.8,67.7,59.5,51.8,68.3,65.0,58.3,66.7,72.0,43.9,54.9,48.6,42.8,44.0,41.7,54.0,48.4,56.9,39.5,31.6,39.5,0.0,null,39.3,43.9,55.8,63.5,58.2,66.8,50.2,46.0,45.6,41.9,41.4,49.4,57.2,40.3,50.3,34.6,49.9,51.8,46.1,45.8,52.8,null,null,25.0,54.7,51.1,38.3,56.2,54.7,60.3,45.5,56.1,31.6,48.4,39.9,28.4,null,55.4,52.8,53.2,60.3,56.6,50.7,50.4,76.2,50.7,53.2,52.0,64.2,56.9,48.1,68.1,37.6,62.7,49.2,null,62.8,42.5,59.0,58.0,48.3,57.7,65.3,50.0,57.6,63.0,37.3,50.0,51.0,50.9,47.9,39.7,61.1,41.0,null,55.2,58.6,49.4,59.2,51.5,57.2,51.1,57.3,62.7,63.4,52.3,46.0,42.7,46.6,53.8,43.9,63.3,27.0,61.7,70.6,null,38.6,48.6,37.6,55.5,55.8,62.8,45.8,45.7,46.0,38.7,47.6,57.3,45.8,56.2,44.1,42.9,33.0,57.3,44.8,53.5,53.8,58.7,45.4,56.2,57.1,48.4,50.8,43.6,54.0,55.8,28.7,45.4,43.3,22.0,27.0,40.7,36.9,0.0,43.4,51.8,60.5,46.9,44.8,49.3,44.0,47.9,53.1,55.8,55.2,59.4,52.2,null,43.5,24.7,36.3,22.9,23.2,50.2,54.2,48.2,49.8,46.2,44.8,38.3,44.0,33.4,36.0,45.9,39.6,48.9,null,null,53.4,56.2,61.1,67.3,52.1,64.4,50.7,54.0,44.3,58.4,48.7,55.0,56.9,52.4,null,null,45.1,45.9,44.1,19.7,null,48.4,53.7,80.1]},before:{L:[[39.49,40.55,41.53,42.40,43.21,43.90,44.43,44.91,45.30,45.48,45.64,45.81,45.90],[39.93,40.90,41.81,42.62,43.39,44.05,44.55,45.01,45.40,45.61,45.81,46.05,46.24],[40.37,41.24,42.08,42.83,43.56,44.17,44.63,45.06,45.45,45.67,45.91,46.21,46.50],[40.80,41.58,42.35,43.05,43.74,44.31,44.73,45.12,45.49,45.73,45.98,46.32,46.69],[41.21,41.92,42.64,43.30,43.95,44.49,44.87,45.22,45.57,45.80,46.07,46.43,46.85],[41.58,42.25,42.94,43.58,44.20,44.71,45.07,45.38,45.71,45.95,46.22,46.59,47.03],[41.88,42.54,43.23,43.88,44.49,44.99,45.34,45.63,45.95,46.20,46.46,46.82,47.26],[42.08,42.76,43.49,44.17,44.80,45.32,45.69,45.97,46.29,46.56,46.81,47.15,47.59],[42.13,42.88,43.69,44.44,45.11,45.69,46.10,46.41,46.74,47.03,47.29,47.61,48.02],[42.02,42.85,43.79,44.65,45.40,46.06,46.56,46.91,47.29,47.62,47.89,48.19,48.56],[41.71,42.67,43.75,44.75,45.62,46.41,47.03,47.47,47.91,48.30,48.60,48.88,49.22],[41.21,42.31,43.56,44.72,45.73,46.69,47.47,48.03,48.57,49.04,49.39,49.68,50.00],[40.57,41.79,43.19,44.53,45.71,46.87,47.84,48.56,49.23,49.81,50.24,50.57,50.88],[39.83,41.16,42.70,44.19,45.57,46.93,48.10,49.02,49.85,50.57,51.11,51.54,51.88],[39.04,40.47,42.10,43.74,45.30,46.87,48.26,49.39,50.40,51.29,52.00,52.57,52.99],[38.26,39.77,41.47,43.21,44.95,46.71,48.31,49.66,50.88,51.96,52.88,53.68,54.21],[37.50,39.10,40.82,42.64,44.54,46.48,48.27,49.83,51.28,52.57,53.76,54.86,55.57],[36.79,38.47,40.19,42.04,44.10,46.20,48.17,49.93,51.61,53.15,54.64,56.12,57.07]],R:[[45.68,46.73,47.75,48.73,49.62,50.06,50.68,51.61,52.51,53.35,54.26,55.15,56.15],[45.96,46.84,47.69,48.53,49.31,49.77,50.37,51.20,52.03,52.80,53.66,54.52,55.43],[46.42,47.15,47.86,48.58,49.26,49.73,50.33,51.08,51.84,52.56,53.37,54.18,55.03],[47.05,47.65,48.23,48.85,49.44,49.92,50.51,51.20,51.90,52.58,53.34,54.12,54.91],[47.77,48.25,48.73,49.27,49.80,50.29,50.86,51.51,52.17,52.82,53.54,54.29,55.05],[48.49,48.89,49.30,49.78,50.27,50.76,51.33,51.95,52.58,53.22,53.89,54.63,55.37],[49.14,49.48,49.84,50.30,50.76,51.26,51.84,52.46,53.07,53.70,54.35,55.08,55.83],[49.69,49.98,50.31,50.76,51.23,51.74,52.33,52.97,53.59,54.23,54.88,55.62,56.40],[50.13,50.37,50.68,51.14,51.63,52.17,52.78,53.44,54.09,54.77,55.43,56.20,57.03],[50.50,50.68,50.96,51.43,51.95,52.52,53.17,53.87,54.57,55.30,56.00,56.83,57.72],[50.84,50.95,51.18,51.66,52.21,52.81,53.49,54.24,55.00,55.80,56.58,57.48,58.45],[51.19,51.21,51.38,51.86,52.42,53.06,53.78,54.58,55.40,56.29,57.15,58.14,59.20],[51.59,51.49,51.59,52.05,52.63,53.29,54.05,54.88,55.77,56.75,57.71,58.81,59.96],[52.03,51.81,51.84,52.26,52.84,53.53,54.30,55.16,56.10,57.19,58.25,59.47,60.69],[52.51,52.19,52.12,52.51,53.07,53.77,54.56,55.42,56.41,57.60,58.76,60.07,61.36],[53.03,52.59,52.45,52.79,53.32,54.02,54.80,55.66,56.68,57.95,59.20,60.60,61.95],[53.54,53.02,52.81,53.09,53.58,54.27,55.03,55.86,56.90,58.25,59.55,61.03,62.40],[54.03,53.43,53.16,53.39,53.84,54.49,55.21,56.01,57.05,58.46,59.81,61.32,62.71]],y:[null,null,46.2,35.6,45.6,48.5,39.8,40.7,51.7,44.4,43.0,64.6,33.8,63.7,41.2,46.1,64.8,63.2,65.4,null,null,46.0,39.6,30.4,39.1,49.7,28.7,66.6,41.1,53.2,25.9,81.3,38.6,43.9,41.6,null,null,48.6,53.6,54.0,59.4,55.6,46.6,39.7,46.4,49.0,34.7,69.3,55.1,55.1,65.0,57.1,null,44.6,46.4,40.2,37.7,41.9,50.3,47.7,45.8,45.4,41.2,35.9,39.7,54.0,56.9,49.7,32.4,31.4,46.2,46.4,33.7,null,52.9,46.2,52.2,41.8,49.3,49.2,57.1,48.6,58.0,55.1,59.3,67.5,42.0,48.8,72.6,35.5,41.1,28.4,47.8,0.0,40.2,49.5,45.3,63.2,29.8,null,49.7,49.8,40.6,39.1,45.4,46.2,53.0,50.6,44.9,44.8,50.9,45.5,56.9,49.3,48.3,40.9,40.1,50.5,43.6,58.0,37.9,62.7,42.5,60.0,null,null,39.0,54.9,44.1,45.8,40.1,47.3,43.6,48.5,61.9,54.0,34.5,50.9,64.2,53.6,50.4,52.7,50.1,53.9,null,null,42.1,46.5,55.8,55.3,53.3,53.1,47.4,50.3,36.1,46.7,53.5,32.7,36.8,38.2,43.5,38.4,67.0,47.8,55.2,null,43.1,34.0,43.2,50.8,44.4,51.8,50.0,39.8,47.7,48.0,50.1,48.4,49.1,45.8,45.4,45.9,46.8,48.0,42.9,32.4,46.9,45.5,42.0,null,43.1,52.2,56.5,51.3,46.4,52.6,55.1,45.8,53.6,45.7,54.6,37.3,62.2,45.5,65.1,65.1,53.3,56.1,70.0,null,42.1,41.1,50.9,49.0,44.1,51.5,49.8,49.1,48.9,43.4,46.4,46.8,44.4,56.5,50.3,54.3,51.7,50.1,50.7,40.5,38.5,61.6,27.6,20.9,47.0,53.3,47.2,32.0,48.5,49.0,43.8,66.8,46.3,52.5,52.1,57.7,51.8,60.4,57.5,42.7,58.4,49.5,null,39.6,49.3,46.6,39.1,52.5,46.4,47.6,42.4,42.5,45.4,52.9,52.5,50.2,47.4,49.5,56.7,62.5,57.0,51.0,35.9,36.1,12.2,57.0,24.7,13.2,42.8,46.2,45.6,41.2,57.1,52.6,61.8,48.3,63.6,47.4,52.1,52.6,50.5,55.4,null,50.0,43.0,54.9,50.5,49.7,41.7,48.4,57.8,44.7,47.5,46.1,48.1,46.6,37.8,50.2,55.1,52.0,47.9,55.5,54.5,51.8,null,38.9,45.7,48.4,40.3,40.7,42.7,43.8,43.8,35.9,22.0,0.0,null,0.0,46.6,40.9,44.1,50.3,48.8,47.3,null,50.6,51.4,47.9,63.2,60.7,51.2,49.9,47.1,56.4,66.6,51.0,51.0,60.1,42.5,52.0,47.4,44.9,43.8,50.5,42.8,null,50.0,37.6,38.7,55.3,43.3,27.8,38.9,44.4,41.1,38.6,38.8,51.9,54.8,14.6,null,null,40.2,36.0,41.5,57.6,33.7,49.8,59.4,58.0,null,null,31.2,51.6,44.6,41.3,40.7,42.7,49.2,50.1,33.7,56.8,53.0,39.4,25.5,45.1,51.3,62.1,63.8,58.6,31.2,46.1,38.3,71.2,0.0,45.6,47.7,75.2,100.0,95.8,47.1,62.8,60.6,45.5,68.7,76.6,62.3,99.8,60.2,47.3,55.1,55.9,70.0,63.9,43.4,63.0,48.3,61.7,29.5,51.0,49.1,50.9,100.0,48.9,45.2,45.9,40.0,100.0,57.6,85.8,53.9,50.2,64.0,51.7,29.3,58.1,31.8,64.2,0.0,null,null,58.1,60.5,61.6,65.9,66.6,61.4,60.4,46.0,45.5,49.4,47.8,51.8,47.4,46.3,45.9,51.2,45.0,47.0,57.2,36.7,63.1,32.5,50.1,44.0,52.7,44.2,74.6,58.0,56.2,43.1,53.5,44.3,56.8,49.3,41.4,59.2,37.4,43.9,43.3,null,null,51.8,49.7,48.4,51.8,54.8,54.2,54.5,35.5,47.6,61.0,49.5,47.8,62.9,49.2,35.3,49.3,null,null,51.0,47.6,43.3,52.6,45.2,68.3,65.9,61.7,50.2,46.0,47.5,62.8,39.1,48.1,33.8,63.5,61.8,63.2,null,null,48.0,44.6,35.4,68.0,65.4,55.6,62.3,54.8,55.3,54.8,53.2,53.7,48.9,43.5,44.8,83.2,40.1,31.3,36.3,null,68.0,79.0,71.7,37.8,52.5,65.1,36.8,32.2,null,null,48.2,45.4,51.1,49.2,55.1,59.1,56.3,44.6,53.6,54.8,66.5,50.5,null,53.2,44.8,65.0,69.2,62.8,48.7,61.4,43.9,54.9,48.6,42.8,44.0,41.7,48.4,56.9,56.7,0.0,null,null,47.9,43.9,46.4,63.5,43.6,66.8,46.7,48.7,50.2,46.0,45.6,41.9,41.4,49.4,57.2,50.3,34.6,41.7,46.1,45.8,51.3,38.1,25.0,55.7,54.7,51.1,38.3,56.2,47.7,54.7,44.6,56.1,26.0,48.4,32.5,null,null,51.1,41.1,55.0,73.4,49.1,45.4,56.6,50.4,50.7,64.5,52.0,64.2,55.7,54.5,68.1,37.6,47.2,null,37.5,42.5,59.0,60.5,44.8,58.0,48.3,57.7,50.0,54.8,46.6,37.3,47.7,50.0,50.2,51.0,50.9,61.1,null,47.5,55.2,58.6,49.4,61.7,55.9,59.2,51.5,57.2,62.7,63.4,54.7,53.1,52.3,46.0,42.7,46.6,63.3,54.0,35.0,null,null,46.3,56.9,37.6,55.5,55.8,62.8,59.9,48.8,45.8,45.7,46.0,38.7,47.6,57.3,26.6,null,null,51.5,44.8,53.5,41.0,56.6,53.8,58.7,56.2,57.1,48.4,50.8,43.6,54.0,55.8,49.6,36.1,null,31.6,0.0,40.8,45.6,43.4,48.5,53.9,60.5,46.9,56.5,49.3,44.0,47.9,46.7,53.1,55.2,null,null,45.5,27.9,45.1,22.9,23.2,50.2,54.2,54.6,54.2,48.2,49.8,46.2,44.8,33.4,46.2,45.9,39.6,63.4,62.6,54.2,55.1,45.2,53.4,61.1,60.7,45.8,69.0,50.7,48.9,54.0,44.3,58.4,48.7,55.0,null,45.1,58.3,44.1,10.5,null,46.4,48.4]},m:[-7.7,-3.9,-6.9,0.7,3.5,-3.1,4.7,-8.1,-11.8,14.9,2.5,-8.0,-16.5,13.4,-4.3,0.7,20.7,-10.9,11.9,-6.9,-11.1,-15.0,-21.9,-0.4,-1.5,-17.3,-17.2,23.5,6.5,-22.6,-22.7,-23.9,-5.3,-16.9,-22.7,-6.4,4.6,9.3,22.0,-7.5,12.8,-19.8,-6.5,3.0,-1.5,-12.7,10.2,22.6,10.1,14.2,17.1,7.5,-7.1,-16.1,-19.5,-16.0,1.1,-4.2,-8.5,-9.2,-1.9,-17.0,-20.4,-19.4,8.1,13.8,-2.2,-4.3,-2.8,-3.0,-4.4,6.3,-23.2,8.8,8.8,-15.8,-1.3,-1.1,14.3,4.2,10.3,15.9,18.6,9.6,18.6,-15.7,-2.4,-9.2,23.7,-15.7,7.0,-2.7,-6.9,3.1,-4.7,1.2,-3.0,10.8,-9.7,-3.3,0.4,-21.9,-9.1,-7.1,11.6,3.3,-9.2,-10.3,2.6,-9.0,13.9,-6.6,-1.4,-18.2,-18.7,1.4,-12.2,16.9,-11.0,20.2,-13.3,21.9,11.8,17.4,-17.1,-7.1,10.6,-7.3,-18.4,-2.7,-11.9,-0.2,4.5,-12.5,11.9,22.6,12.2,8.4,3.0,3.3,10.1,9.9,9.0,14.1,-5.0,-15.1,-19.5,17.2,9.6,6.6,-5.2,5.1,-19.1,-6.6,-2.4,-17.2,-2.2,-7.1,9.3,-1.3,-14.6,-1.3,13.7,10.5,12.3,-22.8,-6.3,4.3,-10.3,4.4,0.6,-19.4,-3.6,-3.6,0.4,-2.8,2.4,-1.5,-6.0,-7.1,-5.6,-2.4,-20.1,-13.6,-2.8,-2.5,-6.9,17.4,-2.0,-1.7,6.2,3.0,-6.8,5.6,10.5,-8.1,7.1,-8.4,9.4,-5.7,-11.0,-7.9,13.5,1.9,10.2,15.4,-2.9,22.3,-1.6,-1.6,-13.4,-1.1,-11.2,13.3,4.0,-1.3,-1.3,-11.5,-6.5,-5.6,-10.8,14.0,0.6,9.0,3.5,0.2,4.3,-18.3,-7.6,-8.2,-16.6,-14.6,-4.3,11.5,-5.7,-2.4,-2.2,-1.6,1.8,7.5,-6.0,5.6,4.3,16.9,4.6,21.9,16.2,-9.1,18.5,1.6,22.7,15.7,3.1,-18.3,-3.2,6.6,20.5,-7.3,-0.6,-14.7,-9.2,5.8,4.9,23.1,0.4,-2.2,3.0,15.5,14.0,8.7,-14.2,-12.9,12.3,-17.4,20.8,-22.9,-7.8,-23.9,-7.1,-17.4,14.4,5.4,6.7,23.4,-1.9,-3.5,4.5,6.6,17.6,2.1,11.2,-4.8,-9.0,-13.3,3.4,0.3,-16.3,-2.9,16.2,-10.1,-4.7,-7.8,-3.8,-6.8,-23.1,0.6,11.0,4.8,-3.2,-7.9,11.8,9.1,5.1,10.4,-0.8,-2.6,-12.4,-16.8,-12.2,-10.4,-14.5,-17.4,-7.0,-21.4,-11.5,-23.6,-17.7,-21.8,-18.2,-5.0,5.5,-2.2,20.1,0.0,3.1,3.6,-4.0,19.8,21.5,-0.1,-5.6,7.2,8.0,9.1,2.9,20.8,-14.4,4.3,-1.7,-5.3,-7.0,-8.9,-13.3,2.3,-16.4,-9.0,-18.6,-17.1,12.4,-15.5,-22.1,-11.3,-17.9,-22.7,-22.3,-5.1,-6.3,18.0,2.2,-17.5,-21.9,-15.6,-11.7,-21.3,15.3,23.5,-0.1,20.1,16.0,22.7,3.5,-16.1,3.3,2.1,-4.9,-18.7,-14.6,-4.9,0.2,13.6,14.1,6.1,-18.8,3.2,-7.3,2.6,0.2,-1.2,-22.3,-5.3,-23.5,-0.4,-2.4,2.7,-5.1,-4.6,0.4,19.4,1.7,-3.1,0.6,21.1,-7.0,-18.7,18.3,14.7,20.4,-5.4,12.8,7.8,11.8,-21.0,-11.8,7.7,-3.3,23.5,9.5,-0.8,4.9,22.2,1.8,-1.3,1.3,-6.9,-17.9,-14.9,-19.3,16.9,5.6,10.4,0.3,3.4,-21.7,6.4,-18.9,-13.3,-21.9,-7.8,-22.9,16.4,21.0,15.0,23.1,21.2,22.9,20.9,11.2,21.1,-9.0,-3.9,3.5,-5.1,-4.0,-6.7,4.1,-8.6,-4.6,8.5,-11.8,23.8,-11.2,3.1,-9.4,7.0,-10.2,-9.6,-15.3,12.7,-13.3,7.1,-9.1,14.5,-0.5,18.1,-17.1,-22.8,-22.5,-10.8,-12.0,-12.0,9.2,1.5,-0.6,3.7,4.3,18.6,9.1,-0.7,-18.4,3.3,9.4,-0.4,-4.4,-12.6,-0.6,-1.3,-5.9,-11.5,7.1,-1.7,-4.0,7.0,16.3,-8.8,14.1,23.5,0.4,-7.0,-5.1,-6.0,-2.0,-2.6,-14.7,17.7,21.4,23.6,18.2,10.0,18.5,14.7,-6.0,10.1,4.8,-10.1,11.6,9.6,12.2,10.7,6.9,7.4,-5.6,-3.9,-9.9,-10.4,-20.4,-16.6,-21.0,-11.5,-17.5,9.7,18.6,7.2,-11.4,-15.2,23.9,-14.3,-9.9,-2.7,-2.0,-8.1,3.6,-3.2,-1.5,10.7,12.7,-10.7,0.7,14.0,18.4,10.7,1.0,4.1,16.0,-10.3,16.7,8.5,-2.6,22.8,-12.1,9.9,-2.9,-14.4,-12.0,-16.5,10.7,-1.1,-21.0,15.7,-14.2,-9.8,1.3,-1.6,-6.3,13.2,6.4,1.0,-6.5,-2.6,0.4,-7.5,-8.0,-16.1,-17.1,1.0,17.7,-18.4,1.6,1.6,-14.0,-4.9,-4.4,10.3,1.6,-8.2,13.4,9.8,2.3,-23.4,17.5,9.5,-10.8,20.5,-6.7,-1.0,-22.6,-13.0,-23.5,7.7,5.3,11.8,10.4,0.7,-8.1,13.9,2.2,0.8,1.5,6.3,21.1,11.4,12.8,16.2,-3.7,4.9,-3.3,0.9,6.5,-4.2,4.1,16.8,-10.4,-3.4,5.2,15.4,0.0,16.5,-0.4,-21.3,5.5,4.1,10.8,9.9,0.1,-15.4,5.7,5.3,2.4,-15.4,23.4,11.9,18.3,3.0,14.8,2.2,14.5,9.4,6.3,4.5,-8.1,-14.1,-6.8,7.5,-12.2,8.0,23.4,22.7,-2.8,17.0,-18.0,0.5,14.9,7.6,19.8,-2.5,-8.0,-8.5,-7.9,3.9,-4.7,14.7,-7.8,13.7,-15.7,6.0,-15.5,14.6,-18.1,13.7,8.4,17.5,-9.2,12.4,-3.3,3.1,1.7,8.0,-3.6,11.6,-9.2,-19.6,-11.9,-8.1,-8.3,-9.9,-8.3,-12.9,4.9,9.5,-3.3,19.4,-6.8,1.4,4.9,1.9,10.0,19.3,19.1,10.0,9.5,-11.9,-7.2,-1.4,-21.4,-20.1,8.4,9.2,8.3,-3.5,-0.4,-7.6,-10.1,-23.4,-8.1,-7.5,-3.9,-16.6,3.4,18.0,10.7,-9.1,7.4,12.7,22.2,4.8,-8.3,2.0,-2.2,8.0,-11.5,16.8,0.1,12.2,16.9,4.7,16.3,16.6,-7.8,-14.6,1.2,-6.7,-3.1,13.1],p:[39.2,39.2,33.0,45.6,47.4,55.3,53.4,47.9,43.9,36.3,53.7,49.5,40.1,47.1,38.4,38.8,46.9,54.3,60.6,39.4,47.0,33.3,31.0,43.2,43.2,41.6,33.8,55.3,55.3,48.1,43.9,38.8,38.8,49.1,53.6,35.5,46.6,50.2,50.6,50.6,51.2,52.8,52.8,54.7,45.5,40.4,56.1,41.7,41.7,53.2,47.5,47.5,49.1,49.1,39.4,41.0,41.0,49.0,49.7,53.2,53.2,52.1,39.1,46.6,63.6,43.9,43.5,43.5,36.3,38.9,46.8,50.2,54.1,39.0,32.8,32.8,36.5,50.2,55.1,55.1,53.0,56.7,58.6,57.6,49.0,46.8,47.7,48.0,55.6,59.7,59.4,41.1,41.3,36.6,36.6,42.9,38.4,47.6,46.1,47.8,42.1,36.8,33.8,48.1,48.1,54.6,54.7,54.4,54.4,48.8,47.9,44.6,44.6,60.9,41.6,41.6,39.2,52.0,44.9,44.9,43.5,43.5,51.8,55.0,41.2,42.7,49.5,51.5,50.3,50.3,45.9,42.0,34.2,34.2,44.0,36.8,47.9,39.2,42.6,43.0,43.0,56.1,52.9,52.9,41.3,41.3,44.5,47.4,58.8,58.8,52.3,45.0,45.0,43.6,38.8,52.5,49.8,40.3,40.3,51.9,45.8,51.6,49.7,59.5,59.5,32.5,33.9,45.3,56.9,56.9,53.2,51.1,46.9,46.9,46.9,43.3,51.1,51.1,47.6,39.1,39.1,50.4,42.5,46.0,48.4,45.1,49.2,50.9,54.7,35.3,42.2,57.7,51.0,51.0,51.5,50.1,44.9,44.9,40.3,50.0,59.5,47.9,47.9,41.7,48.6,48.6,54.3,54.6,61.9,43.1,46.5,38.7,38.7,39.6,54.7,56.6,49.0,46.7,48.8,48.8,41.0,39.7,44.6,44.6,56.0,38.0,33.3,33.3,45.7,37.7,39.7,49.9,52.4,52.4,56.3,49.5,50.2,47.6,44.0,44.1,48.2,41.8,46.4,42.5,42.5,40.2,45.7,43.8,43.8,51.7,51.3,51.2,41.0,51.9,38.6,34.5,49.9,58.0,52.2,49.8,49.5,43.2,38.9,46.7,46.7,42.9,38.1,40.9,40.2,44.1,40.2,47.4,48.7,51.5,44.3,63.8,50.1,48.6,50.7,38.7,37.8,48.0,48.0,62.1,49.4,45.0,45.0,51.4,41.1,48.8,47.8,56.2,37.6,37.6,57.7,54.4,47.6,47.6,47.5,50.3,35.6,35.6,40.7,43.2,61.9,61.9,40.8,40.5,48.5,48.5,38.6,54.7,43.3,48.5,39.3,53.6,53.7,42.4,39.2,44.6,30.5,30.5,54.1,54.1,44.9,36.6,31.8,59.9,49.7,43.5,51.1,47.9,51.1,51.1,47.3,43.1,43.8,63.7,60.8,52.3,51.4,58.1,58.1,50.3,43.7,37.7,37.7,51.2,44.4,40.0,47.9,47.5,47.1,46.1,49.3,55.3,31.3,36.2,63.0,57.1,30.8,34.5,34.5,37.9,52.6,31.8,31.8,39.2,35.0,32.7,34.2,34.2,59.6,44.5,44.5,38.2,35.8,43.0,32.2,40.1,42.1,45.9,39.2,63.6,54.0,41.7,30.7,41.6,41.8,55.6,42.0,45.5,48.9,36.5,46.5,37.1,37.6,37.6,32.5,32.5,30.1,48.0,40.3,40.6,40.6,45.1,45.5,51.3,56.8,55.7,38.3,39.9,40.9,41.6,56.1,47.5,42.2,53.2,53.7,45.9,45.9,38.9,51.1,30.9,51.9,38.5,34.7,34.7,48.0,47.1,39.8,39.5,43.5,43.0,43.0,41.4,47.0,51.7,38.2,44.1,45.6,44.9,44.9,42.2,39.9,49.6,48.1,37.4,39.8,59.2,58.1,58.1,56.7,45.1,50.7,52.1,56.2,56.2,55.3,47.2,37.9,41.7,41.7,42.7,44.0,43.2,43.2,43.6,49.7,41.1,56.2,37.6,39.9,44.0,40.9,40.9,40.9,50.5,63.3,41.1,41.1,33.3,51.1,41.4,41.4,43.3,37.1,37.1,38.0,38.2,48.5,51.9,51.9,46.1,40.5,40.5,56.7,49.9,45.2,37.6,34.8,47.6,43.9,44.6,45.8,41.4,39.7,41.2,48.6,48.6,52.8,42.2,41.3,41.3,61.5,58.3,52.0,47.8,47.8,43.8,40.0,43.6,37.4,37.4,47.0,47.0,49.8,55.9,47.0,50.7,50.7,48.5,35.4,57.4,57.4,62.7,45.4,45.4,41.0,55.7,55.7,32.0,48.7,30.7,41.3,34.0,38.4,38.4,34.4,52.8,52.9,45.8,55.5,55.9,48.4,47.1,47.3,42.5,42.1,48.5,43.3,43.3,44.1,54.5,60.6,57.1,54.9,54.9,45.9,45.9,58.1,49.8,43.6,57.2,35.5,35.5,53.8,41.7,38.9,44.4,44.4,49.5,35.0,30.4,30.4,39.8,32.5,32.5,36.5,44.4,42.8,60.8,35.9,34.0,34.0,48.4,51.9,39.0,39.0,39.8,44.9,61.3,61.3,41.3,34.6,42.6,42.6,35.1,45.3,40.1,42.4,47.0,53.7,52.0,34.9,63.0,54.4,50.0,34.4,46.2,50.9,50.9,30.7,37.1,36.0,36.0,30.3,35.0,56.8,32.1,32.1,58.8,54.3,54.3,53.1,40.1,42.9,58.9,41.6,45.4,32.4,32.4,38.2,37.6,41.2,38.6,39.7,53.4,43.5,60.1,54.6,50.4,38.6,42.0,51.2,39.3,36.3,45.8,32.0,32.0,37.9,37.4,43.9,43.9,55.1,41.9,44.3,43.0,62.8,62.7,56.6,53.5,53.5,56.3,44.2,50.2,59.0,39.7,39.7,36.6,48.3,36.8,36.8,45.9,49.2,49.0,32.6,32.6,58.8,38.8,45.9,56.6,62.2,60.5,54.0,54.0,41.1,35.4,45.2,45.2,54.7,37.1,32.0,36.2,54.7,31.9,35.4,56.1,56.1,60.6,52.8,48.8,51.6,37.1,39.9,45.0,56.6,35.5,30.5,34.0,34.0,41.8,46.6,56.5,42.7,49.6,59.1,44.7,41.5,47.6,35.9,41.3,47.6,46.0,51.1,51.1,53.4,61.0,34.3,45.9,45.9,58.0,53.7,51.8,38.9,44.8,47.3,63.7,63.7,43.8,42.3,48.0,48.0,51.3,42.5,47.0,51.3,56.7,58.2,56.8,52.6,52.6,44.7,48.3,46.1,42.6,42.6,50.0,43.4,49.8,49.8,50.2,52.8,57.7,49.1,34.6,35.7,36.3,35.5,50.0,59.8,37.5]};</script>
+</div>
+<div class="s3row"><div id="c1"></div><div id="c2"></div></div>
+<div class="s3ctl"><label for="c3">state's vote for president</label><input id="c3" type="range" min="30" max="64" step="2" value="46" style="width:260px"><label for="c5">vote</label><select id="c5"><option value="next">six years later</option><option value="before">six years before</option></select><span id="c4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),B=document.getElementById("c2"),r=document.getElementById("c3"),d=document.getElementById("c5");
+  const mL=S3.seq(-24,0,12),mR=S3.seq(0,24,12),P=S3.seq(30,64,17),BL="#4f74a8";
+  const srf=(x,z,a,b)=>({type:"surface",x,y:P,z,showscale:false,opacity:.88,hoverinfo:"skip",colorscale:[[0,a],[1,b]],cmin:30,cmax:68});
+  function draw(){
+    const D=CLF[d.value],p=+r.value,i=P.findIndex(q=>Math.abs(q-p)<.5),yl=mL.map(()=>p),up=z=>z.map(v=>v+.4);
+    // the wall at the cutoff: from the left edge to the right edge
+    const e0=D.L.map(q=>q[12]),e1=D.R.map(q=>q[0]);
+    const wall={type:"surface",x:[P.map(()=>0),P.map(()=>0)],y:[P,P],z:[e0,e1],showscale:false,opacity:.75,hoverinfo:"skip",colorscale:[[0,S3.GOLD],[1,S3.GOLD]],lighting:{ambient:1,diffuse:0}};
+    Plotly.react(A,[srf(mL,D.L,"#d5deec",BL),srf(mR,D.R,"#ecd3d6",S3.RED),wall,S3.line3(mL,yl,up(D.L[i]),S3.DARK,7),S3.line3(mR,yl,up(D.R[i]),S3.DARK,7)],
+      {width:660,height:400,margin:{l:0,r:0,t:0,b:0},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",uirevision:"keep",
+       scene:{xaxis:{title:{text:"margin",font:{size:20}},tickfont:{size:15},nticks:5},yaxis:{title:{text:"presidential vote",font:{size:20}},tickfont:{size:15},nticks:4},
+       zaxis:{title:{text:"Senate vote",font:{size:20}},tickfont:{size:15},nticks:4,range:[28,70]},aspectmode:"manual",aspectratio:{x:1.2,y:1,z:.8},camera:{eye:{x:-.8,y:-1.62,z:.66},center:{x:.03,y:0,z:-.2}}}},S3.cfg);
+    const L=S3.layout2("margin","Senate vote, %",[-25,25],80,{w:480,h:400}); L.yaxis.range=[20,80];
+    const xs=[],ys=[];CLF.p.forEach((q,k)=>{if(Math.abs(q-p)<=4&&D.y[k]!==null){xs.push(CLF.m[k]);ys.push(D.y[k]);}});
+    const j=D.R[i][0]-D.L[i][12];
+    Plotly.react(B,[{type:"scatter",mode:"markers",x:xs,y:ys,marker:{size:5,color:"#b9b1a4"},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:mL,y:D.L[i],line:{color:BL,width:5},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:mR,y:D.R[i],line:{color:S3.RED,width:5},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[0,0],y:[D.L[i][12],D.R[i][0]],line:{color:S3.GOLD,width:8},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("c4").innerHTML=p+"%: &nbsp;jump <b>"+j.toFixed(1).replace("-","−")+"</b>";
+  }
+  [A,B,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 27px">
+<p>Gold is the cliff at a margin of zero. It runs through every kind of state. Switch to the vote <strong>six years before</strong>: a win today cannot change the past, and the cliff all but closes.</p>
+</div>
+</section>
+<section id="look-for-jumps-where-none-should-be" class="slide level2 tight nostretch">
+<h2>🩺 Look for Jumps Where None Should Be</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="regression_discontinuity_lecture8_files/figure-revealjs/balance-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p>Eight characteristics fixed before election day. Seven intervals cover zero, one of them barely; <strong>open seat</strong> misses it. One in twenty misses by chance, so this is no alarm. Holding <strong>open seat</strong> and <strong>Democrat in White House</strong> fixed moves the estimate from 7.0 to 6.7.</p>
+</div>
+</section>
+<section id="a-second-cutoff-how-winners-vote" class="slide level2">
+<h2>💻 A Second Cutoff: How Winners Vote</h2>
+<div style="font-size: 29px">
+<p>Does a narrow winner vote like the district’s <strong>middle</strong>, or like the <strong>party</strong>? US House, 1948–1990; the score runs from about 0 (conservative) to 100 (liberal).</p>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>hse <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/house.csv"</span>)            <span class="co"># margin = Democratic vote share minus 50</span></span>
+<span id="cb3-2"><a href="" aria-label="2"></a><span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>), <span class="cf">function</span>(h) {</span>
+<span id="cb3-3"><a href="" aria-label="3"></a>  m <span class="ot">&lt;-</span> <span class="fu">lm</span>(score <span class="sc">~</span> democrat <span class="sc">*</span> margin, hse, <span class="at">subset =</span> <span class="fu">abs</span>(margin) <span class="sc">&lt;=</span> h)</span>
+<span id="cb3-4"><a href="" aria-label="4"></a>  d <span class="ot">&lt;-</span> <span class="fu">subset</span>(hse, <span class="fu">abs</span>(margin) <span class="sc">&lt;=</span> h)</span>
+<span id="cb3-5"><a href="" aria-label="5"></a>  <span class="fu">c</span>(<span class="at">window =</span> h, <span class="at">n =</span> <span class="fu">nobs</span>(m), <span class="at">jump =</span> <span class="fu">coef</span>(m)[[<span class="st">"democrat"</span>]],</span>
+<span id="cb3-6"><a href="" aria-label="6"></a>    <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="fu">vcovCL</span>(m, d<span class="sc">$</span>election)[<span class="st">"democrat"</span>, <span class="st">"democrat"</span>]))</span>
+<span id="cb3-7"><a href="" aria-label="7"></a>})) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     window    n jump  se
+[1,]      2  945 44.3 3.7
+[2,]      5 2387 46.8 2.3
+[3,]     10 4632 47.2 1.6</code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>A handful of votes moves the score by about <strong>47 points</strong>. The electorate is much the same on both sides, so the change is the politician. (Most elections appear twice, hence the clustering.)</p>
+</div>
+</section>
+<section id="where-cutoffs-hide" class="slide level2 tight">
+<h2>🗺️ Where Cutoffs Hide</h2>
+<div style="font-size: 28px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th>Score</th>
+<th>Line</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Luca (2011)</td>
+<td>average Yelp rating</td>
+<td>half-star steps</td>
+<td>stars displayed</td>
+</tr>
+<tr class="even">
+<td>Fujiwara (2015)</td>
+<td>registered voters</td>
+<td>40,500</td>
+<td>electronic voting</td>
+</tr>
+<tr class="odd">
+<td>Garibaldi et al.&nbsp;(2012)</td>
+<td>family income</td>
+<td>tuition brackets</td>
+<td>tuition fee</td>
+</tr>
+<tr class="even">
+<td>Pop-Eleches, Urquiola (2013)</td>
+<td>entrance score</td>
+<td>last admission</td>
+<td>better school</td>
+</tr>
+<tr class="odd">
+<td>Black (1999)</td>
+<td>home address</td>
+<td>school border</td>
+<td>better school</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>The last row is different.</strong> Families <strong>choose</strong> their side of the border. Black compares houses close to it and controls for the neighbourhood. That is a sensible comparison, not a lottery.</p>
+</div>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2 tight">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_fe5a67fe" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 30px">
+<p>A bank approves a small-business loan if and only if the credit score is at least <strong>620</strong>. Within 50 points of the cutoff, the fitted lines for sales growth over the next two years are, in per cent, <span class="math display">\[\text{left: } 1.2 + 0.04\,(x - 620), \qquad \text{right: } 4.0 + 0.02\,(x - 620).\]</span></p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>What is the effect of the loan? What would the means give, if scores are spread evenly?</li>
+<li>The bank thinks of lowering the cutoff to 560. Does your estimate tell it what will happen?</li>
+<li>You learn that approved firms also receive <strong>free accounting advice</strong>. What have you estimated?</li>
+<li>Name two graphs you want to see before you believe the number.</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 29px">
+<ol type="1">
+<li><span class="math inline">\(\hat\tau = 4.0 - 1.2 = 2.8\)</span> points. The means are <span class="math inline">\(4.0 + 0.02 \cdot 25 = 4.5\)</span> and <span class="math inline">\(1.2 - 0.04 \cdot 25 = 0.2\)</span>, a difference of <strong>4.3</strong>. The slopes add 1.5.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li><strong>Not by itself.</strong> The estimate is for firms at 620. For firms at 560 we would have to assume that the effect is the same, or model how it changes with the score.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>The effect of the <strong>package</strong>, loan and advice. Everything that switches on at 620 is part of the jump.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="4" type="1">
+<li>A characteristic fixed before the application, such as last year’s sales, against the score: no jump, please. And the <strong>number of applicants</strong> at each score: a pile just above 620 would mean that somebody is nudging scores.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="quiz-1-the-assumption" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: The Assumption</h2>
+<p>What must hold for the jump in a sharp design to be a causal effect at the cutoff?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Then the untreated just below show what the treated just above would have looked like.">Average potential outcomes are continuous in the score at the cutoff</span></li>
+<li>The score has no effect on the outcome</li>
+<li>Treated and untreated units have the same average score</li>
+<li>The outcome is a linear function of the score</li>
+</ul>
+</section>
+<section id="quiz-2-for-whom" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: For Whom?</h2>
+<p>The Senate estimate is 7 points. A party holds a seat it won by 30 points. What does the study say about its advantage there?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Far from the cutoff only one of the two potential outcomes is ever observed.">Nothing directly: the estimate is for races near a margin of zero</span></li>
+<li>It is 7 points, since the effect is constant</li>
+<li>It is larger than 7 points, since the margin is larger</li>
+<li>It is zero, since the seat is safe</li>
+</ul>
+</section>
+<section id="quiz-3-read-the-regression" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: Read the Regression</h2>
+<p>You regress <span class="math inline">\(Y\)</span> on <span class="math inline">\(D\)</span>, <span class="math inline">\(X\)</span> and <span class="math inline">\(D \cdot X\)</span>, but forget to subtract the cutoff <span class="math inline">\(c = 620\)</span> from <span class="math inline">\(X\)</span>. The coefficient on <span class="math inline">\(D\)</span> is now</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The gap at x is τ₀ + γx. Without centring, the coefficient on D is its value at x = 0, far outside the data.">the gap between the two lines at a score of 0</span></li>
+<li>still the jump at the cutoff</li>
+<li>the gap between the two means</li>
+<li>the difference between the two slopes</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 29px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Sharp design</strong></td>
+<td><span class="math inline">\(D_i = \mathbf{1}\{X_i \ge c\}\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>Effect at the cutoff</strong></td>
+<td><span class="math inline">\(\tau = \lim_{x \downarrow c} E(Y \mid X = x) - \lim_{x \uparrow c} E(Y \mid X = x)\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Assumption</strong></td>
+<td><span class="math inline">\(E(Y_0 \mid X = x)\)</span> and <span class="math inline">\(E(Y_1 \mid X = x)\)</span> continuous at <span class="math inline">\(c\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>Regression</strong></td>
+<td><span class="math inline">\(Y = \alpha + \tau D + \beta (X - c) + \gamma D (X - c) + e, \;\; \lvert X - c\rvert \le h\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Means instead of lines</strong></td>
+<td>off by <span class="math inline">\(\tfrac{h}{2}(\beta_{\text{left}} + \beta_{\text{right}})\)</span>, scores spread evenly</td>
+</tr>
+<tr class="even">
+<td><strong>Check</strong></td>
+<td>same regression with a characteristic fixed in advance: <span class="math inline">\(\tau = 0\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>📋 Summary</h2>
+<div style="font-size: 30px">
+<ul>
+<li><p>A rule with a cutoff tells us exactly who was treated and why</p></li>
+<li><p>If potential outcomes are continuous there, the jump at the cutoff is the effect for units <strong>at</strong> the cutoff</p></li>
+<li><p>Luck in the score makes narrow winners and narrow losers alike, in what we see and what we do not</p></li>
+<li><p>Fit a line on each side in a window, draw the picture, and beware of bends</p></li>
+<li><p>Holding a Senate seat is worth about 7 points at the next election, not the 22 of the naive comparison</p></li>
+<li><p><strong>Open question:</strong> we used a window of 15 points and straight lines. Who says so? And what if the rule is not strictly followed, or somebody pushes scores over the line? That is the next lecture.</p></li>
+</ul>
+</div>
+</section>
+<section id="reading-and-practice" class="slide level2 tight">
+<h2>📚 Reading and Practice</h2>
+<div style="font-size: 26px">
+<ul>
+<li>Lee, D. S. (2008). Randomized experiments from non-random selection in U.S. House elections. <em>Journal of Econometrics</em> 142(2), 675–697.</li>
+<li>Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in economics. <em>Journal of Economic Literature</em> 48(2), 281–355.</li>
+<li>Angrist and Pischke (2009). <em>Mostly Harmless Econometrics</em>, ch.&nbsp;6.</li>
+</ul>
+<p><strong>Practice</strong></p>
+<ol type="1">
+<li>Repeat the Senate regression for <span class="math inline">\(h = 5, 10, 20, 30\)</span> with <code>data/senate.csv</code>. Draw the four estimates with their intervals.</li>
+<li>Show that leaving out <span class="math inline">\(D(X - c)\)</span> does no harm to <span class="math inline">\(\hat\tau\)</span> if the two true slopes are equal.</li>
+<li>A subsidy goes to firms with <strong>fewer than 50</strong> employees. Write the regression whose coefficient is the effect of the subsidy, and give a reason to distrust it.</li>
+</ol>
+<p>The choice of papers follows Patrick Gaulé’s course (CERGE-EI, 2016). The slides, the code and any errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Regression Discontinuity</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

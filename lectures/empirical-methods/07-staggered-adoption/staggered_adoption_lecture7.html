@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 7: Staggered Adoption</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Define</strong> the effect for one cohort in one year, <span class="math inline">\(ATT(g,t)\)</span></p></li>
+<li><p><strong>Decompose</strong> the two-way fixed effects estimate into simple comparisons, and name the forbidden ones</p></li>
+<li><p><strong>Estimate</strong> staggered effects with clean controls only</p></li>
+<li><p><strong>Read</strong> an event-study plot, including what a flat past does not prove</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up-last-lecture" class="slide level2 quiz-question">
+<h2>🔁 Warm-up: Last Lecture</h2>
+<p>Without the policy, the treated cities would have grown by 5% and the controls by 3%. The policy adds 1% to the treated. Difference-in-differences reports</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The treated grow by 6%, the controls by 3%. The estimate is the effect, 1%, plus the difference in drifts, 2%.">3%</span></li>
+<li>1%</li>
+<li>2%</li>
+<li>6%</li>
+</ul>
+</section>
+<section id="twenty-one-states-five-dates" class="slide level2 tight">
+<h2>❓ Twenty-One States, Five Dates</h2>
+<div style="font-size: 30px">
+<p>Between 2005 and 2009, 21 US states passed <strong>castle-doctrine</strong> laws, which make it easier to use lethal force in self-defence. Do such laws deter crime, or cause more deaths?</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>First full year with the law</th>
+<th>2006</th>
+<th>2007</th>
+<th>2008</th>
+<th>2009</th>
+<th>2010</th>
+<th>none by 2010</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>States</strong></td>
+<td>1</td>
+<td>13</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+<td>29</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Most policies arrive like this. A television network reached Brazil region by region; an early computer network joined universities one by one; Craigslist opened city after city.</p>
+</div>
+<div class="fragment">
+<p>Last lecture there was one “before” and one “after”. Now 2008 is <strong>after</strong> for Florida, <strong>before</strong> for Ohio, and neither for New York. Who should be compared with whom?</p>
+</div>
+</div>
+</section>
+<section id="one-effect-per-cohort-and-year" class="slide level2">
+<h2>📐 One Effect per Cohort and Year</h2>
+<div style="font-size: 30px">
+<p>A <strong>cohort</strong> <span class="math inline">\(g\)</span> is the set of units first treated in year <span class="math inline">\(g\)</span>; the never treated have <span class="math inline">\(g = \infty\)</span>. Once treated, a unit stays treated.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Group-time effect</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math display">\[ATT(g,t) = E\big[\,Y_{it}(g) - Y_{it}(\infty) \mid G_i = g\,\big], \qquad t \ge g,\]</span> the effect in year <span class="math inline">\(t\)</span> on units first treated in year <span class="math inline">\(g\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><strong>Event time</strong> is <span class="math inline">\(e = t - g\)</span>, the years since adoption. Effects may grow or fade with <span class="math inline">\(e\)</span>, and may differ between cohorts.</p>
+</div>
+<div class="fragment">
+<p>Assumptions as before: no anticipation, and <strong>parallel trends for every cohort</strong> in the untreated outcome <span class="math inline">\(Y_{it}(\infty)\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="the-regression-everybody-ran" class="slide level2">
+<h2>📐 The Regression Everybody Ran</h2>
+<div style="font-size: 30px">
+<p>For thirty years, applied papers estimated one number from <span class="math display">\[Y_{it} = \alpha_i + \lambda_t + \delta\,D_{it} + e_{it}, \qquad D_{it} = 1 \text{ if } t \ge G_i,\]</span> and read <span class="math inline">\(\hat\delta\)</span> as “the average effect of the policy”.</p>
+<div class="fragment">
+<p>With <strong>one</strong> adoption date and a balanced panel, that reading is right.</p>
+</div>
+<div class="fragment">
+<p>With several dates it is right if the effect is the <strong>same</strong> for all cohorts and all years.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Otherwise</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math inline">\(\hat\delta\)</span> is still a weighted average of effects, but some weights can be <strong>negative</strong>. Every unit may benefit from a policy, and <span class="math inline">\(\hat\delta\)</span> may say that it does harm.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-smallest-example" class="slide level2 tight">
+<h2>✏️ The Smallest Example</h2>
+<div style="font-size: 30px">
+<p>A bank gives a new app to its Early branch in year 2 and to its Late branch in year 3. Without the app nothing would change, so the outcome <strong>is</strong> the effect.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>year 1</th>
+<th>year 2</th>
+<th>year 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Early</strong></td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td><strong>4</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Late</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Customers learn to use the app, so the effect grows. Every effect is positive, and their average is <span class="math inline">\((1 + 4 + 1)/3 = 2\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>p <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">unit =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Early"</span>, <span class="st">"Late"</span>), <span class="at">each =</span> <span class="dv">3</span>), <span class="at">year =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">2</span>),</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>                <span class="at">Y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">4</span>,  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>),  <span class="at">D =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>,  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb1-3"><a href="" aria-label="3"></a><span class="fu">coef</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> D <span class="sc">+</span> unit <span class="sc">+</span> <span class="fu">factor</span>(year), p))[[<span class="st">"D"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.5</code></pre>
+</div>
+</div>
+<div class="fragment">
+<p>The regression reports <strong>−0.5</strong>. There is no noise and no violation of parallel trends: this is an exact property of two-way fixed effects.</p>
+</div>
+</div>
+</section>
+<section id="where-0.5-comes-from" class="slide level2 tight">
+<h2>✏️ Where −0.5 Comes From</h2>
+<div style="font-size: 29px">
+<p>Subtract unit and year means from <span class="math inline">\(D\)</span> and add the overall mean:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\tilde D_{it}\)</span></th>
+<th>year 1</th>
+<th>year 2</th>
+<th>year 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Early</strong></td>
+<td><span class="math inline">\(-1/6\)</span></td>
+<td><span class="math inline">\(\phantom{-}1/3\)</span></td>
+<td><span class="math inline">\(-1/6\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>Late</strong></td>
+<td><span class="math inline">\(\phantom{-}1/6\)</span></td>
+<td><span class="math inline">\(-1/3\)</span></td>
+<td><span class="math inline">\(\phantom{-}1/6\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Then <span class="math inline">\(\hat\delta = \sum \tilde D_{it} Y_{it} \big/ \sum \tilde D_{it}^2\)</span> with <span class="math inline">\(\sum \tilde D_{it}^2 = 1/3\)</span>. Collecting terms, <span class="math display">\[\hat\delta = \tfrac12\underbrace{\big[(Y_{E2} - Y_{E1}) - (Y_{L2} - Y_{L1})\big]}_{\text{Early against Late, not yet treated: } 1}
++ \tfrac12\underbrace{\big[(Y_{L3} - Y_{L2}) - (Y_{E3} - Y_{E2})\big]}_{\text{Late against Early, already treated: } 1 - 3 = -2}\]</span></p>
+</div>
+<div class="fragment">
+<p>The second bracket is the <strong>forbidden comparison</strong>. Early’s outcome still rises by 3 because of its own treatment, and the regression subtracts that rise as if it were a common trend.</p>
+</div>
+</div>
+</section>
+<section id="the-landscape-of-comparisons" class="slide level2 tight">
+<h2>🔬 The Landscape of Comparisons</h2>
+<div class="s3row"><div id="lc1"></div><div id="lc2"></div></div>
+<div class="s3ctl"><label for="lc3">compare</label><select id="lc3"><option value="0">early with never</option><option value="1">late with never</option><option value="2">early with late, not yet treated</option><option value="3" selected="">late with early, already treated</option></select><label for="lc4">growth per year</label><input id="lc4" type="range" min="0" max="1.5" step="0.25" value="1" style="width:230px"></div>
+<div class="s3ctl"><span id="lc5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("lc1"), B=document.getElementById("lc2"), d=document.getElementById("lc3"), s=document.getElementById("lc4");
+  const T=11, g=[99,8,4], lev=[2,2.5,3], yrs=S3.seq(1,T,T-1);       // rows: 0 never (front), 1 late, 2 early (back)
+  const N=v=>(v<0?"−":"")+Math.abs(v).toFixed(2), mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  // pairs: treated row, control row, first and last year used, first treated year
+  const P=[[2,0,1,11,4],[1,0,1,11,8],[2,1,1,7,4],[1,2,4,11,8]], lab=["early / never","late / never","early / late","late / early"];
+  const Db=[0,4/11,8/11], n=1/3;
+  const W0=[ (2*n)**2*.25*Db[2]*(1-Db[2]), (2*n)**2*.25*Db[1]*(1-Db[1]),
+    (2*n*(1-Db[1]))**2*.25*(Db[2]-Db[1])/(1-Db[1])*(1-Db[2])/(1-Db[1]), (2*n*Db[2])**2*.25*Db[1]/Db[2]*(Db[2]-Db[1])/Db[2] ];
+  const W=W0.map(w=>w/W0.reduce((a,b)=>a+b,0));
+  function draw(){
+    const c=+s.value, k=+d.value, Y=(r,t)=>lev[r]+.12*t+(t>=g[r]?2+c*(t-g[r]):0);
+    const did=q=>{const [a,b,lo,hi,st]=P[q],pre=yrs.filter(t=>t>=lo&&t<st),po=yrs.filter(t=>t>=st&&t<=hi),D=r=>mean(po.map(t=>Y(r,t)))-mean(pre.map(t=>Y(r,t)));return D(a)-D(b);};
+    const E=[0,1,2,3].map(did), twfe=E.reduce((a,e,i)=>a+e*W[i],0);
+    const ef=[]; [1,2].forEach(r=>yrs.forEach(t=>{if(t>=g[r])ef.push(2+c*(t-g[r]));})); const truth=mean(ef);
+    const [a,b,lo,hi]=P[k], gr={off:[],tr:[],co:[],bad:[]};
+    [0,1,2].forEach(r=>yrs.forEach(t=>{const on=t>=lo&&t<=hi; const key=on&&r===a?"tr":on&&r===b?(t>=g[r]?"bad":"co"):"off"; gr[key].push({x:t,y:r,h:Y(r,t)});}));
+    const L=S3.layout3("year","","outcome",17,{w:690,h:390,camera:{eye:{x:-.6,y:-1.5,z:.8},center:{x:0,y:0,z:-.16},projection:{type:"orthographic"}},
+      x:{tickvals:[1,4,8,11],range:[.3,11.7]},y:{tickvals:[],range:[-.6,2.6]}});
+    L.scene.aspectratio={x:2.2,y:1.2,z:1.1};
+    const X=(y,t,col)=>({x:11.7,y,z:0,text:t,showarrow:false,xanchor:"left",xshift:14+y*24,font:{size:18,color:col}});
+    L.scene.annotations=[X(0,"never",S3.DARK),X(1,"late (8)",S3.DARK),X(2,"early (4)",S3.DARK)];
+    Plotly.react(A,[S3.bars(gr.off,.4,"#ded7cb"),S3.bars(gr.tr,.4,S3.RED),S3.bars(gr.co,.4,"#4f74a8"),S3.bars(gr.bad,.4,S3.GOLD)],L,S3.cfg);
+    const M=S3.layout2("weight in the regression, %","comparison's estimate",[8,46],9,{w:470,h:390}); M.yaxis.range=[-3,8.2]; M.yaxis.zeroline=true;
+    const rows=E.map((e,i)=>({x:100*W[i],y:e}));
+    M.annotations=rows.map((r,i)=>({x:r.x,y:r.y,text:lab[i],showarrow:false,xshift:i===1?-34:0,yshift:i===3||i===1?-20:20,font:{size:17,color:i===k?S3.DARK:"#8a8175"}}))
+      .concat([{x:46,y:twfe,text:"regression",showarrow:false,xanchor:"right",yshift:-13,font:{size:18,color:S3.RED}},{x:46,y:truth,text:"true average",showarrow:false,xanchor:"right",yshift:c<.5?28:13,font:{size:18,color:"#3f7d52"}}]);
+    const ln=(y,col,ds)=>({type:"scatter",mode:"lines",x:[8,46],y:[y,y],line:{color:col,width:4,dash:ds},hoverinfo:"skip"});
+    Plotly.react(B,[ln(twfe,S3.RED,"solid"),ln(truth,"#3f7d52","dash"),{type:"scatter",mode:"markers",x:rows.map(r=>r.x),y:rows.map(r=>r.y),marker:{size:rows.map((r,i)=>i===k?20:13),color:rows.map((r,i)=>i===3?S3.GOLD:"#4f74a8"),line:{color:S3.DARK,width:rows.map((r,i)=>i===k?3:0)}},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("lc5").innerHTML="this comparison: <b>"+N(E[k])+"</b> &nbsp; regression: <b>"+N(twfe)+"</b> &nbsp; true average effect: <b>"+N(truth)+"</b>";
+  }
+  [A,d,s].forEach(S3.hold); d.addEventListener("change",draw); s.addEventListener("input",draw); draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Red: treated group. Blue: clean controls. <strong>Gold: controls already treated.</strong> At growth 0 all four comparisons agree. As it grows, the gold one falls below zero.</p>
+</div>
+</section>
+<section id="the-decomposition" class="slide level2 tight">
+<h2>📐 The Decomposition</h2>
+<div style="font-size: 29px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Theorem (Goodman-Bacon, 2021)</strong></p>
+</div>
+<div class="callout-content">
+<p>In a balanced panel where treatment is never switched off and no unit is treated from the first period, the two-way fixed effects estimate without covariates is <span class="math display">\[\hat\delta = \sum_{j} s_j\,\hat\delta_j, \qquad s_j \ge 0, \quad \sum_j s_j = 1,\]</span> where <span class="math inline">\(j\)</span> runs over all two-group comparisons: each cohort with the never treated, and each pair of cohorts twice, once with each as the control.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The weights <span class="math inline">\(s_j\)</span> grow with the <strong>size</strong> of the two groups and with the <strong>variance of treatment</strong> inside the comparison. A cohort treated near the middle of the sample gets the most weight.</p>
+</div>
+<div class="fragment">
+<p>So the weights depend on where the panel starts and stops. Add two years of data and the “average effect” changes, even if no effect does.</p>
+</div>
+</div>
+</section>
+<section id="what-the-forbidden-comparison-measures" class="slide level2">
+<h2>📐 What the Forbidden Comparison Measures</h2>
+<div style="font-size: 30px">
+<p>Cohort <span class="math inline">\(k\)</span> adopts early, cohort <span class="math inline">\(l\)</span> late. When <span class="math inline">\(l\)</span> adopts, <span class="math inline">\(k\)</span> is the control: <span class="math display">\[\underbrace{\Delta Y_l}_{ATT_l \,+\, \text{trend}} - \underbrace{\Delta Y_k}_{\text{trend} \,+\, \Delta ATT_k}
+= ATT_l - \Delta ATT_k.\]</span></p>
+<p><span class="math inline">\(\Delta ATT_k\)</span> is the <strong>change in the early cohort’s effect</strong> over the window.</p>
+<div class="fragment">
+<ul>
+<li><strong>Constant effects:</strong> <span class="math inline">\(\Delta ATT_k = 0\)</span> and the comparison is valid.</li>
+<li><strong>Growing effects:</strong> the estimate is too small, and may be negative.</li>
+<li><strong>Fading effects:</strong> the estimate is too large.</li>
+</ul>
+</div>
+<div class="fragment">
+<p>In the figure, <span class="math inline">\(ATT_l = 2 + 1.5\gamma\)</span> and <span class="math inline">\(\Delta ATT_k = 4\gamma\)</span>, where <span class="math inline">\(\gamma\)</span> is the growth per year. With <span class="math inline">\(\gamma = 1\)</span> the comparison gives <span class="math inline">\(3.5 - 4 = -0.5\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="which-cells-count-and-which-count-against" class="slide level2 tight">
+<h2>🔬 Which Cells Count, and Which Count Against</h2>
+<div class="s3row"><div id="wt1"></div></div>
+<div class="s3ctl"><label for="wt2">never-treated states kept</label><input id="wt2" type="range" min="0" max="29" step="1" value="0"><span id="wt3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("wt1"), s=document.getElementById("wt2"), G=[2006,2007,2008,2009,2010], n=[1,13,4,2,1], Y=S3.seq(2000,2010,10);
+  function draw(){
+    const nv=+s.value, N=21+nv, Dg=G.map(g=>(2011-g)/11), Dt=Y.map(t=>G.reduce((a,g,i)=>a+(t>=g?n[i]:0),0)/N), D0=G.reduce((a,g,i)=>a+n[i]*Dg[i],0)/N;
+    const c=[]; let S=0,K=0; G.forEach((g,i)=>Y.forEach((t,j)=>{if(t>=g){const w=1-Dg[i]-Dt[j]+D0;c.push({g,t,i,w,n:n[i]});S+=n[i]*w;K+=n[i];}}));
+    c.forEach(z=>z.r=z.w/(S/K));
+    const mk=f=>c.filter(f).map(z=>({x:z.t,y:z.i,h:z.r}));
+    const L=S3.layout3("year","","weight (1 = fair share)",9,{w:1040,h:400,camera:{eye:{x:-.45,y:-1.6,z:.5},center:{x:0,y:0,z:-.2},projection:{type:"orthographic"}},
+      x:{tickvals:[],title:{text:""},range:[2005.4,2010.6]},y:{tickvals:[],range:[-.6,4.6]}});
+    L.scene.zaxis.range=[-2,8.2]; L.scene.aspectratio={x:2.3,y:1.7,z:1.35};
+    L.scene.annotations=G.map((g,i)=>({x:2010.6,y:i,z:0,text:"cohort "+g,showarrow:false,xanchor:"left",xshift:14+i*26,font:{size:17,color:"#2b2721"}})).concat(G.map(t=>({x:t,y:-.6,z:-2,text:""+t,showarrow:false,yshift:-14,font:{size:17,color:"#6f675b"}})));
+    const fl={type:"surface",x:[2005.4,2010.6],y:[-.6,4.6],z:[[0,0],[0,0]],showscale:false,opacity:.35,hoverinfo:"skip",colorscale:[[0,"#cfc4b3"],[1,"#cfc4b3"]]};
+    const pos=mk(z=>z.r>=0),neg=mk(z=>z.r<0),tr=[fl]; tr.push(S3.bars(pos,.36,"#4f74a8")); tr.push(S3.bars(neg.length?neg:[{x:2006,y:0,h:0}],.36,S3.RED));
+    Plotly.react(A,tr,L,S3.cfg);
+    const m=c.reduce((a,z)=>z.r<a.r?z:a), k=c.filter(z=>z.r<-1e-9).length;
+    document.getElementById("wt3").innerHTML=nv+", &nbsp;negative cells: <b>"+k+"</b> of 15, &nbsp;Florida 2010: <b>"+(c.find(z=>z.g===2006&&z.t===2010).r).toFixed(2).replace("-","−")+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>The 15 treated cells of the castle-law panel, with the weight that two-way fixed effects gives to <strong>one state</strong> in each. Without never-treated states, late years of early cohorts count <strong>against</strong> the effect (red). Keep all 29 and every weight is positive, though still unequal.</p>
+</div>
+</section>
+<section id="the-event-study-regression" class="slide level2 tight">
+<h2>📐 The Event-Study Regression</h2>
+<div style="font-size: 30px">
+<p>A single number hides the path. Replace <span class="math inline">\(D_{it}\)</span> by one dummy for each event time, leaving out <span class="math inline">\(e = -1\)</span>: <span class="math display">\[Y_{it} = \alpha_i + \lambda_t + \sum_{e \neq -1} \beta_e\,\mathbf 1\{t - G_i = e\} + e_{it}.\]</span></p>
+<ul>
+<li><strong>Lags</strong> (<span class="math inline">\(e \ge 0\)</span>) show how the effect builds up or fades.</li>
+<li><strong>Leads</strong> (<span class="math inline">\(e \le -2\)</span>) are placebo effects. They should be near zero.</li>
+</ul>
+<div class="fragment">
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>The same illness, milder</strong></p>
+</div>
+<div class="callout-content">
+<p>If the path of the effect differs <strong>between cohorts</strong>, each <span class="math inline">\(\beta_e\)</span> mixes in effects from other event times. A lead can be non-zero although trends are parallel, and zero although they are not (Sun and Abraham, 2021).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The cure is the same for both regressions: estimate each cohort separately with clean controls, then average <strong>with weights that you choose</strong>.</p>
+</div>
+</div>
+</section>
+<section id="the-modern-recipe" class="slide level2 tight">
+<h2>📐 The Modern Recipe</h2>
+<div style="font-size: 29px">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Step 1: one clean comparison per cohort and year</strong></p>
+</div>
+<div class="callout-content">
+<p>Let <span class="math inline">\(C\)</span> be the never treated, or the units not yet treated in year <span class="math inline">\(t\)</span>. Under no anticipation and parallel trends between cohort <span class="math inline">\(g\)</span> and <span class="math inline">\(C\)</span>, <span class="math display">\[ATT(g,t) = E[Y_t - Y_{g-1} \mid G = g] - E[Y_t - Y_{g-1} \mid C], \qquad t \ge g.\]</span></p>
+</div>
+</div>
+</div>
+<p>It is last lecture’s difference-in-differences, with the <strong>last untreated year</strong> as “before”.</p>
+<div class="fragment">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Step 2: average as the question requires</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Overall:</strong> every treated unit-year counts once. <strong>By event time:</strong> with <span class="math inline">\(n_g\)</span> units in cohort <span class="math inline">\(g\)</span>, <span class="math display">\[\theta(e) = \sum_g n_g\,ATT(g, g+e) \Big/ \sum_g n_g \quad \text{over cohorts observed at } e.\]</span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="case-study-do-castle-laws-deter" class="slide level2">
+<h2>💰 Case Study: Do Castle Laws Deter?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>A burglar who may be shot could think twice. A quarrel in which both sides may shoot could end worse.</p>
+<ol type="1">
+<li>Did homicide fall or rise after the laws?</li>
+<li>How much of the regression rests on forbidden comparisons?</li>
+<li>Do clean estimators agree with it?</li>
+</ol>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Outcome:</strong> log of homicides per 100,000 inhabitants</p>
+<p><strong>Units:</strong> 50 US states, 2000–2010; 21 adopt, 29 do not</p>
+<p><strong>Treatment:</strong> starts in the first full year with the law</p>
+<p><strong>Source:</strong> Cheng and Hoekstra (2013), FBI crime reports, from the R package <code>causaldata</code></p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="case-study-two-averages" class="slide level2 tight">
+<h2>💰 Case Study: Two Averages</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>twfe <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> D <span class="sc">+</span> <span class="fu">factor</span>(state) <span class="sc">+</span> <span class="fu">factor</span>(year), castle)</span>
+<span id="cb3-2"><a href="" aria-label="2"></a>se   <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovCL</span>(twfe, <span class="sc">~</span>state)[<span class="st">"D"</span>, <span class="st">"D"</span>])</span>
+<span id="cb3-3"><a href="" aria-label="3"></a></span>
+<span id="cb3-4"><a href="" aria-label="4"></a>Y     <span class="ot">&lt;-</span> <span class="fu">with</span>(castle, <span class="fu">tapply</span>(y, <span class="fu">list</span>(state, year), mean))       <span class="co"># 50 states x 11 years</span></span>
+<span id="cb3-5"><a href="" aria-label="5"></a>g     <span class="ot">&lt;-</span> <span class="fu">with</span>(castle, <span class="fu">tapply</span>(first, state, min))</span>
+<span id="cb3-6"><a href="" aria-label="6"></a>never <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(Y[g <span class="sc">==</span> <span class="cn">Inf</span>, ])</span>
+<span id="cb3-7"><a href="" aria-label="7"></a>effect <span class="ot">&lt;-</span> <span class="cf">function</span>(s) { gap <span class="ot">&lt;-</span> Y[s, ] <span class="sc">-</span> never                   <span class="co"># gap to the never treated</span></span>
+<span id="cb3-8"><a href="" aria-label="8"></a>  base <span class="ot">&lt;-</span> gap[<span class="fu">as.character</span>(g[s] <span class="sc">-</span> <span class="dv">1</span>)]                           <span class="co"># its value in the last year before</span></span>
+<span id="cb3-9"><a href="" aria-label="9"></a>  <span class="fu">data.frame</span>(<span class="at">state =</span> s, <span class="at">e =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2010</span> <span class="sc">-</span> g[s], <span class="at">v =</span> gap <span class="sc">-</span> base) }</span>
+<span id="cb3-10"><a href="" aria-label="10"></a>att <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(g)[g <span class="sc">&lt;</span> <span class="cn">Inf</span>], effect))</span>
+<span id="cb3-11"><a href="" aria-label="11"></a></span>
+<span id="cb3-12"><a href="" aria-label="12"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">twfe =</span> <span class="fu">coef</span>(twfe)[[<span class="st">"D"</span>]], <span class="at">twfe_se =</span> se, <span class="at">clean =</span> <span class="fu">mean</span>(att<span class="sc">$</span>v[att<span class="sc">$</span>e <span class="sc">&gt;=</span> <span class="dv">0</span>])), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   twfe twfe_se   clean 
+  0.069   0.059   0.019 </code></pre>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>The regression says homicide rose by about 7%, with a standard error of 6 points. The clean average says 2%. Neither shows deterrence. But why do they differ?</p>
+</div>
+<div class="fragment" style="font-size: 29px">
+<p>The easy guess is “forbidden comparisons”. We can check.</p>
+</div>
+</section>
+<section id="case-study-is-it-the-forbidden-comparisons" class="slide level2 tight nostretch">
+<h2>💰 Case Study: Is It the Forbidden Comparisons?</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="staggered_adoption_lecture7_files/figure-revealjs/bacon-1.png" class="quarto-figure quarto-figure-center" width="1060"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>No.&nbsp;The 25 comparisons add up exactly to 0.069, and 90% of the weight is on comparisons with never-treated states. The forbidden ones carry 2.4%.</p>
+</div>
+<div class="fragment" style="font-size: 29px">
+<p>Twenty-nine never-treated states protect this regression. Without them it gives <strong>−0.011</strong>: another sign, from the same laws.</p>
+</div>
+</section>
+<section id="case-study-the-event-study" class="slide level2 tight nostretch">
+<h2>💰 Case Study: The Event Study</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="staggered_adoption_lecture7_files/figure-revealjs/event-fig-1.png" class="quarto-figure quarto-figure-center" width="1060"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p><strong>What the data say:</strong> after the law the gap is close to zero. Before it, <strong>all</strong> earlier years lie below the reference year. Homicide was unusually high just before the law.</p>
+<p><strong>Where the design is weak:</strong> states may pass such laws <strong>because</strong> violence has just risen. Then parallel trends fails exactly when it matters. The intervals (bootstrap over states) are wide.</p>
+</div>
+</section>
+<section id="the-baseline-is-a-choice" class="slide level2">
+<h2>💡 The Baseline Is a Choice</h2>
+<div style="font-size: 29px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Estimator</th>
+<th>“Before” is</th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Two-way fixed effects</td>
+<td>all years, treated ones too</td>
+<td>0.069</td>
+</tr>
+<tr class="even">
+<td>Clean controls, last year before</td>
+<td>year <span class="math inline">\(g - 1\)</span></td>
+<td>0.019</td>
+</tr>
+<tr class="odd">
+<td>Clean controls, all years before</td>
+<td>mean of all years up to <span class="math inline">\(g-1\)</span></td>
+<td>0.077</td>
+</tr>
+<tr class="even">
+<td>Imputation from untreated cells</td>
+<td>all untreated cells</td>
+<td>0.067</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Two of the three clean answers sit next to the old one. The third does not, and the reason is the spike in year <span class="math inline">\(g-1\)</span>.</p>
+</div>
+<div class="fragment">
+<p>If trends are parallel in <strong>all</strong> earlier years, use them all: less noise. If only the recent past is comparable, use <span class="math inline">\(g-1\)</span>. The data cannot choose for you. <strong>Report both.</strong></p>
+</div>
+</div>
+</section>
+<section id="a-flat-past-is-not-a-proof" class="slide level2 tight">
+<h2>⚠️ A Flat Past Is Not a Proof</h2>
+<div style="font-size: 29px">
+<p>Suppose a violation is real: the treated drift up by 0.03 a year, so after three years the bias is 0.09. Each lead has standard error 0.05.</p>
+<p>The lead two years before the reference should show <span class="math inline">\(-0.06\)</span>. Its test statistic is centred at <span class="math inline">\(-1.2\)</span>, and <span class="math display">\[P(|Z - 1.2| &gt; 1.96) = P(Z &gt; 0.76) + P(Z &lt; -3.16) \approx 0.22.\]</span></p>
+<div class="fragment">
+<p>We would <strong>miss</strong> the violation three times out of four, and then report a biased estimate with a reassuring picture.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>What to do instead</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li>Show the intervals, not only the stars. Ask which drifts they cannot exclude.</li>
+<li>Ask what drift would be needed to explain the result, as with the slider last week.</li>
+<li>Give a reason, from the history of the policy, why its <strong>date</strong> was arbitrary.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2 tight">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_3f0dfde7" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>A mobile operator opens service centres in <strong>Ganja</strong> in 2023 and in <strong>Sumgait</strong> in 2024. Customer satisfaction, on a scale to 100 (an invented example):</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>2022</th>
+<th>2023</th>
+<th>2024</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Ganja</strong></td>
+<td>60</td>
+<td>63</td>
+<td>67</td>
+</tr>
+<tr class="even">
+<td><strong>Sumgait</strong></td>
+<td>58</td>
+<td>59</td>
+<td>62</td>
+</tr>
+</tbody>
+</table>
+<p>Without the centres, both cities would have gained 1 point a year.</p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>Find the three true effects and their average.</li>
+<li>Compute the two comparisons and the two-way fixed effects estimate.</li>
+<li>Can the effect in Sumgait be estimated from this table alone?</li>
+<li>The operator still has 30 towns to serve. What rollout would you propose?</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 29px">
+<ol type="1">
+<li>Ganja: <span class="math inline">\(63 - 61 = 2\)</span>, then <span class="math inline">\(67 - 62 = 5\)</span>. Sumgait: <span class="math inline">\(62 - 60 = 2\)</span>. The average is <strong>3</strong>.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li>Ganja against Sumgait, 2022–23: <span class="math inline">\(3 - 1 = 2\)</span>. Sumgait against Ganja, 2023–24: <span class="math inline">\(3 - 4 = -1\)</span>. The regression gives <span class="math inline">\(\tfrac12(2) + \tfrac12(-1) = \mathbf{0.5}\)</span>, one sixth of the truth.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>No.&nbsp;In 2024 every city is treated, so no clean control is left. One would have to <strong>assume</strong> something, such as an effect that no longer changes in Ganja.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="4" type="1">
+<li>Draw the order of the towns <strong>by lot</strong>, over several dates, and leave some towns until after the study ends. Then the dates are random, and there are clean controls in every year.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="quiz-1-spot-the-forbidden-one" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: Spot the Forbidden One</h2>
+<p>A bank closes branches in region A in 2015 and in region B in 2020. Region C never closes any. Which comparison can be biased even if untreated trends are parallel?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ In 2015–2025 region A is already treated. If its effect is still changing after 2020, that change is subtracted from B's effect.">B with A as the control, before and after 2020</span></li>
+<li>A with C as the control, before and after 2015</li>
+<li>B with C as the control, before and after 2020</li>
+<li>A with B as the control, before and after 2015, using years up to 2019</li>
+</ul>
+</section>
+<section id="quiz-2-positive-weights-wrong-sign" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: Positive Weights, Wrong Sign</h2>
+<p>All weights in Goodman-Bacon’s decomposition are positive and all true effects are positive. How can the two-way fixed effects estimate still be negative?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The weights on the two-group comparisons are positive, but a forbidden comparison equals ATT of the late cohort minus the change in ATT of the early one, and that can be negative.">Some of the comparisons it averages subtract the growth of an earlier cohort’s effect</span></li>
+<li>It cannot: a positive average of positive effects is positive</li>
+<li>Because the standard errors are not clustered</li>
+<li>Only if parallel trends fails</li>
+</ul>
+</section>
+<section id="quiz-3-reading-the-leads" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: Reading the Leads</h2>
+<p>An event-study plot has four leads near zero, each with a 95% interval from −0.15 to 0.15. The effect after the policy is 0.10. The best reading is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ An interval that contains zero also contains many violations. Here the leads are too noisy to reassure anyone.">The past is compatible with parallel trends, but also with drifts as large as the effect</span></li>
+<li>Parallel trends is confirmed</li>
+<li>Parallel trends is rejected</li>
+<li>The leads are irrelevant once the effect is significant</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 28px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Group-time effect</td>
+<td><span class="math inline">\(ATT(g,t) = E[Y_t(g) - Y_t(\infty) \mid G = g]\)</span></td>
+</tr>
+<tr class="even">
+<td>Clean estimate</td>
+<td><span class="math inline">\(E[Y_t - Y_{g-1} \mid G = g] - E[Y_t - Y_{g-1} \mid C]\)</span></td>
+</tr>
+<tr class="odd">
+<td>Decomposition</td>
+<td><span class="math inline">\(\hat\delta_{TWFE} = \sum_j s_j\,\hat\delta_j\)</span>, with <span class="math inline">\(s_j \ge 0\)</span> and <span class="math inline">\(\sum_j s_j = 1\)</span></td>
+</tr>
+<tr class="even">
+<td>Forbidden comparison</td>
+<td><span class="math inline">\(ATT_l - \Delta ATT_k\)</span>, with <span class="math inline">\(k\)</span> early and <span class="math inline">\(l\)</span> late</td>
+</tr>
+<tr class="odd">
+<td>Weight on one treated cell</td>
+<td>proportional to <span class="math inline">\(1 - \bar D_i - \bar D_t + \bar D\)</span></td>
+</tr>
+<tr class="even">
+<td>Event-time effect</td>
+<td><span class="math inline">\(\theta(e)\)</span> = average of <span class="math inline">\(ATT(g, g+e)\)</span>, weighted by cohort size</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="summary" class="slide level2 tight">
+<h2>📋 Summary</h2>
+<div style="font-size: 30px">
+<ul>
+<li><p>With many adoption dates there are many effects; name the one you want before you estimate</p></li>
+<li><p>Two-way fixed effects averages all two-group comparisons, including late adopters against units already treated</p></li>
+<li><p>If effects change over time, those comparisons are biased, and the sign can flip</p></li>
+<li><p>Clean controls cure this. A large never-treated group makes the problem small</p></li>
+<li><p>Castle laws: no sign of deterrence in homicide; the size depends on the baseline year</p></li>
+</ul>
+<p><strong>Next lecture:</strong> we give up trends. When a rule treats everybody above a cutoff, compare those just above with those just below: regression discontinuity.</p>
+</div>
+</section>
+<section id="reading-and-practice" class="slide level2 tight">
+<h2>📚 Reading and Practice</h2>
+<div style="font-size: 26px">
+<ul>
+<li>Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. <em>Journal of Econometrics</em> 225(2), 254–277.</li>
+<li>Callaway, B. and Sant’Anna, P. (2021). Difference-in-differences with multiple time periods. <em>Journal of Econometrics</em> 225(2), 200–230.</li>
+<li>Sun, L. and Abraham, S. (2021). <em>Journal of Econometrics</em> 225(2), 175–199. Roth, J. (2022), on pre-trend tests. <em>AER: Insights</em> 4(3), 305–322.</li>
+<li>Cheng, C. and Hoekstra, M. (2013). <em>Journal of Human Resources</em> 48(3), 821–854.</li>
+</ul>
+<p><strong>Exercises</strong></p>
+<ol type="1">
+<li>In the smallest example, replace Early’s 4 by 1. Recompute <span class="math inline">\(\hat\delta\)</span> by hand and explain.</li>
+<li>Rebuild the landscape in R with <span class="math inline">\(\gamma = 0.5\)</span> and check the regression line.</li>
+<li>Repeat the castle study without Montana and Florida. What moves?</li>
+</ol>
+<p>The examples of staggered adoption (television, Bitnet, Craigslist) come from Patrick Gaulé’s course (2016). The slides, code and errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Staggered Adoption</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

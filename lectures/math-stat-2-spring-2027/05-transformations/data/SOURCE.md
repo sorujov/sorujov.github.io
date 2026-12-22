@@ -1,0 +1,1 @@
+Weekly wages (1992 US dollars) of 28,155 men aged 18 to 70, neither self-employed nor working without pay: US Census Bureau, Current Population Survey, March 1988, as distributed in the dataset `CPS1988` of the R package AER, https://CRAN.R-project.org/package=AER (original: Bierens and Ginther, 2001, Empirical Economics 26, 307-324). Exported 22 Dec 2026.

@@ -1,0 +1,719 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Portfolios and Conditional Means: From Many Variables to One Number"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-01-30"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Linear Functions and Conditional Expectation"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Compute** the mean and variance of $a_1Y_1 + \dots + a_nY_n$, covariances included (Theorem 5.12)
+
+- **Explain** when mixing risks removes risk, and what limits it
+
+- **Find** a conditional expectation $E(Y_1 \mid Y_2 = y_2)$ and read it as a curve over the joint density
+
+- **Split** a mean and a variance by conditioning (Theorems 5.14 and 5.15)
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last lecture gave us one number for how two variables move together. Today it earns its keep.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+$Y_1$ and $Y_2$ have standard deviations 18 and 8 and correlation $-0.2$. What is $\text{Cov}(Y_1, Y_2)$?
+
+- [$-28.8$]{.correct data-explanation="✅ Cov = ρσ₁σ₂ = −0.2 × 18 × 8 = −28.8. We use this number in ten minutes."}
+- $-0.2$
+- $-1.39$
+- $-144$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## A pension fund and two assets
+Next year's return on **shares** is $Y_1$ and on **bonds** is $Y_2$, in percent.
+
+| | mean | standard deviation |
+|---|---|---|
+| shares | 9 | 18 |
+| bonds | 5 | 8 |
+
+The correlation is $-0.2$. A cautious trustee says: "Shares are risky. The safest fund holds bonds only."
+:::
+
+::: {.fragment style="font-size: 30px"}
+Is the trustee right? We need the variance of a **sum** of dependent variables. Later we ask a second question: once $Y_2$ is known, what is the best guess of $Y_1$?
+:::
+
+---
+
+## 📐 Theorem 5.12: Linear Functions {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Theorem 5.12
+Let $U_1 = \sum_{i=1}^n a_iY_i$ and $U_2 = \sum_{j=1}^m b_jX_j$, with constants $a_i, b_j$, $E(Y_i) = \mu_i$ and $E(X_j) = \xi_j$. Then
+
+**(a)** $\;E(U_1) = \sum_{i=1}^n a_i\mu_i$
+
+**(b)** $\;V(U_1) = \sum_{i=1}^n a_i^2V(Y_i) + 2\sum\sum_{1 \le i < j \le n} a_ia_j\,\text{Cov}(Y_i, Y_j)$
+
+**(c)** $\;\text{Cov}(U_1, U_2) = \sum_{i=1}^n\sum_{j=1}^m a_ib_j\,\text{Cov}(Y_i, X_j)$
+:::
+
+::: {.fragment}
+For two variables, part (b) reads
+$$V(a_1Y_1 + a_2Y_2) = a_1^2\sigma_1^2 + a_2^2\sigma_2^2 + 2a_1a_2\,\rho\,\sigma_1\sigma_2.$$
+:::
+
+::: {.fragment}
+Means add, always. Variances add only when the covariance term is zero. A difference $Y_1 - Y_2$ has $a_2 = -1$: its variances still **add**, and **twice** the covariance is subtracted.
+:::
+:::
+
+---
+
+## 🧮 Where the Covariance Term Comes From {.tight}
+
+::: {style="font-size: 29px"}
+**Proof of (b), two variables.** Put $D_i = Y_i - \mu_i$. By part (a), $U - E(U) = a_1D_1 + a_2D_2$, so
+$$V(U) = E[(a_1D_1 + a_2D_2)^2] = a_1^2E(D_1^2) + a_2^2E(D_2^2) + 2a_1a_2E(D_1D_2). \quad \square$$
+
+::: {.fragment}
+The square has four cells. The diagonal holds variances, and the covariance appears **twice**:
+
+| | $a_1D_1$ | $a_2D_2$ |
+|---|---|---|
+| $a_1D_1$ | $a_1^2V(Y_1)$ | $a_1a_2\text{Cov}(Y_1, Y_2)$ |
+| $a_2D_2$ | $a_1a_2\text{Cov}(Y_1, Y_2)$ | $a_2^2V(Y_2)$ |
+:::
+
+::: {.fragment}
+With $n$ variables the table has $n$ variances and $n(n-1)$ covariances. For 50 assets that is 50 against 2450. **In a large portfolio the covariances are nearly the whole story.**
+:::
+:::
+
+---
+
+## 💼 Is the Trustee Right?
+
+::: {style="font-size: 30px"}
+Put 40% in shares and 60% in bonds: $U = 0.4Y_1 + 0.6Y_2$, with $\text{Cov}(Y_1, Y_2) = -28.8$.
+
+::: {.fragment}
+$$E(U) = 0.4(9) + 0.6(5) = 6.6$$
+:::
+
+::: {.fragment}
+$$\begin{aligned}
+V(U) &= 0.4^2(324) + 0.6^2(64) + 2(0.4)(0.6)(-28.8)\\
+&= 51.84 + 23.04 - 13.82 = 61.06, \qquad \sigma_U = 7.81.
+\end{aligned}$$
+:::
+
+::: {.fragment}
+| | bonds only | 40% shares |
+|---|---|---|
+| mean | 5.0 | **6.6** |
+| standard deviation | 8.00 | **7.81** |
+
+The mix earns more **and** varies less than bonds alone. The trustee is wrong.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Valley of Variance
+
+```{=html}
+<div class="s3row"><div id="r1a"></div><div id="r1b"></div></div>
+<div class="s3ctl"><label for="rs1">correlation ρ</label><input id="rs1" type="range" min="-0.95" max="0.95" step="0.05" value="-0.2" style="width:260px"><span id="rt1"></span></div>
+<script>
+(function(){
+  const g=S3.seq(0,1,24), A=document.getElementById("r1a"), B=document.getElementById("r1b"), s=document.getElementById("rs1"), a=18, b=8;
+  function draw(){
+    const r=+s.value, V=(x,y)=>x*x*a*a+y*y*b*b+2*x*y*r*a*b, h=g.map(w=>V(w,1-w));
+    const w=Math.max(0,Math.min(1,(b*b-r*a*b)/(a*a+b*b-2*r*a*b))), m=V(w,1-w), q=g.map(w=>1-w);
+    Plotly.react(A,[S3.surface(g,g,V,{opacity:.55}),S3.sheet(g,q,h,S3.RED,.85),S3.line3(g,q,h,S3.DARK,7),
+      {type:"scatter3d",mode:"markers",x:[w],y:[1-w],z:[m+8],marker:{size:8,color:S3.GOLD,line:{color:S3.DARK,width:1}},hoverinfo:"skip"}],
+      S3.layout3("a₁ shares","a₂ bonds","variance",660,{h:410,camera:{eye:{x:-1.25,y:-1.35,z:.78},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const L=S3.layout2("share a₁ (a₂ = 1 − a₁)","standard deviation, %",[0,1],19,{h:410});
+    Plotly.react(B,[{x:g,y:h.map(Math.sqrt),mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[0,1],y:[8,8],mode:"lines",line:{color:S3.DARK,width:2,dash:"dash"},hoverinfo:"skip"},
+      {x:[w],y:[Math.sqrt(m)],mode:"markers",marker:{size:16,color:S3.GOLD,line:{color:S3.DARK,width:1}},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("rt1").innerHTML="ρ = "+r.toFixed(2).replace("-","−")+", &nbsp;safest mix: <b>"+(100*w).toFixed(0)+"%</b> shares, &nbsp;σ = <b>"+Math.sqrt(m).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The surface is $V(a_1Y_1 + a_2Y_2)$. The red wall stands on the budget $a_1 + a_2 = 1$; its lowest point is gold. The dashed line is bonds alone, $\sigma = 8$. Lower $\rho$ digs the valley deeper.
+:::
+
+---
+
+## 🎯 The Safest Mix {.tight}
+
+::: {style="font-size: 30px"}
+Write $C = \text{Cov}(Y_1, Y_2)$ and put a share $w$ in asset 1:
+$$V(w) = w^2\sigma_1^2 + (1-w)^2\sigma_2^2 + 2w(1-w)C.$$
+
+::: {.fragment}
+$$V'(w) = 2w\sigma_1^2 - 2(1-w)\sigma_2^2 + 2(1-2w)C = 0 \;\Longrightarrow\; w^* = \frac{\sigma_2^2 - C}{\sigma_1^2 + \sigma_2^2 - 2C}.$$
+The denominator is $V(Y_1 - Y_2) > 0$, so this is a minimum.
+:::
+
+::: {.fragment}
+Here $w^* = \dfrac{64 + 28.8}{324 + 64 + 57.6} = \dfrac{92.8}{445.6} = 0.208$, and $\sigma = 6.68$.
+:::
+
+::: {.fragment}
+**When does the safest fund hold some shares?** When $w^* > 0$, that is $C < \sigma_2^2$, or
+$$\rho < \sigma_2/\sigma_1 = 8/18 = 0.44.$$
+The correlation need not be negative. It only has to be below the ratio of the risks.
+:::
+:::
+
+---
+
+## 🧱 Diversification Has a Floor {.tight}
+
+::: {style="font-size: 29px"}
+An insurer averages $n$ policies, $\overline{Y} = \frac1n\sum Y_i$, each with variance $\sigma^2$.
+
+::: {.fragment}
+**Independent policies.** All covariances vanish: $\;V(\overline{Y}) = \dfrac{1}{n^2}\,n\sigma^2 = \dfrac{\sigma^2}{n}.$
+:::
+
+::: {.fragment}
+**Each pair with correlation $\rho$.** There are $n(n-1)$ covariance terms, each $\rho\sigma^2/n^2$:
+$$V(\overline{Y}) = \frac{\sigma^2}{n} + \Big(1 - \frac1n\Big)\rho\,\sigma^2 \;\longrightarrow\; \rho\,\sigma^2 \quad (n \to \infty).$$
+:::
+
+::: {.fragment}
+With $\sigma = 20$, the standard deviation of the average is
+
+| $n$ | 1 | 10 | 100 | $\infty$ |
+|---|---|---|---|---|
+| $\rho = 0$ | 20 | 6.32 | 2.00 | 0 |
+| $\rho = 0.1$ | 20 | 8.72 | 6.60 | **6.32** |
+
+An earthquake hits many policies at once. More policies cannot remove that part.
+:::
+:::
+
+---
+
+## 🪞 Two Funds, One Bet {.tight}
+
+::: {style="font-size: 30px"}
+A client owns two funds and feels diversified: $U_1 = 0.4Y_1 + 0.6Y_2$ and $U_2 = 0.8Y_1 + 0.2Y_2$. Use part (c).
+
+::: {.fragment}
+$$\begin{aligned}
+\text{Cov}(U_1, U_2) &= (0.4)(0.8)V(Y_1) + (0.6)(0.2)V(Y_2)\\
+&\quad + (0.4 \cdot 0.2 + 0.6 \cdot 0.8)\,\text{Cov}(Y_1, Y_2)\\
+&= 0.32(324) + 0.12(64) + 0.56(-28.8) = 95.23
+\end{aligned}$$
+:::
+
+::: {.fragment}
+With $V(U_1) = 61.06$ and $V(U_2) = 0.64(324) + 0.04(64) + 0.32(-28.8) = 200.70$,
+$$\rho_{U_1U_2} = \frac{95.23}{\sqrt{61.06 \times 200.70}} = 0.86.$$
+:::
+
+::: {.fragment}
+The two **assets** are negatively correlated. The two **funds** are almost the same bet, because both load on the same shares.
+:::
+:::
+
+---
+
+## 📐 Definition 5.13: Conditional Expectation {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Definition 5.13
+The conditional expectation of $g(Y_1)$ given $Y_2 = y_2$ is
+$$E[g(Y_1) \mid Y_2 = y_2] = \int_{-\infty}^{\infty} g(y_1)\,f(y_1 \mid y_2)\,dy_1 \quad\text{or}\quad \sum_{y_1} g(y_1)\,p(y_1 \mid y_2).$$
+:::
+
+Take the rescaled slice from Lecture 1 and find its **balance point**.
+
+::: {.fragment}
+**Credit line**, $f = 2$ on $0 \le y_1 \le y_2 \le 1$. Given the grant $y_2$, the draw is uniform on $[0, y_2]$, so $E(Y_1 \mid Y_2 = y_2) = y_2/2$: a straight line.
+:::
+
+::: {.fragment}
+**Credit desk**, $f = y_1 + y_2$ on the unit square, now $Y_2$ given $Y_1$:
+$$E(Y_2 \mid Y_1 = y_1) = \int_0^1 y_2\,\frac{y_1 + y_2}{y_1 + 1/2}\,dy_2 = \frac{y_1/2 + 1/3}{y_1 + 1/2}.$$
+This is a falling **curve**: 0.667 at $y_1 = 0$, 0.564 at 0.8, 0.556 at 1.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Ridge of Conditional Means
+
+```{=html}
+<div class="s3row"><div id="r2a"></div><div id="r2b"></div></div>
+<div class="s3ctl"><select id="rd2"><option value="t">total spending</option><option value="f">food spending</option></select><label for="rs2">income y₁</label><input id="rs2" type="range" min="1" max="3" step="0.1" value="2.5" style="width:240px"><span id="rt2"></span></div>
+<script>
+(function(){
+  const X=S3.seq(.8,3.2,40), Y=S3.seq(.2,2.8,52), A=document.getElementById("r2a"), B=document.getElementById("r2b"), s=document.getElementById("rs2"), d=document.getElementById("rd2");
+  const n=(v,m,t)=>Math.exp(-(v-m)*(v-m)/(2*t*t))/(t*Math.sqrt(2*Math.PI));
+  function draw(){
+    const c=+s.value, T=d.value==="t", m=T?a=>1.5+.64*(a-2):a=>1.7*(1-Math.exp(-(a-.4)/.8)), t=T?.24:.2;
+    const f=(a,b)=>n(a,2,.5)*n(b,m(a),t), h=Y.map(v=>f(c,v)), cx=Y.map(()=>c);
+    Plotly.react(A,[S3.surface(X,Y,f,{opacity:.55}),S3.sheet(cx,Y,h,S3.RED,.92),S3.line3(X,X.map(m),X.map(a=>f(a,m(a))+.02),S3.GOLD,9),
+      {type:"scatter3d",mode:"markers",x:[c],y:[m(c)],z:[f(c,m(c))+.05],marker:{size:7,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout3("y₁ income","y₂ spending","f",1.65,{h:410,camera:{eye:{x:1.0,y:-1.3,z:1.02},center:{x:0,y:0,z:-.24}}}),S3.cfg);
+    const L=S3.layout2("y₁ income","y₂ spending",[.8,3.2],2.8,{h:410});
+    Plotly.react(B,[{x:X.concat([...X].reverse()),y:X.map(a=>m(a)+t).concat([...X].reverse().map(a=>m(a)-t)),mode:"lines",fill:"toself",fillcolor:"rgba(139,163,199,.35)",line:{width:0},hoverinfo:"skip"},
+      {x:X,y:X.map(m),mode:"lines",line:{color:S3.GOLD,width:6},hoverinfo:"skip"},
+      {x:[c,c],y:[0,m(c)],mode:"lines",line:{color:S3.RED,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:[c],y:[m(c)],mode:"markers",marker:{size:15,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("rt2").innerHTML="y₁ = "+c.toFixed(1)+", &nbsp;E(Y₂ | y₁) = <b>"+m(c).toFixed(2)+"</b> thousand manat";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Gold: the balance points of all the slices. Seen from above they form the **regression of $Y_2$ on $Y_1$** (band: one conditional sd). It is a straight line for a bivariate normal density. For food it bends.
+:::
+
+---
+
+## 📐 Theorem 5.14: the Mean of the Means {.tight}
+
+::: {style="font-size: 29px"}
+As $Y_2$ varies, $E(Y_1 \mid Y_2)$ varies with it. It is a function of $Y_2$, so it is a **random variable**.
+
+::: {.callout-note}
+## Theorem 5.14
+$E(Y_1) = E[E(Y_1 \mid Y_2)]$, where the inner expectation uses the conditional distribution of $Y_1$ given $Y_2$ and the outer one uses the distribution of $Y_2$ (provided the means exist).
+:::
+
+::: {.fragment}
+**Proof** (continuous case). Replace $f(y_1, y_2)$ by $f(y_1 \mid y_2)\,f_2(y_2)$:
+$$E(Y_1) = \iint y_1 f(y_1 \mid y_2) f_2(y_2)\,dy_1dy_2 = \int \underbrace{\Big[\int y_1 f(y_1 \mid y_2)\,dy_1\Big]}_{E(Y_1 \mid Y_2 = y_2)} f_2(y_2)\,dy_2. \ \square$$
+:::
+
+::: {.fragment}
+**Credit line:** $f_2(y_2) = 2y_2$, so $E(Y_2) = \tfrac23$ and $E(Y_1) = E(Y_2/2) = \tfrac13$. The direct way, $\int_0^1 y_1 \cdot 2(1-y_1)\,dy_1 = \tfrac13$, agrees.
+:::
+:::
+
+---
+
+## 📐 Theorem 5.15: Within Plus Between {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 5.15
+$$V(Y_1) = \underbrace{E[V(Y_1 \mid Y_2)]}_{\text{within: spread left after } Y_2 \text{ is known}} + \underbrace{V[E(Y_1 \mid Y_2)]}_{\text{between: spread of the balance points}}$$
+:::
+
+**Proof.** Let $M = E(Y_1 \mid Y_2)$. By definition $V(Y_1 \mid Y_2) = E(Y_1^2 \mid Y_2) - M^2$. Take expectations and use Theorem 5.14 twice:
+$$E[V(Y_1 \mid Y_2)] = E(Y_1^2) - E(M^2), \qquad V(M) = E(M^2) - [E(Y_1)]^2.$$
+Add the two lines. $E(M^2)$ cancels and $V(Y_1)$ remains. $\;\square$
+
+::: {.fragment}
+Both terms are nonnegative, so $E[V(Y_1 \mid Y_2)] \le V(Y_1)$: **on average**, information does not increase the variance.
+:::
+
+::: {.fragment}
+The ratio $V[E(Y_1 \mid Y_2)]/V(Y_1)$ is the share of the variance that $Y_2$ explains. In May we shall meet its estimate under the name $R^2$.
+:::
+:::
+
+---
+
+## 🏦 A Mortgage Desk With Moody Days {.tight}
+
+::: {style="font-size: 29px"}
+A bank gets $n = 20$ mortgage applications a day. Given the day's approval rate $p$, the number approved $Y$ is binomial. The rate itself changes with funding costs: $p$ is **uniform on $(0.5,\ 0.9)$**.
+
+::: {.fragment}
+**Mean.** $E(Y \mid p) = 20p$, so $E(Y) = 20\,E(p) = 20 \times 0.7 = 14$.
+:::
+
+::: {.fragment}
+**Within.** $V(p) = \dfrac{0.4^2}{12} = 0.0133$ and $E(p^2) = 0.0133 + 0.49 = 0.5033$, hence
+$$E[V(Y \mid p)] = 20\,E[p(1-p)] = 20(0.7 - 0.5033) = 3.93.$$
+**Between.** $V[E(Y \mid p)] = V(20p) = 400 \times 0.0133 = 5.33$.
+:::
+
+::: {.fragment}
+**Total.** $V(Y) = 3.93 + 5.33 = 9.27$, so $\sigma = 3.04$.
+
+A planner who takes $p = 0.7$ as fixed gets $20(0.7)(0.3) = 4.2$, less than half. Most of the uncertainty is about **which kind of day** it is.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-both
+#| code-fold: false
+#| results: hold
+s <- c(18, 8); R <- matrix(c(1, -.2, -.2, 1), 2)
+S <- diag(s) %*% R %*% diag(s)                     # covariance matrix
+a <- c(.4, .6); b <- c(.8, .2)
+round(c(V_U1 = a %*% S %*% a, V_U2 = b %*% S %*% b, Cov = a %*% S %*% b), 2)
+
+w <- (S[2,2] - S[1,2]) / (S[1,1] + S[2,2] - 2*S[1,2])
+round(c(w_star = w, sd_min = sqrt(c(w, 1-w) %*% S %*% c(w, 1-w))), 3)
+
+p <- runif(1e6, .5, .9); y <- rbinom(1e6, 20, p)   # one million days
+round(c(mean = mean(y), var = var(y), within = mean(20*p*(1-p)), between = var(20*p)), 2)
+```
+
+::: {style="font-size: 28px"}
+Part (b) in matrix form is $\mathbf{a}^\top \Sigma\, \mathbf{a}$: one line for any number of assets.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An exporter in Sumgait sells abroad and buys inputs abroad.
+
+**A. Profit.** Revenue $Y_1$ has standard deviation 5, cost $Y_2$ has standard deviation 4 (million manat). Find $V(Y_1 - Y_2)$ when $\rho = 0.5$ and when $\rho = -0.5$. Which firm is safer, and why?
+
+**B. Regimes.** The year is a boom with probability 0.7 and a recession with probability 0.3. Orders have
+
+| | mean | standard deviation |
+|---|---|---|
+| boom | 10 | 2 |
+| recession | 6 | 4 |
+
+Find the unconditional mean and variance of orders. **Five minutes, in pairs.**
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 30px"}
+**A.** $V(Y_1 - Y_2) = 25 + 16 - 2\rho(5)(4) = 41 - 40\rho$.
+
+- $\rho = 0.5$: variance 21, standard deviation 4.58
+- $\rho = -0.5$: variance 61, standard deviation 7.81
+
+::: {.fragment}
+Costs that rise **with** revenue protect profit. Here a positive correlation is a hedge.
+:::
+
+::: {.fragment}
+**B.** Mean: $0.7(10) + 0.3(6) = 8.8$.
+
+- Within: $0.7(4) + 0.3(16) = 7.6$
+- Between: $0.7(10 - 8.8)^2 + 0.3(6 - 8.8)^2 = 1.008 + 2.352 = 3.36$
+:::
+
+::: {.fragment}
+Total variance $7.6 + 3.36 = 10.96$. Averaging the two variances alone would miss 31% of it.
+:::
+:::
+
+---
+
+## 💰 Case Study: Schooling and Pay
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A salary survey wants to predict hourly pay from years of schooling.
+
+1. What does $E(\text{pay} \mid \text{schooling})$ look like? Is it a line?
+2. How much of the variance of pay lies **between** schooling groups, and how much **within**?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** US Current Population Survey extract of Stock and Watson (2007), `CPSSW8` in the R package AER
+
+**Sample:** 61,395 workers
+
+**Variables:** $Y_1$ = average hourly earnings, US dollars; $Y_2$ = years of education, 6 to 20
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Splitting the Variance {.tight}
+
+```{r}
+#| label: case-split
+#| results: hold
+#| code-summary: "📦 Conditional means, then Theorem 5.15"
+d <- read.csv("data/cps_pay.csv"); options(width = 100)
+n <- nrow(d)
+w <- as.vector(table(d$education)) / n                         # distribution of schooling
+m <- tapply(d$earnings, d$education, mean)                     # E(pay | schooling)
+v <- tapply(d$earnings, d$education, \(x) mean((x - mean(x))^2))   # V(pay | schooling)
+round(rbind(prob = w, cond_mean = m, cond_sd = sqrt(v)), 2)
+within  <- sum(w * v)
+between <- sum(w * m^2) - sum(w * m)^2
+cat("\n"); round(c(mean_of_means = sum(w * m), mean = mean(d$earnings), within = within,
+        between = between, total = within + between, share = between / (within + between)), 3)
+```
+
+::: {style="font-size: 28px"}
+Theorem 5.14: the mean of the conditional means **is** the mean, `r sprintf("%.2f", mean(d$earnings))` dollars. Theorem 5.15: schooling accounts for `r sprintf("%.0f%%", 100*between/(within+between))` of the variance; `r sprintf("%.0f%%", 100*within/(within+between))` is spread among people with the same schooling.
+:::
+
+---
+
+## 💰 Case Study: The Slices in 3D {.tight}
+
+```{r}
+#| label: case-3d
+#| echo: false
+#| results: asis
+ed <- c(8, 10, 12, 13, 14, 16, 18, 20); grid <- seq(0, 60, 1.5)
+dens <- sapply(ed, \(e) approx(density(d$earnings[d$education == e], from = 0, to = 60, bw = 1.8), xout = grid)$y)
+arr <- function(x, f = "%.5f") paste0("[", paste(sprintf(f, x), collapse = ","), "]")
+fit <- coef(lm(earnings ~ education, d)); r2 <- summary(lm(earnings ~ education, d))$r.squared
+cat(sprintf('<script>window.CASE3={ed:%s,g:%s,m:%s,w:%s,d:[%s],b:%s};</script>\n', arr(ed, "%.0f"), arr(grid, "%.1f"),
+  arr(m[as.character(ed)], "%.3f"), arr(w[match(ed, as.numeric(names(m)))]), paste(apply(dens, 2, arr), collapse = ","), arr(fit, "%.4f")))
+```
+
+```{=html}
+<div class="s3row"><div id="r3a"></div><div id="r3b"></div></div>
+<div class="s3ctl"><label for="rd3">height of a slice</label><select id="rd3"><option value="c">conditional density</option><option value="j">weighted by group size</option></select></div>
+<script>
+(function(){
+  const C=CASE3, A=document.getElementById("r3a"), B=document.getElementById("r3b"), d=document.getElementById("rd3");
+  function draw(){
+    const J=d.value==="j", tr=[];
+    C.ed.forEach((e,i)=>{const z=C.d[i].map(v=>J?v*C.w[i]:v), x=C.g.map(()=>e); tr.push(S3.sheet(x,C.g,z,i%2?"#8ba3c7":"#5f82b4",.8),S3.line3(x,C.g,z,S3.DARK,3));});
+    const zm=C.ed.map((e,i)=>{const k=Math.round(C.m[i]/1.5); return (J?C.w[i]:1)*C.d[i][k]+(J?.0008:.003);});
+    tr.push(S3.line3(C.ed,C.m,zm,S3.GOLD,12));
+    tr.push({type:"scatter3d",mode:"markers",x:C.ed,y:C.m,z:zm,marker:{size:6,color:S3.RED},hoverinfo:"skip"});
+    Plotly.react(A,tr,S3.layout3("schooling","pay, $/h","density",J?.022:.09,{h:385,y:{range:[0,60]},camera:{eye:{x:1.4,y:1.0,z:.95},center:{x:0,y:0,z:-.24}}}),S3.cfg);
+    const L=S3.layout2("years of schooling","E(pay | schooling), $/h",[7,21],33,{h:385});
+    Plotly.react(B,[{x:[7.5,20.5],y:[7.5,20.5].map(v=>C.b[0]+C.b[1]*v),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:C.ed,y:C.m,mode:"lines+markers",line:{color:S3.GOLD,width:5},marker:{size:12,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** the balance points climb from `r sprintf("%.0f", m["8"])` to `r sprintf("%.0f", m["20"])` dollars, faster after year 12, and the slices widen (sd `r sprintf("%.1f", sqrt(v["8"]))` to `r sprintf("%.1f", sqrt(v["20"]))`). A straight line (dashed) keeps `r sprintf("%.1f%%", 100*r2)` of the variance, the curve `r sprintf("%.1f%%", 100*between/(within+between))`. **Limits:** one country, and a conditional mean describes who earns what. It does not say what a year of school would *cause*.
+:::
+
+---
+
+## 🏛️ Economics Option: How Much in Shares? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A saver puts a share $\alpha$ of wealth in a share fund with return $Y$ and the rest in a deposit that pays $r$ for certain. Let $E(Y) = 9\%$, $\sigma = 18\%$, $r = 5\%$. Preferences are **mean-variance**:
+$$\max_{\alpha}\; E(R) - \frac{\gamma}{2}V(R), \qquad R = \alpha Y + (1 - \alpha)r, \qquad \gamma = 3.$$
+
+1. Write $E(R)$ and $V(R)$ with Theorem 5.12 and find the optimal $\alpha$.
+
+2. The saver also has labour income $L$ (as a fraction of wealth) with $\sigma_L = 8\%$ and correlation $0.25$ with the share fund, so the total is $R + L$. Find the new optimum.
+
+3. A second saver works in an industry that does well when shares fall: correlation $-0.25$. Who holds more shares?
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**1.** $E(R) = r + \alpha(\mu - r)$ and $V(R) = \alpha^2\sigma^2$, since a constant has no variance. First-order condition:
+$$(\mu - r) - \gamma\alpha\sigma^2 = 0 \;\Longrightarrow\; \alpha^* = \frac{\mu - r}{\gamma\sigma^2} = \frac{0.04}{3(0.0324)} = 0.41.$$
+
+::: {.fragment}
+**2.** Theorem 5.12(b) adds a covariance: $V(R + L) = \alpha^2\sigma^2 + \sigma_L^2 + 2\alpha\,\text{Cov}(Y, L)$, with $\text{Cov}(Y, L) = 0.25(0.18)(0.08) = 0.0036$. Now
+$$(\mu - r) - \gamma\alpha\sigma^2 - \gamma\,\text{Cov}(Y, L) = 0 \;\Longrightarrow\; \alpha^* = \frac{0.04 - 3(0.0036)}{0.0972} = 0.30.$$
+:::
+
+::: {.fragment}
+**3.** The sign flips: $\alpha^* = (0.04 + 0.0108)/0.0972 = 0.52$.
+:::
+
+::: {.fragment}
+The second derivative is $-\gamma\sigma^2 < 0$, so each is a maximum. **The variance of $L$ does not enter the answer. Only its covariance does.** A bank clerk and a doctor with equal savings and tastes should hold different portfolios.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: The Variance of a Combination {.quiz-question}
+
+$V(Y_1) = 2$, $V(Y_2) = 3$ and $\text{Cov}(Y_1, Y_2) = 1$. What is $V(3Y_1 - 2Y_2)$?
+
+- [$18$]{.correct data-explanation="✅ 9(2) + 4(3) + 2(3)(−2)(1) = 18 + 12 − 12 = 18."}
+- $30$
+- $42$
+- $-6$
+
+---
+
+## 📝 Quiz #2: Average in Two Steps {.quiz-question}
+
+A client's credit limit $Y_1$ is uniform on $(0, 10)$ thousand manat. Given the limit, the balance $Y_2$ is uniform on $(0, Y_1)$. What is $E(Y_2)$?
+
+- [$2.5$]{.correct data-explanation="✅ E(Y₂ | Y₁) = Y₁/2, so E(Y₂) = E(Y₁)/2 = 5/2 = 2.5."}
+- $5$
+- $Y_1/2$
+- $3.33$
+
+---
+
+## 📝 Quiz #3: What Remains? {.quiz-question}
+
+The variance of a loss is $V(Y_1) = 10$, and $E[V(Y_1 \mid Y_2)] = 6$. Which statement is correct?
+
+- [$Y_2$ explains 40% of the variance of $Y_1$.]{.correct data-explanation="✅ The between part is V[E(Y₁|Y₂)] = 10 − 6 = 4, which is 40% of the total."}
+- $Y_2$ explains 60% of the variance of $Y_1$.
+- $Y_1$ and $Y_2$ are independent.
+- $V(Y_1 \mid Y_2 = y_2) = 6$ for every $y_2$.
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | Formula |
+|----|---------|
+| mean | $E(\sum a_iY_i) = \sum a_i\mu_i$, always |
+| variance | $V(\sum a_iY_i) = \sum a_i^2V(Y_i) + 2\sum\sum_{i<j}a_ia_j\text{Cov}(Y_i, Y_j)$ |
+| two sums | $\text{Cov}(\sum a_iY_i, \sum b_jX_j) = \sum\sum a_ib_j\text{Cov}(Y_i, X_j)$ |
+| average, independent | $V(\overline{Y}) = \sigma^2/n$ |
+| safest mix of two | $w^* = (\sigma_2^2 - C)/(\sigma_1^2 + \sigma_2^2 - 2C)$, with $C = \text{Cov}(Y_1, Y_2)$ |
+| conditional mean | $E(Y_1 \mid Y_2 = y_2) = \int y_1 f(y_1 \mid y_2)\,dy_1$ |
+| total mean | $E(Y_1) = E[E(Y_1 \mid Y_2)]$ |
+| total variance | $V(Y_1) = E[V(Y_1 \mid Y_2)] + V[E(Y_1 \mid Y_2)]$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- Means add. Variances add only after the covariances have been counted
+
+- Mixing two assets lowers risk below the safer one when $\rho < \sigma_2/\sigma_1$. Common risk sets a floor
+
+- $E(Y_2 \mid Y_1 = y_1)$ is the balance point of a slice; all of them together form the regression curve
+
+- Variance = within + between. The between share is what the condition explains
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** a mean and a variance do not give a probability. If a fund's return is $U = Y_1 + Y_2$, what is $P(U \le u)$? We need the whole **distribution** of a function of random variables (Wackerly §§6.1–6.3).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition**
+
+- §5.8: Exercises 5.102, 5.103, 5.106, 5.107, 5.110, 5.113
+- §5.11: Exercises 5.133, 5.135, 5.136, 5.140, 5.141
+
+**To hand yourself:**
+
+- Shares and gold have $\sigma = 18$ and $\sigma = 15$, $\rho = 0.1$. Find the safest mix and its standard deviation. *(Answer: 40% in shares, 12.1)*
+
+- A call centre gets $N$ calls a day, Poisson with mean 200. Each call is sold with probability 0.05, independently. Find the mean and variance of sales. *(Answer: 10 and 10)*
+
+- Show that $\text{Cov}(Y_1 + Y_2,\ Y_1 - Y_2) = V(Y_1) - V(Y_2)$.
+:::

@@ -1,0 +1,1 @@
+`card.csv`: 3,010 men from the US National Longitudinal Survey of Young Men, first interviewed in 1966, wages in 1976; the extract of Card (1995) distributed as `card` in the R package `wooldridge` (https://CRAN.R-project.org/package=wooldridge), 22 of its 34 columns, unchanged. Exported 22 Dec 2026.

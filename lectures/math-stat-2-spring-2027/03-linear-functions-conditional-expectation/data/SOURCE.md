@@ -1,0 +1,1 @@
+Stock and Watson (2007) extract of the US Current Population Survey (US Bureau of Labor Statistics and Census Bureau), data set `CPSSW8` of the R package AER, https://cran.r-project.org/package=AER, 61,395 workers, columns earnings (average hourly earnings, USD) and education (years); the package does not state the survey year; exported 22 December 2026.

@@ -1,0 +1,710 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Inference for Regression: How Far Can the Line Move?"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-28"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Inference for Regression"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Picture** the pair $(\hat\beta_0, \hat\beta_1)$ as one random point under a tilted hill, and say what tilts it
+
+- **Test** $H_0: \beta_i = \beta_{i0}$ with a $t$ statistic on $n-2$ degrees of freedom
+
+- **Build** confidence intervals for the slope, the intercept, and any $a_0\beta_0 + a_1\beta_1$
+
+- **Estimate** the mean response $E(Y)$ at a chosen $x^*$, and say where that estimate is sharpest
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last class gave us the least-squares line. A second sample would give another line. Today we ask how different it could be.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+In $Y = \beta_0 + \beta_1 x + \varepsilon$ with $V(\varepsilon) = \sigma^2$, we keep $n$ fixed and make $S_{xx} = \sum (x_i - \bar x)^2$ four times larger. The standard deviation of $\hat\beta_1$ is
+
+- [halved]{.correct data-explanation="✅ V(β̂1) = σ²/Sxx falls to a quarter, so its square root falls to a half."}
+- divided by four
+- unchanged, because $n$ is unchanged
+- doubled
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Does another adviser pay off?
+Ten branches of a Baku bank report $x$, the number of mortgage advisers, and $Y$, the mortgages signed per week. An adviser's salary equals the profit on **one** mortgage a week.
+
+The least-squares slope is 1.5. Head office wants to hire.
+:::
+
+::: {.fragment style="font-size: 30px"}
+Three questions hide in that request.
+
+1. Is the slope different from 0, or would ten other branches show nothing?
+2. Is it above **1**, the point where an adviser covers the salary?
+3. What is the mean number of mortgages at a branch with 8 advisers?
+:::
+
+---
+
+## 📈 Ten Branches, One Line {.tight .nostretch}
+
+```{r}
+#| label: branches
+#| code-fold: false
+#| results: hold
+x <- c(2, 3, 3, 4, 5, 5, 6, 7, 7, 8)                      # advisers
+y <- c(6, 9.5, 8, 12.5, 11, 14.5, 13, 16, 14, 15.5)       # mortgages per week
+n <- 10; Sxx <- sum((x - mean(x))^2); Sxy <- sum((x - mean(x)) * (y - mean(y)))
+b1 <- Sxy / Sxx; b0 <- mean(y) - b1 * mean(x)
+S  <- sqrt(sum((y - b0 - b1 * x)^2) / (n - 2))
+c(xbar = mean(x), ybar = mean(y), Sxx = Sxx, Sxy = Sxy, b0 = b0, b1 = b1, S = S)
+```
+
+```{r}
+#| label: branches-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.3
+ggplot(data.frame(x, y), aes(x, y)) +
+  geom_segment(aes(xend = x, yend = b0 + b1 * x), colour = "#d99a00", linewidth = 1.2) +
+  geom_abline(intercept = b0, slope = b1, colour = "#8b2635", linewidth = 1.4) +
+  geom_point(size = 3.6, colour = "#4f74a8") +
+  labs(x = "advisers", y = "mortgages") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+::: {style="font-size: 28px; margin-top: -46px"}
+Illustrative data. The gold residuals give $\text{SSE} = 18$ and $S^2 = 18/8 = 2.25$.
+:::
+
+---
+
+## 📐 What the Last Lecture Gave Us {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Sampling distribution of the least-squares estimators (§11.4)
+If $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\varepsilon_1, \dots, \varepsilon_n$ independent and normal, mean 0 and variance $\sigma^2$, then $\hat\beta_0$ and $\hat\beta_1$ are normal and unbiased, with
+$$V(\hat\beta_0) = c_{00}\sigma^2, \quad V(\hat\beta_1) = c_{11}\sigma^2, \quad \text{Cov}(\hat\beta_0, \hat\beta_1) = c_{01}\sigma^2,$$
+$$c_{00} = \frac{\sum x_i^2}{n S_{xx}}, \qquad c_{11} = \frac{1}{S_{xx}}, \qquad c_{01} = \frac{-\bar x}{S_{xx}}.$$
+:::
+
+::: {.fragment}
+For the branches, $\sum x_i^2 = 286$, so
+$$c_{00} = \tfrac{286}{360} = 0.794, \qquad c_{11} = \tfrac{1}{36} = 0.028, \qquad c_{01} = -\tfrac{5}{36} = -0.139.$$
+:::
+
+::: {.fragment}
+The covariance is negative. A sample that makes the line too steep also makes its intercept too low.
+:::
+:::
+
+---
+
+## 🔬 Interactive: One Hill, Many Lines {.tight}
+
+```{=html}
+<div class="s3row"><div id="h1a"></div><div id="h1b"></div></div>
+<div class="s3ctl"><label for="hs1">spread S<sub>xx</sub></label><input id="hs1" type="range" min="16" max="100" step="1" value="36"><select id="hd1"><option value="5">x̄ = 5</option><option value="0">x̄ = 0 (x measured from its mean)</option></select><span id="ht1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("h1a"),B=document.getElementById("h1b"),s=document.getElementById("hs1"),d=document.getElementById("hd1");
+  const n=10,sig=1.5,off=[-3,-2,-2,-1,0,0,1,2,2,3];
+  const Z=[[.3,-1.1],[-1.4,.4],[.9,1.2],[-.2,-.5],[1.7,.1],[-.8,1.5],[.5,-.3],[-1.9,-.7],[1.1,-1.6],[.1,.8],[-.6,-1.3],[1.4,.6],[-1.1,-.1],[.7,.3],[-.3,1.9],[2.1,-.4]];
+  const R=S3.seq(0,2.6,30),T=S3.seq(0,2*Math.PI,72);
+  function draw(){
+    const S=+s.value,m=+d.value,X2=S+n*m*m,top=Math.sqrt(n*S)/(2*Math.PI*sig*sig);
+    const vv=(r,t)=>r*sig*Math.cos(t)/Math.sqrt(S), uu=(r,t)=>r*sig*Math.sin(t)/Math.sqrt(n)-vv(r,t)*m, hh=r=>top*Math.exp(-r*r/2), q=2.4477;
+    Plotly.react(A,[{type:"surface",x:R.map(r=>T.map(t=>uu(r,t))),y:R.map(r=>T.map(t=>vv(r,t))),z:R.map(r=>T.map(()=>hh(r))),showscale:false,hoverinfo:"skip",colorscale:[[0,"#c9d6ea"],[1,"#3f649a"]],cmin:0,cmax:top,contours:{x:{show:false},y:{show:false},z:{show:false}}},
+      S3.line3(T.map(t=>uu(q,t)),T.map(t=>vv(q,t)),T.map(()=>hh(q)+.02),S3.RED,9)],
+      S3.layout3("intercept error","slope error","",2.3,{x:{range:[-5.1,5.1],tickvals:[-4,0,4]},y:{range:[-1,1],tickvals:[-.8,0,.8]},camera:{eye:{x:.78,y:-1.5,z:1.02},center:{x:0,y:0,z:-.13}}}),S3.cfg);
+    const k=Math.sqrt(S/36),b0=12-1.5*m,lo=m-5,hi=m+5;
+    const L=Z.map(z=>{const v=sig*z[0]/Math.sqrt(S),u=sig*z[1]/Math.sqrt(n)-v*m;return{x:[lo,hi],y:[b0+u+(1.5+v)*lo,b0+u+(1.5+v)*hi],mode:"lines",line:{color:"rgba(79,116,168,.5)",width:2},hoverinfo:"skip"}});
+    L.push({x:[lo,hi],y:[b0+1.5*lo,b0+1.5*hi],mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"});
+    L.push({x:off.map(o=>m+o*k),y:off.map(()=>.5),mode:"markers",marker:{color:S3.DARK,size:11,symbol:"diamond"},hoverinfo:"skip"});
+    Plotly.react(B,L,S3.layout2("advisers x","mortgages",[lo-.1,hi+.1],25),S3.cfg);
+    const rho=-m/Math.sqrt(X2/n);
+    document.getElementById("ht1").innerHTML="S<sub>xx</sub> = "+S+", &nbsp;s.d. of slope = <b>"+(sig/Math.sqrt(S)).toFixed(2)+"</b>, &nbsp;correlation = <b>"+(m?rho.toFixed(2):"0")+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: joint density of the two errors ($\sigma = 1.5$), with its 95% ellipse in red. Right: 16 lines drawn from it. Diamonds mark the $x_i$. Spread them and the hill tightens.
+:::
+
+---
+
+## 🎢 Why the Hill Is Tilted
+
+::: {style="font-size: 30px"}
+Every fitted line passes through $(\bar x, \bar Y)$, so $\hat\beta_0 = \bar Y - \hat\beta_1 \bar x$. Two independent sources of error remain:
+
+- **height**: $\bar Y$ moves up or down, with variance $\sigma^2/n$
+
+- **steepness**: $\hat\beta_1$ turns the line about its centre, with variance $\sigma^2/S_{xx}$
+
+::: {.fragment}
+The intercept is read at $x = 0$, a distance $\bar x$ from the pivot, so an error in steepness reaches it multiplied by $-\bar x$:
+$$\text{Cov}(\hat\beta_0, \hat\beta_1) = \text{Cov}(\bar Y, \hat\beta_1) - \bar x\, V(\hat\beta_1) = 0 - \bar x\,\frac{\sigma^2}{S_{xx}}.$$
+:::
+
+::: {.fragment}
+Measure $x$ from its mean and the tilt vanishes. The two estimators are then uncorrelated and, being jointly normal, independent.
+:::
+:::
+
+---
+
+## 📐 From $Z$ to $T$ {.tight}
+
+::: {style="font-size: 29px"}
+If $\sigma$ were known, $Z = (\hat\beta_i - \beta_i)/(\sigma\sqrt{c_{ii}})$ would be standard normal. We replace $\sigma$ by $S = \sqrt{\text{SSE}/(n-2)}$.
+
+::: {.callout-note}
+## The $t$ statistic for a coefficient (§11.5)
+Under the normal linear model, for $i = 0, 1$,
+$$T = \frac{\hat\beta_i - \beta_i}{S\sqrt{c_{ii}}} \quad \text{has a } t \text{ distribution with } n-2 \text{ df.}$$
+:::
+
+::: {.fragment}
+**Proof.** From §11.4, $W = (n-2)S^2/\sigma^2$ is $\chi^2$ with $n-2$ df and is independent of $\hat\beta_i$. Therefore
+$$\frac{\hat\beta_i - \beta_i}{S\sqrt{c_{ii}}} = \frac{(\hat\beta_i - \beta_i)/(\sigma\sqrt{c_{ii}})}{\sqrt{S^2/\sigma^2}} = \frac{Z}{\sqrt{W/(n-2)}},$$
+a $t$ variable by Definition 7.2. $\;\blacksquare\;$ Two df are spent on fitting two parameters.
+:::
+:::
+
+---
+
+## 📐 One Statistic, Two Uses {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Test of $H_0: \beta_i = \beta_{i0}$, and the $100(1-\alpha)\%$ confidence interval
+$$T = \frac{\hat\beta_i - \beta_{i0}}{S\sqrt{c_{ii}}}, \qquad\qquad \hat\beta_i \pm t_{\alpha/2}\, S\sqrt{c_{ii}}, \qquad n-2 \text{ df}.$$
+:::
+
+| Alternative | Reject $H_0$ when |
+|---|---|
+| $H_a: \beta_i > \beta_{i0}$ | $t > t_\alpha$ |
+| $H_a: \beta_i < \beta_{i0}$ | $t < -t_\alpha$ |
+| $H_a: \beta_i \neq \beta_{i0}$ | $\lvert t \rvert > t_{\alpha/2}$ |
+
+::: {.fragment}
+The two uses agree: the interval holds exactly those values $\beta_{i0}$ that a two-tailed test at level $\alpha$ would **not** reject.
+:::
+
+::: {.fragment}
+The quantity $S\sqrt{c_{ii}}$ is the **standard error** of $\hat\beta_i$. Software prints it beside every estimate.
+:::
+:::
+
+---
+
+## 🏦 Does Another Adviser Pay Off? {.tight}
+
+::: {style="font-size: 29px"}
+The standard error of the slope is $S\sqrt{c_{11}} = 1.5/\sqrt{36} = 0.25$, with $n - 2 = 8$ df.
+
+**Question 1.** $H_0: \beta_1 = 0$ against $H_a: \beta_1 \neq 0$ at $\alpha = 0.05$:
+$$t = \frac{1.5 - 0}{0.25} = 6.00 > t_{0.025} = 2.306.$$
+Reject. The $p$-value is $2P(T > 6) = 0.0003$.
+
+::: {.fragment}
+**Question 2.** $H_0: \beta_1 = 1$ against $H_a: \beta_1 > 1$, the break-even point:
+$$t = \frac{1.5 - 1}{0.25} = 2.00 > t_{0.05} = 1.860.$$
+Reject at the 5% level, with $p$-value $0.040$. This is a much closer call.
+:::
+
+::: {.fragment}
+Zero is only the default null. The useful null is the value at which the **decision** changes.
+:::
+:::
+
+---
+
+## 📏 How Large Could the Slope Be?
+
+::: {style="font-size: 30px"}
+A 95% interval for each coefficient, using $t_{0.025} = 2.306$ with 8 df:
+
+$$\beta_1: \quad 1.5 \pm 2.306\,(0.25) = 1.5 \pm 0.577 \;\Rightarrow\; (0.92,\ 2.08)$$
+
+::: {.fragment}
+$$\beta_0: \quad 4.5 \pm 2.306\,(1.5)\sqrt{0.794} = 4.5 \pm 3.083 \;\Rightarrow\; (1.42,\ 7.58)$$
+:::
+
+::: {.fragment}
+The slope interval contains 1, although the one-tailed test rejected $\beta_1 = 1$. There is no contradiction. The interval matches a **two-tailed** test, which needs $\lvert t\rvert > 2.306$, and we had $t = 2$.
+:::
+
+::: {.fragment}
+The intercept interval is over five times as wide. No branch has zero advisers, so $x = 0$ lies outside the data and far from the pivot at $\bar x = 5$.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-lm
+#| code-fold: false
+#| results: hold
+m <- lm(y ~ x)
+round(summary(m)$coefficients, 4)
+round(confint(m), 3)
+c(t_vs_1 = (1.5 - 1) / 0.25, p_one_sided = pt(2, 8, lower.tail = FALSE)) |> round(4)
+```
+
+::: {style="font-size: 28px"}
+The third and fourth columns always test $\beta_i = 0$. For any other null, take the estimate and its standard error and form $t$ yourself.
+:::
+
+---
+
+## 📐 Linear Functions of the Parameters {.tight}
+
+::: {style="font-size: 29px"}
+Many questions concern $\theta = a_0\beta_0 + a_1\beta_1$. Estimate it by $\hat\theta = a_0\hat\beta_0 + a_1\hat\beta_1$, which is unbiased. By Theorem 5.12,
+$$V(\hat\theta) = a_0^2 V(\hat\beta_0) + a_1^2 V(\hat\beta_1) + 2a_0a_1\text{Cov}(\hat\beta_0,\hat\beta_1) = \sigma^2\,\frac{a_0^2\,\frac{\sum x_i^2}{n} + a_1^2 - 2a_0a_1\bar x}{S_{xx}}.$$
+
+::: {.fragment}
+::: {.callout-note}
+## Inference about $\theta = a_0\beta_0 + a_1\beta_1$ (§11.6)
+Under the normal linear model, with $n - 2$ df,
+$$\hat\theta \pm t_{\alpha/2}\, S\sqrt{\frac{a_0^2\sum x_i^2/n + a_1^2 - 2a_0a_1\bar x}{S_{xx}}}, \qquad\quad t = \frac{\hat\theta - \theta_0}{\text{same standard error}}.$$
+:::
+:::
+
+::: {.fragment}
+$(a_0, a_1) = (0, 1)$ is the slope and $(1, 0)$ the intercept. $(0, 3)$ is the gain from three more advisers: $4.5 \pm 1.73$. The most useful choice is $(1, x^*)$.
+:::
+:::
+
+---
+
+## 📐 The Mean Response at $x^*$ {.tight}
+
+::: {style="font-size: 29px"}
+With $a_0 = 1$ and $a_1 = x^*$ we get $\theta = \beta_0 + \beta_1 x^* = E(Y)$ at $x = x^*$. Use $\sum x_i^2 = S_{xx} + n\bar x^2$:
+$$\frac{\frac{1}{n}\sum x_i^2 + x^{*2} - 2x^*\bar x}{S_{xx}} = \frac{\frac{S_{xx}}{n} + \bar x^2 - 2x^*\bar x + x^{*2}}{S_{xx}} = \frac1n + \frac{(x^* - \bar x)^2}{S_{xx}}.$$
+
+::: {.fragment}
+::: {.callout-note}
+## $100(1-\alpha)\%$ confidence interval for $E(Y) = \beta_0 + \beta_1 x^*$
+$$\hat\beta_0 + \hat\beta_1 x^* \pm t_{\alpha/2}\, S\sqrt{\frac1n + \frac{(x^* - \bar x)^2}{S_{xx}}}, \qquad n - 2 \text{ df}.$$
+:::
+:::
+
+::: {.fragment}
+The first term is the error in the **height** of the line. The second is the error in its **steepness**, growing with distance from the pivot. The interval is shortest at $x^* = \bar x$.
+:::
+
+::: {.fragment}
+To plan a study, take $n$ large, spread the $x_i$, and centre them near the $x^*$ you care about.
+:::
+:::
+
+---
+
+## 🏦 The Mean at Eight Advisers
+
+::: {style="font-size: 30px"}
+**Question 3.** Estimate the mean weekly number of mortgages for branches with $x^* = 8$ advisers, at 95%.
+
+::: {.fragment}
+Estimate: $\;4.5 + 1.5(8) = 16.5$
+:::
+
+::: {.fragment}
+Standard error: $\;1.5\sqrt{\dfrac{1}{10} + \dfrac{(8-5)^2}{36}} = 1.5\sqrt{0.35} = 0.887$
+:::
+
+::: {.fragment}
+Interval: $\;16.5 \pm 2.306\,(0.887) = 16.5 \pm 2.05 \;\Rightarrow\; (14.45,\ 18.55)$
+:::
+
+::: {.fragment}
+At $x^* = 5$ the same recipe gives $12 \pm 1.09$, about half as wide. At $x^* = 15$ it gives $27 \pm 5.87$, and the arithmetic cannot warn you that no branch has more than 8 advisers.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Every Interval Is a Shadow {.tight}
+
+```{=html}
+<div class="s3row"><div id="h2a"></div><div id="h2b"></div></div>
+<div class="s3ctl"><label for="hs2">advisers x*</label><input id="hs2" type="range" min="0" max="10" step="0.5" value="8"><span id="ht2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("h2a"),B=document.getElementById("h2b"),s=document.getElementById("hs2");
+  const X=[2,3,3,4,5,5,6,7,7,8],Y=[6,9.5,8,12.5,11,14.5,13,16,14,15.5],t=2.306,S=1.5,r=t*S,ex=[],ey=[];
+  for(let i=0;i<=120;i++){const a=2*Math.PI*i/120,v=r*Math.cos(a)/6,e=r*Math.sin(a)/Math.sqrt(10);ex.push(4.5+e-5*v);ey.push(1.5+v)}
+  const hw=c=>r*Math.sqrt(.1+(c-5)*(c-5)/36),g=S3.seq(0,10,60);
+  function draw(){
+    const c=+s.value,m=4.5+1.5*c,h=hw(c),v0=.6,v1=2.4;
+    const la=S3.layout2("intercept β₀","slope β₁",[0,9],2.4,{w:560,h:410});la.yaxis.range=[.6,2.4];
+    Plotly.react(A,[{x:[m-h-c*v0,m-h-c*v1,m+h-c*v1,m+h-c*v0],y:[v0,v1,v1,v0],mode:"lines",fill:"toself",fillcolor:"rgba(139,38,53,.13)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"},
+      {x:[m-h-c*v0,m-h-c*v1],y:[v0,v1],mode:"lines",line:{color:S3.RED,width:3},hoverinfo:"skip"},{x:[m+h-c*v0,m+h-c*v1],y:[v0,v1],mode:"lines",line:{color:S3.RED,width:3},hoverinfo:"skip"},
+      {x:ex,y:ey,mode:"lines",fill:"toself",fillcolor:"rgba(139,163,199,.45)",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},
+      {x:[4.5],y:[1.5],mode:"markers",marker:{color:S3.DARK,size:13},hoverinfo:"skip"}],la,S3.cfg);
+    Plotly.react(B,[{x:g.concat(g.slice().reverse()),y:g.map(a=>4.5+1.5*a+hw(a)).concat(g.slice().reverse().map(a=>4.5+1.5*a-hw(a))),mode:"lines",fill:"toself",fillcolor:"rgba(139,163,199,.35)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"},
+      {x:[0,10],y:[4.5,19.5],mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:X,y:Y,mode:"markers",marker:{color:S3.DARK,size:9},hoverinfo:"skip"},
+      {x:[c,c],y:[m-h,m+h],mode:"lines",line:{color:S3.RED,width:9},hoverinfo:"skip"}],S3.layout2("advisers x","mortgages / week",[-.3,10.3],25,{w:560,h:410}),S3.cfg);
+    document.getElementById("ht2").innerHTML="x* = "+c.toFixed(1)+": &nbsp;E(Y) between <b>"+(m-h).toFixed(2)+"</b> and <b>"+(m+h).toFixed(2)+"</b>, &nbsp;half-width <b>"+h.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: a floor plan of the hill. The red strip holds the pairs with $\beta_0 + \beta_1 x^*$ inside the interval; its edges touch the ellipse. Right: that interval as a red bar. At $x^* = 0$ it belongs to $\beta_0$.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An internet provider set different monthly prices $x$ (AZN) in $n = 18$ districts and recorded $Y$, new subscriptions per 1000 households:
+$$\hat y = 62 - 1.2x, \qquad \bar x = 25, \qquad S_{xx} = 400, \qquad S = 8.$$
+
+**Five minutes, in pairs** ($t_{0.025} = 2.120$ with 16 df):
+
+1. Test $H_0: \beta_1 = 0$ against $H_a: \beta_1 \neq 0$, and give a 95% interval for $\beta_1$.
+2. Give a 95% interval for the mean number of subscriptions at a price of 30 AZN.
+3. The price is cut from 30 to 25 AZN. Which $a_0$ and $a_1$ describe the change in the mean? Give its 95% interval.
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. The standard error is $8/\sqrt{400} = 0.4$, so $t = -1.2/0.4 = -3.00$. Since $3 > 2.120$, reject. The interval is $-1.2 \pm 0.85$, or $(-2.05, -0.35)$.
+
+::: {.fragment}
+2. At $x^* = 30$ the estimate is $62 - 36 = 26$, and
+$$26 \pm 2.120\,(8)\sqrt{\tfrac{1}{18} + \tfrac{(30-25)^2}{400}} = 26 \pm 5.83 \;\Rightarrow\; (20.17,\ 31.83).$$
+:::
+
+::: {.fragment}
+3. The change is $(\beta_0 + 25\beta_1) - (\beta_0 + 30\beta_1) = -5\beta_1$, so $a_0 = 0$, $a_1 = -5$. Estimate $6$, standard error $5(0.4) = 2$, interval $6 \pm 4.24$, or $(1.76,\ 10.24)$.
+:::
+
+::: {.fragment}
+In part 3 the intercept cancels. A **difference** between two points on the line depends on the slope alone, so the height error drops out.
+:::
+:::
+
+---
+
+## 💰 Case Study: Is the Assessor Right?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 🏠 The question
+
+A city taxes homes on their **assessed** value. Fair taxation needs assessments that follow market prices.
+
+1. Does one more dollar of assessment go with one more dollar of price: $\beta_1 = 1$?
+2. Does the line start at the origin: $\beta_0 = 0$?
+3. What is the mean price of homes assessed at \$300,000?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** 88 homes sold in the Boston area in 1990, from the *Boston Globe* real estate pages (Wooldridge's `hprice1`)
+
+**Variables:** $Y$ = sale price, $x$ = assessed value, both in thousand dollars
+
+**Model:** $Y = \beta_0 + \beta_1 x + \varepsilon$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Testing Against 1, Not 0
+
+```{r}
+#| label: case-fit
+#| results: hold
+#| code-summary: "📦 Fit, test and interval"
+#| code-fold: false
+h  <- read.csv("data/hprice1.csv")
+mh <- lm(price ~ assess, h)
+est <- summary(mh)$coefficients
+df  <- mh$df.residual
+tt  <- (est[, 1] - c(0, 1)) / est[, 2]              # H0: beta0 = 0 and H0: beta1 = 1
+round(data.frame(null = c(0, 1), estimate = est[, 1], se = est[, 2],
+                 t = tt, p = 2 * pt(-abs(tt), df), confint(mh), check.names = FALSE), 3)
+round(predict(mh, data.frame(assess = 300), interval = "confidence"), 1)
+```
+
+::: {style="font-size: 28px"}
+Against $\beta_1 = 0$ the statistic would be 19.8, which nobody doubts. Against $\beta_1 = 1$ it is $-0.50$. Neither $\beta_0 = 0$ nor $\beta_1 = 1$ is rejected. Yet the mean price of homes assessed at 300 lies **below** 300. How can both be true?
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+g  <- data.frame(assess = seq(190, 715, length.out = 100))
+pr <- cbind(g, predict(mh, g, interval = "confidence"))
+stopifnot(all(with(pr[pr$assess > 200 & pr$assess < 590, ], assess > upr)), sum(h$assess > 596) == 2)
+ck  <- which.max(cooks.distance(mh)); b1x <- coef(lm(price ~ assess, h[-ck, ]))[2]
+ggplot(pr, aes(assess)) +
+  geom_ribbon(aes(ymin = lwr, ymax = upr), fill = "#8b2635", alpha = 0.22) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 1, colour = "#14130f") +
+  geom_line(aes(y = fit), colour = "#8b2635", linewidth = 1.4) +
+  geom_point(data = h, aes(y = price), colour = "#4f74a8", size = 2.6, alpha = 0.8) +
+  annotate("text", x = 560, y = 670, label = "price = assessment", size = 5.5) +
+  labs(x = "assessed value, thousand dollars", y = "price, thousand dollars") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+::: {style="font-size: 28px; margin-top: -46px"}
+**What the data say:** each coefficient passes its own test, but the dashed line runs above the band for all but the two dearest homes: on average, prices are `r round(mean(h$assess) - mean(h$price))` thousand below assessments. The pair $(0, 1)$ sits off the tilted hill, which one test at a time cannot see. Caution: one house (assessed `r round(h$assess[ck])`, sold for `r round(h$price[ck])`) lifts the slope from `r sprintf("%.2f", b1x)` to 0.98.
+:::
+
+---
+
+## 🏛️ Economics Option: Does a Higher Price Raise Revenue? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+```{r}
+#| label: econ
+#| include: false
+cg <- read.csv("data/cigarettes1995.csv")
+mc <- lm(log(packs) ~ log(rprice), cg); ec <- summary(mc)$coefficients; ci <- confint(mc)[2, ]
+tc <- (ec[2, 1] + 1) / ec[2, 2]
+stopifnot(abs(ec[2,1] + 1.213) < .001, abs(tc + .984) < .001, qt(.95, 46) < 1.68)
+```
+
+::: {style="font-size: 28px"}
+Demand with constant elasticity is $q = A\,p^{\beta_1}$. In logs it is a straight line: $\;\ln q = \beta_0 + \beta_1 \ln p + \varepsilon.$
+
+- **Treasury:** revenue is $R(p) = p\,q = A\,p^{1+\beta_1}$, and $R'(p) = (1+\beta_1)\,q$. A higher price raises revenue only if $\beta_1 > -1$.
+
+- **Monopolist** with unit cost $c$: maximise $(p - c)A\,p^{\beta_1}$. The first-order condition is
+$$A\,p^{\beta_1} + (p-c)\,\beta_1 A\,p^{\beta_1 - 1} = 0 \;\Rightarrow\; p^* = c\,\frac{\beta_1}{1+\beta_1}, \quad \text{provided } \beta_1 < -1.$$
+
+::: {.callout-tip}
+## 🚬 The data
+Cigarette packs per head and real price in 48 US states, 1995 (Stock and Watson). Least squares gives $\hat\beta_1 = -1.213$ with standard error $0.216$ and 46 df. **At $\alpha = 0.05$, is demand elastic, $\beta_1 < -1$?**
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+:::: columns
+::: {.column width="52%"}
+```{r}
+#| label: econ-fig
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.1
+ggplot(cg, aes(log(rprice), log(packs))) + geom_point(colour = "#4f74a8", size = 2.8) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "#8b2635", fill = "#8b2635", alpha = 0.2, linewidth = 1.4) +
+  labs(x = "ln(real price)", y = "ln(packs per head)") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+:::
+
+::: {.column width="48%"}
+::: {style="font-size: 28px"}
+$H_0: \beta_1 = -1$ against $H_a: \beta_1 < -1$:
+$$t = \frac{-1.213 + 1}{0.216} = -0.98.$$
+The critical value is $-1.679$, so we do not reject. The 95% interval is $(-1.65,\ -0.78)$.
+
+| $\beta_1$ | $p^*/c$ |
+|---|---|
+| $-1.65$ | `r sprintf("%.1f", ci[1]/(1+ci[1]))` |
+| $-1.21$ | `r sprintf("%.1f", ec[2,1]/(1+ec[2,1]))` |
+| $-0.78$ | no finite optimum |
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+**The point:** the slope is far from 0 ($t = -5.6$), but the decision turns on $-1$, where the data cannot tell. Caution: prices also respond to demand, so this slope need not be the elasticity.
+:::
+
+---
+
+## 📝 Quiz #1: The Right Null {.quiz-question}
+
+From $n = 22$ observations, $\hat\beta_1 = 0.80$ with standard error $0.10$. You test $H_0: \beta_1 = 1$ against $H_a: \beta_1 \neq 1$ at $\alpha = 0.05$ ($t_{0.025} = 2.086$, 20 df). Then
+
+- [$t = -2.0$ and you do not reject]{.correct data-explanation="✅ t = (0.80 − 1)/0.10 = −2.0, and 2.0 is below 2.086. The value 8.0 answers a different question, whether the slope is 0."}
+- $t = 8.0$ and you reject
+- $t = -2.0$ and you reject
+- $t = 0.8$ and you do not reject
+
+---
+
+## 📝 Quiz #2: Where Is the Line Best Known? {.quiz-question}
+
+For fixed data, the confidence interval for $E(Y)$ at $x^*$ is shortest when
+
+- [$x^*$ equals $\bar x$]{.correct data-explanation="✅ The term (x* − x̄)²/Sxx vanishes there and only 1/n remains."}
+- $x^* = 0$
+- $x^*$ is the largest observed $x$
+- $x^*$ equals $\bar y$
+
+---
+
+## 📝 Quiz #3: Undo the Tilt {.quiz-question}
+
+An analyst replaces $x$ by $x - \bar x$ and refits the line to the same data. What happens?
+
+- [The slope and its standard error stay the same, and the correlation of the two estimators becomes 0]{.correct data-explanation="✅ Shifting x does not change Sxx or Sxy. The new mean of x is 0, so Cov = −0·σ²/Sxx = 0. The intercept becomes ȳ."}
+- The slope becomes 0
+- The standard error of the slope falls
+- $\text{SSE}$ falls, because the hill is no longer tilted
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 30px"}
+All with $S^2 = \text{SSE}/(n-2)$ and $t_{\alpha/2}$ on $n-2$ df, errors independent $N(0, \sigma^2)$.
+
+| Target | Estimate | Standard error |
+|---|---|---|
+| slope $\beta_1$ | $\hat\beta_1$ | $S\big/\sqrt{S_{xx}}$ |
+| intercept $\beta_0$ | $\hat\beta_0$ | $S\sqrt{\sum x_i^2/(nS_{xx})}$ |
+| $a_0\beta_0 + a_1\beta_1$ | $a_0\hat\beta_0 + a_1\hat\beta_1$ | $S\sqrt{\big(a_0^2 \sum x_i^2/n + a_1^2 - 2a_0a_1\bar x\big)/S_{xx}}$ |
+| $E(Y)$ at $x^*$ | $\hat\beta_0 + \hat\beta_1 x^*$ | $S\sqrt{1/n + (x^* - \bar x)^2/S_{xx}}$ |
+
+Test: $\;t = (\text{estimate} - \text{null value})/\text{standard error}$. $\;$ Interval: estimate $\pm\, t_{\alpha/2} \times$ standard error.
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- $(\hat\beta_0, \hat\beta_1)$ is one random point; its density is a hill tilted by $-\bar x$ and tightened by $S_{xx}$
+
+- Replacing $\sigma$ by $S$ turns $Z$ into $T$ with $n-2$ df
+
+- Test against the value where the decision changes, which is often not 0
+
+- The line is best known at $\bar x$ and worse the further you go
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** head office asks about **one** new branch with 8 advisers. Its result will scatter around the mean, so the interval for the mean is too narrow. We predict a single value, and then treat $x$ itself as random (Wackerly §§11.7 and 11.8).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 29px"}
+**Wackerly, 7th edition:** §11.5, Exercises 11.23 to 11.34; §11.6, Exercises 11.35 to 11.41. Start with 11.23, 11.26, 11.30(a), 11.35 and 11.38.
+
+**To hand yourself:**
+
+- For the ten branches, test $H_0: \beta_0 = 0$ against $H_a: \beta_0 \neq 0$ at $\alpha = 0.05$. *(Answer: $t = 3.37$, reject)*
+
+- Find a 90% interval for the mean at $x^* = 6$ advisers. *(Answer: $13.5 \pm 0.997$)*
+
+- Ten new branches are planned, each with between 2 and 8 advisers. Which ten values of $x$ make $V(\hat\beta_1)$ smallest? What can such a design never reveal? *(Answer: five at 2 and five at 8, giving $S_{xx} = 90$; it cannot show whether the relation is curved)*
+:::
+
+::: {style="font-size: 26px"}
+Dr. Samir Orujov, sorujov@ada.edu.az, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

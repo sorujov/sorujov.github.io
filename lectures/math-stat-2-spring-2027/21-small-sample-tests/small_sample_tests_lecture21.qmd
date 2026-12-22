@@ -1,0 +1,683 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Small-Sample Tests: Signal over Noise"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-14"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Small-Sample Tests"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Say** what a test result does and does not establish: "fail to reject", practical importance
+
+- **Carry out** a $t$ test for one mean when the sample is small
+
+- **Compare** two means with the pooled two-sample $t$ test, and **read** $t$ as signal over noise
+
+- **Check** the assumptions, and say which violations matter
+:::
+
+::: {.fragment style="font-size: 28px"}
+So far $s$ could stand in for $\sigma$ because $n$ was large. Today it cannot.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+An upper-tail $Z$ test gives $z = 1.80$, so the $p$-value is 0.036. Which statement is correct?
+
+- [$H_0$ is rejected at $\alpha = 0.05$ but not at $\alpha = 0.01$]{.correct data-explanation="✅ Reject for every α at or above the p-value: 0.036 is below 0.05 and above 0.01."}
+- $H_0$ is true with probability 0.036
+- $H_0$ is rejected at both levels
+- $\beta = 0.964$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Eight measurements
+An internet provider in Baku sells a tariff with an average speed of 50 Mb/s. The regulator can afford 8 measurements at randomly chosen times:
+
+$$44,\; 49,\; 46,\; 51,\; 45,\; 48,\; 43,\; 50 \qquad (\bar y = 47,\; s = 2.93)$$
+
+Is the mean speed below 50?
+:::
+
+::: {.fragment style="font-size: 30px"}
+The sample mean is 3 short of the promise. In standard errors that is $3/(2.93/\sqrt 8) = 2.9$. With $n = 200$ we would compare 2.9 with 1.645 and finish.
+
+With $n = 8$ the ruler itself is uncertain: $s$ could easily be a third too small or too large. A fair test must allow for that.
+:::
+
+---
+
+## 🧭 What a Test Does Not Say {.tight}
+
+::: {style="font-size: 29px"}
+Three comments on testing in practice (Wackerly §10.7).
+
+**1. "Fail to reject", not "accept".** If the statistic is outside RR and we cannot compute $\beta$ at an alternative that matters, the honest report is that the evidence is insufficient.
+
+::: {.fragment}
+**2. Significant is not the same as important.** A bank compares two versions of its app on 40 000 sessions each. Loading times differ by 0.02 s, with $s = 1$ s in both groups:
+$$z = \frac{0.02}{\sqrt{1/40000 + 1/40000}} = 2.83, \qquad p\text{-value} = 0.0047.$$
+:::
+
+::: {.fragment}
+The difference is very unlikely to be chance, and no customer will notice it. The 95% interval, $0.02 \pm 0.014$ s, says so at once: report it next to the $p$-value.
+:::
+
+::: {.fragment}
+**3. The research claim goes into $H_a$**, one-tailed or two-tailed according to what you would act on, and chosen before the data are seen.
+:::
+:::
+
+---
+
+## 🧮 Why $H_0$ Is Written with an Equals Sign {.tight}
+
+::: {style="font-size: 30px"}
+Against $H_a: \mu < 50$, the natural opposite is $H_0^*: \mu \ge 50$. Why do we test $H_0: \mu = 50$?
+
+::: {.fragment}
+For the lower-tail $Z$ test with RR $= \{\bar y < 50 - z_\alpha\sigma_{\bar Y}\}$, the chance of rejecting depends on the true $\mu$:
+$$P(\text{reject} \mid \mu) = P\!\left(Z < -z_\alpha - \frac{\mu - 50}{\sigma_{\bar Y}}\right).$$
+:::
+
+::: {.fragment}
+It **decreases** in $\mu$. Over all $\mu \ge 50$ the largest value is therefore at the boundary, $\mu = 50$, where it equals $\alpha$.
+:::
+
+::: {.fragment}
+::: {.callout-tip}
+## Consequence
+A test with level $\alpha$ at $\mu = 50$ errs with probability at most $\alpha$ for **every** $\mu \ge 50$. The equals sign is the worst case, and it is the easiest one to compute.
+:::
+:::
+:::
+
+---
+
+## 📐 From $Z$ to $T$ {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y_1, \dots, Y_n$ be a random sample from a **normal** distribution with unknown $\mu$ and $\sigma^2$. If $\mu = \mu_0$, Chapter 7 gives two **independent** variables:
+
+$$Z = \frac{\bar Y - \mu_0}{\sigma/\sqrt n} \sim N(0, 1), \qquad W = \frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}.$$
+
+::: {.fragment}
+Divide to remove the unknown $\sigma$:
+$$T = \frac{Z}{\sqrt{W/(n-1)}} = \frac{\bar Y - \mu_0}{\sigma/\sqrt n}\cdot\frac{\sigma}{S} = \frac{\bar Y - \mu_0}{S/\sqrt n}.$$
+By definition this has a $t$ distribution with $n - 1$ degrees of freedom.
+:::
+
+::: {.fragment}
+The denominator now moves from sample to sample. When $S$ happens to be small, $T$ is large even though $H_0$ is true. So the tails are heavier than normal, and the boundary has to move out.
+:::
+:::
+
+---
+
+## 🔬 Interactive: What 1.96 Costs in Small Samples {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><label for="s1">sample size n</label><input id="s1" type="range" min="3" max="30" step="1" value="8"><label for="d1">boundary</label><select id="d1"><option value="z">normal, 1.96</option><option value="t">from the t table</option></select><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1a"), B=document.getElementById("p1b"), s=document.getElementById("s1"), d=document.getElementById("d1");
+  const lg=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let r=1.000000000190015;c.forEach(v=>r+=v/++y);return -t+Math.log(2.5066282746310005*r/x)};
+  const dt=(x,v)=>Math.exp(lg((v+1)/2)-lg(v/2)-.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+x*x/v));
+  const tail=(c,v)=>{const N=400,h=c/N;let q=dt(0,v)+dt(c,v);for(let i=1;i<N;i++)q+=dt(i*h,v)*(i%2?4:2);return 1-2*q*h/3};
+  const crit=(a,v)=>{let l=0,h=20;for(let i=0;i<45;i++){const m=(l+h)/2;tail(m,v)>a?l=m:h=m}return (l+h)/2};
+  const ns=[3,5,8,12,20,30];
+  function draw(){
+    const n=+s.value, z=d.value==="z", cut=m=>z?1.959964:crit(.05,m-1), tr=[];
+    const list=[...new Set([...ns.filter(m=>Math.abs(m-n)>2),n])].sort((a,b)=>a-b);
+    list.forEach(m=>{const c=cut(m), y=m, on=m===n, P=(a,b,col,op)=>{const g=S3.seq(a,b,40);tr.push(S3.sheet(g,g.map(()=>y),g.map(v=>dt(v,m-1)),col,op))};
+      if(c<6){P(-6,-c,S3.RED,on?1:.6);P(c,6,S3.RED,on?1:.6);} P(-Math.min(c,6),Math.min(c,6),"#a9bcd8",on?.95:.45);
+      const g=S3.seq(-6,6,100);tr.push(S3.line3(g,g.map(()=>y),g.map(v=>dt(v,m-1)),on?S3.DARK:"#6b7f9f",on?7:3));});
+    Plotly.react(A,tr,S3.layout3("t","n","density",.42,{w:640,h:415,y:{range:[1,32],tickvals:[5,10,20,30]},x:{range:[-6,6]},camera:{eye:{x:.45,y:-1.7,z:.9},center:{x:0,y:0,z:-.22}}}),S3.cfg);
+    const g=S3.seq(3,30,27), L=S3.layout2("n","true level",[2,31],.22,{h:415}); L.margin.l=78;
+    L.shapes=[{type:"line",x0:2,x1:31,y0:.05,y1:.05,line:{color:S3.GOLD,width:4,dash:"dash"}}];
+    L.annotations=[{x:30,y:.036,text:"intended level 0.05",showarrow:false,xanchor:"right",font:{size:20,color:"#9a6d00"}}];
+    Plotly.react(B,[{x:g,y:g.map(m=>z?tail(1.959964,m-1):.05),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:[n],y:[tail(cut(n),n-1)],mode:"markers",marker:{size:17,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t1").innerHTML="n = "+n+": reject if |t| &gt; "+cut(n).toFixed(3)+", true level <b>"+tail(cut(n),n-1).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each ridge is the density of $T$ for one $n$. With 1.96 the red tails are too fat: at $n = 8$ a true $H_0$ is rejected 9% of the time. The $t$ table moves the boundary until the tails hold 5%.
+:::
+
+---
+
+## 📐 A Small-Sample Test for $\mu$ {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## The one-sample $t$ test
+**Assumptions:** a random sample $Y_1, \dots, Y_n$ from a normal distribution, $E(Y_i) = \mu$.
+
+$H_0: \mu = \mu_0$. $\quad$ Test statistic: $\;T = \dfrac{\bar Y - \mu_0}{S/\sqrt n}\;$ with $\nu = n - 1$ df.
+
+RR: $\;t > t_\alpha\;$ for $H_a: \mu > \mu_0$; $\quad t < -t_\alpha\;$ for $\mu < \mu_0$; $\quad \lvert t\rvert > t_{\alpha/2}\;$ for $\mu \ne \mu_0$.
+:::
+
+::: {.fragment}
+The rule has the same shape as the $Z$ test, with a different table. For $\alpha = 0.05$ and two tails:
+
+| $n$ | 5 | 8 | 16 | 31 | $\infty$ |
+|---|---|---|---|---|---|
+| $t_{0.025}$ | 2.776 | 2.365 | 2.131 | 2.042 | 1.960 |
+
+Estimating $\sigma$ from 5 observations costs a boundary 40% further out. From 31 observations it costs 4%.
+:::
+:::
+
+---
+
+## 📶 The Regulator's Eight Measurements
+
+::: {style="font-size: 30px"}
+$H_0: \mu = 50$ against $H_a: \mu < 50$ at $\alpha = 0.05$, with $n = 8$, $\bar y = 47$, $s = 2.93$.
+
+::: {.fragment}
+There are $8 - 1 = 7$ df and $t_{0.05} = 1.895$, so RR $= \{t < -1.895\}$.
+$$t = \frac{47 - 50}{2.928/\sqrt 8} = \frac{-3}{1.035} = -2.90.$$
+:::
+
+::: {.fragment}
+The statistic is in the rejection region: the data support a mean speed below 50 Mb/s.
+:::
+
+::: {.fragment}
+**$p$-value from the table.** In the row for 7 df, $t_{0.025} = 2.365$ and $t_{0.01} = 2.998$. Since 2.90 lies between them, $0.01 < p\text{-value} < 0.025$.
+:::
+
+::: {.fragment}
+The formula also asks for normal data and independent measurements. Eight tests run in the same busy evening would not be independent, and no table can repair that.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-t
+#| code-fold: false
+speed <- c(44, 49, 46, 51, 45, 48, 43, 50)
+t <- (mean(speed) - 50) / (sd(speed) / sqrt(8))
+round(c(t = t, boundary = -qt(0.95, 7), p_value = pt(t, 7), p_if_normal = pnorm(t)), 4)
+unlist(t.test(speed, mu = 50, alternative = "less")[c("statistic", "parameter", "p.value")])
+```
+
+::: {style="font-size: 28px"}
+The exact $p$-value is 0.0115, inside the bounds we read from the table. The normal table would have claimed 0.0019, six times too small.
+
+`t.test` does the arithmetic; the hypotheses, the direction and the assumptions remain ours. Here `parameter` is the number of degrees of freedom.
+:::
+
+---
+
+## 🧮 Two Means: Pool the Noise {.tight}
+
+::: {style="font-size: 29px"}
+Two **independent** samples from normal populations with means $\mu_1, \mu_2$ and the **same** variance $\sigma^2$. Then
+$$Z = \frac{(\bar Y_1 - \bar Y_2) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/n_1 + 1/n_2}} \sim N(0,1).$$
+
+::: {.fragment}
+Both samples carry information about the one $\sigma^2$, so combine them, weighted by degrees of freedom:
+$$S_p^2 = \frac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{n_1 + n_2 - 2}.$$
+:::
+
+::: {.fragment}
+Independent $\chi^2$ variables add, so $(n_1 + n_2 - 2)S_p^2/\sigma^2$ is $\chi^2$ with $n_1 + n_2 - 2$ df, independent of $Z$. The same division as before gives, under $H_0: \mu_1 - \mu_2 = D_0$,
+$$T = \frac{\bar Y_1 - \bar Y_2 - D_0}{S_p\sqrt{\dfrac{1}{n_1} + \dfrac{1}{n_2}}} \quad\text{with } n_1 + n_2 - 2 \text{ df}.$$
+:::
+:::
+
+---
+
+## 📐 Small-Sample Tests for Two Means {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## The two-sample $t$ test
+**Assumptions:** independent random samples from normal distributions with $\sigma_1^2 = \sigma_2^2$.
+
+$H_0: \mu_1 - \mu_2 = D_0$. $\;\; T = \dfrac{\bar Y_1 - \bar Y_2 - D_0}{S_p\sqrt{1/n_1 + 1/n_2}}\;$ with $\nu = n_1 + n_2 - 2$ df.
+
+RR: $\;t > t_\alpha$, $\;\; t < -t_\alpha\;$ or $\;\lvert t\rvert > t_{\alpha/2}$, for upper-tail, lower-tail and two-tailed $H_a$.
+:::
+
+::: {.fragment}
+**Example.** Ten fault repairs on copper lines took 46 minutes on average ($s_1^2 = 36$), ten on fibre 40 minutes ($s_2^2 = 28$). Do the means differ, at $\alpha = 0.05$?
+$$s_p^2 = \frac{9 \times 36 + 9 \times 28}{18} = 32, \qquad t = \frac{46 - 40}{\sqrt{32}\,\sqrt{0.1 + 0.1}} = \frac{6}{2.53} = 2.37.$$
+:::
+
+::: {.fragment}
+With 18 df, $t_{0.025} = 2.101$. Since $2.37 > 2.101$, reject $H_0$ ($p$-value 0.029).
+:::
+:::
+
+---
+
+## 🔬 Interactive: Signal over Noise {.tight}
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><label for="s2">difference</label><input id="s2" type="range" min="0" max="10" step="0.5" value="6" style="width:220px"><label for="u2">spread s</label><input id="u2" type="range" min="3" max="12" step="0.5" value="5.5" style="width:220px"><label for="d2">n each</label><select id="d2"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></div>
+<div class="s3ctl"><span id="t2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p2a"), B=document.getElementById("p2b"), s=document.getElementById("s2"), u=document.getElementById("u2"), d=document.getElementById("d2");
+  const CR={5:2.306004,10:2.100922,20:2.024394}, gd=S3.seq(0,10,40), gs=S3.seq(3,12,36), top=8;
+  const inv=p=>{const t=Math.sqrt(-2*Math.log(Math.min(p,1-p))),v=t-(2.515517+t*(.802853+t*.010328))/(1+t*(1.432788+t*(.189269+t*.001308)));return p<.5?-v:v};
+  const pts=n=>{const q=S3.seq(1,n,n-1).map(i=>inv((i-.5)/n)),v=Math.sqrt(q.reduce((a,b)=>a+b*b,0)/(n-1));return q.map(x=>x/v)};
+  function draw(){
+    const D=+s.value, S=+u.value, n=+d.value, c=CR[n], T=(a,b)=>a/(b*Math.sqrt(2/n)), t=T(D,S), rej=t>c, f=(a,b)=>Math.min(T(a,b),top), k=c/top;
+    const edge=gs.map(b=>[c*b*Math.sqrt(2/n),b]).filter(v=>v[0]<=10);
+    Plotly.react(A,[S3.surface(gd,gs,f,{opacity:.9,cmin:0,cmax:top,colorscale:[[0,"#dfe6f1"],[k-.001,"#8ba3c7"],[k,"#d9a3aa"],[1,"#8b2635"]]}),
+      S3.line3(edge.map(v=>v[0]),edge.map(v=>v[1]),edge.map(()=>c+.06),S3.GOLD,10),S3.line3([D,D],[S,S],[0,top],S3.DARK,4),
+      {type:"scatter3d",mode:"markers",x:[D],y:[S],z:[Math.min(t,top)+.15],marker:{size:9,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout3("difference","spread s","t",top,{h:385,y:{range:[12,3],tickvals:[4,8,12]},x:{range:[0,10],tickvals:[0,5,10]},camera:{eye:{x:-.8,y:-1.6,z:1},center:{x:0,y:0,z:-.24}}}),S3.cfg);
+    const q=pts(n), L=S3.layout2("minutes","",[14,76],3,{w:480,h:385}); L.yaxis.range=[.3,2.9]; L.yaxis.visible=false; L.margin.l=15;
+    L.annotations=[{x:15,y:2.62,text:"copper",showarrow:false,xanchor:"left",font:{size:21,color:S3.RED}},{x:15,y:1.42,text:"fibre",showarrow:false,xanchor:"left",font:{size:21,color:"#4f74a8"}}];
+    const row=(m,y,col)=>[{x:q.map(v=>m+S*v),y:q.map(()=>y),mode:"markers",marker:{size:15,color:col,opacity:.65},hoverinfo:"skip"},{x:[m,m],y:[y-.3,y+.3],mode:"lines",line:{color:S3.DARK,width:6},hoverinfo:"skip"}];
+    Plotly.react(B,[...row(40+D,2.2,S3.RED),...row(40,1,"#4f74a8"),{x:[40,40+D],y:[1.6,1.6],mode:"lines",line:{color:S3.GOLD,width:7},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t2").innerHTML="t = "+D.toFixed(1)+" / ("+S.toFixed(1)+" × √(2/"+n+")) = <b>"+t.toFixed(2)+"</b>, &nbsp;boundary "+c.toFixed(3)+": &nbsp;"+(rej?"<b>reject</b>":"do not reject");
+  }
+  S3.hold(A);[s,u,d].forEach(S3.hold);s.addEventListener("input",draw);u.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: $\lvert t\rvert$ beyond the 5% boundary (gold). The same difference is convincing among tight data and invisible among scattered data.
+:::
+
+---
+
+## 🔬 Interactive: Which Assumptions Matter? {.tight}
+
+```{r}
+#| label: robust
+#| echo: false
+#| results: asis
+set.seed(2027)
+sz <- cbind(n1 = c(5, 10, 15, 20, 25), n2 = c(25, 20, 15, 10, 5)); sr <- c(1/4, 1/2, 1, 2, 4); B <- 40000
+sim <- function(n1, n2, r) {                       # H0 true, normal data, sigma1/sigma2 = r
+  d <- rnorm(B, 0, sqrt(r^2/n1 + 1/n2)); v1 <- r^2 * rchisq(B, n1-1)/(n1-1); v2 <- rchisq(B, n2-1)/(n2-1)
+  sp <- sqrt(((n1-1)*v1 + (n2-1)*v2)/(n1+n2-2)); w <- v1/n1 + v2/n2
+  df <- w^2/((v1/n1)^2/(n1-1) + (v2/n2)^2/(n2-1))
+  c(mean(abs(d/(sp*sqrt(1/n1+1/n2))) > qt(.975, n1+n2-2)), mean(abs(d/sqrt(w)) > qt(.975, df)))
+}
+R <- lapply(1:5, function(i) sapply(1:5, function(j) sim(sz[i,1], sz[i,2], sr[j])))
+js <- function(k) paste0("[", paste(sapply(R, function(m) paste0("[", paste(sprintf("%.4f", m[k,]), collapse=","), "]")), collapse=","), "]")
+cat(sprintf('<script>window.ROB={p:%s,w:%s};</script>\n', js(1), js(2)))
+```
+
+```{=html}
+<div class="s3row"><div id="p3"></div></div>
+<div class="s3ctl"><label for="d3">test</label><select id="d3"><option value="p">pooled t (equal variances assumed)</option><option value="w">Welch t (R's default)</option></select><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3"), d=document.getElementById("d3"), sz=["5, 25","10, 20","15, 15","20, 10","25, 5"], sr=["1/4","1/2","1","2","4"];
+  function draw(){
+    const M=ROB[d.value], hi=[], ok=[], lo=[]; let mx=0, mn=1;
+    M.forEach((r,i)=>r.forEach((h,j)=>{mx=Math.max(mx,h);mn=Math.min(mn,h);(h>.07?hi:h<.03?lo:ok).push({x:j,y:i,h})}));
+    Plotly.react(A,[S3.bars(hi,.36,S3.RED),S3.bars(ok,.36,"#a9bcd8"),S3.bars(lo,.36,S3.GOLD)],
+      S3.layout3("σ₁ / σ₂","n₁, n₂","true level",.4,{w:900,h:405,camera:{eye:{x:-.75,y:-1.6,z:1.05},center:{x:0,y:0,z:-.2}},x:{tickvals:[0,1,2,3,4],ticktext:sr},y:{tickvals:[0,1,2,3,4],ticktext:sz}}),S3.cfg);
+    document.getElementById("t3").innerHTML="intended 0.05, true level from <b>"+mn.toFixed(3)+"</b> to <b>"+mx.toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+$H_0$ is true in every cell. Red: rejects too often; gold: too rarely. With $n_1 = n_2$ the pooled test is **robust** to unequal variances. It fails when the smaller sample is the noisier one. Moderate non-normality does much less harm.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A bank records waiting times (minutes) of 9 randomly chosen customers in each of two branches.
+
+| | customers | mean | variance |
+|---|---|---|---|
+| Branch A | 9 | 31 | 20 |
+| Branch B | 9 | 27 | 16 |
+
+**Five minutes, in pairs** ($t_{0.025}$ is 2.120 with 16 df and 2.101 with 18 df):
+
+1. Test at $\alpha = 0.05$ whether the means differ. Which assumptions do you use?
+
+2. A colleague compares your statistic with 1.96. Why is he wrong?
+
+3. What if 10 customers per branch had given the same means and variances?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $H_0: \mu_1 - \mu_2 = 0$ against $H_a: \mu_1 - \mu_2 \ne 0$, and $s_p^2 = (8 \times 20 + 8 \times 16)/16 = 18$.
+$$t = \frac{31 - 27}{\sqrt{18}\,\sqrt{1/9 + 1/9}} = \frac{4}{2} = 2.0 < 2.120.$$
+Do not reject. We used independent samples, normal waiting times and equal variances.
+
+::: {.fragment}
+2. He rejects, since $2.0 > 1.96$. But he treats $s_p$ as if it were $\sigma$. With 16 df, a rule that rejects beyond 1.96 has level 0.068, not 0.05.
+:::
+
+::: {.fragment}
+3. $t = \dfrac{4}{\sqrt{18}\,\sqrt{0.2}} = 2.108 > 2.101$: reject, just. One more customer per branch changes the verdict, so report the $p$-values, 0.063 and 0.049, not only the verdicts.
+:::
+:::
+
+---
+
+## 💰 Case Study: Does Training Cut Scrap?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+In 1988 some Michigan manufacturers received a state grant to train workers. Did their scrap rate, the share of output thrown away, fall by more than elsewhere?
+
+1. Is the difference larger than chance?
+2. Does the choice of $H_a$ matter?
+3. May we credit the grant?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** data set `jtrain` in the R package `wooldridge`, from Holzer, Block, Cheatham and Knott (1993)
+
+**Sample:** the 54 firms that reported scrap rates in 1987 and 1988; 19 received a grant in 1988
+
+**Variable:** change in the log scrap rate, 1987 to 1988
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Pooled $t$ Test {.tight}
+
+```{r}
+#| label: case-test
+#| results: hold
+#| code-fold: false
+f  <- read.csv("data/scrap.csv")                # change in log scrap rate
+y1 <- f$change[f$grant == 1]; y2 <- f$change[f$grant == 0]
+n1 <- length(y1); n2 <- length(y2); df <- n1 + n2 - 2
+sp <- sqrt(((n1 - 1) * var(y1) + (n2 - 1) * var(y2)) / df)
+t  <- (mean(y1) - mean(y2)) / (sp * sqrt(1/n1 + 1/n2))
+round(rbind(grant = c(n = n1, mean = mean(y1), s = sd(y1)),
+            none  = c(n2, mean(y2), sd(y2))), 3)
+cat("sp =", round(sp, 3), "  t =", round(t, 2), "  df =", df, "\n")
+cat("p-value, lower tail =", round(pt(t, df), 3), "\n")
+cat("p-value, two tails  =", round(2 * pt(-abs(t), df), 3),
+    "  Welch:", round(t.test(y1, y2)$p.value, 3), "\n")
+```
+
+::: {style="font-size: 28px"}
+If the evaluator had committed beforehand to $H_a: \mu_1 < \mu_2$ (training **cuts** scrap), the result is significant at 5%. With $H_a: \mu_1 \ne \mu_2$ it is not. The data are the same; the question differs.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight}
+
+::: {style="text-align:center"}
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.9
+#| out-width: "940px"
+set.seed(2027)
+f$g <- ifelse(f$grant == 1, "grant", "no grant")
+perm <- mean(replicate(20000, { g <- sample(f$grant); abs(mean(f$change[g == 1]) - mean(f$change[g == 0])) }) >= abs(mean(y1) - mean(y2)))
+mm <- data.frame(g = c("grant", "no grant"), m = c(mean(y1), mean(y2)))
+ggplot(f, aes(change, g, colour = g)) + geom_vline(xintercept = 0, linetype = 2) +
+  geom_point(size = 4, alpha = .55, position = position_jitter(height = .13, width = 0)) +
+  geom_segment(data = mm, aes(x = m, xend = m, y = as.numeric(factor(g)) - .33, yend = as.numeric(factor(g)) + .33), colour = "#14130f", linewidth = 2) +
+  scale_colour_manual(values = c("#8b2635", "#4f74a8"), guide = "none") + labs(x = "change in log scrap rate, 1987 to 1988 (bars: group means)", y = NULL) +
+  theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+:::
+
+::: {style="font-size: 28px"}
+**What the data say:** scrap fell by `r sprintf("%.2f", -(mean(y1)-mean(y2)))` log points more in firms with a grant, about `r sprintf("%.0f%%", 100*(1-exp(mean(y1)-mean(y2))))`. The noise is $s_p$ = `r sprintf("%.2f", sp)`, so $t$ is only `r sprintf("%.2f", t)`: suggestive, not settled.
+
+**Where the model fails:** the changes are not normal: a few lie far out. Shuffling the grant labels instead, which needs no normality, gives a two-tailed $p$-value of `r sprintf("%.3f", perm)`. And firms applied for grants, so the groups may differ in more than training.
+:::
+
+---
+
+## 🏛️ Economics Option: A Cheaper Process? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+Did a new process cut average cost? A plant produces $q = A\sqrt{KL}$ and chooses inputs to minimise $wL + rK$, with $w = 16$ and $r = 4$ AZN.
+
+::: {.fragment}
+**First-order conditions.** With multiplier $\lambda$: $\;w = \lambda\,\dfrac{q}{2L}$ and $r = \lambda\,\dfrac{q}{2K}$. Divide them:
+$$\frac{K}{L} = \frac{w}{r} = 4, \quad\text{so}\quad L = \frac{q}{A}\sqrt{\frac{r}{w}}, \qquad K = \frac{q}{A}\sqrt{\frac{w}{r}}.$$
+:::
+
+::: {.fragment}
+**Average cost** at the optimum:
+$$AC = \frac{wL + rK}{q} = \frac{2\sqrt{wr}}{A} = \frac{16}{A}.$$
+At fixed input prices, average cost moves only when **productivity** $A$ moves.
+:::
+
+::: {.fragment}
+So "more productive" means $\mu_1 - \mu_2 > 0$ for the mean average costs, old minus new. Trial runs are expensive: the plant has **six** of each.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**Illustrative sample, not real data** (AZN per unit):
+
+| process | runs | mean $AC$ | variance |
+|---|---|---|---|
+| old | 6 | 40.4 | 2.0 |
+| new | 6 | 38.8 | 1.0 |
+
+::: {.fragment}
+$H_0: \mu_1 - \mu_2 = 0$ against $H_a: \mu_1 - \mu_2 > 0$ at $\alpha = 0.05$, with 10 df and $t_{0.05} = 1.812$:
+$$s_p^2 = \frac{5 \times 2 + 5 \times 1}{10} = 1.5, \qquad t = \frac{40.4 - 38.8}{\sqrt{1.5}\,\sqrt{1/6 + 1/6}} = \frac{1.6}{0.707} = 2.26.$$
+:::
+
+::: {.fragment}
+Reject $H_0$ ($p$-value 0.024). Since $A = 16/AC$, the estimated productivity gain is $40.4/38.8 - 1 = 4.1\%$.
+:::
+
+::: {.fragment}
+**The statistical point:** a saving of 1.6 AZN is judged against a noise of 0.71 AZN that was itself estimated from 12 runs, so the boundary is 1.812 and not 1.645. If input prices had changed between the two sets of runs, the test would have measured prices, not productivity.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Degrees of Freedom {.quiz-question}
+
+Independent samples of sizes 7 and 11 come from normal populations with equal variances. The pooled statistic for $H_0: \mu_1 = \mu_2$ is compared with a $t$ distribution with
+
+- [16 degrees of freedom]{.correct data-explanation="✅ n1 + n2 − 2 = 7 + 11 − 2 = 16: one degree of freedom is spent on each sample mean."}
+- 17 degrees of freedom
+- 18 degrees of freedom
+- 6 degrees of freedom
+
+---
+
+## 📝 Quiz #2: Signal and Noise {.quiz-question}
+
+Two groups of 10 have means 6 apart and pooled $s_p$. Without changing the means, $s_p$ and both sample sizes change as below. Which change makes $\lvert t\rvert$ **twice** as large?
+
+- [$s_p$ is halved, sizes stay at 10]{.correct data-explanation="✅ t is proportional to 1/s_p, so halving s_p doubles t. Doubling n multiplies t only by √2."}
+- sizes rise to 20, $s_p$ stays the same
+- $s_p$ is doubled, sizes rise to 20
+- $s_p$ falls to a quarter, sizes stay at 10
+
+---
+
+## 📝 Quiz #3: Report It {.quiz-question}
+
+A test on 50 000 customers finds that a new layout raises mean spending by 0.03 AZN, with $p$-value 0.001. The best summary is
+
+- [the rise is very unlikely to be chance; whether 0.03 AZN is worth the cost is a separate question]{.correct data-explanation="✅ Statistical significance is not practical significance. With a huge n even a tiny effect gives a small p-value."}
+- the effect is large, because the $p$-value is small
+- $H_0$ is true with probability 0.001
+- the test is invalid, because $n$ is too large
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 29px"}
+| | Formula | df |
+|---|---|---|
+| one mean | $t = \dfrac{\bar y - \mu_0}{s/\sqrt n}$ | $n - 1$ |
+| pooled variance | $s_p^2 = \dfrac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}$ | |
+| two means | $t = \dfrac{\bar y_1 - \bar y_2 - D_0}{s_p\sqrt{1/n_1 + 1/n_2}}$ | $n_1 + n_2 - 2$ |
+| interval, one mean | $\bar y \pm t_{\alpha/2}\, s/\sqrt n$ | $n - 1$ |
+| interval, two means | $\bar y_1 - \bar y_2 \pm t_{\alpha/2}\, s_p\sqrt{1/n_1 + 1/n_2}$ | $n_1 + n_2 - 2$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- "Fail to reject" is not "accept", and "significant" is not "important"
+
+- In small samples from normal populations, replacing $\sigma$ by $S$ turns $Z$ into $T$ with $n - 1$ df
+
+- $t$ is signal over noise: the difference divided by its estimated standard error
+
+- Pooling uses both samples to estimate one common variance
+
+- The $t$ test tolerates mild non-normality; unequal variances hurt when the sample sizes differ
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** we **assumed** $\sigma_1^2 = \sigma_2^2$. Can that be tested? And what if the variance, the risk itself, is the question? (Wackerly §10.9)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §10.7, Exercises 10.59 and 10.60 (use a simulation in R); §10.8, Exercises 10.61 to 10.77. Start with 10.61 to 10.64.
+
+**To hand yourself:**
+
+- For the regulator's eight measurements, find a 95% two-sided interval for $\mu$. Does it contain 50? *(Answer: 44.55 to 49.45; no)*
+
+- In the repair example, how large can the common $s_p$ be before the 6-minute difference stops being significant at 5%? *(Answer: 6.39 minutes)*
+
+- Show that with $n_1 = n_2 = n$ the pooled statistic has the same **value** as the large-sample $z$ of Lecture 19. What still differs?
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

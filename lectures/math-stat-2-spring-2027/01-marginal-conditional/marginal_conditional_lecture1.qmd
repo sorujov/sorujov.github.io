@@ -10,7 +10,7 @@ date: "2027-01-23"
 date-format: "D MMMM YYYY"
 format:
   revealjs:
-    theme: [default, ../slide-fit.scss]
+    theme: [default, ../deck.scss]
     logo: ADA.png
     transition: slide
     slide-number: c/t
@@ -26,15 +26,9 @@ format:
     history: true
     include-in-header:
       text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
         <script src="../lib/plotly-gl3d.min.js"></script>
         <script src="../lib/surf3d.js"></script>
-        <style>
-          .s3row{display:flex;justify-content:center;align-items:center;gap:14px}
-          .s3ctl{display:flex;justify-content:center;align-items:center;gap:18px;font-size:28px;margin:6px 0 0}
-          .s3ctl input[type=range]{width:460px;height:34px;accent-color:#8b2635}
-          .s3ctl select{font-size:26px;padding:4px 10px}
-          .s3ctl b{color:#8b2635}
-        </style>
     quiz:
       checkKey: 'c'
       resetKey: 'r'
@@ -145,7 +139,7 @@ $$f(y_1, y_2) = y_1 + y_2, \qquad 0 \le y_1 \le 1,\; 0 \le y_2 \le 1.$$
 
 ---
 
-## 📐 Definition 5.4(b): Marginal Density
+## 📐 Definition 5.4(b): Marginal Density {.tight}
 
 ::: {style="font-size: 30px"}
 ::: {.callout-note}
@@ -196,7 +190,7 @@ Right: the cut as it stands (dashed) and divided by its area (red). The red area
 
 ---
 
-## 📐 Definition 5.7: Conditional Density
+## 📐 Definition 5.7: Conditional Density {.tight}
 
 ::: {style="font-size: 30px"}
 ::: {.callout-note}
@@ -331,7 +325,7 @@ This is Bayes' rule from Mathematical Statistics I, with an integral in place of
 
 ---
 
-## 🔄 Reversing the Condition: Solution
+## 🔄 Reversing the Condition: Solution {.tight}
 
 ::: {style="font-size: 29px"}
 **Step 2.** Since $\int_0^1 2(1-y_1)(2y_1 - 1)\,dy_1 = -\tfrac13$,
@@ -488,7 +482,7 @@ First column: the marginal of fear. The other five: the conditional distribution
 
 ---
 
-## 💰 Case Study: The Table in 3D
+## 💰 Case Study: The Table in 3D {.tight}
 
 ```{r}
 #| label: case-3d
@@ -518,6 +512,43 @@ over2 <- cond[, "2+"]
 
 ::: {style="font-size: 28px"}
 **What the data say:** a move above 2% followed `r sprintf("%.1f%%", 100*over2["<15"])` of the calmest days and `r sprintf("%.0f%%", 100*over2["30+"])` of the most fearful. The joint view hides this, because fearful days are rare. One caution: 28 of the 59 large moves in the last row came in March and April 2020, so one crisis shapes it.
+:::
+
+---
+
+## 🏛️ Economics Option: One Price or Two? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+A streaming service sells one subscription at zero cost. Let $Y_1$ be a customer's income (as a share of the highest income in the market) and $Y_2$ the most the customer would pay. Income is uniform on $(0, 1)$, and willingness to pay is uniform between 0 and income:
+
+$$f(y_1, y_2) = \frac{1}{y_1}, \qquad 0 < y_2 < y_1 < 1.$$
+
+1. The service knows nothing about the customer. Find the marginal density of $Y_2$, the demand $P(Y_2 > p)$ and the best single price.
+2. It learns the income $y_1$. Which density describes $Y_2$ now, and what price should it charge?
+3. How much is the information worth?
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**No information: the marginal.** At height $y_2$ the income runs from $y_2$ to 1.
+$$f_2(y_2) = \int_{y_2}^1 \frac{dy_1}{y_1} = -\ln y_2, \qquad P(Y_2 > p) = 1 - p + p\ln p.$$
+
+::: {.fragment}
+Revenue is $R(p) = p\,(1 - p + p \ln p)$. Setting $R'(p) = 1 - p + 2p\ln p = 0$ gives $p^* = 0.285$. About 36% of customers buy, and revenue per customer is **0.102**.
+:::
+
+::: {.fragment}
+**Income known: the conditional.** $f(y_2 \mid y_1) = \dfrac{1/y_1}{1} = \dfrac{1}{y_1}$ on $(0, y_1)$, so demand is $1 - p/y_1$ and the best price is $y_1/2$. Half of every income group buys, and revenue is $y_1/4$.
+:::
+
+::: {.fragment}
+**The value of information.** Averaged over incomes, $\int_0^1 \frac{y_1}{4}\,dy_1 = 0.125$, which is 23% more than one price earns. The marginal sets a price for a crowd. The conditional sets a price for a person: this is why firms pay for customer data.
+:::
 :::
 
 ---
@@ -602,7 +633,7 @@ You know $f_1(y_1)$ and $f(y_2 \mid y_1)$. Which expression gives $f(y_1 \mid y_
 - For the stress example, find $P(Y_1 > 0.5 \mid Y_2 = 0.2)$ and compare it with 0.25.
 :::
 
-::: {style="font-size: 24px"}
+::: {style="font-size: 26px"}
 Several examples adapt exercises from Patrick Gaulé's statistics lecture notes (Lectures 3 and 4), with new settings and numbers.
 :::
 

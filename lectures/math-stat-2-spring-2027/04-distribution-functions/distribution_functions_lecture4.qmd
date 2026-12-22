@@ -1,0 +1,747 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Functions of Random Variables: Sweep the Region, Then Differentiate"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-03"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - The Method of Distribution Functions"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Describe** the event $\{U \le u\}$ as a region under the joint density of $(Y_1, Y_2)$
+
+- **Derive** $F_U(u)$ by integrating over that region, piece by piece, and $f_U(u)$ by differentiating
+
+- **Handle** functions that are not one-to-one, such as $U = Y^2$
+
+- **Build** a variable with a given distribution from a uniform one
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last lecture gave the mean and variance of $U = a_1Y_1 + a_2Y_2$. Today we find its whole distribution.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+$Y_1$ and $Y_2$ are independent and uniform on $(0, 1)$, so each has variance $\tfrac{1}{12}$. What are the mean and variance of $Y_1 + Y_2$?
+
+- [mean $1$, variance $\tfrac16$]{.correct data-explanation="✅ Means add: 1/2 + 1/2. The covariance is 0, so the variances add too: 1/12 + 1/12 = 1/6."}
+- mean $1$, variance $\tfrac{1}{12}$
+- mean $\tfrac12$, variance $\tfrac{1}{24}$
+- mean $1$, variance $\tfrac13$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## A container with a deadline
+A container from Alat port goes through **customs** ($Y_1$ days) and then **the road** ($Y_2$ days). The two times are independent, each uniform between 0 and 1 day.
+
+The contract charges a penalty if the total time exceeds **1.5 days**. How often will the exporter pay?
+:::
+
+::: {.fragment style="font-size: 30px"}
+We know that $U = Y_1 + Y_2$ has mean 1 and variance $\tfrac16$. That does not answer the question. We need $P(U > 1.5)$, and so the **distribution** of $U$.
+:::
+
+::: {.fragment style="font-size: 30px"}
+Every statistic in this course is a function of random variables: a mean, a variance, a maximum, a test statistic. This chapter supplies their distributions.
+:::
+
+---
+
+## 🗺️ Three Roads to the Distribution of $U$ {.tight}
+
+::: {style="font-size: 29px"}
+We know the joint density of $Y_1, \dots, Y_n$ and want the density of $U = h(Y_1, \dots, Y_n)$.
+
+| Method | Idea | When |
+|-----|-------|---|
+| **distribution functions** | find $P(U \le u)$, then differentiate | §6.3, today |
+| **transformations** | a formula, when $h$ is monotone | §6.4 |
+| **generating functions** | recognise the mgf of $U$ | §6.5 |
+
+::: {.fragment}
+::: {.callout-note}
+## Random sample (§6.1)
+"$Y_1, \dots, Y_n$ is a random sample from a population with density $f(y)$" means that the variables are **independent** with common density $f$. Their joint density is $f(y_1)\,f(y_2)\cdots f(y_n)$.
+:::
+:::
+
+::: {.fragment}
+Independence (Lecture 2) lets us write the joint density down at once.
+:::
+:::
+
+---
+
+## 📐 The Method of Distribution Functions
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Four steps (§6.3)
+Let $U$ be a function of the continuous random variables $Y_1, \dots, Y_n$.
+
+1. Find the region $U = u$ in the $(y_1, \dots, y_n)$ space. It is the **boundary**.
+2. Find the region $U \le u$. It lies on one **side** of the boundary.
+3. Integrate $f(y_1, \dots, y_n)$ over that region to get $F_U(u) = P(U \le u)$.
+4. **Differentiate**: $f_U(u) = dF_U(u)/du$.
+:::
+
+::: {.fragment}
+Step 2 needs care, step 3 needs patience, step 4 is one line.
+:::
+
+::: {.fragment}
+Check the result every time: $F_U$ must rise from 0 to 1, and its pieces must meet.
+:::
+:::
+
+---
+
+## 📡 One Variable First {.tight}
+
+::: {style="font-size: 29px"}
+An internet provider wires a new building. The share $Y$ of flats that subscribe has density $f(y) = 3y^2$ on $[0, 1]$. Monthly profit in thousand manat is $U = 5Y - 2$.
+
+::: {.fragment}
+**Region.** $U \le u$ means $Y \le (u + 2)/5$, and $U$ runs from $-2$ to $3$.
+:::
+
+::: {.fragment}
+**Integrate**, for $-2 \le u \le 3$:
+$$F_U(u) = \int_0^{(u+2)/5} 3y^2\,dy = \Big(\frac{u+2}{5}\Big)^3,$$
+with $F_U(u) = 0$ below $-2$ and $1$ above $3$.
+:::
+
+::: {.fragment}
+**Differentiate:** $\;f_U(u) = \dfrac{3(u+2)^2}{125}, \quad -2 \le u \le 3.$
+:::
+
+::: {.fragment}
+**Use it:** the chance of a loss is $F_U(0) = (0.4)^3 = 0.064$. The mean, $\int_{-2}^{3} u f_U(u)\,du = 1.75$, agrees with $5E(Y) - 2 = 5(0.75) - 2$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Sweep the Region
+
+```{=html}
+<div class="s3row"><div id="u1a"></div><div id="u1b"></div></div>
+<div class="s3ctl"><select id="ud1"><option value="u">customs + road</option><option value="d">credit desk</option></select><label for="us1">u</label><input id="us1" type="range" min="0.05" max="2" step="0.05" value="1.5" style="width:330px"><span id="ut1"></span></div>
+<script>
+(function(){
+  const N=24, g=S3.seq(0,1,N), A=document.getElementById("u1a"), B=document.getElementById("u1b"), s=document.getElementById("us1"), d=document.getElementById("ud1");
+  const G=S3.seq(0,2,80);
+  function draw(){
+    const u=+s.value, D=d.value==="d", f=D?(a,b)=>a+b:()=>1, zm=D?2.05:1.6;
+    const F=D?v=>v<=1?v*v*v/3:v*v-v*v*v/3-1/3:v=>v<=1?v*v/2:1-(2-v)*(2-v)/2, dn=D?v=>v<=1?v*v:v*(2-v):v=>v<=1?v:2-v;
+    const xs=S3.seq(0,Math.min(1,u),N), hi=xs.map(a=>Math.max(0,Math.min(1,u-a))), T=S3.seq(0,1,N);
+    const X=T.map(()=>xs), Y=T.map(t=>hi.map(h=>t*h)), Z=T.map(t=>xs.map((a,i)=>f(a,t*hi[i])+.012));
+    const red={type:"surface",x:X,y:Y,z:Z,showscale:false,opacity:.95,hoverinfo:"skip",colorscale:[[0,"#a94250"],[1,"#a94250"]],lighting:{ambient:.95,diffuse:.1}};
+    const lo=Math.max(0,u-1), up=Math.min(1,u), wx=S3.seq(lo,up,N), wy=wx.map(a=>u-a), wz=wx.map((a,i)=>f(a,wy[i]));
+    const k=S3.seq(0,Math.max(0,u-1),4), front=S3.sheet(k.map(()=>1),k,k.map(b=>f(1,b)),"#c98a92",u>1?1:0.001), left=S3.sheet(k,k.map(()=>1),k.map(b=>f(b,1)),"#c98a92",u>1?1:0.001);
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:.28}),red,front,left,S3.sheet(wx,wy,wz,S3.RED,1),S3.line3(wx,wy,wx.map(()=>0.005),S3.GOLD,9)],
+      S3.layout3("y₁","y₂","f",zm,{h:410,camera:{eye:{x:1.35,y:.65,z:1.4},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const L=S3.layout2("u","",[0,2],1.32,{h:410}); L.annotations=[{x:.22,y:1.2,text:"F<sub>U</sub> red, f<sub>U</sub> blue",showarrow:false,xanchor:"left",font:{size:20,color:"#2b2721"}}];
+    const Gu=G.filter(v=>v<=u+1e-9);
+    Plotly.react(B,[{x:Gu,y:Gu.map(dn),mode:"lines",fill:"tozeroy",fillcolor:"rgba(79,116,168,.3)",line:{width:0},hoverinfo:"skip"},
+      {x:G,y:G.map(dn),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:G,y:G.map(F),mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[u],y:[F(u)],mode:"markers",marker:{size:15,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("ut1").innerHTML="u = "+u.toFixed(2)+", &nbsp;red volume F<sub>U</sub>(u) = <b>"+F(u).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The gold line is $y_1 + y_2 = u$. As $u$ grows it sweeps across the square, and $F_U(u)$ is the **volume already swept**. The density $f_U(u)$ is the rate at which volume is added: the area of the dark wall, divided by $\sqrt 2$.
+:::
+
+---
+
+## 🚢 The Container: Two Cases {.tight}
+
+::: {style="font-size: 29px"}
+$f(y_1, y_2) = 1$ on the unit square, so $F_U(u)$ is the area below the line $y_1 + y_2 = u$. The shape of that area changes at $u = 1$.
+
+::: {.fragment}
+**Case $0 \le u \le 1$.** A triangle with legs $u$:
+$$F_U(u) = \int_0^u\!\int_0^{u - y_2} 1\,dy_1\,dy_2 = \int_0^u (u - y_2)\,dy_2 = \frac{u^2}{2}.$$
+:::
+
+::: {.fragment}
+**Case $1 < u \le 2$.** The square minus a corner triangle with legs $2 - u$:
+$$F_U(u) = 1 - \frac{(2-u)^2}{2}.$$
+:::
+
+::: {.fragment}
+**Differentiate:** $\quad f_U(u) = u$ on $[0, 1]$, $\quad f_U(u) = 2 - u$ on $(1, 2]$, $\;$ and $0$ elsewhere.
+:::
+
+::: {.fragment}
+**Answer:** $P(U > 1.5) = 1 - F_U(1.5) = \dfrac{0.5^2}{2} = 0.125$. One container in eight pays.
+
+Two flat densities have produced a **triangle**. Adding makes the middle more likely than the ends.
+:::
+:::
+
+---
+
+## 🧱 When the Support Is a Triangle {.tight}
+
+::: {style="font-size: 29px"}
+A company was granted $Y_2$ and drew $Y_1$, with $f(y_1, y_2) = 2$ on $0 \le y_1 \le y_2 \le 1$ (Lecture 1). What is the distribution of the **unused credit** $U = Y_2 - Y_1$?
+
+::: {.fragment}
+**Boundary:** $y_2 = y_1 + u$, parallel to the edge $y_2 = y_1$. **Side:** $U \le u$ is the strip between them, and $U > u$ is the triangle left above, with legs $1 - u$.
+:::
+
+::: {.fragment}
+The triangle is easier, so go through the complement. For $0 \le u \le 1$:
+$$F_U(u) = 1 - 2 \cdot \frac{(1-u)^2}{2} = 1 - (1-u)^2, \quad f_U(u) = 2(1 - u).$$
+:::
+
+::: {.fragment}
+**Check with Lecture 3.** $E(U) = \int_0^1 2u(1-u)\,du = \tfrac13$, and $E(Y_2) - E(Y_1) = \tfrac23 - \tfrac13 = \tfrac13$.
+:::
+
+::: {.fragment}
+New information: $P(U > 0.5) = 0.25$. A quarter of the companies leave more than half of the requested amount unused.
+:::
+:::
+
+---
+
+## 🔬 Interactive: New Function, New Region
+
+```{=html}
+<div class="s3row"><div id="u2a"></div><div id="u2b"></div></div>
+<div class="s3ctl"><select id="ud2"><option value="p">product Y₁Y₂</option><option value="m">maximum</option><option value="d">difference |Y₁ − Y₂|</option></select><label for="us2">u</label><input id="us2" type="range" min="0.05" max="1" step="0.05" value="0.3" style="width:300px"><span id="ut2"></span></div>
+<script>
+(function(){
+  const N=40, A=document.getElementById("u2a"), B=document.getElementById("u2b"), s=document.getElementById("us2"), d=document.getElementById("ud2"), G=S3.seq(.005,1,120);
+  const M={p:{lo:(a,u)=>0,hi:(a,u)=>a<=u?1:u/a,xm:u=>1,F:u=>u-u*Math.log(u),f:u=>-Math.log(u),t:"u − u ln u"},
+    m:{lo:(a,u)=>0,hi:(a,u)=>u,xm:u=>u,F:u=>u*u,f:u=>2*u,t:"u²"},
+    d:{lo:(a,u)=>Math.max(0,a-u),hi:(a,u)=>Math.min(1,a+u),xm:u=>1,F:u=>1-(1-u)*(1-u),f:u=>2*(1-u),t:"1 − (1 − u)²"}};
+  function draw(){
+    const u=+s.value, m=M[d.value], xs=S3.seq(0,m.xm(u),N), T=S3.seq(0,1,6), lo=xs.map(a=>m.lo(a,u)), hi=xs.map(a=>m.hi(a,u)), one=xs.map(()=>1);
+    const top={type:"surface",x:T.map(()=>xs),y:T.map(t=>xs.map((a,i)=>lo[i]+t*(hi[i]-lo[i]))),z:T.map(()=>xs.map(()=>1.006)),showscale:false,opacity:.95,hoverinfo:"skip",colorscale:[[0,"#a94250"],[1,"#a94250"]],lighting:{ambient:.95,diffuse:.1}};
+    const e=xs.length-1, side=S3.sheet([xs[e],xs[e]],[lo[e],hi[e]],[1,1],S3.RED,1);
+    Plotly.react(A,[S3.surface([0,1],[0,1],()=>1,{opacity:.3,colorscale:[[0,"#8ba3c7"],[1,"#8ba3c7"]]}),top,S3.sheet(xs,hi,one,S3.RED,1),S3.sheet(xs,lo,one,"#c98a92",1),side],
+      S3.layout3("y₁","y₂","f",1.5,{h:410,camera:{eye:{x:1.3,y:.85,z:1.25},center:{x:0,y:0,z:-.24}}}),S3.cfg);
+    const L=S3.layout2("u","",[0,1],2.6,{h:410}); L.annotations=[{x:.3,y:2.42,text:"F<sub>U</sub> red, f<sub>U</sub> blue",showarrow:false,xanchor:"left",font:{size:20,color:"#2b2721"}}];
+    const Gu=G.filter(v=>v<=u+1e-9);
+    Plotly.react(B,[{x:Gu,y:Gu.map(m.f),mode:"lines",fill:"tozeroy",fillcolor:"rgba(79,116,168,.3)",line:{width:0},hoverinfo:"skip"},
+      {x:G,y:G.map(m.f),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},{x:G,y:G.map(m.F),mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[u],y:[m.F(u)],mode:"markers",marker:{size:15,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("ut2").innerHTML="F<sub>U</sub>("+u.toFixed(2)+") = "+m.t+" = <b>"+m.F(u).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Two independent uniform variables again; only the function changes. The **region** changes with it: under a hyperbola, a square, a band along the diagonal. The four steps stay the same.
+:::
+
+---
+
+## ⏱️ Two Outages in a Row {.tight}
+
+::: {style="font-size: 29px"}
+Repair times $Y_1, Y_2$ of two outages are independent, exponential with mean $\beta = 2$ hours. The provider must compensate clients if the **total** exceeds 6 hours.
+
+::: {.fragment}
+**Joint density:** $f(y_1, y_2) = \dfrac{1}{\beta^2}e^{-(y_1+y_2)/\beta}$ for $y_1, y_2 > 0$. **Region:** $y_1 + y_2 \le u$.
+:::
+
+::: {.fragment}
+$$\begin{aligned}
+F_U(u) &= \int_0^u \frac1\beta e^{-y_1/\beta}\Big[\int_0^{u-y_1}\frac1\beta e^{-y_2/\beta}\,dy_2\Big]dy_1 = \int_0^u \Big[\frac1\beta e^{-y_1/\beta} - \frac1\beta e^{-u/\beta}\Big]dy_1\\
+&= 1 - e^{-u/\beta} - \frac{u}{\beta}e^{-u/\beta}, \qquad u > 0.
+\end{aligned}$$
+:::
+
+::: {.fragment}
+**Differentiate:** $f_U(u) = \dfrac{u}{\beta^2}e^{-u/\beta}$. This is the **gamma** density with $\alpha = 2$ and scale $\beta$.
+:::
+
+::: {.fragment}
+**Answer:** $P(U > 6) = e^{-3}(1 + 3) = 0.199$. A single repair exceeds 6 hours with probability $e^{-3} = 0.050$ only.
+:::
+:::
+
+---
+
+## 🔀 Two Branches: $U = Y^2$ {.tight}
+
+::: {style="font-size: 29px"}
+Now $u$ has **two** preimages, $-\sqrt u$ and $+\sqrt u$. For $u > 0$,
+$$F_U(u) = P(-\sqrt u \le Y \le \sqrt u) = F_Y(\sqrt u) - F_Y(-\sqrt u),$$
+$$f_U(u) = \frac{1}{2\sqrt u}\big[f_Y(\sqrt u) + f_Y(-\sqrt u)\big].$$
+
+::: {.fragment}
+**A forecast error.** A bank's exchange-rate forecast is off by $Y$, uniform on $(-1, 2)$. The loss is $U = Y^2$.
+:::
+
+::: {.fragment}
+- For $0 < u \le 1$ both branches lie inside $(-1, 2)$: $\;F_U(u) = \dfrac{2\sqrt u}{3}$, $\;f_U(u) = \dfrac{1}{3\sqrt u}$.
+
+- For $1 < u \le 4$ only $+\sqrt u$ does: $\;F_U(u) = \dfrac{\sqrt u + 1}{3}$, $\;f_U(u) = \dfrac{1}{6\sqrt u}$.
+:::
+
+::: {.fragment}
+The pieces of $F_U$ meet at $u = 1$ (both give $\tfrac23$), and $F_U(4) = 1$. The density **halves** at $u = 1$, where one branch runs out.
+:::
+:::
+
+---
+
+## 🔔 The Square of a Standard Normal {.tight}
+
+:::: columns
+::: {.column width="52%"}
+::: {style="font-size: 28px"}
+Let $Z$ be standard normal and $U = Z^2$. Both branches contribute equally. For $u > 0$:
+$$f_U(u) = \frac{2}{2\sqrt u}\cdot\frac{e^{-u/2}}{\sqrt{2\pi}} = \frac{u^{-1/2}e^{-u/2}}{\sqrt{2\pi}}$$
+
+::: {.fragment}
+Since $\Gamma(\tfrac12) = \sqrt\pi$, this is a gamma density with $\alpha = \tfrac12$, $\beta = 2$: the **chi-square** distribution with **1 degree of freedom**.
+:::
+
+::: {.fragment}
+$P(Z^2 \le 3.84) = P(|Z| \le 1.96) = 0.95$.
+
+Squared errors are the raw material of sample variances. This density returns in Chapter 7.
+:::
+:::
+:::
+
+::: {.column width="48%"}
+```{r}
+#| label: chisq
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 4.9
+z2 <- rnorm(1e5)^2
+ggplot() +
+  geom_histogram(aes(x = z2[z2 < 6], y = after_stat(count) / (1e5 * 0.2)), breaks = seq(0, 6, .2), fill = "#8ba3c7", colour = "#fbf9f6") +
+  geom_function(fun = dchisq, args = list(df = 1), xlim = c(.06, 6), colour = "#8b2635", linewidth = 1.6, n = 400) +
+  coord_cartesian(ylim = c(0, 1.6)) + labs(x = "u", y = "density", title = "100,000 squared normals") +
+  theme_minimal(base_size = 18) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+:::
+::::
+
+---
+
+## 🔄 Backwards: From a Uniform to Any Shape {.tight}
+
+::: {style="font-size: 29px"}
+Computers deliver uniform numbers. Simulation needs waiting times, losses, returns. So we ask the reverse question: **which function $G$ makes $G(U)$ exponential with mean $\beta$?**
+
+::: {.fragment}
+The target has $F(y) = 1 - e^{-y/\beta}$ for $y \ge 0$. Set $F(y) = u$ and solve: $\;y = F^{-1}(u) = -\beta\ln(1-u)$.
+:::
+
+::: {.fragment}
+**Proof that it works.** Let $U$ be uniform on $(0, 1)$ and $y > 0$. Then
+$$P[-\beta\ln(1-U) \le y] = P(U \le 1 - e^{-y/\beta}) = 1 - e^{-y/\beta},$$
+because $P(U \le c) = c$ for $0 \le c \le 1$. $\;\square$
+:::
+
+::: {.fragment}
+**Call centre**, mean wait $\beta = 3$ minutes. The random numbers 0.10, 0.50, 0.95 become waits of 0.32, 2.08 and 8.99 minutes.
+:::
+
+::: {.fragment}
+The same steps work whenever $F$ is continuous and strictly increasing on its support, with an inverse we can write down.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-sim
+#| code-fold: false
+#| results: hold
+n <- 1e6
+road <- runif(n) + runif(n)                                 # customs + road
+c(simulated = mean(road > 1.5), exact = 0.5^2 / 2) |> round(4)
+
+fix <- rexp(n, rate = 1/2) + rexp(n, rate = 1/2)            # two repairs, mean 2 hours each
+c(simulated = mean(fix > 6), exact = exp(-3) * 4,
+  gamma = pgamma(6, shape = 2, scale = 2, lower.tail = FALSE)) |> round(4)
+
+wait <- -3 * log(1 - runif(n))                              # exponential from uniform
+c(mean = mean(wait), sd = sd(wait), P_over_5 = mean(wait > 5), exact = exp(-5/3)) |> round(4)
+round(-3 * log(1 - c(.10, .50, .95)), 2)
+```
+
+::: {style="font-size: 28px"}
+A simulation checks a derivation. The formula holds for every $u$ and $\beta$ at once.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+**A. A growing penalty.** A delivery is $Y$ days late, uniform on $(0, 4)$. The penalty is $U = Y^2$ hundred manat.
+
+1. Find $F_U(u)$ and $f_U(u)$. On which interval?
+2. What is the chance that the penalty exceeds 900 manat?
+
+**B. A tender with two bidders.** Two firms value a licence at $Y_1$ and $Y_2$, independent and uniform on $(0, 1)$ million manat. The licence goes to the higher value, $U = \max(Y_1, Y_2)$.
+
+3. Describe the region $\{U \le u\}$ in the unit square.
+4. Find $f_U(u)$ and $E(U)$.
+
+**Five minutes, in pairs.**
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+**A.** $Y$ is never negative, so only one branch counts. For $0 \le u \le 16$:
+$$F_U(u) = P(Y \le \sqrt u) = \frac{\sqrt u}{4}, \qquad f_U(u) = \frac{1}{8\sqrt u}.$$
+
+::: {.fragment}
+900 manat is $u = 9$: $\;P(U > 9) = 1 - \tfrac34 = 0.25$, the same as $P(Y > 3)$.
+:::
+
+::: {.fragment}
+**B.** The maximum is at most $u$ exactly when **both** values are. The region is the square $[0, u] \times [0, u]$:
+$$F_U(u) = P(Y_1 \le u)\,P(Y_2 \le u) = u^2, \qquad f_U(u) = 2u \quad (0 \le u \le 1).$$
+Hence $E(U) = \int_0^1 2u^2\,du = \tfrac23$.
+:::
+
+::: {.fragment}
+The average value is 0.5, the average **winner** is worth 0.67. Maxima return in Lecture 7.
+:::
+:::
+
+---
+
+## 💰 Case Study: Wall Street in Euros
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A European fund owns US shares and reports in **euros**. If the dollar falls, part of the gain disappears.
+
+1. What is the distribution of its daily return?
+2. How often does it lose more than 2% in a day?
+3. Would a normal model have told us?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 close (FRED `SP500`), US dollars per euro (FRED `DEXUSEU`)
+
+**Period:** 26 September 2016 to 18 September 2026
+
+**Variables:** $Y_1$ = log return of the index, %; $Y_2$ = log change of dollars per euro, %. The euro return is $U = Y_1 - Y_2$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Counting Points in a Region {.tight}
+
+```{r}
+#| label: case-count
+#| results: hold
+#| code-fold: false
+m  <- na.omit(read.csv("data/sp_eur.csv"))
+y1 <- 100 * diff(log(m$sp)); y2 <- 100 * diff(log(m$eur)); U <- y1 - y2
+
+mu <- mean(y1) - mean(y2)                                     # Theorem 5.12(a)
+s  <- sqrt(var(y1) + var(y2) - 2 * cov(y1, y2))               # Theorem 5.12(b)
+round(c(days = length(U), mean = mu, sd_index = sd(y1), sd_euro = s, rho = cor(y1, y2)), 3)
+
+u <- c(-4, -3, -2, -1, 0, 1, 2)
+days <- sapply(u, \(k) sum(y1 - y2 <= k))                      # points with y1 - y2 <= u
+tab  <- rbind(days, F_data = days / length(U), F_normal = pnorm(u, mu, s))
+colnames(tab) <- paste0("u=", u); round(tab, 4)
+```
+
+::: {style="font-size: 28px"}
+The share of days on one side of the line $y_1 - y_2 = u$ estimates $F_U(u)$. Same method: we count where we used to integrate.
+:::
+
+---
+
+## 💰 Case Study: Sweeping Ten Years {.tight}
+
+```{r}
+#| label: case-3d
+#| echo: false
+#| results: asis
+cat(sprintf('<script>window.CASE4={a:[%s],b:[%s],mu:%.5f,s:%.5f};</script>\n', paste(sprintf("%.3f", y1), collapse = ","), paste(sprintf("%.3f", y2), collapse = ","), mu, s))
+```
+
+```{=html}
+<div class="s3row"><div id="u3a"></div><div id="u3b"></div></div>
+<div class="s3ctl"><label for="us3">u, %</label><input id="us3" type="range" min="-3" max="3" step="0.25" value="-0.5" style="width:260px"><span id="ut3"></span></div>
+<script>
+(function(){
+  const C=CASE4, n=C.a.length, U=C.a.map((v,i)=>v-C.b[i]), S=[...U].sort((p,q)=>p-q), A=document.getElementById("u3a"), B=document.getElementById("u3b"), s=document.getElementById("us3");
+  const bx=.5, by=.25, cl=(v,l)=>Math.max(-l,Math.min(l,v)), ix=C.a.map(v=>cl(Math.round(v/bx),6)), iy=C.b.map(v=>cl(Math.round(v/by),5));
+  const P=z=>{const t=1/(1+.2316419*Math.abs(z)),k=Math.exp(-z*z/2)/2.5066283*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-k:k;};
+  const E=u=>{let k=0;while(k<n&&S[k]<=u)k++;return k/n;}, g=S3.seq(-4,4,160), Fe=g.map(E), Fn=g.map(v=>P((v-C.mu)/C.s));
+  function box(cells,wx,wy,color,op){const o=S3.bars(cells,1,color,op);let q=0;cells.forEach(c=>{for(let k=0;k<8;k++){if(k<4)o.z[q]=c.b||0;o.x[q]=c.x+(o.x[q]-c.x)*wx;o.y[q]=c.y+(o.y[q]-c.y)*wy;q++;}});return o;}
+  function draw(){
+    const u=+s.value, tot={}, inn={};
+    U.forEach((v,i)=>{const k=ix[i]+"|"+iy[i];tot[k]=(tot[k]||0)+1;if(v<=u)inn[k]=(inn[k]||0)+1;});
+    const mk=(o,f)=>Object.keys(o).map(k=>{const [p,q]=k.split("|");return f(k,p*bx,q*by);}).filter(c=>c.h>(c.b||0)+1e-9);
+    const px=S3.seq(-1.4,1.4,20).map(b=>[b+u,b]).filter(p=>p[0]>=-3.3&&p[0]<=3.3);
+    const out=mk(tot,(k,x,y)=>({x,y,b:100*(inn[k]||0)/n,h:100*tot[k]/n})), red=mk(inn,(k,x,y)=>({x,y,h:100*inn[k]/n})), tr=[];
+    if(out.length) tr.push(box(out,.22,.11,"#a9bcd8",1)); if(red.length) tr.push(box(red,.22,.11,S3.RED,1));
+    tr.push(S3.sheet(px.map(p=>p[0]),px.map(p=>p[1]),px.map(()=>8),S3.GOLD,.28));
+    Plotly.react(A,tr,S3.layout3("Y₁ index, %","Y₂ euro, %","% of days",9,{h:380,x:{range:[-3.4,3.4]},y:{range:[-1.5,1.5]},camera:{eye:{x:-.75,y:-1.4,z:1.0},center:{x:0,y:0,z:-.26}}}),S3.cfg);
+    const L=S3.layout2("u, %","F(u)",[-4,4],1.03,{h:380});
+    Plotly.react(B,[{x:g,y:Fn,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},{x:g,y:Fe,mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},
+      {x:[u],y:[E(u)],mode:"markers",marker:{size:15,color:S3.RED},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("ut3").innerHTML="u = "+u.toFixed(2).replace("-","−")+", &nbsp;data <b>"+E(u).toFixed(3)+"</b>, &nbsp;normal <b>"+P((u-C.mu)/C.s).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** the euro return fell by 2% or more on `r sum(U <= -2)` of `r format(length(U), big.mark = ",")` days (`r sprintf("%.1f%%", 100*mean(U <= -2))`); the normal curve (dashed) says `r sprintf("%.1f%%", 100*pnorm(-2, mu, s))`, close. **Where the model fails:** at $-4\%$ it expects `r sprintf("%.1f", length(U)*pnorm(-4, mu, s))` days and there were `r sum(U <= -4)`. Real returns pile up in the centre and in the far tails.
+:::
+
+---
+
+## 🏛️ Economics Option: A Baker Before Dawn {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A bakery decides at night how many trays $q$ to bake. A tray costs $c = 2$ manat and sells for $p = 5$ manat. Morning demand $Y$ is unknown, **uniform on $(0, 100)$** trays, and unsold bread is worthless. Profit is a function of a random variable:
+$$U = h(Y) = p\min(Y, q) - cq.$$
+
+1. Find $E(U)$ as a function of $q$, and the $q^*$ that maximises it.
+
+2. At $q^*$, find the distribution function $F_U(u)$. What happens when demand exceeds $q^*$?
+
+3. What is the probability of a loss? Why might a risk-averse baker bake less than $q^*$?
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+:::: columns
+::: {.column width="56%"}
+::: {style="font-size: 27px"}
+**1.** $E[\min(Y, q)] = \int_0^q \frac{y}{100}\,dy + q\big(1 - \frac{q}{100}\big)$, so
+$$E(U) = 5\big(q - \tfrac{q^2}{200}\big) - 2q.$$
+First-order condition: $5\big(1 - \frac{q}{100}\big) - 2 = 0$, so $q^* = 60$ and $E(U) = 90$. Equivalently $F_Y(q^*) = (p-c)/p = 0.6$.
+
+::: {.fragment}
+**2.** At $q^* = 60$, $U = 5Y - 120$ if $Y < 60$ and $U = 180$ otherwise. For $-120 \le u < 180$,
+$$F_U(u) = P\big(Y \le \tfrac{u+120}{5}\big) = \tfrac{u + 120}{500},$$
+then $F_U$ **jumps** by $P(Y \ge 60) = 0.4$ to 1.
+:::
+
+::: {.fragment}
+**3.** $P(U < 0) = 120/500 = 0.24$. Baking less lowers this risk.
+:::
+:::
+:::
+
+::: {.column width="44%"}
+```{r}
+#| label: baker
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4.6
+ggplot() +
+  annotate("segment", x = -180, xend = -120, y = 0, yend = 0, colour = "#8b2635", linewidth = 1.6) +
+  annotate("segment", x = -120, xend = 180, y = 0, yend = .6, colour = "#8b2635", linewidth = 1.6) +
+  annotate("segment", x = 180, xend = 240, y = 1, yend = 1, colour = "#8b2635", linewidth = 1.6) +
+  annotate("segment", x = 180, xend = 180, y = .6, yend = 1, colour = "#d99a00", linewidth = 1.2, linetype = 2) +
+  annotate("point", x = 180, y = 1, colour = "#8b2635", size = 4.5) +
+  annotate("point", x = 180, y = .6, colour = "#8b2635", fill = "#fbf9f6", shape = 21, size = 4.5, stroke = 1.6) +
+  annotate("point", x = 0, y = .24, colour = "#4f74a8", size = 4.5) +
+  annotate("text", x = 12, y = .19, label = "P(loss) = 0.24", hjust = 0, size = 6, colour = "#4f74a8") +
+  annotate("text", x = 168, y = .8, label = "sold out: 0.4", hjust = 1, size = 6, colour = "#a87600") +
+  labs(x = "profit u, manat", y = expression(F[U](u))) +
+  theme_minimal(base_size = 18) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+::: {style="font-size: 27px"}
+**The point:** $F_U$ exists even where a density does not.
+:::
+:::
+::::
+
+---
+
+## 📝 Quiz #1: One Variable {.quiz-question}
+
+$Y$ has distribution function $F_Y(y) = y^3$ on $[0, 1]$. What is the density of $U = 2Y$ on $[0, 2]$?
+
+- [$\tfrac38u^2$]{.correct data-explanation="✅ F_U(u) = P(Y ≤ u/2) = u³/8. Differentiate: 3u²/8. It integrates to 1 on [0, 2]."}
+- $3u^2$
+- $\tfrac34u^2$
+- $\tfrac18u^3$
+
+---
+
+## 📝 Quiz #2: Read the Region {.quiz-question}
+
+$Y_1$ and $Y_2$ are independent and uniform on $(0, 1)$. What is $P(Y_1 + Y_2 \le 0.5)$?
+
+- [$0.125$]{.correct data-explanation="✅ The region is a triangle with legs 0.5. Its area is 0.5²/2 = 0.125, and the density is 1."}
+- $0.25$
+- $0.5$
+- $0.0625$
+
+---
+
+## 📝 Quiz #3: From Uniform to Exponential {.quiz-question}
+
+$U$ is uniform on $(0, 1)$. Which variable is exponential with mean 4?
+
+- [$-4\ln(1 - U)$]{.correct data-explanation="✅ Solve 1 − e^(−y/4) = u for y. The result is y = −4 ln(1 − u)."}
+- $1 - e^{-U/4}$
+- $-\tfrac14\ln(1 - U)$
+- $4e^{-U}$
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 29px"}
+| Function | Distribution function or density |
+|-----|---------|
+| any $U = h(Y_1, Y_2)$ | $F_U(u) = \iint_{h \le u} f(y_1, y_2)\,dy_1dy_2, \quad f_U = F_U'$ |
+| $U = aY + b$, $a > 0$ | $F_U(u) = F_Y\big((u-b)/a\big)$ |
+| $U = Y^2$, $u > 0$ | $f_U(u) = \big[f_Y(\sqrt u) + f_Y(-\sqrt u)\big]\big/(2\sqrt u)$ |
+| two uniforms, sum | $f_U(u) = u$ on $[0,1]$, $\;2 - u$ on $(1, 2]$ |
+| two exponentials, sum | $f_U(u) = u\,e^{-u/\beta}/\beta^2$: gamma, $\alpha = 2$ |
+| $Z^2$, $Z$ standard normal | chi-square with 1 degree of freedom |
+| $F^{-1}(U)$, $U$ uniform | has distribution function $F$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- $\{U \le u\}$ is a region. $F_U(u)$ is the volume above it, and $f_U(u)$ is the rate at which it grows
+
+- Draw the region first. When its shape changes, so does the formula
+
+- When $h$ is not one-to-one, collect every branch that lies inside the support
+
+- Inverting $F$ turns uniform numbers into any continuous distribution we can invert
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** when $h$ is increasing or decreasing, regions are intervals and the four steps collapse into **one formula** with $|dh^{-1}/du|$ in it (Wackerly §6.4).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §6.3:** Exercises 6.1 to 6.20. Start with 6.1, 6.3, 6.5, 6.6, 6.7, 6.9 and 6.13; for simulation 6.15 and 6.17.
+
+**To hand yourself:**
+
+- At the credit desk, $f = y_1 + y_2$ on the unit square. Show that $U = Y_1 + Y_2$ has $f_U(u) = u^2$ on $[0, 1]$ and $u(2 - u)$ on $(1, 2]$. Find $P(U \le 1)$. *(Answer: 1/3)*
+
+- For the tender, find the density of the **lower** value, $\min(Y_1, Y_2)$, and its mean. *(Answer: $2(1-u)$, 1/3)*
+
+- A fund's loss has $F(y) = 1 - (2/y)^3$ for $y \ge 2$. Write the function of a uniform $U$ that simulates it. *(Answer: $2(1-U)^{-1/3}$)*
+:::

@@ -1,0 +1,1 @@
+Average monthly credit card expenditure (USD) of 1,319 credit card applicants: data set `CreditCard`, variable `expenditure`, R package `AER`; original source W. H. Greene, Econometric Analysis (5th ed., 2003), Table F21.4, https://pages.stern.nyu.edu/~wgreene/Text/tables/tablelist5.htm; cross-section, period not stated in the package; exported 22 December 2026.

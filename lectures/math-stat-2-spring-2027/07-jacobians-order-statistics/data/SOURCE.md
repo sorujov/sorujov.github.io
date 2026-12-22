@@ -1,0 +1,1 @@
+S&P 500 daily close (S&P Dow Jones Indices via FRED, series `SP500`), https://fred.stlouisfed.org/series/SP500, 26 September 2016 to 22 September 2026, downloaded 27 Sep 2026; market holidays removed.

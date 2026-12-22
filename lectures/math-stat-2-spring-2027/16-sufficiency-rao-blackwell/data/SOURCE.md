@@ -1,0 +1,1 @@
+British coal-mining explosions with 10 or more deaths, 1851-1962: data set `coal` in the R package `boot` (from Hand et al., A Handbook of Small Data Sets, 1994; see Jarrett, Biometrika 66, 1979), https://cran.r-project.org/package=boot, counted here by full calendar year 1852 to 1961, obtained 22 December 2026.

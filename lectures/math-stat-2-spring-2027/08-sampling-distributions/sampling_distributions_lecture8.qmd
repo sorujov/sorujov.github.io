@@ -1,0 +1,676 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Sampling Distributions: Squared Distances and Random Rulers"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-17"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Sampling Distributions"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Explain** why every statistic has a distribution of its own, and use the one of $\bar Y$ (Theorem 7.1)
+
+- **Picture** $\chi^2$ as a squared distance, and see where one degree of freedom goes (Theorems 7.2, 7.3)
+
+- **Build** $T$ and $F$ from normal and $\chi^2$ pieces, and check the independence they need
+
+- **Compute** probabilities about $\bar Y$, $S^2$ and $S_1^2/S_2^2$ for samples from normal populations
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time we found the distribution of a maximum. A maximum is one function of a sample. Today: the mean and the variance.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+The daily losses on three independent positions are uniform on $[0, 1]$. What is the probability that the **largest** of the three is at most $0.8$?
+
+- [$0.512$]{.correct data-explanation="✅ The maximum is at most 0.8 exactly when all three are: 0.8 × 0.8 × 0.8 = 0.512."}
+- $0.800$
+- $0.488$
+- $0.992$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Nine branches, one average
+A Baku bank wants to know the mean daily cash demand $\mu$ of its branches. It records the demand at $n$ branches and reports the average $\bar Y$ and the standard deviation $S$.
+
+Another nine branches would have given another average and another standard deviation. How far from $\mu$ can the report be, and does the bank even know its own margin of error?
+:::
+
+::: {.fragment style="font-size: 30px"}
+Two unknowns are at work: the average misses $\mu$, and the ruler $S$ we measure the miss with is itself random. We take them one at a time, and then together.
+:::
+
+---
+
+## 📐 Definition 7.1: A Statistic Is Random
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 7.1
+A **statistic** is a function of the observable random variables in a sample and known constants.
+:::
+
+The mean $\bar Y$, the variance $S^2$, the maximum $Y_{(n)}$ are statistics. The quantity $\bar Y - \mu$ is not, as long as $\mu$ is unknown.
+
+::: {.fragment}
+Its probability distribution is called its **sampling distribution**. Imagine every possible sample of size $n$, and the value of the statistic in each: the sampling distribution says how often each value turns up.
+:::
+
+::: {.fragment}
+We observe **one** draw from it. Inference consists of judging that single draw against the whole distribution.
+:::
+:::
+
+---
+
+## 📐 Theorem 7.1: The Mean of a Normal Sample {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 7.1
+Let $Y_1, \ldots, Y_n$ be a random sample from a normal distribution with mean $\mu$ and variance $\sigma^2$. Then $\bar Y = \frac1n \sum_{i=1}^n Y_i$ is normal with mean $\mu$ and variance $\sigma^2/n$.
+:::
+
+**Proof.** $\bar Y$ is the linear combination $a_1Y_1 + \cdots + a_nY_n$ with every $a_i = 1/n$. A linear combination of independent normals is normal (Theorem 6.3), with
+
+$$E(\bar Y) = \sum \tfrac1n\,\mu = \mu, \qquad V(\bar Y) = \sum \tfrac{1}{n^2}\,\sigma^2 = \frac{\sigma^2}{n}. \qquad\blacksquare$$
+
+::: {.fragment}
+The result is **exact for every $n$**, even $n = 2$. The price is the assumption that the population is normal.
+:::
+:::
+
+---
+
+## 🏦 Worked Example: Cash at the Branches {.tight}
+
+::: {style="font-size: 30px"}
+Daily demand is normal with $\sigma = 12$ thousand AZN. The bank samples $n = 16$ branches. How likely is $\bar Y$ to be within 5 thousand of $\mu$?
+
+$$P(|\bar Y - \mu| \le 5) = P\left(|Z| \le \frac{5}{12/\sqrt{16}}\right) = P(|Z| \le 1.667) = 0.904$$
+
+::: {.fragment}
+**Design question.** How many branches put $\bar Y$ within 4 thousand of $\mu$ with probability 0.95?
+
+$$\frac{4}{12/\sqrt n} = 1.96 \;\Longrightarrow\; n = \left(\frac{1.96 \times 12}{4}\right)^2 = 34.6 \;\Longrightarrow\; n = 35.$$
+:::
+
+::: {.fragment}
+We never needed $\mu$. We did need $\sigma$, and nobody hands a bank its $\sigma$. So we turn to $S^2$, and squares come in.
+:::
+:::
+
+---
+
+## 📐 Theorem 7.2: Chi-Square Is a Squared Distance {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 7.2
+Let $Y_1, \ldots, Y_n$ be a random sample from a normal distribution with mean $\mu$ and variance $\sigma^2$. Then $Z_i = (Y_i - \mu)/\sigma$ are independent standard normal variables, and
+$$\sum_{i=1}^n Z_i^2 = \sum_{i=1}^n \left(\frac{Y_i - \mu}{\sigma}\right)^2 \;\text{ has a } \chi^2 \text{ distribution with } n \text{ degrees of freedom.}$$
+:::
+
+Each $Z_i^2$ is $\chi^2$ with 1 df, and independent $\chi^2$ variables add their degrees of freedom (Theorem 6.4).
+
+::: {.fragment}
+Read it as geometry. Put the sample at the point $(Z_1, \ldots, Z_n)$. By Pythagoras, $\sum Z_i^2$ is its **squared distance from the origin**. Degrees of freedom count the dimensions the point can move in.
+:::
+:::
+
+---
+
+## 🔬 Interactive: How Many Points Inside the Ball? {.tight}
+
+```{=html}
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><label for="as">squared radius c</label><input id="as" type="range" min="0.5" max="13" step="0.5" value="3"><span id="at"></span></div>
+<script>
+window.K8=(function(){
+  const rng=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+  const u=rng(2027), z=()=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
+  const P=Array.from({length:700},()=>[z(),z(),z()]);
+  const simp=(f,a,b,n)=>{n=n||400;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3};
+  const c2=x=>.5*Math.exp(-x/2), c3=x=>Math.sqrt(x)*Math.exp(-x/2)/Math.sqrt(2*Math.PI);
+  const lg=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;c.forEach(q=>s+=q/++y);return -t+Math.log(2.5066282746310005*s/x)};
+  const td=(t,v)=>Math.exp(lg((v+1)/2)-lg(v/2))/Math.sqrt(Math.PI*v)*Math.pow(1+t*t/v,-(v+1)/2), nd=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI);
+  const hist=(d,w,m)=>{const k=Math.round(m/w),n=Array(k).fill(0);d.forEach(v=>{const i=Math.floor(v/w);if(i<k)n[i]++});const x=[],y=[];n.forEach((c,i)=>{x.push(i*w,(i+1)*w);y.push(c/d.length/w,c/d.length/w)});return{x,y}};
+  const box=(L,r)=>{L.scene.xaxis.range=[-r,r];L.scene.yaxis.range=[-r,r];L.scene.zaxis.range=[-r,r];L.scene.zaxis.tickvals=[-3,0,3];L.scene.aspectratio={x:1,y:1,z:1};return L};
+  const l2=(a,b,c,d)=>{const L=S3.layout2(a,b,c,d,{h:400});L.margin.l=80;return L};
+  return{P,simp,c2,c3,td,nd,hist,box,l2};
+})();
+(function(){
+  const A=document.getElementById("a1"),B=document.getElementById("a2"),s=document.getElementById("as"),K=K8;
+  const D=K.P.map(p=>p[0]*p[0]+p[1]*p[1]+p[2]*p[2]), H=K.hist(D,1,14), x=S3.seq(0,14,140);
+  const th=S3.seq(0,2*Math.PI,36), ph=S3.seq(0,Math.PI,20);
+  const dots=(q,c,o)=>({type:"scatter3d",mode:"markers",x:q.map(p=>p[0]),y:q.map(p=>p[1]),z:q.map(p=>p[2]),marker:{size:3.4,color:c,opacity:o},hoverinfo:"skip"});
+  function draw(){
+    const c=+s.value,r=Math.sqrt(c),I=K.P.filter((p,i)=>D[i]<=c),O=K.P.filter((p,i)=>D[i]>c);
+    const ball={type:"surface",x:ph.map(a=>th.map(b=>r*Math.sin(a)*Math.cos(b))),y:ph.map(a=>th.map(b=>r*Math.sin(a)*Math.sin(b))),z:ph.map(a=>th.map(()=>r*Math.cos(a))),opacity:.22,showscale:false,hoverinfo:"skip",colorscale:[[0,S3.RED],[1,S3.RED]]};
+    const L=K.box(S3.layout3("Z₁","Z₂","Z₃",4,{h:420,x:{tickvals:[-3,0,3]},y:{tickvals:[-3,0,3]},camera:{eye:{x:1.02,y:-1.06,z:.55},center:{x:0,y:0,z:-.21}}}),4);
+    Plotly.react(A,[dots(I,S3.RED,.95),dots(O,"#4f74a8",.75),ball],L,S3.cfg);
+    const g=x.filter(v=>v<=c);
+    Plotly.react(B,[{x:g,y:g.map(K.c3),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{width:0},hoverinfo:"skip"},
+      {x:H.x,y:H.y,mode:"lines",line:{color:"#4f74a8",width:2},hoverinfo:"skip"},{x,y:x.map(K.c3),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      K.l2("squared distance","density",[0,14],.27),S3.cfg);
+    document.getElementById("at").innerHTML="c = "+c.toFixed(1)+", &nbsp;inside: <b>"+(100*I.length/K.P.length).toFixed(1)+"%</b>, &nbsp;P(χ² ≤ c) = <b>"+K.simp(t=>2*t*t*Math.exp(-t*t/2)/Math.sqrt(2*Math.PI),0,r).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each dot is one sample of size 3, 700 in all. Right: the histogram of squared distances (blue) and the $\chi^2$ density with 3 df (red). A ball of squared radius 7.8 catches 95% of the samples.
+:::
+
+---
+
+## 📐 Theorem 7.3: The Sample Variance {.tight}
+
+::: {style="font-size: 30px"}
+Now replace the unknown $\mu$ by $\bar Y$, as $\;S^2 = \dfrac{1}{n-1}\displaystyle\sum_{i=1}^n (Y_i - \bar Y)^2\;$ does.
+
+::: {.callout-note}
+## Theorem 7.3
+Let $Y_1, \ldots, Y_n$ be a random sample from a normal distribution with mean $\mu$ and variance $\sigma^2$. Then
+$$\frac{(n-1)S^2}{\sigma^2} = \frac{1}{\sigma^2}\sum_{i=1}^n (Y_i - \bar Y)^2$$
+has a $\chi^2$ distribution with $n - 1$ df. Also, $\bar Y$ and $S^2$ are **independent**.
+:::
+
+::: {.fragment}
+Two surprises. One degree of freedom has gone. And two statistics computed from the *same* numbers carry no information about each other. The next picture explains both.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Where the Lost Dimension Goes {.tight}
+
+```{=html}
+<div class="s3row"><div id="b1"></div><div id="b2"></div></div>
+<div class="s3ctl"><label for="bs">share of the mean removed</label><input id="bs" type="range" min="0" max="1" step="0.05" value="1"><span id="bt"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),B=document.getElementById("b2"),s=document.getElementById("bs"),K=K8,x=S3.seq(0,12,120);
+  const mean=K.P.map(p=>(p[0]+p[1]+p[2])/3);
+  function draw(){
+    const l=+s.value,Q=K.P.map((p,i)=>p.map(v=>v-l*mean[i])),D=Q.map(p=>p[0]*p[0]+p[1]*p[1]+p[2]*p[2]),H=K.hist(D,1,12);
+    const L=K.box(S3.layout3("1st","2nd","3rd",4,{h:420,x:{tickvals:[-3,0,3]},y:{tickvals:[-3,0,3]},camera:{eye:{x:1.22,y:-.88,z:.36},center:{x:0,y:0,z:-.2}}}),4);
+    Plotly.react(A,[{type:"scatter3d",mode:"markers",x:Q.map(p=>p[0]),y:Q.map(p=>p[1]),z:Q.map(p=>p[2]),marker:{size:3.2,color:"#4f74a8",opacity:.8},hoverinfo:"skip"},
+      S3.line3([-3.6,3.6],[-3.6,3.6],[-3.6,3.6],S3.GOLD,9)],L,S3.cfg);
+    Plotly.react(B,[{x:H.x,y:H.y,mode:"lines",fill:"tozeroy",fillcolor:"rgba(79,116,168,.25)",line:{color:"#4f74a8",width:2},hoverinfo:"skip"},
+      {x,y:x.map(K.c3),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},{x,y:x.map(K.c2),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      K.l2("squared length","density",[0,12],.52),S3.cfg);
+    const a=D.reduce((q,v)=>q+v,0)/D.length;
+    document.getElementById("bt").innerHTML=Math.round(100*l)+"%, &nbsp;average squared length <b>"+a.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Subtracting the mean slides each sample along the gold line $(1,1,1)$ until the deviations add to zero. The round cloud becomes a **flat disc**: 3 df (dashed) become 2 df (red). $\bar Y$ is the movement along the line, $S^2$ the spread in the disc.
+:::
+
+---
+
+## 🧮 Why It Is True for n = 2
+
+::: {style="font-size: 30px"}
+With two observations, $Y_1 - \bar Y = \tfrac12(Y_1 - Y_2)$ and $Y_2 - \bar Y = -\tfrac12(Y_1 - Y_2)$, so
+$$S^2 = 2\left[\tfrac12(Y_1 - Y_2)\right]^2 = \frac{(Y_1 - Y_2)^2}{2}, \qquad \frac{(n-1)S^2}{\sigma^2} = \left(\frac{Y_1 - Y_2}{\sqrt{2\sigma^2}}\right)^2.$$
+
+::: {.fragment}
+$Y_1 - Y_2$ is normal with mean $0$ and variance $2\sigma^2$. The bracket is therefore a standard normal $Z$, and $Z^2$ is $\chi^2$ with **1** df.
+:::
+
+::: {.fragment}
+**Independence.** $\bar Y$ depends only on $Y_1 + Y_2$, and $S^2$ only on $Y_1 - Y_2$. For independent normals with equal variances, sum and difference are independent (Chapter 6). Hence so are $\bar Y$ and $S^2$. $\;\blacksquare$
+:::
+:::
+
+---
+
+## 📈 Worked Example: How Wobbly Is a Volatility? {.tight}
+
+::: {style="font-size: 30px"}
+A fund's monthly returns are normal with $\sigma = 2\%$. An analyst estimates $\sigma$ from $n = 10$ months.
+
+**Could the analyst report more than 3%?**
+$$P(S > 3) = P\left(\frac{9S^2}{4} > \frac{9 \times 9}{4}\right) = P(\chi^2_9 > 20.25) = 0.016$$
+
+::: {.fragment}
+**A 90% range for $S^2$.** With 5% in each tail, $\chi^2_9$ lies between 3.325 and 16.919, so
+$$\frac{4 \times 3.325}{9} = 1.48 \;\le\; S^2 \;\le\; 7.52 = \frac{4 \times 16.919}{9}, \qquad \text{or } 1.22 \le S \le 2.74.$$
+:::
+
+::: {.fragment}
+**In general.** A $\chi^2$ with $\nu$ df has mean $\nu$ and variance $2\nu$. Hence $E(S^2) = \sigma^2$ and $V(S^2) = \dfrac{2\sigma^4}{n-1}$.
+:::
+:::
+
+---
+
+## 📐 Definition 7.2: When the Ruler Is Random {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 7.2
+Let $Z$ be standard normal and $W$ be $\chi^2$ with $\nu$ df, with $Z$ and $W$ **independent**. Then
+$$T = \frac{Z}{\sqrt{W/\nu}} \;\text{ has a } t \text{ distribution with } \nu \text{ df.}$$
+:::
+
+Take $Z = \sqrt n(\bar Y - \mu)/\sigma$ and $W = (n-1)S^2/\sigma^2$. Theorem 7.3 says they are independent, and $\sigma$ cancels:
+
+$$T = \frac{\sqrt n(\bar Y - \mu)/\sigma}{\sqrt{S^2/\sigma^2}} = \frac{\bar Y - \mu}{S/\sqrt n} \;\text{ has a } t \text{ distribution with } n - 1 \text{ df.}$$
+
+::: {.fragment}
+Symmetric about 0; $E(T) = 0$ for $\nu > 1$; $V(T) = \nu/(\nu - 2) > 1$ for $\nu > 2$. The extra spread comes from $S$: a small $S$ makes $T$ large.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The t Densities, One per Row {.tight}
+
+```{=html}
+<div class="s3row"><div id="c1"></div><div id="c2"></div></div>
+<div class="s3ctl"><select id="cd"><option value="d">t density minus normal</option><option value="t">t density</option></select><label for="cs">df</label><input id="cs" type="range" min="1" max="20" step="1" value="3" style="width:260px"><span id="ct"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),B=document.getElementById("c2"),s=document.getElementById("cs"),d=document.getElementById("cd"),K=K8;
+  const x=S3.seq(-5,5,60),v=S3.seq(1,20,38),X=S3.seq(-5,5,120),up=X.filter(q=>q>=2);
+  const q975=n=>{let a=1,b=13;for(let i=0;i<40;i++){const m=(a+b)/2;(1-2*K.simp(t=>K.td(t,n),0,m,300))/2>.025?a=m:b=m}return a};
+  function draw(){
+    const n=+s.value,D=d.value==="d",f=D?(t,k)=>K.td(t,k)-K.nd(t):K.td;
+    const L=S3.layout3("t","df","",.42,{h:410,camera:{eye:{x:.75,y:-1.5,z:.75},center:{x:0,y:0,z:-.12}},x:{tickvals:[-4,0,4]},y:{tickvals:[1,5,10,15,20]}});
+    if(D){L.scene.zaxis.range=[-.1,.08];}
+    const o=D?{opacity:.8,cmin:-.08,cmax:.08,colorscale:[[0,"#4f74a8"],[.5,"#f3eee6"],[1,"#c98a94"]]}:{opacity:.7};
+    Plotly.react(A,[S3.surface(x,v,f,o),S3.line3(X,X.map(()=>n),X.map(t=>f(t,n)+.0015),S3.RED,10)],L,S3.cfg);
+    const sh=(g)=>({x:g,y:g.map(t=>K.td(t,n)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.35)",line:{width:0},hoverinfo:"skip"});
+    Plotly.react(B,[sh(up),sh(up.map(t=>-t)),{x:X,y:X.map(K.nd),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:X,y:X.map(t=>K.td(t,n)),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],K.l2("t","density",[-5,5],.42),S3.cfg);
+    document.getElementById("ct").innerHTML=n+", &nbsp;P(|T| > 2) = <b>"+(1-2*K.simp(t=>K.td(t,n),0,2)).toFixed(3)+"</b>, &nbsp;t<sub>.025</sub> = <b>"+q975(n).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Left: mass has moved from the centre (blue valley) to the tails (red ridges), and the surface flattens as df grow. Right: $t$ in red, normal dashed, shaded beyond $\pm 2$. For the normal, $P(|Z| > 2) = 0.046$ and $z_{.025} = 1.96$.
+:::
+
+---
+
+## 💻 Worked Example, Checked in R {.tight}
+
+::: {style="font-size: 28px"}
+Eight exporters report their margins, a normal sample. How likely is $\bar Y$ to be within $2S/\sqrt n$ of $\mu$? With 7 df, $P(|T| \le 2) = 0.914$. With $\sigma$ known it would be 0.954.
+:::
+
+```{r}
+#| label: check-t
+#| code-fold: false
+n <- 8; mu <- 11; sigma <- 4                     # any mu, sigma give the same answer
+Y  <- matrix(rnorm(n * 1e5, mu, sigma), nrow = n)   # 100,000 samples, one per column
+ybar <- colMeans(Y); s2 <- apply(Y, 2, var)
+rbind(simulated = c(within_2S = mean(abs(ybar - mu) <= 2 * sqrt(s2 / n)),
+                    chi2_mean = mean((n - 1) * s2 / sigma^2),
+                    cor_ybar_s2 = cor(ybar, s2)),
+      theory    = c(1 - 2 * pt(-2, 7), 7, 0)) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+To reach 95% the analyst must go out to $t_{.025} = 2.365$ estimated standard errors, not 1.96. The simulated mean of $(n-1)S^2/\sigma^2$ is 7, and the correlation of $\bar Y$ with $S^2$ is zero.
+:::
+
+---
+
+## 📐 Definition 7.3: Comparing Two Variances {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 7.3
+Let $W_1$ and $W_2$ be **independent** $\chi^2$ variables with $\nu_1$ and $\nu_2$ df. Then $F = \dfrac{W_1/\nu_1}{W_2/\nu_2}$ has an $F$ distribution with $\nu_1$ numerator and $\nu_2$ denominator degrees of freedom.
+:::
+
+For independent samples from two normal populations, Theorem 7.3 gives
+$$F = \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \quad\text{with } n_1 - 1 \text{ and } n_2 - 1 \text{ df.}$$
+
+::: {.fragment}
+**Two funds, equal true risk**, with 11 and 16 months of returns. Then $F = S_1^2/S_2^2$ has 10 and 15 df, and
+$$P(S_1^2 > 2S_2^2) = P(F > 2) = 0.109, \qquad P(S_1^2 > 2.54\,S_2^2) = 0.05.$$
+One time in nine, the first fund looks twice as risky by luck alone. The centre is near 1: $E(F) = \nu_2/(\nu_2 - 2) = 15/13$ for $\nu_2 > 2$.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A call centre promises a mean handling time of $\mu = 50$ seconds for a routine request. Nine calls are timed: $\bar y = 54$ and $s = 6$. Assume a normal population.
+
+**Five minutes, in pairs:**
+
+1. If the promise is true, which distribution does $\dfrac{\bar Y - 50}{S/3}$ have? What value did we get?
+
+2. How likely is a value at least that large? How likely would it be if $\sigma = 6$ were known?
+
+3. The manager also claims $\sigma = 4$. How likely is $S \ge 6$ under that claim?
+
+::: {.note}
+Use R: `pt`, `pnorm`, `pchisq`.
+:::
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 30px"}
+1. A $t$ distribution with $9 - 1 = 8$ df. The value is $\dfrac{54 - 50}{6/3} = 2$.
+
+::: {.fragment}
+2. $P(T \ge 2) = 0.040$ with 8 df, against $P(Z \ge 2) = 0.023$. Not knowing $\sigma$ makes the same evidence weaker.
+:::
+
+::: {.fragment}
+3. $P(S \ge 6) = P\left(\chi^2_8 \ge \dfrac{8 \times 36}{16}\right) = P(\chi^2_8 \ge 18) = 0.021$.
+:::
+
+::: {.fragment}
+Both claims make the data look unusual, the second more so. Because $\bar Y$ and $S^2$ are independent, the two pieces of evidence do not repeat each other. In April this reasoning becomes a **test**.
+:::
+:::
+
+---
+
+## 💰 Case Study: One Week of Prices
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A trader estimates the volatility from one week, five daily returns. If returns were a normal sample,
+
+1. would $4S^2/\sigma^2$ follow $\chi^2$ with 4 df?
+2. would $T$ follow $t$ with 4 df?
+
+Real returns are not normal. Which of the two results survives?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 close (FRED `SP500`) and US dollars per euro (FRED `DEXUSEU`)
+
+**Period:** 26 September 2016 to 18 September 2026
+
+**Variable:** daily log return in %, cut into blocks of five trading days. The full-period mean and SD stand in for $\mu$ and $\sigma$
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Five Hundred Weeks {.tight}
+
+```{r}
+#| label: case-blocks
+#| results: hold
+#| code-summary: "📦 W = 4S²/σ² and T for every block of five days"
+d <- read.csv("data/sp_eur.csv")
+blocks <- function(price) {
+  p <- suppressWarnings(as.numeric(price))        # FRED marks holidays "."
+  r <- 100 * diff(log(p[!is.na(p)]))
+  B <- matrix(r[1:(5 * (length(r) %/% 5))], nrow = 5)
+  s2 <- apply(B, 2, var)
+  data.frame(W = 4 * s2 / var(r), T = sqrt(5) * (colMeans(B) - mean(r)) / sqrt(s2))
+}
+sp <- blocks(d$sp); eur <- blocks(d$eur)
+row <- function(b) c(blocks = nrow(b),
+  W_low = mean(b$W < qchisq(.05, 4)), W_high = mean(b$W > qchisq(.95, 4)),
+  T_beyond_t = mean(abs(b$T) > qt(.975, 4)), T_beyond_1.96 = mean(abs(b$T) > 1.96))
+round(rbind(SP500 = row(sp), EURUSD = row(eur),
+            theory = c(NA, .05, .05, .05, 2 * pt(-1.96, 4))), 3)
+```
+
+::: {style="font-size: 28px"}
+`W_low` and `W_high`: weeks with a sample variance in the lowest and highest 5% that $\chi^2_4$ allows. `T_beyond_t`: weeks with $|T| > t_{.025} = 2.776$.
+:::
+
+---
+
+## 💰 Case Study: One Law Holds, One Fails {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: "1120px"
+g <- rbind(data.frame(v = pmin(sp$W, 15.75), k = "W"), data.frame(v = pmax(pmin(sp$T, 6.9), -6.9), k = "T"))
+xs <- seq(0.01, 16, length.out = 300); ts <- seq(-7, 7, length.out = 300)
+lab <- c(W = "4S²/σ² against χ² with 4 df", T = "T against t with 4 df")
+cu <- rbind(data.frame(x = xs, y = dchisq(xs, 4), k = "W"), data.frame(x = ts, y = dt(ts, 4), k = "T"))
+g$k <- factor(lab[g$k], lab); cu$k <- factor(lab[cu$k], lab)
+ggplot(g, aes(v)) + geom_histogram(aes(y = after_stat(density)), bins = 32, fill = "#8ba3c7", colour = "#fbf9f6", linewidth = .3) +
+  geom_line(data = cu, aes(x, y), colour = "#8b2635", linewidth = 1.4) + facet_wrap(~k, scales = "free") +
+  labs(x = "in the left panel the last bar collects all larger values", y = "density") + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank(), strip.text = element_text(size = 18), axis.title.x = element_text(size = 15, colour = "#6f675b"))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** `r sprintf("%.0f%%", 100*mean(sp$W < qchisq(.05, 4)))` of S&P 500 weeks are calmer than the lowest 5% of $\chi^2_4$, and `r sprintf("%.0f%%", 100*mean(sp$W > qchisq(.95, 4)))` wilder than the highest 5%. Calm and stormy spells alternate, so no single $\sigma$ fits and $\chi^2$ fails. $T$ uses each week's own $S$ and holds: $|T| > 2.776$ in `r sprintf("%.1f%%", 100*mean(abs(sp$T) > qt(.975, 4)))` of weeks.
+:::
+
+---
+
+## 🏛️ Economics Option: One Firm, Two Plants {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A firm must produce $Q$ units in two plants. A unit costs $C_1$ in plant 1 and $C_2$ in plant 2. The costs are random and independent, with the **same mean** $c$ and variances $\sigma_1^2, \sigma_2^2$. The owner dislikes risk and chooses plant 1's output $q$ to
+$$\min_q \; E(\text{cost}) + \tfrac{\lambda}{2}V(\text{cost}) = cQ + \tfrac{\lambda}{2}\left[\sigma_1^2 q^2 + \sigma_2^2 (Q - q)^2\right], \qquad \lambda > 0.$$
+
+::: {.fragment}
+**First-order condition:** $\;\sigma_1^2 q = \sigma_2^2(Q - q)$, so plant 1's share is
+$$\frac{q^*}{Q} = \frac{\sigma_2^2}{\sigma_1^2 + \sigma_2^2} = \frac{1}{1 + \sigma_1^2/\sigma_2^2}.$$
+:::
+
+::: {.fragment}
+The second derivative $\lambda(\sigma_1^2 + \sigma_2^2)$ is positive, so this is the minimum. Neither $c$ nor $\lambda$ matters: only the **ratio of variances** does. The firm must estimate it, from 13 months of normal unit costs in each plant.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+The firm finds $s_1 = 3$ and $s_2 = 2$ AZN per unit. It estimates the ratio by $9/4 = 2.25$ and gives plant 1 the share $\dfrac{1}{1 + 2.25} = 0.31$.
+
+::: {.fragment}
+**Could the plants be equally risky?** Then $S_1^2/S_2^2$ is $F$ with 12 and 12 df, and $P(F \ge 2.25) = 0.087$. The best share would be one half, yet luck alone gives a ratio this large about 1 time in 11.
+:::
+
+::: {.fragment}
+**How far can the plan wander?** With 90% probability $0.372 \le F \le 2.687$, so the estimated share $1/(1+F)$ falls between
+$$\frac{1}{1 + 2.687} = 0.27 \quad\text{and}\quad \frac{1}{1 + 0.372} = 0.73.$$
+With 61 months per plant the range narrows to 0.39 to 0.61.
+:::
+
+::: {.fragment}
+**The statistical point:** a decision that depends on $S_1^2/S_2^2$ inherits the $F$ distribution, and with a year of data that distribution is wide.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Count the Dimensions {.quiz-question}
+
+$Y_1, \ldots, Y_{12}$ is a random sample from a normal population with mean $\mu$ and variance $\sigma^2$. Which quantity has a $\chi^2$ distribution with **11** df?
+
+- [$\sum (Y_i - \bar Y)^2/\sigma^2$]{.correct data-explanation="✅ The 12 deviations from the sample mean add to zero, so only 11 of them are free (Theorem 7.3)."}
+- $\sum (Y_i - \mu)^2/\sigma^2$
+- $S^2/\sigma^2$
+- $12(\bar Y - \mu)^2/\sigma^2$
+
+---
+
+## 📝 Quiz #2: The Random Ruler {.quiz-question}
+
+A normal sample of size 5 gives $\bar Y$ and $S$. An analyst claims that $\bar Y \pm 1.96\,S/\sqrt5$ covers $\mu$ with probability 0.95. The true probability is
+
+- [smaller than 0.95]{.correct data-explanation="✅ T has 4 df and heavier tails than the normal: P(|T| ≤ 1.96) = 0.878. The right multiplier is 2.776."}
+- exactly 0.95
+- larger than 0.95
+- impossible to say without $\sigma$
+
+---
+
+## 📝 Quiz #3: Which F? {.quiz-question}
+
+Independent normal samples of sizes $n_1 = 8$ and $n_2 = 11$ come from populations with equal variances. What are the distribution and the mean of $S_1^2/S_2^2$?
+
+- [$F$ with 7 and 10 df, mean $1.25$]{.correct data-explanation="✅ Each df is the sample size minus 1, and E(F) = ν₂/(ν₂ − 2) = 10/8 = 1.25."}
+- $F$ with 8 and 11 df, mean $1.22$
+- $F$ with 7 and 10 df, mean $1$
+- $F$ with 10 and 7 df, mean $1.40$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+For a random sample from a **normal** population:
+
+| Statistic | Distribution | Used when we ask about |
+|---|---|---|
+| $\dfrac{\bar Y - \mu}{\sigma/\sqrt n}$ | standard normal | the mean, $\sigma$ known |
+| $\dfrac{(n-1)S^2}{\sigma^2}$ | $\chi^2$, $n - 1$ df | one variance |
+| $\dfrac{\bar Y - \mu}{S/\sqrt n}$ | $t$, $n - 1$ df | the mean, $\sigma$ unknown |
+| $\dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}$ | $F$, $n_1 - 1$ and $n_2 - 1$ df | two variances |
+
+In R: `pnorm`, `pchisq`, `pt`, `pf` for probabilities, and `q…` for quantiles.
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A statistic is random, and its sampling distribution says how it varies from sample to sample
+
+- $\chi^2$ is a squared distance; its degrees of freedom are the dimensions left to move in
+
+- Estimating $\mu$ by $\bar Y$ costs one dimension, and leaves $\bar Y$ independent of $S^2$
+
+- Replacing $\sigma$ by $S$ turns the normal into $t$; comparing two variances gives $F$
+
+- All of this is exact for any $n$, **provided the population is normal**
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** Quiz I in the first 30 minutes. Then: what happens to $\bar Y$ when the population is not normal at all? (Wackerly §7.3)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §7.2:** Exercises 7.9 to 7.39. Start with 7.11, 7.15, 7.19, 7.20, 7.26, 7.33 and 7.37.
+
+**To try on your own:**
+
+- Monthly returns are normal with $\sigma = 4\%$. For $n = 15$ months, find $P(S > 6\%)$. *(Answer: 0.005)*
+
+- Two exchange-rate series have equal true variances, with 9 days observed in each. How likely is one sample variance to be at least three times the other? *(Answer: 0.141)*
+
+- Find $c$ such that $\bar Y$ is within $cS/3$ of $\mu$ with probability 0.90, for a normal sample of size 9. *(Answer: 1.860)*
+:::
+
+::: {style="font-size: 26px"}
+Questions: **sorujov@ada.edu.az**, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

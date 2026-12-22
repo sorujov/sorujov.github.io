@@ -1,0 +1,706 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Confidence Intervals: How Often Does the Net Catch the Fish?"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-03-03"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Confidence Intervals"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Build** a confidence interval from a pivotal quantity
+
+- **Apply** the large-sample interval $\hat\theta \pm z_{\alpha/2}\,\sigma_{\hat\theta}$ to means, proportions and their differences
+
+- **Explain** what "95% confident" says, and what it does not
+
+- **Choose** a sample size that delivers a required precision
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last lecture ended with "0.21, give or take 0.024". Today the give and take gets a probability.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+In a random sample of 900 card holders, 10% paid late. What is the 2-standard-error bound on the error of estimation?
+
+- [$0.02$]{.correct data-explanation="✅ The standard error is √(0.1 × 0.9 / 900) = √0.0001 = 0.01, and twice that is 0.02."}
+- $0.01$
+- $0.0002$
+- $0.20$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## The regulator wants a range
+A telecom regulator will fine an operator if more than 10% of its customers suffer outages. In a random sample of 600 customers, 14% did.
+
+The operator's lawyer asks: "Fourteen percent of **your sample**. What can you say about **our customers**, and how sure are you?"
+:::
+
+::: {.fragment style="font-size: 30px"}
+"14%" is almost certainly not the true share: a sample of 600 very rarely hits it exactly. A useful answer has two parts:
+
+- a **range** for the true share
+
+- a **probability** that ranges made this way are right
+:::
+
+::: {.fragment style="font-size: 30px"}
+Narrow and certain pull against each other. The whole lecture is about that trade.
+:::
+
+---
+
+## 📐 Confidence Interval {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition (§8.5)
+Let $\hat\theta_L$ and $\hat\theta_U$ be functions of the sample with
+$$P(\hat\theta_L \le \theta \le \hat\theta_U) = 1 - \alpha .$$
+Then $[\hat\theta_L, \hat\theta_U]$ is a **two-sided confidence interval** for $\theta$, its endpoints are the **confidence limits**, and $1 - \alpha$ is the **confidence coefficient**.
+:::
+
+The parameter $\theta$ stands still. The **interval** is random: a new sample moves both ends.
+
+::: {.fragment}
+**One-sided** versions: $[\hat\theta_L, \infty)$ with $P(\hat\theta_L \le \theta) = 1 - \alpha$, or $(-\infty, \hat\theta_U]$ with $P(\theta \le \hat\theta_U) = 1 - \alpha$.
+:::
+
+::: {.fragment}
+Once the data are in, the interval is two numbers and nothing is random any more. It contains $\theta$ or it does not. The 95% belongs to the **method**.
+:::
+:::
+
+---
+
+## 🔧 The Pivotal Method {.tight}
+
+::: {style="font-size: 30px"}
+How do we find $\hat\theta_L$ and $\hat\theta_U$ when $\theta$ is unknown? Use a quantity whose behaviour we know **whatever** $\theta$ is.
+
+::: {.callout-note}
+## Pivotal quantity
+A pivotal quantity
+
+1. is a function of the sample and of $\theta$, where $\theta$ is the only unknown;
+2. has a probability distribution that does **not** depend on $\theta$.
+:::
+
+::: {.fragment}
+Then three steps give the interval:
+
+1. **Trap the pivot.** Find constants $a, b$ with $P(a \le \text{pivot} \le b) = 1 - \alpha$.
+2. **Turn it inside out.** Rearrange the inequalities until $\theta$ stands alone in the middle.
+3. **Read off** the two ends.
+:::
+
+::: {.fragment}
+Rearranging an event does not change its probability, so step 2 keeps $1 - \alpha$.
+:::
+:::
+
+---
+
+## 🔧 Worked Example: Repair Times {.tight}
+
+::: {style="font-size: 29px"}
+An ISP's repair times are exponential with unknown mean $\theta$. Ten independent repairs average $\overline y = 3.2$ hours. Find a 90% confidence interval for $\theta$.
+
+**The pivot.** Let $U = \frac{2}{\theta}\sum Y_i$. Each $Y_i$ has mgf $(1 - \theta t)^{-1}$, so by independence
+$$m_U(t) = \Big(1 - \theta \cdot \frac{2t}{\theta}\Big)^{-10} = (1 - 2t)^{-20/2}, \qquad t < \tfrac12 .$$
+This is the mgf of a $\chi^2$ variable with 20 df. No $\theta$ is left: $U$ is pivotal.
+
+::: {.fragment}
+**Trap and turn.** With 5% in each tail, $\chi^2_{0.95} = 10.851$ and $\chi^2_{0.05} = 31.410$, and
+$$10.851 \le \frac{2\sum Y_i}{\theta} \le 31.410 \quad\Longleftrightarrow\quad \frac{2\sum Y_i}{31.410} \le \theta \le \frac{2\sum Y_i}{10.851} .$$
+:::
+
+::: {.fragment}
+**Read off.** $2\sum y_i = 64$, so the interval is $(2.04,\ 5.90)$ hours. It reaches further above 3.2 than below: the exponential has a long right tail, and the interval knows it.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-pivot
+#| code-fold: false
+theta <- 3; n <- 10                              # the truth, known only to us
+y <- matrix(rexp(1e5 * n, rate = 1/theta), ncol = n)
+
+U2 <- 2 * rowSums(y)                             # the pivot times theta
+pivot  <- U2 / qchisq(0.95, 2*n) <= theta & theta <= U2 / qchisq(0.05, 2*n)
+normal <- abs(rowMeans(y) - theta) <= qnorm(0.95) * apply(y, 1, sd) / sqrt(n)
+
+round(c(pivotal_interval = mean(pivot), ybar_plus_minus_1.645_se = mean(normal)), 3)
+```
+
+::: {style="font-size: 28px"}
+Both methods aim at 90%. The pivotal interval delivers it, from 100,000 samples of ten repairs. The familiar "estimate plus or minus 1.645 standard errors" catches $\theta$ only about 82% of the time.
+
+It is a **large-sample** method, and ten is not large. When it is large, though, it is the method we want, because it needs no knowledge of the distribution.
+:::
+
+---
+
+## 📐 The Large-Sample Interval {.tight}
+
+::: {style="font-size: 29px"}
+Let $\hat\theta$ be normal with mean $\theta$ and standard error $\sigma_{\hat\theta}$. Then $Z = \dfrac{\hat\theta - \theta}{\sigma_{\hat\theta}}$ is standard normal: a pivot. Trap it and turn it:
+
+$$P\Big(\!-z_{\alpha/2} \le \frac{\hat\theta - \theta}{\sigma_{\hat\theta}} \le z_{\alpha/2}\Big) = P\big(\hat\theta - z_{\alpha/2}\sigma_{\hat\theta} \le \theta \le \hat\theta + z_{\alpha/2}\sigma_{\hat\theta}\big) = 1 - \alpha .$$
+
+::: {.callout-note}
+## Large-sample confidence interval
+For large $n$, a $100(1-\alpha)\%$ interval for $\mu$, $p$, $\mu_1 - \mu_2$ or $p_1 - p_2$ is approximately
+$$\hat\theta \pm z_{\alpha/2}\,\sigma_{\hat\theta},$$
+with $\hat\theta$ and $\sigma_{\hat\theta}$ from Table 8.1 and sample values in place of unknown $\sigma^2$, $p$ and $q$.
+:::
+
+::: {.fragment}
+Multiplying by $\sigma_{\hat\theta} > 0$ keeps the inequalities; changing the sign of $\theta$ reverses them. That is the whole proof.
+:::
+:::
+
+---
+
+## 📐 Two Sides or One? {.tight}
+
+::: {style="font-size: 30px"}
+| confidence $1 - \alpha$ | 90% | 95% | 98% | 99% |
+|---|---|---|---|---|
+| two-sided: $z_{\alpha/2}$ | 1.645 | 1.960 | 2.326 | 2.576 |
+| one-sided: $z_{\alpha}$ | 1.282 | 1.645 | 2.054 | 2.326 |
+
+A **one-sided bound** puts all of $\alpha$ in one tail: $\hat\theta - z_\alpha\sigma_{\hat\theta}$ below, or $\hat\theta + z_\alpha\sigma_{\hat\theta}$ above.
+
+::: {.fragment}
+**Back to the regulator:** $n = 600$, $\hat p = 0.14$, $\sigma_{\hat p} \approx \sqrt{0.14 \times 0.86/600} = 0.0142$.
+
+- The lawyer's range, 95%: $\;0.14 \pm 1.96 \times 0.0142 = (0.112,\ 0.168)$.
+- The fine needs only "more than 10%". The 95% **lower bound** is $0.14 - 1.645 \times 0.0142 = 0.117$.
+:::
+
+::: {.fragment}
+Both stay above 0.10. Choose the side **before** you see the data, from the question that is asked.
+:::
+:::
+
+---
+
+## 🛒 Worked Example: Food Budgets {.tight}
+
+::: {style="font-size: 30px"}
+In a random sample of 100 households, monthly food spending has mean $\overline y = 246$ manat and standard deviation $s = 80$. Find a 90% interval for the mean $\mu$ of all households.
+
+::: {.fragment}
+**Standard error.** $\sigma_{\overline Y} = \sigma/\sqrt n \approx 80/\sqrt{100} = 8$ manat.
+:::
+
+::: {.fragment}
+**Interval.** $1 - \alpha = 0.90$ gives $z_{0.05} = 1.645$, so
+$$246 \pm 1.645 \times 8 = 246 \pm 13.2 = (232.8,\ 259.2) .$$
+:::
+
+::: {.fragment}
+**One-sided.** A ministry sets a benefit and needs a value that $\mu$ exceeds with 95% confidence. The lower bound uses $z_{0.05}$ as well: $246 - 13.2 = 232.8$ manat.
+:::
+
+::: {.fragment}
+Same number, two readings. A lower and an upper bound with $\alpha = 0.05$ each make a two-sided interval with confidence $1 - 2\alpha = 0.90$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Sixty Samples, Sixty Intervals {.tight}
+
+```{=html}
+<div class="s3row"><div id="r1a"></div><div id="r1b"></div></div>
+<div class="s3ctl"><label for="r1c">confidence</label><select id="r1c"><option value="0.8">80%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select><label for="r1n">households n</label><select id="r1n"><option>25</option><option selected>100</option><option>400</option></select><button id="r1d">draw 60 more</button></div>
+<div class="s3ctl" id="r1x"></div>
+<script>
+(function(){
+  const A=document.getElementById("r1a"),B=document.getElementById("r1b"),c=document.getElementById("r1c"),nn=document.getElementById("r1n"),d=document.getElementById("r1d");
+  const Zq={"0.8":1.2816,"0.95":1.96,"0.99":2.5758},mu=250,sig=80;let seed=2027,zs=[];
+  const u=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const more=()=>{for(let i=0;i<60;i++)zs.push(Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u()))};
+  function draw(){
+    const z=Zq[c.value],se=sig/Math.sqrt(+nn.value),last=zs.slice(-60),tr=[];
+    [[true,"#4f74a8",2.5],[false,S3.RED,5]].forEach(([ok,col,w])=>{const X=[],Y=[],px=[],py=[];
+      last.forEach((v,i)=>{if((Math.abs(v)<=z)===ok){const m=mu+v*se;X.push(m-z*se,m+z*se,null);Y.push(i+1,i+1,null);px.push(m);py.push(i+1)}});
+      tr.push({x:X,y:Y,mode:"lines",line:{color:col,width:w},hoverinfo:"skip"},{x:px,y:py,mode:"markers",marker:{color:col,size:ok?5:8},hoverinfo:"skip"})});
+    const l=S3.layout2("mean food spending, manat","sample",[190,310],61,{w:680,h:410});
+    l.shapes=[{type:"line",x0:mu,x1:mu,y0:0,y1:61,line:{color:S3.DARK,width:3}}];Plotly.react(A,tr,l,S3.cfg);
+    let h=0;const run=zs.map((v,i)=>{h+=Math.abs(v)<=z;return 100*h/(i+1)});
+    const l2=S3.layout2("samples so far","caught μ, %",[0,Math.max(300,zs.length)],100,{w:470,h:410});l2.yaxis.range=[60,101];
+    l2.shapes=[{type:"line",x0:0,x1:Math.max(300,zs.length),y0:100*c.value,y1:100*c.value,line:{color:S3.DARK,width:2,dash:"dash"}}];
+    Plotly.react(B,[{x:run.map((_,i)=>i+1),y:run,mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],l2,S3.cfg);
+    const miss=last.filter(v=>Math.abs(v)>z).length;
+    document.getElementById("r1x").innerHTML="<span>half-width "+(z*se).toFixed(1)+" manat. This batch missed <b>"+miss+"</b> of 60; so far <b>"+run[run.length-1].toFixed(1)+"%</b> of "+zs.length+" caught μ = 250</span>";
+  }
+  [A,c,nn,d].forEach(S3.hold);c.addEventListener("change",draw);nn.addEventListener("change",draw);d.addEventListener("click",()=>{more();draw()});more();draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red intervals miss the line. A larger $n$ makes the net **narrower**, but the share that catches $\mu$ is set by the **confidence** alone. A real study owns one bar and never sees its colour.
+:::
+
+---
+
+## 📡 Worked Example: Is One Operator Worse? {.tight}
+
+::: {style="font-size: 30px"}
+Independent random samples of customers are asked about outages.
+
+| Operator | customers $n$ | with outage | $\hat p$ |
+|---|---|---|---|
+| 1 | 600 | 84 | 0.14 |
+| 2 | 500 | 45 | 0.09 |
+
+::: {.fragment}
+**Standard error** of $\hat p_1 - \hat p_2$, with $\hat p_i$ in place of $p_i$:
+$$\sqrt{\frac{0.14 \times 0.86}{600} + \frac{0.09 \times 0.91}{500}} = \sqrt{0.000201 + 0.000164} = 0.0191 .$$
+:::
+
+::: {.fragment}
+**95% interval:** $\;0.05 \pm 1.96 \times 0.0191 = 0.05 \pm 0.037 = (0.013,\ 0.087)$.
+:::
+
+::: {.fragment}
+Zero is outside. At this confidence, "the operators are equally reliable" is not among the believable values. A gap of 1 point is, and so is a gap of 8.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Is 95% Really 95%? {.tight}
+
+```{=html}
+<div class="s3row"><div id="r2a"></div><div id="r2b"></div></div>
+<div class="s3ctl"><select id="r2m"><option value="w">p̂ ± 1.96 SE</option><option value="a">add 2 successes, 2 failures</option></select><label for="r2n">sample size n</label><input id="r2n" type="range" min="10" max="200" step="5" value="50" style="width:300px"></div>
+<div class="s3ctl" id="r2x"></div>
+<script>
+(function(){
+  const A=document.getElementById("r2a"),B=document.getElementById("r2b"),m=document.getElementById("r2m"),s=document.getElementById("r2n");
+  function cov(n,p,a){let pr=Math.pow(1-p,n),t=0;for(let y=0;y<=n;y++){const k=a?4:0,ph=(y+k/2)/(n+k),h=1.959964*Math.sqrt(ph*(1-ph)/(n+k));if(Math.abs(ph-p)<=h+1e-12)t+=pr;pr*=(n-y)/(y+1)*p/(1-p)}return t}
+  const ps=S3.seq(.01,.5,49),ns=S3.seq(10,200,38),Z={};
+  ["w","a"].forEach(k=>Z[k]=ns.map(n=>ps.map(p=>cov(n,p,k==="a"))));
+  function draw(){
+    const k=m.value,n=+s.value,P=ps.map(v=>100*v),i=(n-10)/5;
+    const L=S3.layout3("true p, %","n","coverage",1,{h:400,x:{range:[0,50]},y:{range:[0,200]},camera:{eye:{x:-1.05,y:-1.45,z:.75},center:{x:0,y:0,z:-.12}}});
+    Plotly.react(A,[{type:"surface",x:P,y:ns,z:Z[k],cmin:.6,cmax:.95,showscale:false,hoverinfo:"skip",colorscale:[[0,"#8b2635"],[.6,"#d7a7ad"],[.86,"#dfe6f1"],[1,"#4f74a8"]]},
+      S3.line3(P,P.map(()=>n),Z[k][i].map(v=>v+.01),S3.DARK,8)],L,S3.cfg);
+    const l=S3.layout2("true p, %","coverage",[0,50],1.02,{h:400});l.shapes=[{type:"line",x0:0,x1:50,y0:.95,y1:.95,line:{color:S3.DARK,width:2,dash:"dash"}}];
+    const g=S3.seq(.002,.5,498);
+    Plotly.react(B,[{x:g.map(v=>100*v),y:g.map(p=>cov(n,p,k==="a")),mode:"lines",line:{color:S3.RED,width:3},hoverinfo:"skip"}],l,S3.cfg);
+    document.getElementById("r2x").innerHTML="<span>n = "+n+": true coverage at p = 2% is <b>"+cov(n,.02,k==="a").toFixed(3)+"</b>, at p = 10% <b>"+cov(n,.1,k==="a").toFixed(3)+"</b>, at p = 40% <b>"+cov(n,.4,k==="a").toFixed(3)+"</b></span>";
+  }
+  [A,m,s].forEach(S3.hold);m.addEventListener("change",draw);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Exact binomial calculation. For rare events the net has a hole: a sample with $\hat p = 0$ gives an interval of width **zero**. The repair is Lecture 11's trick, four borrowed observations.
+:::
+
+---
+
+## 📏 Choosing the Sample Size {.tight}
+
+::: {style="font-size: 30px"}
+Before the data, decide the half-width $B$ and the confidence. Then solve $z_{\alpha/2}\,\sigma_{\hat\theta} = B$ for $n$:
+
+$$\text{mean: } n = \frac{z_{\alpha/2}^2\,\sigma^2}{B^2}, \qquad\qquad \text{proportion: } n = \frac{z_{\alpha/2}^2\;pq}{B^2} . \qquad \text{Round } \textbf{up}.$$
+
+::: {.fragment}
+**The regulator** wants the outage share to within 3 points, with probability 0.95.
+
+- Expecting $p$ near 0.2: $\;n = 1.96^2 \times 0.16 / 0.03^2 = 682.9$, so **683** customers.
+- With no idea of $p$: use $p = 0.5$, where $pq$ is largest. Then $n = 1067.1$, so **1,068**.
+:::
+
+::: {.fragment}
+**The ministry** wants mean food spending to within 10 manat, 95%. An earlier survey had $s = 80$: $\;n = (1.96 \times 80/10)^2 = 245.9$, so **246** households.
+:::
+
+::: {.fragment}
+Without an earlier survey, take $\sigma \approx \text{range}/4$, from the empirical rule.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Price of Precision {.tight}
+
+```{=html}
+<div class="s3row"><div id="r3a"></div><div id="r3b"></div></div>
+<div class="s3ctl"><label for="r3b2">half-width B, points</label><input id="r3b2" type="range" min="2" max="8" step="0.5" value="3" style="width:300px"><label for="r3c">confidence</label><select id="r3c"><option value="1.644854">90%</option><option value="1.959964" selected>95%</option><option value="2.575829">99%</option></select></div>
+<div class="s3ctl" id="r3x"></div>
+<script>
+(function(){
+  const A=document.getElementById("r3a"),B=document.getElementById("r3b"),s=document.getElementById("r3b2"),c=document.getElementById("r3c");
+  const ps=S3.seq(0,1,30),bs=S3.seq(2,8,24);
+  function draw(){
+    const z=+c.value,b=+s.value,f=(p,h)=>z*z*p*(1-p)/(h*h/1e4),zm=f(.5,2)*1.03;
+    const L=S3.layout3("true p","B, points","n",zm,{h:400,x:{range:[0,1]},y:{range:[2,8]},camera:{eye:{x:.95,y:1.45,z:.75},center:{x:0,y:0,z:-.13}}});
+    Plotly.react(A,[S3.surface(ps,bs,f,{opacity:.8,cmin:0,cmax:zm,colorscale:[[0,"#e8edf5"],[.25,"#a9bcd8"],[1,"#2f4f80"]]}),S3.sheet(ps,ps.map(()=>b),ps.map(p=>f(p,b)),S3.RED,.6),S3.line3(ps,ps.map(()=>b),ps.map(p=>f(p,b)+zm/200),S3.RED,8)],L,S3.cfg);
+    const l=S3.layout2("true p","customers needed",[0,1],zm,{h:400});l.margin.l=78;l.yaxis.title.standoff=6;
+    Plotly.react(B,[{x:ps,y:ps.map(p=>f(p,b)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],l,S3.cfg);
+    const N=v=>Math.ceil(v-1e-9).toLocaleString("en-US");
+    document.getElementById("r3x").innerHTML="<span>B = "+b.toFixed(1)+" points: n = <b>"+N(f(.5,b))+"</b> covers every p; if p is near 0.1, <b>"+N(f(.1,b))+"</b> is enough</span>";
+  }
+  [A,s,c].forEach(S3.hold);s.addEventListener("input",draw);c.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The ridge is at $p = 0.5$, the worst case. Towards small $B$ the bill explodes: **half the width costs four times the sample**.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A pension fund asks a random sample of 400 members whether they would switch to a cheaper fund. 72 say yes.
+
+**Five minutes, in pairs:**
+
+1. Find a 95% confidence interval for $p$, the share of all members who would switch.
+
+2. A board member says: "So there is a 95% probability that $p$ is in this interval." Correct the sentence.
+
+3. The board wants the share to within 2 percentage points, with 95% confidence. How many members must be asked, using this survey as a guide? And if it is ignored?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. $\hat p = 72/400 = 0.18$ and $\sigma_{\hat p} \approx \sqrt{0.18 \times 0.82/400} = 0.0192$. The interval is
+$$0.18 \pm 1.96 \times 0.0192 = 0.18 \pm 0.038 = (0.142,\ 0.218).$$
+
+::: {.fragment}
+2. $p$ is fixed and the two numbers are fixed, so no probability is left. Say: "We used a method that catches $p$ in 95% of samples. This is one of its results."
+:::
+
+::: {.fragment}
+3. With $pq \approx 0.18 \times 0.82 = 0.1476$:
+$$n = \frac{1.96^2 \times 0.1476}{0.02^2} = 1417.5 \;\to\; 1{,}418 .$$
+Ignoring the survey, $pq = 0.25$ gives $n = 2400.9 \to 2{,}401$.
+:::
+
+::: {.fragment}
+The pilot survey saved 983 interviews. A rough idea of $p$ is worth money.
+:::
+:::
+
+---
+
+## 💰 Case Study: The Mortgage Desk {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+Were Black applicants in Boston refused mortgages more often than others, and by how much?
+
+1. What is a 95% interval for the difference in denial rates?
+2. Does the gap remain when we compare applicants with a similar debt burden?
+3. What happens to the intervals when the groups get small?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** Boston mortgage applications, collected under the US Home Mortgage Disclosure Act; Munnell and co-authors, *American Economic Review* 1996 (`HMDA` in the R package `AER`)
+
+**Rows:** 2,380 applications
+
+**Variables:** denied or not; Black or not; debt payments as a share of income
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Interval
+
+```{r}
+#| label: case-ci
+#| code-fold: false
+h  <- read.csv("data/boston_mortgages.csv")
+
+ci_diff <- function(d, z = qnorm(0.975)) {
+  n1 <- sum(d$black == "yes"); p1 <- mean(d$denied[d$black == "yes"])
+  n2 <- sum(d$black == "no");  p2 <- mean(d$denied[d$black == "no"])
+  se <- sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+  c(n1 = n1, n2 = n2, p1 = p1, p2 = p2, diff = p1 - p2,
+    lower = p1 - p2 - z * se, upper = p1 - p2 + z * se)
+}
+all <- ci_diff(h)
+round(all, 3)
+```
+
+```{r}
+#| label: case-bands
+#| include: false
+h$band <- cut(h$pay_to_income, c(-Inf, .25, .30, .35, .40, Inf),
+              labels = c("up to 25%", "25-30%", "30-35%", "35-40%", "over 40%"))
+g <- as.data.frame(t(sapply(split(h, h$band), ci_diff)))
+g$band <- factor(rownames(g), levels = rev(c("all", levels(h$band))))
+a <- as.data.frame(t(all)); a$band <- "all"
+g <- rbind(a, g)
+g$lab <- sprintf("%d Black, %d other", g$n1, g$n2)
+```
+
+::: {style="font-size: 28px"}
+Among Black applicants `r sprintf("%.1f%%", 100*all["p1"])` were refused, among others `r sprintf("%.1f%%", 100*all["p2"])`. With 95% confidence the gap is between `r sprintf("%.0f", 100*all["lower"])` and `r sprintf("%.0f", 100*all["upper"])` percentage points. Both samples are large, and both hold many refusals, so the normal approximation is safe here.
+:::
+
+---
+
+## 💰 Case Study: The Gap, Band by Band {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: "1000px"
+ggplot(g, aes(100 * diff, factor(band, levels = rev(c("all", levels(h$band)))))) +
+  geom_vline(xintercept = 0, colour = "#14130f", linewidth = .8) +
+  geom_errorbar(aes(xmin = 100 * lower, xmax = 100 * upper, colour = band == "all"), width = .25, linewidth = 1.6, orientation = "y") +
+  geom_point(aes(colour = band == "all"), size = 4.5) +
+  geom_text(aes(x = 43, label = lab), hjust = 0, size = 5.6, colour = "#6f675b") +
+  scale_colour_manual(values = c("TRUE" = "#8b2635", "FALSE" = "#4f74a8"), guide = "none") +
+  scale_x_continuous(limits = c(-5, 66), breaks = seq(0, 40, 10)) +
+  labs(x = "denial rate, Black minus other applicants, percentage points (95% interval)", y = "debt payments / income") +
+  theme_minimal(base_size = 18) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.major.y = element_blank(), panel.grid.minor = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the gap is positive in every band, and no interval contains zero. With `r min(g$n1)` to `r max(g$n1[-1])` Black applicants per band the intervals are up to three times as wide. **Where it fails:** in the smallest bands ten refusals carry the estimate, so 95% is only nominal. And an interval measures sampling error, not **reasons**: other traits of the applicants differ too.
+:::
+
+---
+
+## 🏛️ Economics Option: How Much Should a Firm Ask? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 30px"}
+A monopolist faces inverse demand $P = a - bQ$ with $b = 0.01$ manat per unit, and unit cost $c = 20$ manat. The intercept $a$ is unknown.
+
+Each customer interview costs $w = 4$ manat and gives an independent noisy reading of $a$, with mean $a$ and standard deviation $\sigma = 12$. The firm averages $n$ readings to get $\hat a$ and produces as if $\hat a$ were true.
+
+::: {.fragment}
+1. Find the output $\hat Q$ it chooses, and the profit it loses by being wrong about $a$.
+
+2. Find the $n$ that minimises **interview cost plus expected lost profit**.
+
+3. A consultant insists on a 95% interval for $a$ with half-width 2 manat. What does that cost?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\pi(Q) = (a - c)Q - bQ^2$, so $\pi'(Q) = 0$ gives $Q^* = \dfrac{a-c}{2b}$, and $\hat Q = \dfrac{\hat a - c}{2b}$. A parabola loses $b(\hat Q - Q^*)^2$ away from its top:
+$$E(\text{loss}) = b\,\frac{V(\hat a)}{4b^2} = \frac{\sigma^2}{4bn} = \frac{3600}{n} .$$
+
+::: {.fragment}
+2. Minimise $\;C(n) = 4n + \dfrac{3600}{n}$. From $C'(n) = 4 - \dfrac{3600}{n^2} = 0$ we get $n^* = \sqrt{900} = 30$, with $C''>0$. The cost is $120 + 120 = 240$ manat.
+:::
+
+::: {.fragment}
+3. $n = (1.96 \times 12/2)^2 = 138.3 \to 139$ interviews, and $C(139) = 556 + 25.9 \approx 582$ manat, more than twice the minimum.
+:::
+
+::: {.fragment}
+**The statistical point:** "95%, plus or minus 2" is a convention. When the cost of an error is known, the best $n$ balances the price of data against the variance it removes.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Find the Pivot {.quiz-question}
+
+$Y_1, \dots, Y_n$ are normal with unknown mean $\mu$ and **known** variance $\sigma^2$. Which is a pivotal quantity for $\mu$?
+
+- [$\dfrac{\overline Y - \mu}{\sigma/\sqrt n}$]{.correct data-explanation="✅ Its only unknown is μ, and it is standard normal whatever μ is."}
+- $\overline Y - \sigma/\sqrt n$
+- $\overline Y$
+- $\overline Y + \mu$
+
+---
+
+## 📝 Quiz #2: Say It Right {.quiz-question}
+
+A 95% interval for mean monthly rent is $(410, 450)$ manat. Which statement is correct?
+
+- [In repeated sampling, about 95% of the intervals built this way contain the mean rent]{.correct data-explanation="✅ The 95% describes the procedure over repeated samples."}
+- 95% of rents lie between 410 and 450 manat
+- 95% of sample means will fall between 410 and 450 manat
+- The mean rent changes from sample to sample and is in this range 95% of the time
+
+---
+
+## 📝 Quiz #3: Tighten It {.quiz-question}
+
+A survey of $n$ firms gives a 95% interval with half-width 6. About what sample size gives half-width 2 at the same confidence?
+
+- [$9n$]{.correct data-explanation="✅ The half-width falls like 1/√n. One third of the width needs 3² = 9 times the sample."}
+- $3n$
+- $\sqrt 3\, n$
+- $6n$
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 30px"}
+| Target | Interval (large samples) | $n$ (per group) for half-width $B$ |
+|---|---|---|
+| any $\theta$ | $\hat\theta \pm z_{\alpha/2}\,\sigma_{\hat\theta}$ | solve $z_{\alpha/2}\,\sigma_{\hat\theta} = B$ |
+| $\mu$ | $\overline Y \pm z_{\alpha/2}\,S/\sqrt n$ | $z_{\alpha/2}^2\,\sigma^2/B^2$ |
+| $p$ | $\hat p \pm z_{\alpha/2}\sqrt{\hat p\hat q/n}$ | $z_{\alpha/2}^2\,pq/B^2$, or $pq = \frac14$ |
+| $\mu_1 - \mu_2$ | $\overline Y_1 - \overline Y_2 \pm z_{\alpha/2}\sqrt{S_1^2/n_1 + S_2^2/n_2}$ | $z_{\alpha/2}^2(\sigma_1^2 + \sigma_2^2)/B^2$ |
+| $p_1 - p_2$ | $\hat p_1 - \hat p_2 \pm z_{\alpha/2}\sqrt{\hat p_1\hat q_1/n_1 + \hat p_2\hat q_2/n_2}$ | $z_{\alpha/2}^2(p_1q_1 + p_2q_2)/B^2$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A pivot has a known distribution whatever $\theta$ is; trap it, then turn it inside out
+
+- For large samples: estimate, plus or minus $z_{\alpha/2}$ standard errors
+
+- The confidence belongs to the method, not to the two numbers in hand
+
+- For rare events, and for skewed data in small samples, the true coverage falls below the label
+
+- Half the width costs four times the sample
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** a fund has eight months of returns. Eight is not large, and $s$ is a poor stand-in for $\sigma$. What replaces $z$? (Wackerly §§8.8 and 8.9)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §8.5, Exercises 8.39 to 8.49 (start with 8.40, 8.43, 8.44, 8.47); §8.6, Exercises 8.56 to 8.63; §8.7, Exercises 8.70 to 8.79 (start with 8.70, 8.71, 8.77).
+
+**To hand yourself:**
+
+- For the operators, find a 99% interval for $p_1 - p_2$. Does it contain 0? *(Answer: $0.05 \pm 0.049$; just outside)*
+
+- One observation $Y$ is uniform on $(0, \theta)$. Use the pivot $Y/\theta$ to find a 90% two-sided interval for $\theta$. *(Answer: $Y/0.95$ to $Y/0.05$)*
+
+- In the economics option, interviews become four times dearer. How does $n^*$ change?
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

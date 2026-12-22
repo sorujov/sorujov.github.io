@@ -1,0 +1,687 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Maximum Likelihood: Which Parameter Explains the Sample Best?"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-03"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Maximum Likelihood"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Read** the likelihood as a function of the parameter, with the data held fixed
+
+- **Find** maximum-likelihood estimators (MLEs) with calculus, and without it when calculus fails
+
+- **Transfer** an MLE to any function of the parameter by invariance
+
+- **Attach** a standard error and a confidence interval, from the curvature of the log-likelihood
+:::
+
+::: {.fragment style="font-size: 28px"}
+The method of moments ignored the shape of the likelihood. Now the likelihood decides.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Claims follow $f(y \mid \alpha) = \alpha y^{-(\alpha+1)}$ for $y \ge 1$, so that $E(Y) = \alpha/(\alpha - 1)$ for $\alpha > 1$. The sample mean is $\bar y = 3$. What is the method-of-moments estimate of $\alpha$?
+
+- [$1.5$]{.correct data-explanation="✅ Solve α/(α − 1) = 3: α = 3α − 3, so α = 3/2, which is ȳ/(ȳ − 1)."}
+- $0.75$
+- $3$
+- $2$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## How many invoices are wrong?
+A folder holds 10 invoices. An auditor checks 3 of them, chosen at random without replacement, and finds **one** error. What is the best guess for $M$, the number of wrong invoices in the folder?
+:::
+
+::: {.fragment style="font-size: 29px"}
+For each possible $M$, ask how likely the observed result was: $\;P(1 \text{ error} \mid M) = \dbinom{M}{1}\dbinom{10-M}{2}\Big/\dbinom{10}{3}$.
+
+| $M$ | 1 | 2 | **3** | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| probability | 0.300 | 0.467 | **0.525** | 0.500 | 0.417 | 0.300 | 0.175 | 0.067 |
+:::
+
+::: {.fragment style="font-size: 29px"}
+$M = 3$ makes what happened **most probable**. That is the maximum-likelihood estimate.
+:::
+
+---
+
+## 📐 The Method of Maximum Likelihood {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Method of maximum likelihood
+Suppose that the likelihood depends on $k$ parameters $\theta_1, \dots, \theta_k$. Choose as estimates the values that maximise
+$$L(\theta_1, \dots, \theta_k) = L(y_1, \dots, y_n \mid \theta_1, \dots, \theta_k).$$
+:::
+
+For a random sample, $L(\theta) = \prod f(y_i \mid \theta)$, or $\prod p(y_i \mid \theta)$ in the discrete case.
+
+::: {.fragment}
+**Maximise the logarithm instead.** Since $\ln$ is increasing, $L$ and $\ln L$ peak at the same place, and the logarithm turns the product into a sum:
+$$\ln L(\theta) = \sum_{i=1}^n \ln f(y_i \mid \theta).$$
+:::
+
+::: {.fragment}
+The formula is the old joint density. What changed is the question: the data are fixed, and $\theta$ moves.
+:::
+:::
+
+---
+
+## 🔬 Interactive: One Surface, Two Questions
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><select id="d1"><option value="y">data fixed: y defaults</option><option value="p">parameter fixed: p</option></select><input id="s1" type="range" min="0" max="10" step="1" value="3" style="width:260px"><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1a"),B=document.getElementById("p1b"),d=document.getElementById("d1"),s=document.getElementById("s1"),BL="#4f74a8";
+  const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r},f=(p,y)=>C(10,y)*Math.pow(p,y)*Math.pow(1-p,10-y),P=S3.seq(0,1,50),Y=[0,1,2,3,4,5,6,7,8,9,10],Y2=L=>{L.yaxis.nticks=5;return L};
+  function draw(){
+    const v=+s.value,F=d.value==="y",tr=[];
+    Y.forEach(y=>{const z=P.map(p=>f(p,y)),k=P.map(()=>y),on=F&&y===v;tr.push(S3.sheet(P,k,z,on?S3.RED:"#8ba3c7",on?.95:.3),S3.line3(P,k,z,on?"#5c1420":BL,on?8:3))});
+    const p0=v/10;
+    if(!F)Y.forEach(y=>tr.push(S3.line3([p0,p0],[y,y],[0,f(p0,y)],S3.RED,16)));
+    Plotly.react(A,tr,S3.layout3("p","y","p(y | p)",.6,{y:{range:[-.4,10.4],tickvals:[0,2,4,6,8,10]},x:{range:[0,1]},camera:{eye:{x:.95,y:-1.45,z:.8},center:{x:0,y:0,z:-.15}}}),S3.cfg);
+    if(F){Plotly.react(B,[{x:P,y:P.map(p=>f(p,v)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.25)",line:{color:S3.RED,width:4},hoverinfo:"skip"},{x:[p0,p0],y:[0,f(p0,v)],mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],Y2(S3.layout2("p","likelihood L(p)",[0,1],v%10===0?1.02:.42)),S3.cfg);
+      document.getElementById("t1").innerHTML="y = "+v+": &nbsp;peak at p = <b>"+p0.toFixed(1)+"</b>, area under the curve <b>0.091</b>";}
+    else{Plotly.react(B,Y.map(y=>({x:[y-.38,y-.38,y+.38,y+.38],y:[0,f(p0,y),f(p0,y),0],mode:"lines",fill:"tozeroy",fillcolor:S3.RED,line:{color:S3.RED,width:1},hoverinfo:"skip"})),Y2(S3.layout2("y","probability p(y | p)",[-.7,10.7],v%10===0?1.02:.42)),S3.cfg);
+      document.getElementById("t1").innerHTML="p = "+p0.toFixed(1)+": &nbsp;the bars add to <b>1</b>";}
+  }
+  S3.hold(A);[d,s].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Ten loans, $y$ defaults. Across $y$, the bars are probabilities and add to 1. Along $p$, the curve is a **likelihood**: not a density in $p$, and its area is not 1.
+:::
+
+---
+
+## 🧮 Worked Example: A Default Rate
+
+::: {style="font-size: 30px"}
+Of $n$ independent loans, $y = \sum y_i$ defaulted. Then $L(p) = p^y(1-p)^{n-y}$ and
+$$\ln L(p) = y \ln p + (n - y)\ln(1 - p).$$
+
+::: {.fragment}
+For $0 < y < n$, differentiate and set to zero:
+$$\frac{d \ln L}{dp} = \frac{y}{p} - \frac{n - y}{1 - p} = 0 \quad\Longrightarrow\quad \hat p = \frac{y}{n}.$$
+:::
+
+::: {.fragment}
+**Is it a maximum?** The second derivative, $-\dfrac{y}{p^2} - \dfrac{n - y}{(1-p)^2}$, is negative for every $p$. The log-likelihood is concave, so the only stationary point is the peak.
+:::
+
+::: {.fragment}
+**The edges.** If $y = 0$, $L(p) = (1-p)^n$ falls from the start and the maximum is at $p = 0$. If $y = n$ it is at $p = 1$. The formula $y/n$ covers both cases.
+:::
+:::
+
+---
+
+## 🧮 Worked Example: Normal Mean and Variance {.tight}
+
+::: {style="font-size: 29px"}
+$$\ln L(\mu, \sigma^2) = -\frac n2 \ln(2\pi) - \frac n2 \ln \sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \mu)^2.$$
+
+::: {.fragment}
+Two parameters, two derivatives:
+$$\frac{\partial \ln L}{\partial \mu} = \frac{1}{\sigma^2}\sum (y_i - \mu) = 0, \qquad \frac{\partial \ln L}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum (y_i - \mu)^2 = 0.$$
+:::
+
+::: {.fragment}
+The first gives $\hat\mu = \bar y$, whatever $\sigma^2$ is. Put it in the second:
+$$\hat\mu = \bar Y, \qquad \hat\sigma^2 = \frac1n \sum_{i=1}^n (Y_i - \bar Y)^2 = \frac{n-1}{n}\,S^2.$$
+:::
+
+::: {.fragment}
+**Reading it.** For the normal, maximum likelihood and moments agree. The MLE of $\sigma^2$ is biased downward: the peak of the likelihood knows nothing about unbiasedness. The correction by $n/(n-1)$ gives back $S^2$, the MVUE.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Peak and Its Sharpness
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><label for="s2">weeks n</label><input id="s2" type="range" min="5" max="100" step="5" value="15" style="width:300px"><span id="t2"></span></div>
+<script>
+(function(){
+  const M0=10,S0=4,A=document.getElementById("p2a"),B=document.getElementById("p2b"),s=document.getElementById("s2");
+  const m=S3.seq(6,14,64),q=S3.seq(2,8,60), l=(u,v,n)=>-n*Math.log(v/S0)-n/2*((S0*S0+(M0-u)*(M0-u))/(v*v)-1);
+  function draw(){
+    const n=+s.value,k=m.map(()=>S0),h=m.map(u=>Math.exp(l(u,S0,n)));
+    Plotly.react(A,[S3.surface(m,q,(u,v)=>Math.exp(l(u,v,n)),{opacity:.85,cmin:0,cmax:1}),S3.line3(m,k,h,S3.RED,9),S3.line3([M0,M0],[S0,S0],[0,1],S3.DARK,6),
+      S3.line3([M0,M0],[2,8],[0,0],S3.GOLD,5),S3.line3([6,14],[S0,S0],[0,0],S3.GOLD,5)],
+      S3.layout3("μ","σ","L / max L",1.03,{x:{range:[6,14]},y:{range:[2,8]},camera:{eye:{x:.95,y:-1.45,z:.85},center:{x:0,y:0,z:-.23}}}),S3.cfg);
+    const L=S3.layout2("μ, with σ at its estimate","log-likelihood − maximum",[6,14],1);L.yaxis.range=[-14,.8];const se=S0/Math.sqrt(n);
+    Plotly.react(B,[{x:m,y:m.map(u=>l(u,S0,n)),mode:"lines",line:{color:S3.RED,width:5},hoverinfo:"skip"},{x:[M0-se,M0-se,null,M0+se,M0+se],y:[-14,-.5,null,-14,-.5],mode:"lines",line:{color:S3.GOLD,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:[6,14],y:[-.5,-.5],mode:"lines",line:{color:S3.DARK,width:1.5,dash:"dot"},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t2").innerHTML="n = "+n+": &nbsp;curvature n/σ² = <b>"+(n/(S0*S0)).toFixed(2)+"</b>, &nbsp;standard error σ/√n = <b>"+se.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Weekly exports with $\bar y = 10$, $\hat\sigma = 4$. More data do not move this peak, they **sharpen** it. The parabola drops by one half at one standard error from its top (gold).
+:::
+
+---
+
+## 🧱 When Calculus Fails {.tight .nostretch}
+
+:::: columns
+::: {.column width="52%"}
+::: {style="font-size: 29px"}
+The five call-back delays, uniform on $(0, \theta)$:
+$$L(\theta) = \begin{cases} \theta^{-n}, & \theta \ge y_{(n)} \\ 0, & \theta < y_{(n)} \end{cases}$$
+
+The derivative of $\theta^{-n}$ is never zero. The function falls, so we want the **smallest** $\theta$ that the data allow:
+$$\hat\theta = Y_{(n)} = 26.$$
+
+::: {.fragment}
+The peak is a **cliff**, not a hilltop. The MLE is biased here, and Lecture 15 told us the repair: $\frac{n+1}{n}Y_{(n)}$.
+:::
+:::
+:::
+
+::: {.column width="48%"}
+```{r}
+#| label: cliff
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.6
+#| out-width: 500px
+th <- seq(26, 60, .1)
+ggplot(data.frame(th, L = (26 / th)^5), aes(th, L)) +
+  geom_area(fill = "#8b2635", alpha = .2) + geom_line(colour = "#8b2635", linewidth = 1.6) +
+  annotate("segment", x = 10, xend = 26, y = 0, yend = 0, colour = "#8b2635", linewidth = 1.6) +
+  annotate("segment", x = 26, xend = 26, y = 0, yend = 1, colour = "#8b2635", linewidth = 1.6, linetype = 2) +
+  geom_point(data = data.frame(x = c(4, 11, 19, 7, 26)), aes(x, 0), size = 5, colour = "#4f74a8") +
+  labs(x = "θ, minutes", y = "L / max L") + theme_minimal(base_size = 21) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+:::
+::::
+
+::: {style="font-size: 28px"}
+Always look at the support first. If it depends on the parameter, look for an edge.
+:::
+
+---
+
+## 📜 The Likelihood Uses the Right Statistic {.tight}
+
+::: {style="font-size: 29px"}
+**The MLE is a function of any sufficient statistic.** If $U$ is sufficient, Theorem 9.4 gives
+$$\ln L(\theta) = \ln g(u, \theta) + \ln h(y_1, \dots, y_n).$$
+Only the first term involves $\theta$, and it sees the data only through $u$. $\;\blacksquare$
+
+::: {.fragment}
+Moments have no such guarantee. Compare the two on gamma samples; here the likelihood equation is solved numerically:
+:::
+
+```{r}
+#| label: mom-vs-mle
+#| code-fold: false
+one <- function(y) { d <- log(mean(y)) - mean(log(y))
+  c(moments = mean(y)^2 / mean((y - mean(y))^2),
+    mle = uniroot(function(a) log(a) - digamma(a) - d, c(0.05, 100), tol = 1e-8)$root) }
+e <- replicate(5000, one(rgamma(200, shape = 2, scale = 100)))
+rbind(mean = rowMeans(e), std_error = apply(e, 1, sd)) |> round(3)
+```
+
+::: {.fragment}
+Efficiency of moments relative to maximum likelihood: `r sprintf("%.2f", var(e[2,])/var(e[1,]))`. Ignoring $\prod y_i$ cost about 40% of the sample.
+:::
+:::
+
+---
+
+## 🔁 Invariance: Estimate Once, Use Everywhere {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Invariance property of MLEs
+If $\hat\theta$ is the MLE of $\theta$ and $t(\theta)$ is a function of $\theta$, then the MLE of $t(\theta)$ is $t(\hat\theta)$.
+:::
+
+**Why, when $t$ is one-to-one.** Let $\beta = t(\theta)$. As a function of $\beta$ the likelihood is $L(t^{-1}(\beta))$. It is largest when $t^{-1}(\beta) = \hat\theta$, that is, at $\beta = t(\hat\theta)$.
+
+::: {.fragment}
+| Target | MLE | Example |
+|---|---|---|
+| 5% quantile, normal return | $\hat\mu - 1.645\,\hat\sigma$ | $0.05 - 1.645(1.2) = -1.92$ |
+| $P(\text{no outage}) = e^{-\lambda}$ | $e^{-\bar Y}$ | $\bar y = 1.2$ gives 0.301 |
+:::
+
+::: {.fragment}
+In Lecture 16 the MVUE of $e^{-\lambda}$ for the same 30 days was 0.295. Unbiasedness does **not** survive a transformation; maximum likelihood does.
+:::
+:::
+
+---
+
+## 📜 Large Samples: Curvature Is Information {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Large-sample distribution of an MLE (§9.8)
+Under regularity conditions (among them, a support that does not depend on $\theta$), and for differentiable $t$ with $t'(\theta) \ne 0$, $t(\hat\theta)$ is consistent for $t(\theta)$, and for large $n$
+$$Z = \frac{t(\hat\theta) - t(\theta)}{\sqrt{[t'(\theta)]^2 \big/ I_n(\theta)}} \;\text{ is approximately } N(0, 1),$$
+$$\text{where the information is} \quad I_n(\theta) = n\,E\Big[-\frac{\partial^2 \ln f(Y \mid \theta)}{\partial \theta^2}\Big].$$
+:::
+
+$I_n(\theta)$ is the expected curvature of $-\ln L$. With $t(\theta) = \theta$, the variance is about $1/I_n(\theta)$: a sharp peak means a small standard error.
+
+::: {.fragment}
+This is the average version of what we saw in the figure: the parabola $-\frac12 I_n(\theta)(\theta - \hat\theta)^2$ on top of the log-likelihood.
+:::
+:::
+
+---
+
+## 📏 What the Information Buys {.tight}
+
+::: {style="font-size: 30px"}
+::: {.fragment}
+**1. An interval for any function of the parameter.** Put $\hat\theta$ in place of $\theta$ in the standard error. An approximate $100(1-\alpha)\%$ confidence interval for $t(\theta)$ is
+$$t(\hat\theta) \pm z_{\alpha/2}\,\frac{|t'(\hat\theta)|}{\sqrt{I_n(\hat\theta)}}.$$
+:::
+
+::: {.fragment}
+**2. A benchmark.** Under similar conditions, every unbiased estimator satisfies the **Cramér–Rao inequality**
+$$V(\hat\theta) \ge \frac{1}{I_n(\theta)}.$$
+The large-sample variance of the MLE **equals** this bound.
+:::
+
+::: {.fragment}
+**3. A plan.** Since $I_n(\theta)$ is proportional to $n$, halving the standard error takes four times the data.
+:::
+:::
+
+---
+
+## 🧮 Worked Example: The Odds of Default {.tight}
+
+::: {style="font-size: 29px"}
+Of $n = 400$ loans, 48 defaulted, so $\hat p = 0.12$. For one Bernoulli observation,
+$$-\frac{\partial^2 \ln p(Y \mid p)}{\partial p^2} = \frac{Y}{p^2} + \frac{1 - Y}{(1-p)^2}, \qquad E[\,\cdot\,] = \frac1p + \frac{1}{1-p} = \frac{1}{p(1-p)}.$$
+
+::: {.fragment}
+So $I_n(p) = \dfrac{n}{p(1-p)}$, and the standard error of $\hat p$ is $\sqrt{\hat p(1 - \hat p)/n} = 0.0162$: the formula of Chapter 8, now derived.
+:::
+
+::: {.fragment}
+**The odds** $t(p) = p/(1-p)$ have $t'(p) = 1/(1-p)^2$. By invariance the MLE is $0.12/0.88 = 0.136$, with standard error
+$$\frac{1}{(1 - \hat p)^2}\sqrt{\frac{\hat p(1 - \hat p)}{n}} = \frac{0.01625}{0.7744} = 0.0210.$$
+:::
+
+::: {.fragment}
+A 95% interval for the odds is $0.136 \pm 1.96(0.0210)$, that is, $(0.095,\ 0.177)$.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Back to the large fire claims, in units of the deductible:
+$$f(y \mid \alpha) = \alpha\, y^{-(\alpha+1)}, \quad y \ge 1, \qquad P(Y > y) = y^{-\alpha}.$$
+This time there are $n = 50$ claims with $\sum \ln y_i = 31.25$.
+
+**Five minutes, in pairs:**
+
+1. Write $\ln L(\alpha)$ and find the MLE of $\alpha$. Check that it is a maximum.
+2. Find the MLE of $P(Y > 10)$.
+3. Find the information $I_n(\alpha)$, a standard error and a 95% interval for $\alpha$. Is an infinite mean ($\alpha \le 1$) plausible?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\ln L = n \ln\alpha - (\alpha + 1)\sum \ln y_i$. Then $\dfrac{n}{\alpha} - \sum \ln y_i = 0$ gives $\hat\alpha = \dfrac{n}{\sum \ln y_i} = \dfrac{50}{31.25} = 1.6$. The second derivative is $-n/\alpha^2 < 0$.
+
+::: {.fragment}
+2. By invariance, $\hat P(Y > 10) = 10^{-1.6} = 0.025$.
+:::
+
+::: {.fragment}
+3. $-\dfrac{\partial^2 \ln f}{\partial \alpha^2} = \dfrac{1}{\alpha^2}$ is a constant, so $I_n(\alpha) = \dfrac{n}{\alpha^2}$. The standard error is $\hat\alpha/\sqrt n = 1.6/\sqrt{50} = 0.226$, and the interval is $1.6 \pm 0.44 = (1.16,\ 2.04)$. An infinite mean is not plausible.
+:::
+
+::: {.fragment}
+**Compare with Lecture 17.** Its five claims $1.2, 1.5, 2.1, 3.4, 8.8$ have $\sum \ln y_i = 4.73$, so the MLE is $5/4.73 = 1.06$, against $1.42$ by moments. The chance of a claim above 10 becomes $0.088$, not $0.038$. The choice of method more than doubled the tail.
+:::
+:::
+
+---
+
+## 💰 Case Study: How Fat Are the Tails of EUR/USD?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A treasury desk models daily changes of the euro against the dollar.
+
+1. Fit a normal and a scaled $t$ by maximum likelihood. Which explains the data better?
+2. What are the scale and the degrees of freedom?
+3. How often should a move above 1.5% happen?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** US dollars per euro, daily spot rate (FRED `DEXUSEU`)
+
+**Period:** 26 September 2016 to 18 September 2026
+
+**Variable:** daily log change in %
+
+**Models:** $N(\mu, \sigma^2)$, and $Y = m + s\,T$ where $T$ has a $t$ distribution with $\nu$ df
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Computation
+
+```{r}
+#| label: case-compute
+#| results: hold
+#| code-summary: "📦 Two likelihoods, maximised"
+x <- read.csv("data/eurusd.csv")$usd_per_eur
+r <- 100 * diff(log(x));  n <- length(r)
+mu <- mean(r);  sg <- sqrt(mean((r - mu)^2))                         # normal MLEs
+llt <- function(m, s, nu) sum(dt((r - m) / s, nu, log = TRUE) - log(s))
+o <- optim(c(0, log(.4), log(5)), function(p) -llt(p[1], exp(p[2]), exp(p[3])),
+           control = list(reltol = 1e-12))
+m <- o$par[1];  s <- exp(o$par[2]);  nu <- exp(o$par[3])             # t MLEs
+lln <- sum(dnorm(r, mu, sg, log = TRUE))
+big <- c(observed = sum(abs(r) > 1.5),
+         normal = n * (pnorm((-1.5 - mu) / sg) + 1 - pnorm((1.5 - mu) / sg)),
+         t = n * (pt((-1.5 - m) / s, nu) + 1 - pt((1.5 - m) / s, nu)))
+cat("days:", n, "\nnormal: mu =", format(round(mu, 4), scientific = FALSE), " sigma =", round(sg, 3), " max log-lik =", round(lln, 1),
+    "\nt:      m =", round(m, 4), " s =", round(s, 3), " nu =", round(nu, 2), " max log-lik =", round(-o$value, 1),
+    "\n\nnumber of days with a move above 1.5%:\n")
+round(big, 1)
+```
+
+::: {style="font-size: 28px"}
+One extra parameter raises the log-likelihood by `r sprintf("%.0f", -o$value - lln)`. On the sample as a whole, the $t$ makes the data $e^{`r sprintf("%.0f", -o$value - lln)`}$ times more likely. The last line checks the tails.
+:::
+
+---
+
+## 💰 Case Study: The Likelihood of Ten Years {.tight}
+
+```{r}
+#| label: case-surface
+#| echo: false
+#| results: asis
+S <- seq(.30, .46, length = 41); N <- c(seq(3, 8, .25), seq(8.5, 16, .5))
+Z <- sapply(S, function(a) sapply(N, function(b) llt(m, a, b))) + o$value       # rows: nu, columns: s
+prof <- sapply(N, function(b) optimize(function(a) llt(m, a, b), c(.2, .6), maximum = TRUE)$objective) + o$value
+js <- function(v) paste0("[", paste(sprintf("%.3f", v), collapse = ","), "]")
+cat(sprintf('<script>window.EUR={s:%s,nu:%s,z:[%s],prof:%s,sh:%.4f,nh:%.4f,norm:%.3f};</script>\n',
+  js(S), js(N), paste(apply(Z, 1, js), collapse = ","), js(prof), s, nu, lln + o$value))
+```
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><label for="s3">degrees of freedom ν</label><input id="s3" type="range" min="0" max="36" step="1" value="28" style="width:240px"><span id="t3"></span></div>
+<script>
+(function(){
+  const E=window.EUR,A=document.getElementById("p3a"),B=document.getElementById("p3b"),s=document.getElementById("s3"),LO=-150;
+  function draw(){
+    const i=Math.min(+s.value,E.nu.length-1),v=E.nu[i],z=E.z[i],on=E.s.map((a,j)=>j).filter(j=>z[j]>LO);
+    const L=S3.layout3("scale s","ν","log-lik.",1,{h:390,x:{range:[.30,.46],tickvals:[.35,.4,.45]},y:{range:[3,16]},camera:{eye:{x:1.25,y:-1.42,z:.8},center:{x:0,y:0,z:-.2}}});L.scene.zaxis.range=[LO,8];
+    Plotly.react(A,[{type:"surface",x:E.s,y:E.nu,z:E.z,cmin:LO,cmax:0,showscale:false,opacity:.9,hoverinfo:"skip",colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]],contours:{z:{show:true,start:-140,end:0,size:20,color:"#fff",width:1}}},
+      S3.line3(on.map(j=>E.s[j]),on.map(()=>v),on.map(j=>z[j]+1),S3.RED,9),{type:"scatter3d",mode:"markers",x:[E.sh],y:[E.nh],z:[2],marker:{size:8,color:S3.GOLD},hoverinfo:"skip"}],L,S3.cfg);
+    const M=S3.layout2("degrees of freedom ν","best log-likelihood at ν",[3,16],1,{h:390});M.yaxis.range=[-80,6];
+    Plotly.react(B,[{x:E.nu,y:E.prof,mode:"lines",line:{color:"#4f74a8",width:5},hoverinfo:"skip"},{x:[3,16],y:[E.norm,E.norm],mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:[v],y:[E.prof[i]],mode:"markers",marker:{size:14,color:S3.RED},hoverinfo:"skip"},{x:[E.nh],y:[0],mode:"markers",marker:{size:14,color:S3.GOLD},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("t3").innerHTML="ν = "+v.toFixed(2)+": &nbsp;best fit is <b>"+(-E.prof[i]).toFixed(1)+"</b> below the peak";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the peak (gold) is at $\hat\nu = `r sprintf("%.1f", nu)`$. The normal, which is $\nu \to \infty$, sits `r sprintf("%.0f", -o$value - lln)` lower (dashed). It expects `r sprintf("%.0f", big[2])` moves above 1.5% in ten years. There were `r big[1]`, and the $t$ expects `r sprintf("%.0f", big[3])`. **Where the model fails:** the likelihood multiplies densities as if days were independent, but large moves cluster.
+:::
+
+---
+
+## 🏛️ Economics Option: Choosing by Random Utility {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+Two mobile plans, A and B, are identical except that A costs $d$ manat more. Customer $i$ gets utility
+$$u_A = -\beta\, p_A + \varepsilon_A, \qquad u_B = -\beta\, p_B + \varepsilon_B, \qquad p_A - p_B = d,$$
+and picks the larger one. The $\varepsilon$'s are private tastes. If $\varepsilon_B - \varepsilon_A$ is logistic,
+$$P(\text{choose A}) = P(\varepsilon_B - \varepsilon_A < -\beta d) = \frac{1}{1 + e^{\beta d}} =: P.$$
+
+::: {.fragment}
+The parameter $\beta > 0$ is the weight of money in utility. With $\beta = 0$ price does not matter and the split is even. With a large $\beta$ almost nobody pays more.
+:::
+
+::: {.fragment}
+**The data:** the operator shows both plans to $n = 400$ customers with $d = 2$ manat, and $y = 96$ take A.
+
+**Your task:** write the likelihood of $\beta$, find its maximum, and attach a standard error.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+$$\ln L(\beta) = y \ln P + (n - y) \ln(1 - P), \qquad \frac{dP}{d\beta} = -d\,P(1 - P).$$
+
+::: {.fragment}
+**First-order condition:** $\;\dfrac{d \ln L}{d\beta} = \Big(\dfrac yP - \dfrac{n - y}{1 - P}\Big)\big(-d\,P(1-P)\big) = -d\,(y - nP) = 0.$
+
+Expected demand equals observed demand: $\hat P = 96/400 = 0.24$. Solving for $\beta$,
+$$\hat\beta = \frac1d \ln\frac{1 - \hat P}{\hat P} = \frac12 \ln\frac{0.76}{0.24} = 0.576.$$
+:::
+
+::: {.fragment}
+**Information:** $-\dfrac{d^2 \ln L}{d\beta^2} = n d^2 P(1 - P) = 400 \cdot 4 \cdot 0.1824 = 291.8$ at $\hat\beta$. It is positive for all $\beta$: one peak. Standard error $1/\sqrt{291.8} = 0.059$; 95% interval $(0.46,\ 0.69)$.
+:::
+
+::: {.fragment}
+**By invariance**, at $d = 3$ the share of A is $1/(1 + e^{3 \cdot 0.576}) = 0.15$.
+
+**The statistical point:** the likelihood turns choices into tastes; its curvature gives the precision.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Use Invariance {.quiz-question}
+
+Three waiting times, exponential with mean $\theta$: $2, 4, 9$ minutes. What is the MLE of $P(Y > 5) = e^{-5/\theta}$?
+
+- [$e^{-1} = 0.368$]{.correct data-explanation="✅ The MLE of θ is the sample mean, 5. By invariance, the MLE of exp(−5/θ) is exp(−5/5)."}
+- $1/3$, the share of times above 5
+- $e^{-5/4} = 0.287$
+- $e^{-5} = 0.007$
+
+---
+
+## 📝 Quiz #2: What a Likelihood Is Not {.quiz-question}
+
+Which statement about $L(\theta)$ is **false**?
+
+- [$L(\theta)$ is a density for $\theta$, so its area is 1]{.correct data-explanation="✅ False. L is a density or probability in the data, not in θ. For ten Bernoulli trials seen as a binomial count, its area in p was 1/11."}
+- $L(\theta)$ and $\ln L(\theta)$ have their maximum at the same $\theta$
+- Multiplying $L(\theta)$ by a constant free of $\theta$ does not change the MLE
+- The MLE depends on the data only through a sufficient statistic
+
+---
+
+## 📝 Quiz #3: Read the Curvature {.quiz-question}
+
+At its peak, the log-likelihood has second derivative $-25$. What is the approximate standard error of $\hat\theta$?
+
+- [$0.2$]{.correct data-explanation="✅ The information is 25, the variance is about 1/25, and the standard error is 1/5."}
+- $0.04$
+- $5$
+- $25$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | Formula |
+|---|---|
+| log-likelihood | $\ln L(\theta) = \sum \ln f(y_i \mid \theta)$; solve $\frac{d \ln L}{d\theta} = 0$, check the sign of the second derivative |
+| normal | $\hat\mu = \bar Y,\quad \hat\sigma^2 = \frac1n \sum (Y_i - \bar Y)^2$ |
+| uniform $(0, \theta)$ | $\hat\theta = Y_{(n)}$, at the edge |
+| invariance | the MLE of $t(\theta)$ is $t(\hat\theta)$ |
+| information | $I_n(\theta) = n\,E\big[-\partial^2 \ln f(Y \mid \theta)/\partial\theta^2\big]$ |
+| large-sample interval | $t(\hat\theta) \pm z_{\alpha/2}\, \lvert t'(\hat\theta)\rvert / \sqrt{I_n(\hat\theta)}$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- Hold the data fixed, move the parameter, and choose the value that makes the data most likely
+
+- Usually a hilltop found by calculus; when the support depends on $\theta$, perhaps a cliff
+
+- The MLE is a function of the sufficient statistic, and invariance carries it to any $t(\theta)$
+
+- The sharper the peak, the smaller the standard error: variance is about $1/I_n(\theta)$
+
+- The likelihood is only as good as the model inside it
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** we can estimate a default rate. Can we decide whether a claim about it is **false**, and how often will we be wrong? That is a **test of hypotheses** (Wackerly §§10.1–10.3).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §9.7, Exercises 9.80 to 9.97, starting with 9.80, 9.81, 9.84, 9.88 and 9.97. §9.8, Exercises 9.98 to 9.102, starting with 9.99 and 9.101.
+
+**To hand yourself:**
+
+- An auditor checks 4 of 12 invoices and finds 1 error. Tabulate the likelihood of $M$ and find the MLE. *(Answer: 3)*
+
+- For $n$ Poisson counts, find $I_n(\lambda)$ and a 95% interval for $\lambda$ when $\bar y = 1.2$ and $n = 30$. *(Answer: $1.2 \pm 0.39$)*
+
+- In the uniform example, why does the large-sample theorem not apply?
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

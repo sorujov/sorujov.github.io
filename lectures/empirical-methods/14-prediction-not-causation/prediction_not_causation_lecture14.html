@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 14: Prediction, Not Causation</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Separate</strong> a prediction question from a causal one</p></li>
+<li><p><strong>Measure</strong> prediction error honestly, with data the model has not seen</p></li>
+<li><p><strong>Tune</strong> a lasso, a forest or a boosted model by cross-validation</p></li>
+<li><p><strong>Use</strong> the lasso to choose controls without spoiling a causal estimate</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up-last-time" class="slide level2 quiz-question">
+<h2>🔁 Warm-up: Last Time</h2>
+<p>A growth regression has <strong>72 countries</strong> and <strong>42</strong> candidate determinants, all plausible. You put all of them in. What is the main trouble with the estimates?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Least squares still computes an answer, but small changes in the sample move it a lot. Today: methods built for many regressors, and what they can and cannot tell us.">They are very imprecise: about 30 degrees of freedom are left for 42 correlated regressors</span></li>
+<li>Least squares cannot be computed with 42 regressors</li>
+<li>They are biased, because too many variables were included</li>
+<li>The R² will be close to zero</li>
+</ul>
+</section>
+<section id="two-questions-about-one-house" class="slide level2 tight">
+<h2>❓ Two Questions About One House</h2>
+<div style="font-size: 29px">
+<p>A mortgage desk looks at a house without central air conditioning.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>What will it sell for?</strong></th>
+<th><strong>What would installing it add?</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>kind of question</td>
+<td>prediction</td>
+<td>causation</td>
+</tr>
+<tr class="even">
+<td>object</td>
+<td><span class="math inline">\(\hat y\)</span>, one number per house</td>
+<td><span class="math inline">\(\hat\tau\)</span>, one effect</td>
+</tr>
+<tr class="odd">
+<td>judged by</td>
+<td>error on <strong>new</strong> houses</td>
+<td>absence of selection bias</td>
+</tr>
+<tr class="even">
+<td>correlation is</td>
+<td>useful, wherever it comes from</td>
+<td>the enemy</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Old houses often lack air conditioning, and also have small rooms and old wiring. For the first question that is <strong>information</strong>. For the second it is <strong>confounding</strong>.</p>
+</div>
+<div class="fragment">
+<p>Thirteen lectures were about the second column. Today we take the first one seriously, and then ask whether its tools can serve the second.</p>
+</div>
+</div>
+</section>
+<section id="what-makes-a-prediction-bad" class="slide level2 tight">
+<h2>📐 What Makes a Prediction Bad?</h2>
+<div style="font-size: 28px">
+<p>Let <span class="math inline">\(Y = f(x) + e\)</span> with <span class="math inline">\(E(e) = 0\)</span>, <span class="math inline">\(V(e) = \sigma^2\)</span>. A rule <span class="math inline">\(\hat f\)</span> was fitted on <strong>other</strong> data, so it is independent of <span class="math inline">\(e\)</span>. Write <span class="math inline">\(m(x) = E\,\hat f(x)\)</span> and split the error at <span class="math inline">\(x\)</span>: <span class="math display">\[Y - \hat f = e + (f - m) + (m - \hat f).\]</span></p>
+<div class="fragment">
+<p>Square and take expectations. Each cross term is zero, because <span class="math inline">\(e\)</span> and <span class="math inline">\(m - \hat f\)</span> have mean zero and are independent:</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Expected prediction error</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math display">\[E\,(Y - \hat f)^2 = \underbrace{\sigma^2}_{\text{noise}} + \underbrace{(f - m)^2}_{\text{bias}^2} + \underbrace{V(\hat f)}_{\text{variance}}\]</span></p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>Flexible rules have little bias and much variance, rigid ones the reverse. <strong>Unbiasedness is not the target</strong>: a little bias is worth buying if it removes much variance.</p>
+</div>
+<div class="fragment">
+<p>On the data used for fitting, <span class="math inline">\(\hat f\)</span> has already seen <span class="math inline">\(e\)</span>: the training error is too optimistic.</p>
+</div>
+</div>
+</section>
+<section id="interactive-memorising-thirty-houses" class="slide level2 tight">
+<h2>🔬 Interactive: Memorising Thirty Houses</h2>
+<div class="cell" data-layout-align="center">
+<script>window.PO={x:[1.782,1.742,2.475,0.936,1.595,1.696,1.991,1.281,1.365,1.082,1.355,2.207,0.846,1.224,1.548,1.152,1.560,1.113,1.169,1.712,2.872,1.456,1.850,1.569,1.190,1.611,1.710,1.655,1.601,1.342],y:[296.0,168.0,355.0,129.0,140.0,198.0,220.0,132.5,125.0,162.5,127.0,180.0,106.0,107.5,155.0,180.5,201.0,147.0,183.5,286.5,272.0,91.5,326.0,175.9,166.0,167.9,240.0,175.9,272.0,178.0],g:[0.846,0.859,0.871,0.884,0.897,0.909,0.922,0.935,0.947,0.960,0.973,0.985,0.998,1.011,1.023,1.036,1.049,1.061,1.074,1.087,1.099,1.112,1.125,1.137,1.150,1.163,1.175,1.188,1.201,1.213,1.226,1.239,1.251,1.264,1.277,1.289,1.302,1.315,1.327,1.340,1.353,1.365,1.378,1.390,1.403,1.416,1.428,1.441,1.454,1.466,1.479,1.492,1.504,1.517,1.530,1.542,1.555,1.568,1.580,1.593,1.606,1.618,1.631,1.644,1.656,1.669,1.682,1.694,1.707,1.720,1.732,1.745,1.758,1.770,1.783,1.796,1.808,1.821,1.834,1.846,1.859,1.872,1.884,1.897,1.910,1.922,1.935,1.948,1.960,1.973,1.986,1.998,2.011,2.024,2.036,2.049,2.062,2.074,2.087,2.100,2.112,2.125,2.138,2.150,2.163,2.176,2.188,2.201,2.214,2.226,2.239,2.252,2.264,2.277,2.290,2.302,2.315,2.328,2.340,2.353,2.365,2.378,2.391,2.403,2.416,2.429,2.441,2.454,2.467,2.479,2.492,2.505,2.517,2.530,2.543,2.555,2.568,2.581,2.593,2.606,2.619,2.631,2.644,2.657,2.669,2.682,2.695,2.707,2.720,2.733,2.745,2.758,2.771,2.783,2.796,2.809,2.821,2.834,2.847,2.859,2.872],f:[[188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8,188.8],[114.9,116.3,117.6,118.9,120.2,121.5,122.8,124.2,125.5,126.8,128.1,129.4,130.7,132.1,133.4,134.7,136.0,137.3,138.7,140.0,141.3,142.6,143.9,145.2,146.6,147.9,149.2,150.5,151.8,153.1,154.5,155.8,157.1,158.4,159.7,161.1,162.4,163.7,165.0,166.3,167.6,169.0,170.3,171.6,172.9,174.2,175.5,176.9,178.2,179.5,180.8,182.1,183.5,184.8,186.1,187.4,188.7,190.0,191.4,192.7,194.0,195.3,196.6,197.9,199.3,200.6,201.9,203.2,204.5,205.9,207.2,208.5,209.8,211.1,212.4,213.8,215.1,216.4,217.7,219.0,220.3,221.7,223.0,224.3,225.6,226.9,228.3,229.6,230.9,232.2,233.5,234.8,236.2,237.5,238.8,240.1,241.4,242.7,244.1,245.4,246.7,248.0,249.3,250.7,252.0,253.3,254.6,255.9,257.2,258.6,259.9,261.2,262.5,263.8,265.1,266.5,267.8,269.1,270.4,271.7,273.0,274.4,275.7,277.0,278.3,279.6,281.0,282.3,283.6,284.9,286.2,287.5,288.9,290.2,291.5,292.8,294.1,295.4,296.8,298.1,299.4,300.7,302.0,303.4,304.7,306.0,307.3,308.6,309.9,311.3,312.6,313.9,315.2,316.5,317.8,319.2,320.5,321.8,323.1,324.4,325.8],[102.3,104.1,105.9,107.7,109.4,111.2,112.9,114.7,116.4,118.2,119.9,121.6,123.3,125.0,126.7,128.4,130.1,131.8,133.5,135.1,136.8,138.5,140.1,141.7,143.4,145.0,146.6,148.3,149.9,151.5,153.1,154.7,156.2,157.8,159.4,161.0,162.5,164.1,165.6,167.2,168.7,170.2,171.8,173.3,174.8,176.3,177.8,179.3,180.7,182.2,183.7,185.2,186.6,188.1,189.5,191.0,192.4,193.8,195.2,196.6,198.1,199.5,200.8,202.2,203.6,205.0,206.4,207.7,209.1,210.4,211.8,213.1,214.4,215.8,217.1,218.4,219.7,221.0,222.3,223.6,224.8,226.1,227.4,228.6,229.9,231.1,232.4,233.6,234.8,236.1,237.3,238.5,239.7,240.9,242.1,243.2,244.4,245.6,246.8,247.9,249.1,250.2,251.3,252.5,253.6,254.7,255.8,256.9,258.0,259.1,260.2,261.3,262.4,263.4,264.5,265.6,266.6,267.6,268.7,269.7,270.7,271.7,272.8,273.8,274.8,275.7,276.7,277.7,278.7,279.6,280.6,281.6,282.5,283.4,284.4,285.3,286.2,287.1,288.0,288.9,289.8,290.7,291.6,292.5,293.3,294.2,295.1,295.9,296.8,297.6,298.4,299.2,300.1,300.9,301.7,302.5,303.3,304.1,304.8,305.6,306.4],[131.6,131.2,130.9,130.6,130.4,130.3,130.2,130.2,130.3,130.4,130.5,130.8,131.1,131.4,131.8,132.3,132.8,133.4,134.0,134.7,135.4,136.2,137.0,137.9,138.8,139.7,140.8,141.8,142.9,144.0,145.2,146.4,147.7,149.0,150.3,151.7,153.1,154.5,156.0,157.5,159.0,160.6,162.2,163.8,165.4,167.1,168.8,170.5,172.3,174.0,175.8,177.6,179.5,181.3,183.2,185.0,186.9,188.9,190.8,192.7,194.7,196.6,198.6,200.6,202.5,204.5,206.5,208.5,210.5,212.5,214.5,216.6,218.6,220.6,222.6,224.6,226.6,228.6,230.5,232.5,234.5,236.5,238.4,240.3,242.3,244.2,246.1,248.0,249.8,251.7,253.5,255.3,257.1,258.9,260.7,262.4,264.1,265.8,267.4,269.1,270.7,272.3,273.8,275.3,276.8,278.2,279.7,281.0,282.4,283.7,285.0,286.2,287.4,288.5,289.6,290.7,291.7,292.7,293.7,294.5,295.4,296.2,296.9,297.6,298.3,298.8,299.4,299.9,300.3,300.7,301.0,301.2,301.4,301.6,301.6,301.7,301.6,301.5,301.3,301.1,300.8,300.4,299.9,299.4,298.8,298.2,297.4,296.6,295.7,294.8,293.8,292.6,291.4,290.2,288.8,287.4,285.9,284.3,282.6,280.8,279.0],[128.0,128.1,128.2,128.3,128.5,128.7,129.0,129.3,129.6,130.0,130.4,130.9,131.4,131.9,132.5,133.1,133.7,134.4,135.1,135.9,136.7,137.5,138.4,139.3,140.2,141.2,142.2,143.3,144.4,145.5,146.6,147.8,149.0,150.2,151.5,152.8,154.2,155.5,156.9,158.3,159.8,161.3,162.8,164.3,165.9,167.5,169.1,170.7,172.4,174.1,175.8,177.5,179.2,181.0,182.8,184.6,186.4,188.2,190.1,192.0,193.9,195.8,197.7,199.6,201.6,203.5,205.5,207.4,209.4,211.4,213.4,215.4,217.4,219.4,221.4,223.5,225.5,227.5,229.5,231.5,233.5,235.5,237.5,239.5,241.5,243.5,245.5,247.5,249.4,251.4,253.3,255.2,257.1,259.0,260.9,262.7,264.5,266.3,268.1,269.9,271.6,273.3,275.0,276.7,278.3,279.9,281.4,282.9,284.4,285.9,287.3,288.7,290.0,291.3,292.6,293.8,294.9,296.0,297.1,298.1,299.1,300.0,300.8,301.6,302.4,303.0,303.7,304.2,304.7,305.1,305.5,305.8,306.0,306.2,306.2,306.2,306.2,306.0,305.8,305.5,305.1,304.6,304.0,303.3,302.6,301.7,300.8,299.8,298.6,297.4,296.1,294.7,293.1,291.5,289.7,287.9,285.9,283.8,281.6,279.3,276.8],[121.3,123.2,124.9,126.5,127.9,129.3,130.5,131.6,132.7,133.7,134.6,135.4,136.2,136.9,137.6,138.2,138.9,139.5,140.1,140.6,141.2,141.8,142.4,142.9,143.5,144.1,144.8,145.4,146.1,146.8,147.6,148.4,149.2,150.1,151.0,151.9,152.9,154.0,155.0,156.2,157.4,158.6,159.9,161.3,162.7,164.1,165.6,167.2,168.8,170.4,172.1,173.9,175.7,177.5,179.4,181.3,183.3,185.3,187.4,189.5,191.6,193.8,196.0,198.2,200.5,202.8,205.1,207.4,209.8,212.1,214.5,216.9,219.3,221.7,224.1,226.5,228.9,231.3,233.7,236.1,238.5,240.8,243.2,245.5,247.8,250.1,252.3,254.5,256.7,258.8,260.9,263.0,265.0,266.9,268.9,270.7,272.5,274.3,276.0,277.6,279.2,280.8,282.2,283.6,284.9,286.2,287.4,288.5,289.5,290.5,291.4,292.2,293.0,293.6,294.2,294.8,295.2,295.6,295.9,296.1,296.3,296.4,296.4,296.3,296.2,296.0,295.8,295.5,295.1,294.7,294.2,293.7,293.1,292.5,291.8,291.1,290.4,289.6,288.8,288.0,287.2,286.4,285.6,284.8,284.0,283.2,282.5,281.7,281.0,280.4,279.8,279.3,278.9,278.5,278.2,278.1,278.0,278.1,278.3,278.6,279.1],[79.1,101.8,121.2,137.8,151.7,163.1,172.3,179.5,185.0,188.8,191.2,192.4,192.4,191.6,189.9,187.5,184.6,181.2,177.5,173.5,169.4,165.1,160.9,156.7,152.6,148.7,144.9,141.4,138.2,135.3,132.7,130.5,128.7,127.2,126.1,125.4,125.1,125.1,125.6,126.4,127.6,129.2,131.1,133.3,135.8,138.6,141.7,145.0,148.5,152.2,156.1,160.2,164.4,168.6,173.0,177.4,181.8,186.2,190.6,195.0,199.2,203.4,207.5,211.5,215.3,218.9,222.4,225.7,228.8,231.6,234.2,236.6,238.8,240.7,242.3,243.7,244.8,245.6,246.3,246.6,246.7,246.6,246.2,245.6,244.9,243.9,242.7,241.4,239.9,238.3,236.6,234.9,233.0,231.2,229.3,227.4,225.5,223.8,222.1,220.5,219.1,217.9,216.9,216.1,215.6,215.3,215.4,215.8,216.6,217.8,219.4,221.4,223.9,226.9,230.4,234.4,238.9,243.9,249.5,255.6,262.2,269.4,277.1,285.3,294.1,303.3,313.0,323.1,333.6,344.5,355.6,367.1,378.7,390.4,402.3,414.0,425.7,437.2,448.4,459.1,469.3,478.8,487.5,495.2,501.8,507.1,510.8,512.9,513.1,511.2,506.9,500.0,490.3,477.4,461.1,441.1,417.0,388.5,355.3,317.0,273.2],[105.1,106.4,108.7,112.0,115.8,120.2,124.8,129.5,134.3,138.9,143.3,147.5,151.3,154.6,157.6,160.1,162.1,163.6,164.7,165.2,165.4,165.1,164.4,163.4,162.0,160.4,158.5,156.4,154.2,151.8,149.4,146.9,144.5,142.1,139.9,137.8,135.8,134.1,132.6,131.4,130.5,129.9,129.7,129.8,130.3,131.2,132.5,134.1,136.2,138.6,141.4,144.6,148.2,152.0,156.3,160.8,165.5,170.6,175.8,181.2,186.8,192.6,198.4,204.2,210.1,215.9,221.7,227.4,233.0,238.4,243.5,248.5,253.1,257.4,261.4,265.0,268.2,271.0,273.3,275.2,276.5,277.4,277.7,277.6,276.9,275.6,273.9,271.6,268.9,265.6,261.9,257.8,253.3,248.4,243.1,237.6,231.8,225.9,219.8,213.6,207.5,201.3,195.4,189.6,184.1,178.9,174.2,170.1,166.5,163.6,161.5,160.3,160.0,160.8,162.6,165.7,170.0,175.7,182.8,191.4,201.5,213.2,226.5,241.4,258.0,276.3,296.2,317.8,340.9,365.7,391.9,419.5,448.4,478.4,509.4,541.2,573.6,606.3,639.1,671.6,703.6,734.5,764.1,791.7,817.1,839.4,858.3,872.9,882.6,886.7,884.3,874.4,856.3,828.7,790.7,741.1,678.5,601.8,509.5,400.1,271.9],[107.8,105.3,105.0,106.5,109.3,113.1,117.7,122.7,128.0,133.4,138.6,143.7,148.4,152.7,156.5,159.8,162.6,164.7,166.3,167.2,167.7,167.6,167.0,165.9,164.5,162.6,160.5,158.1,155.5,152.7,149.9,147.0,144.2,141.4,138.7,136.2,133.9,131.9,130.1,128.7,127.6,126.9,126.6,126.7,127.2,128.1,129.5,131.3,133.6,136.2,139.3,142.8,146.7,150.9,155.4,160.3,165.4,170.8,176.3,182.0,187.9,193.9,199.9,205.9,211.9,217.8,223.6,229.3,234.7,240.0,245.0,249.7,254.0,258.0,261.6,264.8,267.6,269.9,271.7,273.0,273.9,274.2,274.0,273.3,272.1,270.4,268.2,265.6,262.5,259.0,255.1,250.9,246.3,241.4,236.3,231.0,225.6,220.1,214.6,209.0,203.6,198.4,193.3,188.6,184.2,180.2,176.8,173.9,171.6,170.1,169.3,169.4,170.4,172.3,175.2,179.3,184.4,190.7,198.3,207.0,217.0,228.3,240.9,254.7,269.9,286.2,303.8,322.6,342.4,363.3,385.2,407.9,431.4,455.4,480.0,504.8,529.7,554.5,579.0,602.9,626.0,647.9,668.4,687.1,703.6,717.6,728.6,736.2,739.9,739.3,733.8,722.8,705.8,682.1,651.2,612.2,564.6,507.5,440.3,362.1,272.0],[105.4,110.6,114.9,118.6,121.9,124.9,127.7,130.5,133.3,136.1,139.0,141.8,144.5,147.2,149.8,152.3,154.6,156.6,158.4,159.9,161.1,161.9,162.4,162.5,162.3,161.7,160.7,159.5,157.9,156.1,154.0,151.8,149.4,146.9,144.4,141.8,139.3,137.0,134.8,132.7,131.0,129.5,128.4,127.7,127.3,127.4,128.0,129.0,130.6,132.6,135.2,138.2,141.8,145.8,150.3,155.2,160.5,166.2,172.1,178.4,184.9,191.5,198.3,205.1,212.0,218.7,225.4,231.9,238.2,244.1,249.7,254.9,259.7,264.0,267.7,270.9,273.4,275.3,276.6,277.2,277.1,276.3,274.9,272.9,270.2,266.9,263.1,258.7,253.9,248.7,243.1,237.3,231.3,225.1,219.0,212.8,206.9,201.2,195.8,190.8,186.3,182.5,179.3,176.8,175.2,174.5,174.8,176.0,178.3,181.6,186.0,191.4,197.8,205.3,213.7,222.9,233.0,243.6,254.8,266.4,278.2,289.9,301.5,312.6,323.1,332.7,341.0,347.9,353.0,356.1,356.8,354.9,350.2,342.3,331.0,316.2,297.6,275.2,248.9,218.6,184.6,147.0,106.1,62.2,16.0,-31.8,-80.4,-128.7,-175.4,-218.9,-257.5,-289.1,-311.3,-321.2,-315.8,-291.5,-244.3,-169.6,-62.6,82.6,272.0]],a:[66.0,48.6,48.3,46.9,46.9,46.7,38.8,34.2,34.1,33.7],b:[67.4,48.1,48.5,49.5,49.5,50.3,62.9,93.1,80.1,86.8]};</script>
+</div>
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><label for="a3">degree of the polynomial</label><input id="a3" type="range" min="0" max="9" step="1" value="1"><span id="a4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("a1"),B=document.getElementById("a2"),s=document.getElementById("a3"),K=PO.a.map((_,i)=>i);
+  function draw(){
+    const k=+s.value,L=S3.layout2("living area, 1000 sq ft","price, $1000",[.75,2.95],520,{w:640,h:420}),M=S3.layout2("degree","typical error, $1000",[-.4,9.4],100,{w:470,h:420});
+    L.margin.l=70;
+    Plotly.react(A,[{type:"scatter",mode:"markers",x:PO.x,y:PO.y,marker:{size:10,color:"#4f74a8"},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:PO.g,y:PO.f[k],line:{color:S3.RED,width:4},hoverinfo:"skip"}],L,S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines+markers",x:K,y:PO.a,line:{color:"#4f74a8",width:3},marker:{size:7},hoverinfo:"skip"},{type:"scatter",mode:"lines+markers",x:K,y:PO.b,line:{color:S3.RED,width:3},marker:{size:7},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[k,k],y:[PO.a[k],PO.b[k]],marker:{size:16,color:["#4f74a8",S3.RED]},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[4.2,3.3],y:[29,74],text:["the 30 houses","2,256 other houses"],textfont:{size:20,color:["#4f74a8",S3.RED]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("a4").innerHTML="degree "+k+": &nbsp;error <b>"+PO.a[k].toFixed(0)+"</b> on the 30, <b>"+PO.b[k].toFixed(0)+"</b> on the others";
+  }
+  [A,B,s].forEach(S3.hold);s.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>The blue error can only fall. The red one falls, then explodes, as the curve starts to chase single houses. This is <strong>overfitting</strong>, and only new data reveal it.</p>
+</div>
+</section>
+<section id="cross-validation-every-house-is-new-once" class="slide level2 tight nostretch">
+<h2>📐 Cross-Validation: Every House Is New Once</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="prediction_not_causation_lecture14_files/figure-revealjs/folds-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<ol type="1">
+<li>Split the training data at random into <span class="math inline">\(K\)</span> folds, usually 5 or 10.</li>
+<li>For each value of a tuning parameter, predict each fold with a model fitted on the others.</li>
+<li>Average the squared errors and keep the value with the smallest average.</li>
+<li>Refit on all training data.</li>
+</ol>
+<p><strong>Keep a test set outside all this.</strong> The winner of a contest looks a little better than it is. Its honest error comes from data used for nothing else.</p>
+</div>
+</section>
+<section id="the-lasso" class="slide level2 tight">
+<h2>📐 The Lasso</h2>
+<div style="font-size: 28px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition</strong></p>
+</div>
+<div class="callout-content">
+<p>With standardised regressors and a penalty <span class="math inline">\(\lambda \ge 0\)</span>, the <strong>lasso</strong> solves <span class="math display">\[\min_{\beta}\ \frac{1}{2n}\sum_{i=1}^n (y_i - x_i'\beta)^2 + \lambda\sum_{j=1}^p |\beta_j|.\]</span> <strong>Ridge</strong> replaces the penalty by <span class="math inline">\((\lambda/2)\sum\beta_j^2\)</span>.</p>
+</div>
+</div>
+</div>
+<p>If the regressors are uncorrelated, each is solved from its own least-squares value <span class="math inline">\(b\)</span>. With <span class="math inline">\(\lambda = 0.2\)</span>:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>formula</th>
+<th><span class="math inline">\(b = 0.90\)</span></th>
+<th><span class="math inline">\(b = -0.30\)</span></th>
+<th><span class="math inline">\(b = 0.10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>lasso</td>
+<td><span class="math inline">\(\operatorname{sign}(b)\,\max(\lvert b\rvert - \lambda,\ 0)\)</span></td>
+<td>0.70</td>
+<td>−0.10</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>ridge</td>
+<td><span class="math inline">\(b/(1 + \lambda)\)</span></td>
+<td>0.75</td>
+<td>−0.25</td>
+<td>0.08</td>
+</tr>
+</tbody>
+</table>
+<p>Lasso subtracts and stops at zero: it <strong>selects</strong>. Ridge only shrinks.</p>
+</div>
+</section>
+<section id="interactive-why-the-lasso-lands-on-a-corner" class="slide level2 tight">
+<h2>🔬 Interactive: Why the Lasso Lands on a Corner</h2>
+<div class="s3row"><div id="l1"></div><div id="l2"></div></div>
+<div class="s3ctl"><select id="l5"><option value="1">lasso: |β₁| + |β₂| ≤ t</option><option value="2">ridge: β₁² + β₂² ≤ t²</option></select><label for="l3">budget t</label><input id="l3" type="range" min="0.2" max="2.4" step="0.1" value="0.8" style="width:240px"><span id="l4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("l1"),B=document.getElementById("l2"),s=document.getElementById("l3"),d=document.getElementById("l5");
+  const b=[1.6,.6],r=.5,Q=(x,y)=>(x-b[0])**2+2*r*(x-b[0])*(y-b[1])+(y-b[1])**2,G=S3.seq(-1.6,2.6,60),TH=S3.seq(0,2*Math.PI,720),ZM=9;
+  const edge=(t,k)=>TH.map(a=>{const c=Math.cos(a),v=Math.sin(a),n=k===1?Math.abs(c)+Math.abs(v):1;return [t*c/n,t*v/n]});
+  function best(t,k){const inside=k===1?Math.abs(b[0])+Math.abs(b[1])<=t:Math.hypot(b[0],b[1])<=t;if(inside)return b;return edge(t,k).reduce((a,p)=>Q(p[0],p[1])<Q(a[0],a[1])?p:a)}
+  const ell=c=>{const w=S3.seq(0,2*Math.PI,90),q=Math.sqrt(c/(1+r)),u=Math.sqrt(c/(1-r));return [w.map(a=>b[0]+(q*Math.cos(a)+u*Math.sin(a))/Math.SQRT2),w.map(a=>b[1]+(q*Math.cos(a)-u*Math.sin(a))/Math.SQRT2)]};
+  function draw(){
+    const t=+s.value,k=+d.value,E=edge(t,k),m=best(t,k),zm=Q(m[0],m[1]),X=E.map(p=>p[0]),Y=E.map(p=>p[1]),Z=E.map(p=>p[0]<-1.6||p[1]<-1.6||Q(p[0],p[1])>ZM?null:Q(p[0],p[1]));
+    const surf={type:"surface",x:G,y:G,z:G.map(y=>G.map(x=>Q(x,y))),showscale:false,opacity:.5,hoverinfo:"skip",cmin:0,cmax:ZM,colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]],
+      contours:{z:{show:true,start:.5,end:8.5,size:1,color:"#4f74a8",width:2},x:{show:false},y:{show:false}}};
+    const base={type:"mesh3d",x:X.concat(0),y:Y.concat(0),z:X.map(()=>.01).concat(.01),i:X.slice(1).map((_,i)=>i),j:X.slice(1).map((_,i)=>i+1),k:X.slice(1).map(()=>X.length),color:S3.GOLD,opacity:.75,hoverinfo:"skip"};
+    Plotly.react(A,[surf,base,S3.sheet(X,Y,Z,S3.GOLD,.32),S3.line3(X,Y,Z,S3.GOLD,8),S3.line3([m[0],m[0]],[m[1],m[1]],[0,zm],S3.RED,6),{type:"scatter3d",mode:"markers",x:[m[0],b[0]],y:[m[1],b[1]],z:[zm+.05,.05],marker:{size:[10,7],color:[S3.RED,S3.DARK]},hoverinfo:"skip"}],
+      S3.layout3("β₁","β₂","loss",ZM,{w:640,h:415,x:{range:[-1.6,2.6],tickvals:[-1,0,1,2]},y:{range:[-1.6,2.6],tickvals:[-1,0,1,2]},camera:{eye:{x:.35,y:-1.75,z:1.15},center:{x:0,y:0,z:-.12}}}),S3.cfg);
+    const rings=[.15,.5,1.2,2.2,3.6].map(c=>{const e=ell(c);return {type:"scatter",mode:"lines",x:e[0],y:e[1],line:{color:"#8ba3c7",width:2},hoverinfo:"skip"}}),hit=ell(Math.max(zm,.001));
+    const L=S3.layout2("β₁","β₂",[-1.5,2.7],1,{w:440,h:415});L.yaxis.range=[-1.5,2.7];L.xaxis.zeroline=L.yaxis.zeroline=true;L.yaxis.scaleanchor="x";L.margin={l:56,r:8,t:8,b:54};
+    Plotly.react(B,rings.concat([{type:"scatter",mode:"lines",x:X,y:Y,fill:"toself",fillcolor:"rgba(217,154,0,.35)",line:{color:S3.GOLD,width:3},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:hit[0],y:hit[1],line:{color:S3.RED,width:3},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[m[0],b[0]],y:[m[1],b[1]],marker:{size:[16,12],color:[S3.RED,S3.DARK]},hoverinfo:"skip"}]),L,S3.cfg);
+    const f=v=>Math.abs(v)<.005?"0":v.toFixed(2);
+    document.getElementById("l4").innerHTML="t = "+t.toFixed(1)+": &nbsp;β = (<b>"+f(m[0])+"</b>, <b>"+f(m[1])+"</b>)";
+  }
+  [A,B,s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>The bowl is the squared error, lowest at least squares (black). Inside the gold fence the best point is red. A diamond has corners <strong>on the axes</strong>, so for <span class="math inline">\(t \le 1\)</span> the lasso sets <span class="math inline">\(\beta_2 = 0\)</span>. A circle has none.</p>
+</div>
+</section>
+<section id="case-study-pricing-houses-in-ames" class="slide level2">
+<h2>💰 Case Study: Pricing Houses in Ames</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>A mortgage desk needs the market value of a house <strong>before</strong> it is sold.</p>
+<ol type="1">
+<li>Which method predicts new sales best?</li>
+<li>What does cross-validation choose, and does its promise hold on the test set?</li>
+<li>May we read the coefficients?</li>
+</ol>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Houses:</strong> 2,413 normal sales in Ames, Iowa, 2006–2010</p>
+<p><strong>Outcome:</strong> log of the sale price</p>
+<p><strong>Regressors:</strong> 42 characteristics, from area and year built to neighbourhood and fence</p>
+<p><strong>Split:</strong> 1,000 houses for training, 1,413 for the test</p>
+<p><strong>Source:</strong> city assessor’s records, compiled by De Cock (2011)</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="least-squares-against-the-lasso" class="slide level2 tight">
+<h2>💻 Least Squares Against the Lasso</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>y   <span class="ot">&lt;-</span> <span class="fu">log</span>(h<span class="sc">$</span>Sale_Price); H <span class="ot">&lt;-</span> h[<span class="fu">names</span>(h) <span class="sc">!=</span> <span class="st">"Sale_Price"</span>]</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>num <span class="ot">&lt;-</span> <span class="fu">names</span>(H)[<span class="fu">sapply</span>(H, is.numeric)]             <span class="co"># 22 numeric characteristics</span></span>
+<span id="cb1-3"><a href="" aria-label="3"></a>f   <span class="ot">&lt;-</span> <span class="fu">reformulate</span>(<span class="fu">c</span>(<span class="st">"."</span>, <span class="fu">paste0</span>(<span class="st">"("</span>, <span class="fu">paste</span>(num, <span class="at">collapse =</span> <span class="st">"+"</span>), <span class="st">")^2"</span>),</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>                     <span class="fu">paste0</span>(<span class="st">"I("</span>, num, <span class="st">"^2)"</span>)))</span>
+<span id="cb1-5"><a href="" aria-label="5"></a>X   <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(f, H)[, <span class="sc">-</span><span class="dv">1</span>]                    <span class="co"># dummies, products and squares</span></span>
+<span id="cb1-6"><a href="" aria-label="6"></a>X   <span class="ot">&lt;-</span> X[, <span class="fu">apply</span>(X[train, ], <span class="dv">2</span>, sd) <span class="sc">&gt;</span> <span class="dv">0</span>]</span>
+<span id="cb1-7"><a href="" aria-label="7"></a>b   <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm.fit</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X[train, ]), y[train])); b[<span class="fu">is.na</span>(b)] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-8"><a href="" aria-label="8"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>); cv <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(X[train, ], y[train])                    <span class="co"># ten folds</span></span>
+<span id="cb1-9"><a href="" aria-label="9"></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(yhat, s) <span class="fu">sqrt</span>(<span class="fu">mean</span>((y[s] <span class="sc">-</span> yhat)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-10"><a href="" aria-label="10"></a>ols  <span class="ot">&lt;-</span> <span class="cf">function</span>(s) <span class="fu">rmse</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X[s, ]) <span class="sc">%*%</span> b, s)</span>
+<span id="cb1-11"><a href="" aria-label="11"></a>las  <span class="ot">&lt;-</span> <span class="cf">function</span>(s) <span class="fu">rmse</span>(<span class="fu">predict</span>(cv, X[s, ], <span class="at">s =</span> <span class="st">"lambda.min"</span>), s)</span>
+<span id="cb1-12"><a href="" aria-label="12"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="st">"least squares"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="at">terms =</span> <span class="fu">ncol</span>(X), <span class="at">training =</span> <span class="fu">ols</span>(train), <span class="at">test =</span> <span class="fu">ols</span>(<span class="sc">-</span>train)),</span>
+<span id="cb1-13"><a href="" aria-label="13"></a>            <span class="at">lasso =</span> <span class="fu">c</span>(cv<span class="sc">$</span>nzero[cv<span class="sc">$</span>index[<span class="st">"min"</span>, ]], <span class="fu">las</span>(train), <span class="fu">las</span>(<span class="sc">-</span>train))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              terms training  test
+least squares   396    0.070 0.619
+lasso           182    0.084 0.106</code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Least squares wins on the houses it has seen and is almost <strong>six times worse</strong> on the others. The lasso keeps under half of the terms, and typically misses by about 11%.</p>
+</div>
+</section>
+<section id="interactive-a-tree-is-a-staircase" class="slide level2 tight">
+<h2>🔬 Interactive: A Tree Is a Staircase</h2>
+<div class="cell" data-layout-align="center">
+<script>window.TR={x:[500,600,600,700,700,800,800,900,900,1000,1000,1100,1100,1200,1200,1300,1300,1400,1400,1500,1500,1600,1600,1700,1700,1800,1800,1900,1900,2000,2000,2100,2100,2200,2200,2300,2300,2400,2400,2500,2500,2600,2600,2700,2700,2800,2800,2900,2900,3000,3000,3100,3100,3200,3200,3300,3300,3400,3400,3500],y:[1880,1885,1885,1890,1890,1895,1895,1900,1900,1905,1905,1910,1910,1915,1915,1920,1920,1925,1925,1930,1930,1935,1935,1940,1940,1945,1945,1950,1950,1955,1955,1960,1960,1965,1965,1970,1970,1975,1975,1980,1980,1985,1985,1990,1990,1995,1995,2000,2000,2005,2005,2010],z:[[[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176],[176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176]],[[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219],[138,138,138,138,138,138,138,138,138,138,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219,219]],[[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,206,206,206,206,206,206,206,206,206,319,319,319,319,319,319,319,319,319,319,319]],[[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[138,138,138,138,138,138,138,138,138,138,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319]],[[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,319,319,319,319,319,319,319,319,319,319,319]],[[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[124,124,124,124,124,124,124,124,124,124,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,232,232,232,232,232,232,232,232,232,372,372,372,372,372,372,372,372,372,372,372]],[[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,264,264,264,264,264,264,264,264,264,264,264],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,372,372,372,372,372,372,372,372,372,372,372],[168,168,168,168,168,168,168,168,168,168,216,216,251,251,251,251,251,251,251,372,372,372,372,372,372,372,372,372,372,372]],[[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[106,106,106,106,106,106,106,106,106,106,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[135,135,135,135,135,135,135,135,135,135,166,166,166,166,166,166,166,166,166,245,245,245,245,245,245,245,245,376,376,376],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,245,245,245,245,245,245,245,245,376,376,376],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,245,245,245,245,245,245,245,245,376,376,376],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,245,245,245,245,245,245,245,245,376,376,376],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,216,216,251,251,251,251,251,251,251,515,515,515,515,515,515,515,515,515,515,515]],[[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[106,106,106,106,106,106,106,106,106,106,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,157,157,157,157,157,157,157,157,157,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,192,192,192,192,192,192,192,192,192,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,192,192,192,192,192,192,192,192,192,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,208,208,227,227,227,264,264,264,264,337,337,337,337,337,488,488,488,488,488,488],[143,143,143,143,143,143,181,181,181,181,258,258,284,284,284,284,284,284,284,515,515,515,515,515,515,515,515,515,515,515]],[[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[81,81,81,81,114,114,114,114,114,114,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,159,159,159,159,159,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,167,167,167,215,215,215,215,215,215,193,193,193,193,193,193,193,193,376,376,376],[122,122,122,122,122,122,149,149,149,149,167,167,167,215,215,215,215,215,215,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,208,208,227,227,227,264,264,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,208,208,227,227,227,264,264,264,264,299,313,313,313,313,488,488,488,488,488,488],[143,143,143,143,143,143,189,189,189,189,208,208,227,227,227,264,264,264,264,299,313,313,313,313,488,488,488,488,488,488],[143,143,143,143,143,143,189,189,189,189,208,208,227,227,227,264,264,264,264,299,405,405,405,405,488,488,488,488,488,488],[143,143,143,143,143,143,189,189,189,189,215,289,352,274,274,274,274,274,274,515,515,515,515,515,515,515,515,515,515,515]],[[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,139,139,139,139,139,139,139,139,139,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,105,105,120,120,120,120,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,137,137,137,137,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,154,154,154,154,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,154,154,154,154,153,153,153,153,153,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,154,154,154,154,160,160,160,183,183,228,228,228,228,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,154,154,154,154,160,160,160,183,183,228,228,228,228,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,197,197,270,270,196,248,327,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,197,197,270,270,196,248,327,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,197,197,216,216,216,248,327,264,264,278,278,278,278,278,278,278,278,376,376,376],[143,143,143,143,143,143,166,166,166,166,197,197,216,216,216,248,327,264,264,299,313,313,313,313,488,488,488,488,488,488],[143,143,143,143,143,143,167,193,193,193,197,197,216,216,216,248,327,264,264,299,313,313,313,313,488,488,488,488,488,488],[143,143,143,143,143,143,167,193,193,193,214,214,238,238,238,248,327,264,264,299,405,405,405,405,488,488,488,488,488,488],[143,143,143,143,143,143,167,193,193,193,215,289,352,339,220,313,313,313,313,515,515,515,515,515,515,515,515,515,515,515]],[[53,87,87,87,85,85,92,92,92,92,152,152,152,120,120,120,120,120,120,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,92,92,92,92,152,152,152,120,120,120,120,120,120,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,92,92,92,92,152,152,152,120,120,120,120,120,120,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,92,92,92,92,152,152,152,120,120,120,120,120,120,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,92,92,92,92,152,152,152,120,120,120,120,120,120,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,115,115,115,132,148,148,148,148,148,148,148,148,148,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,115,115,115,132,148,148,148,148,148,148,148,148,148,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,85,85,115,115,115,132,148,148,148,148,148,148,148,148,148,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,115,115,115,132,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,115,115,115,132,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,115,115,115,132,183,183,183,183,183,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,115,115,115,132,137,174,140,140,140,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,134,134,134,132,137,174,140,140,140,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[53,87,87,87,112,112,134,134,134,132,137,174,140,140,140,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,137,137,137,137,137,174,140,140,140,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,144,164,164,164,161,161,161,193,193,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,144,164,164,164,161,161,161,193,193,224,224,224,224,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,144,148,148,148,160,160,160,183,183,256,215,215,215,193,193,193,193,193,193,193,193,376,376,376],[116,116,116,116,116,135,144,148,148,148,160,160,160,183,183,256,215,215,215,300,300,300,300,300,300,300,300,376,376,376],[136,136,136,136,136,149,170,170,170,139,170,170,270,270,196,258,327,231,231,256,256,256,256,256,256,256,256,376,376,376],[136,136,136,136,136,149,170,170,170,139,170,170,270,270,196,258,327,231,231,256,256,256,256,256,256,256,256,376,376,376],[136,136,136,136,136,149,170,170,170,139,170,170,207,205,205,258,327,231,231,300,300,300,300,300,300,300,300,376,376,376],[136,136,136,136,136,149,170,170,170,139,170,170,207,205,205,258,327,272,252,299,313,313,313,313,488,488,488,488,488,488],[136,136,136,136,136,149,167,188,188,188,201,201,207,237,237,258,327,272,252,299,313,313,313,313,488,488,488,488,488,488],[136,136,136,136,136,149,167,188,188,188,220,229,238,238,238,258,327,323,252,299,405,405,405,405,488,488,488,488,488,488],[136,136,136,136,136,149,167,217,217,242,215,306,352,339,220,313,313,313,313,515,515,515,515,515,515,515,515,515,515,515]]],l:[1,2,3,4,5,6,8,12,18,27,51,91],a:[70.5,57.5,51.9,47.5,45.0,43.2,41.5,38.5,35.4,32.3,29.4,27.0],b:[70.5,60.1,57.3,51.3,47.5,46.8,45.5,44.8,42.8,40.8,42.2,43.5]};</script>
+</div>
+<div class="s3row"><div id="t1"></div><div id="t2"></div></div>
+<div class="s3ctl"><label for="t3">more leaves</label><input id="t3" type="range" min="0" max="11" step="1" value="3"><span id="t4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("t1"),B=document.getElementById("t2"),s=document.getElementById("t3"),dup=r=>r.reduce((a,v)=>(a.push(v,v),a),[]);
+  function draw(){
+    const k=+s.value,z=dup(TR.z[k].map(dup)),L=S3.layout3("living area, sq ft","year built","price, $1000",480,{w:660,h:425,x:{tickvals:[1000,2000,3000]},y:{tickvals:[1900,1950,2000]},camera:{eye:{x:-1.3,y:-1.4,z:.8},center:{x:0,y:0,z:-.17}}});L.scene.zaxis.tickvals=[200,400];
+    Plotly.react(A,[{type:"surface",x:TR.x,y:TR.y,z:z,showscale:false,hoverinfo:"skip",cmin:80,cmax:420,colorscale:[[0,"#dfe6f1"],[.4,"#8ba3c7"],[1,"#8b2635"]],lighting:{ambient:.75,diffuse:.6,specular:.05},contours:{x:{show:false},y:{show:false},z:{show:false}}}],
+      L,S3.cfg);
+    const M=S3.layout2("leaves","typical error, $1000",[-.05,2.05],75,{w:470,h:425});M.xaxis.type="log";M.xaxis.tickvals=[1,3,10,30,100];
+    Plotly.react(B,[{type:"scatter",mode:"lines+markers",x:TR.l,y:TR.a,line:{color:"#4f74a8",width:3},marker:{size:7},hoverinfo:"skip"},{type:"scatter",mode:"lines+markers",x:TR.l,y:TR.b,line:{color:S3.RED,width:3},marker:{size:7},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[TR.l[k],TR.l[k]],y:[TR.a[k],TR.b[k]],marker:{size:15,color:["#4f74a8",S3.RED]},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[9,33],y:[25,55],text:["training","cross-validated"],textfont:{size:20,color:["#4f74a8",S3.RED]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("t4").innerHTML=TR.l[k]+(TR.l[k]===1?" leaf":" leaves")+": &nbsp;training <b>"+TR.a[k].toFixed(0)+"</b>, cross-validated <b>"+TR.b[k].toFixed(0)+"</b>";
+  }
+  [A,B,s].forEach(S3.hold);s.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>A <strong>regression tree</strong> cuts the data in two at the best place, again and again, and predicts the mean of each piece. Interactions come free: with 4 leaves, the year built matters only for houses of middle size.</p>
+</div>
+</section>
+<section id="from-one-tree-to-many" class="slide level2 tight">
+<h2>📐 From One Tree to Many</h2>
+<div style="font-size: 29px">
+<p>A single tree is unstable: change a few houses and the cuts move. So use many.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Random forest</strong></p>
+</div>
+<div class="callout-content">
+<p>Grow large trees on bootstrap samples, allow a random subset of variables at each cut, and <strong>average</strong>. Averaging <span class="math inline">\(B\)</span> trees with variance <span class="math inline">\(\sigma^2\)</span> and pairwise correlation <span class="math inline">\(\rho\)</span> leaves <span class="math display">\[V = \rho\,\sigma^2 + \frac{1 - \rho}{B}\,\sigma^2, \qquad \text{and the random subsets lower } \rho.\]</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Boosting</strong></p>
+</div>
+<div class="callout-content">
+<p>Grow small trees <strong>one after another</strong>. Each is fitted to the residuals of the sum so far and added with a small weight, the <strong>learning rate</strong>.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>More trees never spoil a forest. In boosting they eventually do, so the number of trees and the learning rate must be tuned <strong>together</strong>.</p>
+</div>
+</div>
+</section>
+<section id="interactive-the-valley-of-cross-validation" class="slide level2 tight">
+<h2>🔬 Interactive: The Valley of Cross-Validation</h2>
+<div class="cell" data-layout-align="center">
+<script>window.CV={t:[5,7,9,12,16,21,28,37,49,65,87,115,153,204,271,361,480,639,850,1130,1504,2000],r:[0.01,0.02,0.05,0.10,0.20,0.40,0.70],cv:[[0.3663,0.3621,0.3579,0.3519,0.3441,0.3349,0.3226,0.3083,0.2910,0.2701,0.2456,0.2203,0.1942,0.1697,0.1499,0.1358,0.1266,0.1209,0.1174,0.1150,0.1137,0.1130],[0.3565,0.3485,0.3407,0.3299,0.3166,0.3011,0.2819,0.2600,0.2356,0.2094,0.1831,0.1610,0.1437,0.1317,0.1246,0.1199,0.1171,0.1151,0.1141,0.1136,0.1133,0.1134],[0.3276,0.3110,0.2955,0.2757,0.2533,0.2283,0.2015,0.1778,0.1568,0.1405,0.1296,0.1226,0.1187,0.1163,0.1152,0.1140,0.1137,0.1136,0.1140,0.1147,0.1153,0.1162],[0.2886,0.2628,0.2413,0.2175,0.1904,0.1693,0.1509,0.1387,0.1313,0.1261,0.1230,0.1205,0.1191,0.1183,0.1181,0.1186,0.1188,0.1195,0.1206,0.1211,0.1217,0.1219],[0.2293,0.1998,0.1784,0.1602,0.1466,0.1379,0.1311,0.1290,0.1259,0.1245,0.1237,0.1238,0.1243,0.1241,0.1248,0.1259,0.1268,0.1272,0.1280,0.1291,0.1295,0.1297],[0.1764,0.1590,0.1492,0.1418,0.1420,0.1398,0.1394,0.1410,0.1428,0.1442,0.1455,0.1464,0.1453,0.1456,0.1471,0.1484,0.1487,0.1498,0.1499,0.1502,0.1503,0.1504],[0.1737,0.1696,0.1636,0.1626,0.1659,0.1678,0.1716,0.1761,0.1790,0.1825,0.1876,0.1919,0.1972,0.2003,0.2017,0.2023,0.2042,0.2053,0.2051,0.2055,0.2056,0.2056]],training:[[0.3653,0.3609,0.3564,0.3501,0.3419,0.3321,0.3190,0.3037,0.2850,0.2626,0.2361,0.2085,0.1795,0.1522,0.1291,0.1112,0.0976,0.0874,0.0790,0.0717,0.0646,0.0575],[0.3545,0.3460,0.3380,0.3266,0.3123,0.2954,0.2744,0.2508,0.2244,0.1957,0.1666,0.1418,0.1207,0.1047,0.0929,0.0837,0.0759,0.0687,0.0617,0.0546,0.0475,0.0404],[0.3240,0.3064,0.2900,0.2682,0.2432,0.2166,0.1876,0.1605,0.1367,0.1176,0.1026,0.0921,0.0833,0.0759,0.0688,0.0618,0.0548,0.0475,0.0403,0.0332,0.0263,0.0199],[0.2810,0.2535,0.2302,0.2032,0.1737,0.1497,0.1276,0.1117,0.1000,0.0908,0.0823,0.0753,0.0679,0.0606,0.0534,0.0459,0.0384,0.0313,0.0243,0.0181,0.0127,0.0083],[0.2185,0.1858,0.1625,0.1401,0.1228,0.1103,0.0998,0.0913,0.0834,0.0764,0.0689,0.0616,0.0540,0.0460,0.0384,0.0310,0.0240,0.0176,0.0122,0.0078,0.0045,0.0023],[0.1575,0.1370,0.1256,0.1145,0.1074,0.1002,0.0928,0.0856,0.0783,0.0706,0.0618,0.0535,0.0446,0.0360,0.0279,0.0205,0.0140,0.0089,0.0052,0.0026,0.0011,0.0004],[0.1494,0.1381,0.1318,0.1243,0.1164,0.1103,0.1033,0.0964,0.0879,0.0793,0.0697,0.0605,0.0496,0.0393,0.0290,0.0196,0.0123,0.0069,0.0033,0.0014,0.0005,0.0001]]};</script>
+</div>
+<div class="s3row"><div id="c1"></div><div id="c2"></div></div>
+<div class="s3ctl"><select id="c5"><option value="cv">cross-validated error</option><option value="training">training error</option></select><label for="c3">learning rate</label><input id="c3" type="range" min="0" max="6" step="1" value="3" style="width:240px"><span id="c4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),B=document.getElementById("c2"),s=document.getElementById("c3"),d=document.getElementById("c5"),lt=CV.t.map(Math.log10),R=CV.r.map((_,i)=>i);
+  function draw(){
+    const k=+s.value,w=d.value,Z=CV[w],j=Z[k].indexOf(Math.min(...Z[k])),J=Z.map(r=>r.indexOf(Math.min(...r)));
+    Plotly.react(A,[{type:"surface",x:lt,y:R,z:Z,showscale:false,opacity:.95,hoverinfo:"skip",cmin:0,cmax:.36,colorscale:[[0,"#2f5a96"],[.32,"#a9bcd8"],[.55,"#efe3d5"],[1,"#8b2635"]],contours:{x:{show:false},y:{show:false},z:{show:true,start:.02,end:.36,size:.02,color:"rgba(20,19,15,.3)",width:1}}},
+      S3.line3(lt,lt.map(()=>k),Z[k].map(v=>v+.004),S3.DARK,8)].concat(R.map(i=>({type:"scatter3d",mode:"markers",x:[lt[J[i]]],y:[i],z:[Z[i][J[i]]+.006],marker:{size:i===k?9:5,color:S3.GOLD},hoverinfo:"skip"}))),
+      Object.assign(S3.layout3("trees","learning rate","error",.38,{w:680,h:405,x:{tickvals:[1,2,3],ticktext:["10","100","1000"]},y:{tickvals:[0,2,4,6],ticktext:["","0.05","0.2","0.7"]},camera:{eye:{x:1.25,y:1.3,z:.95},center:{x:0,y:0,z:-.2}}})),S3.cfg);
+    const M=S3.layout2("trees","error in log price",[.6,3.4],.38,{w:450,h:405});M.xaxis.type="log";M.xaxis.tickvals=[10,100,1000];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:CV.t,y:CV.training[k],line:{color:"#4f74a8",width:3},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:CV.t,y:CV.cv[k],line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"markers",x:[CV.t[j]],y:[Z[k][j]],marker:{size:15,color:S3.GOLD},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[420,420],y:[.33,.29],text:["cross-validated","training"],textfont:{size:20,color:[S3.RED,"#4f74a8"]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("c4").innerHTML="rate "+CV.r[k]+": &nbsp;lowest at <b>"+CV.t[j]+"</b> trees, error <b>"+Z[k][j].toFixed(3)+"</b>";
+  }
+  [A,B,s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Gold marks the best number of trees for each rate, along the floor of a <strong>diagonal valley</strong>: a fast learner must stop early. The training error has no valley, only a slope down.</p>
+</div>
+</section>
+<section id="case-study-the-race-on-the-test-set" class="slide level2 tight nostretch">
+<h2>💻 Case Study: The Race on the Test Set</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>📦 Seven rules, one test set of 1,413 houses</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>D  <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">y =</span> y, H); L1 <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">rmse</span>(m, <span class="sc">-</span>train)</span>
+<span id="cb3-2"><a href="" aria-label="2"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
+<span id="cb3-3"><a href="" aria-label="3"></a>tree   <span class="ot">&lt;-</span> <span class="fu">rpart</span>(y <span class="sc">~</span> ., D[train, ], <span class="at">cp =</span> <span class="dv">0</span>); cp <span class="ot">&lt;-</span> tree<span class="sc">$</span>cptable</span>
+<span id="cb3-4"><a href="" aria-label="4"></a>tree   <span class="ot">&lt;-</span> <span class="fu">prune</span>(tree, <span class="at">cp =</span> cp[<span class="fu">which.min</span>(cp[, <span class="st">"xerror"</span>]), <span class="st">"CP"</span>])</span>
+<span id="cb3-5"><a href="" aria-label="5"></a>ridge  <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(X[train, ], y[train], <span class="at">alpha =</span> <span class="dv">0</span>)</span>
+<span id="cb3-6"><a href="" aria-label="6"></a>forest <span class="ot">&lt;-</span> <span class="fu">ranger</span>(y <span class="sc">~</span> ., D[train, ], <span class="at">num.trees =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">2027</span>)</span>
+<span id="cb3-7"><a href="" aria-label="7"></a>boost  <span class="ot">&lt;-</span> <span class="fu">gbm</span>(y <span class="sc">~</span> ., <span class="at">data =</span> D[train, ], <span class="at">distribution =</span> <span class="st">"gaussian"</span>, <span class="at">n.trees =</span> <span class="dv">480</span>, <span class="at">interaction.depth =</span> <span class="dv">4</span>, <span class="at">shrinkage =</span> <span class="fl">0.05</span>)</span>
+<span id="cb3-8"><a href="" aria-label="8"></a>race <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"mean price"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">mean</span>(y[train])), <span class="st">"least squares, all terms"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X[<span class="sc">-</span>train, ]) <span class="sc">%*%</span> b), <span class="st">"one tree"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">predict</span>(tree, D[<span class="sc">-</span>train, ])),</span>
+<span id="cb3-9"><a href="" aria-label="9"></a>          <span class="st">"random forest"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">predict</span>(forest, D[<span class="sc">-</span>train, ])<span class="sc">$</span>predictions), <span class="st">"ridge"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">predict</span>(ridge, X[<span class="sc">-</span>train, ], <span class="at">s =</span> <span class="st">"lambda.min"</span>)),</span>
+<span id="cb3-10"><a href="" aria-label="10"></a>          <span class="st">"lasso"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">predict</span>(cv, X[<span class="sc">-</span>train, ], <span class="at">s =</span> <span class="st">"lambda.min"</span>)), <span class="st">"boosting"</span> <span class="ot">=</span> <span class="fu">L1</span>(<span class="fu">predict</span>(boost, D[<span class="sc">-</span>train, ], <span class="at">n.trees =</span> <span class="dv">480</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="prediction_not_causation_lecture14_files/figure-revealjs/race-fig-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p><strong>What the data say:</strong> boosting wins narrowly over the two penalised regressions, and all three beat the forest. In logs a price is close to a sum of parts, which suits a linear model. Cross-validation promised 0.114 for boosting; it kept its word.</p>
+<p><strong>Where it fails:</strong> the test houses come from the same town and years as the training houses. Nothing here says how the model would price Baku, or 2027.</p>
+</div>
+</section>
+<section id="same-predictions-different-stories" class="slide level2 tight nostretch">
+<h2>⚠️ Same Predictions, Different Stories</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="prediction_not_causation_lecture14_files/figure-revealjs/stability-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Ten lassos, each on a random half of the training houses. Their test errors lie between 0.10 and 0.13. Their <strong>models</strong> differ far more: 35 regressors are always in, 10 never, and 98 come and go.</p>
+<p>The coefficient on central air conditioning ranges from 0.002 to 0.106. Among correlated regressors the lasso picks whichever helps in this sample. <strong>It was built for <span class="math inline">\(\hat y\)</span>, not for <span class="math inline">\(\hat\beta\)</span>.</strong></p>
+</div>
+</section>
+<section id="why-the-lasso-drops-the-wrong-control" class="slide level2 tight">
+<h2>📐 Why the Lasso Drops the Wrong Control</h2>
+<div style="font-size: 28px">
+<p>Now <span class="math inline">\(D\)</span> is a treatment and <span class="math inline">\(X\)</span> a long list of possible controls: <span class="math inline">\(Y = \tau D + X'\beta + e\)</span>.</p>
+<p>Tempting: run one lasso of <span class="math inline">\(Y\)</span> on <span class="math inline">\(D\)</span> and <span class="math inline">\(X\)</span>, and keep what survives.</p>
+<div class="fragment">
+<p>Take an <span class="math inline">\(X_1\)</span> <strong>strongly</strong> related to <span class="math inline">\(D\)</span> and <strong>weakly</strong> to <span class="math inline">\(Y\)</span>. <span class="math inline">\(D\)</span> already carries its information, so for predicting <span class="math inline">\(Y\)</span> it is nearly redundant and is dropped. By Lecture 1 the bias is <span class="math inline">\(\gamma\,\delta = (\text{small}) \times (\text{large})\)</span>.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Double selection (Belloni, Chernozhukov and Hansen, 2014)</strong></p>
+</div>
+<div class="callout-content">
+<ol type="1">
+<li>Lasso of <span class="math inline">\(Y\)</span> on <span class="math inline">\(X\)</span>. Keep the set <span class="math inline">\(S_Y\)</span>.</li>
+<li>Lasso of <span class="math inline">\(D\)</span> on <span class="math inline">\(X\)</span>. Keep the set <span class="math inline">\(S_D\)</span>.</li>
+<li>Least squares of <span class="math inline">\(Y\)</span> on <span class="math inline">\(D\)</span> and all of <span class="math inline">\(S_Y \cup S_D\)</span>, with robust standard errors.</li>
+</ol>
+<p>The usual confidence interval for <span class="math inline">\(\tau\)</span> is valid in large samples <strong>if</strong> <span class="math inline">\(D\)</span> is as good as random given <span class="math inline">\(X\)</span>, <strong>and</strong> a few <span class="math inline">\(X\)</span>’s approximate both <span class="math inline">\(E(Y \mid X)\)</span> and <span class="math inline">\(E(D \mid X)\)</span> well.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>A confounder must now be missed <strong>twice</strong>.</p>
+</div>
+</div>
+</section>
+<section id="double-selection-in-a-laboratory" class="slide level2 tight nostretch">
+<h2>💻 Double Selection in a Laboratory</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>📦 500 samples: n = 400, 100 controls, true effect 0.5</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="" aria-label="1"></a>pick <span class="ot">&lt;-</span> <span class="cf">function</span>(X, v, <span class="at">D =</span> <span class="cn">NULL</span>) {                        <span class="co"># lasso with a theory-based penalty</span></span>
+<span id="cb4-2"><a href="" aria-label="2"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X); Z <span class="ot">&lt;-</span> <span class="fu">cbind</span>(D, X); w <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">length</span>(D) <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">rep</span>(<span class="dv">1</span>, p)); s <span class="ot">&lt;-</span> <span class="fu">sd</span>(v)</span>
+<span id="cb4-3"><a href="" aria-label="3"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) { g <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(Z, v, <span class="at">penalty.factor =</span> w, <span class="at">lambda =</span> <span class="fl">1.1</span> <span class="sc">*</span> s <span class="sc">*</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> .<span class="dv">05</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> p)) <span class="sc">/</span> <span class="fu">sqrt</span>(n)); s <span class="ot">&lt;-</span> <span class="fu">sd</span>(v <span class="sc">-</span> <span class="fu">predict</span>(g, Z)) }</span>
+<span id="cb4-4"><a href="" aria-label="4"></a>  <span class="fu">setdiff</span>(<span class="fu">which</span>(<span class="fu">as.matrix</span>(<span class="fu">coef</span>(g))[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">-</span> (<span class="fu">length</span>(D) <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="dv">0</span>) }</span>
+<span id="cb4-5"><a href="" aria-label="5"></a>one <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb4-6"><a href="" aria-label="6"></a>  X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">400</span> <span class="sc">*</span> <span class="dv">100</span>), <span class="dv">400</span>)</span>
+<span id="cb4-7"><a href="" aria-label="7"></a>  D <span class="ot">&lt;-</span> <span class="fu">drop</span>(X[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>] <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.6</span>, <span class="dv">5</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">400</span>))        <span class="co"># five controls drive D strongly</span></span>
+<span id="cb4-8"><a href="" aria-label="8"></a>  y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fl">0.5</span> <span class="sc">*</span> D <span class="sc">+</span> X[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>] <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.15</span>, <span class="dv">5</span>) <span class="sc">+</span> X[, <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>] <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">3</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">400</span>))</span>
+<span id="cb4-9"><a href="" aria-label="9"></a>  est <span class="ot">&lt;-</span> <span class="cf">function</span>(S) { m <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(y <span class="sc">~</span> D <span class="sc">+</span> X[, S]))<span class="sc">$</span>coef[<span class="st">"D"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]; <span class="fu">c</span>(m[[<span class="dv">1</span>]], <span class="fu">abs</span>(m[[<span class="dv">1</span>]] <span class="sc">-</span> <span class="fl">0.5</span>) <span class="sc">&lt;</span> <span class="fl">1.96</span> <span class="sc">*</span> m[[<span class="dv">2</span>]]) }</span>
+<span id="cb4-10"><a href="" aria-label="10"></a>  <span class="fu">c</span>(<span class="fu">est</span>(<span class="fu">pick</span>(X, y, D)), <span class="fu">est</span>(<span class="fu">union</span>(<span class="fu">pick</span>(X, y), <span class="fu">pick</span>(X, D)))) }</span>
+<span id="cb4-11"><a href="" aria-label="11"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>); R <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, <span class="fu">one</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="prediction_not_causation_lecture14_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>One lasso centres on 0.66, with a narrow spread, and its 95% interval almost <strong>never</strong> covers the truth. Double selection centres on 0.50 and covers it in about 95% of samples.</p>
+</div>
+</section>
+<section id="the-last-test-lalonde-again" class="slide level2 tight">
+<h2>💻 The Last Test: LaLonde Again</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a>d <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/lalonde.csv"</span>), group <span class="sc">!=</span> <span class="st">"experimental control"</span>)</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>W <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> (age <span class="sc">+</span> educ <span class="sc">+</span> black <span class="sc">+</span> hisp <span class="sc">+</span> married <span class="sc">+</span> nodegree <span class="sc">+</span> re75 <span class="sc">+</span> <span class="fu">I</span>(re75 <span class="sc">==</span> <span class="dv">0</span>))<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb5-3"><a href="" aria-label="3"></a>                    <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">I</span>(educ<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">I</span>(re75<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">3</span>) <span class="sc">+</span> <span class="fu">I</span>(re75<span class="sc">^</span><span class="dv">3</span>), d)[, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>W <span class="ot">&lt;-</span> W[, <span class="fu">apply</span>(W, <span class="dv">2</span>, sd) <span class="sc">&gt;</span> <span class="dv">0</span>]; <span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
+<span id="cb5-5"><a href="" aria-label="5"></a>keep <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">which</span>(<span class="fu">as.matrix</span>(<span class="fu">coef</span>(<span class="fu">cv.glmnet</span>(W, v), <span class="at">s =</span> <span class="st">"lambda.1se"</span>))[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">!=</span> <span class="dv">0</span>)</span>
+<span id="cb5-6"><a href="" aria-label="6"></a>Sy <span class="ot">&lt;-</span> <span class="fu">keep</span>(d<span class="sc">$</span>re78); Sd <span class="ot">&lt;-</span> <span class="fu">keep</span>(d<span class="sc">$</span>treat)</span>
+<span id="cb5-7"><a href="" aria-label="7"></a>fit <span class="ot">&lt;-</span> <span class="cf">function</span>(S) { m <span class="ot">&lt;-</span> <span class="fu">lm</span>(d<span class="sc">$</span>re78 <span class="sc">~</span> <span class="fu">cbind</span>(<span class="at">treat =</span> d<span class="sc">$</span>treat, W[, S]))</span>
+<span id="cb5-8"><a href="" aria-label="8"></a>  <span class="fu">c</span>(<span class="at">controls =</span> <span class="fu">length</span>(S), <span class="at">effect =</span> <span class="fu">coef</span>(m)[[<span class="dv">2</span>]], <span class="at">se =</span> <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(m, <span class="st">"HC1"</span>)[<span class="dv">2</span>, <span class="dv">2</span>])) }</span>
+<span id="cb5-9"><a href="" aria-label="9"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="st">"no controls"</span> <span class="ot">=</span> <span class="fu">fit</span>(<span class="cn">NULL</span>), <span class="st">"one lasso, Y only"</span> <span class="ot">=</span> <span class="fu">fit</span>(Sy),</span>
+<span id="cb5-10"><a href="" aria-label="10"></a>            <span class="st">"double selection"</span> <span class="ot">=</span> <span class="fu">fit</span>(<span class="fu">union</span>(Sy, Sd)), <span class="st">"all controls"</span> <span class="ot">=</span> <span class="fu">fit</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(W))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  controls effect  se
+no controls              0 -15578 508
+one lasso, Y only        2  -2900 628
+double selection        23  -1797 851
+all controls            39  -1844 863</code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>The lottery said <strong>+886</strong>. Double selection removes most of the bias and still gives <strong>−1,797</strong>, three standard errors away. No candidate records motivation. <strong>An algorithm can only choose among the variables you have.</strong></p>
+</div>
+</section>
+<section id="where-prediction-helps-causal-work" class="slide level2 tight">
+<h2>🧰 Where Prediction Helps Causal Work</h2>
+<div style="font-size: 28px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Why it is a prediction task</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>choosing controls</td>
+<td>predict <span class="math inline">\(Y\)</span> and <span class="math inline">\(D\)</span> from <span class="math inline">\(X\)</span>: double selection</td>
+</tr>
+<tr class="even">
+<td>propensity score</td>
+<td>predict who is treated (Lecture 3)</td>
+</tr>
+<tr class="odd">
+<td>first stage with many instruments</td>
+<td>predict <span class="math inline">\(D\)</span> from <span class="math inline">\(Z\)</span> (Lecture 4)</td>
+</tr>
+<tr class="even">
+<td>measurement</td>
+<td>turn text or images into a variable</td>
+</tr>
+<tr class="odd">
+<td>policy targeting</td>
+<td>“Which firms will default?” when the action is already decided</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>In each case the job was <strong>always</strong> prediction. The lever still comes from the design.</p>
+</div>
+<div class="fragment">
+<p>Growth regressions are the opposite case. Sala-i-Martin (1997) ran about two million regressions on combinations of a long list, and Varian (2014) gave the same data to the lasso. Both rank predictors of growth. Neither ranking says what a government should <strong>change</strong>.</p>
+</div>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_e593d46d" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>A Baku bank fits a boosted model to 40,000 past loans. It predicts default very well. The most important variable is the <strong>interest rate</strong>: loans above 24% default three times as often. A manager proposes: “Cut all rates to 18% and defaults will fall by two thirds.”</p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>Who was given the high rates, and why? Is this a problem for the <strong>predictions</strong>?</li>
+<li>Which claim of the manager is causal? Name the bias and its sign.</li>
+<li>The model was trained on loans that were <strong>granted</strong>. For which applicants should you not trust it?</li>
+<li>Design a study that would answer the manager’s question. Where would the model help?</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2 tight">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 28px">
+<ol type="1">
+<li>Loan officers gave high rates to applicants who looked risky. No problem for prediction: the rate carries the officer’s judgement, and that is real information <strong>as long as officers go on setting rates in the same way</strong>.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li>“Cutting rates will reduce defaults.” Risky borrowers have high rates <strong>and</strong> would default more at any rate, so selection makes the gap too large. A lower rate may help, but by much less than two thirds.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>The <strong>rejected</strong> ones, and anyone like them. They never appear in the data.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="4" type="1">
+<li>Offer randomly chosen applicants a lower rate, or use a cutoff in the credit score at which the rate jumps (Lecture 8). The model can sort applicants into risk groups first, so that we learn <strong>for whom</strong> a lower rate matters.</li>
+</ol>
+</div>
+<div class="fragment">
+<p>If the bank adopts the policy, officers stop using the rate as a signal, and the old model fails. <strong>A prediction can be broken by acting on it.</strong></p>
+</div>
+</div>
+</section>
+<section id="quiz-1-two-errors" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: Two Errors</h2>
+<p>A model has an error of 2% on the data used to fit it and 19% on new data from the same source. The best description is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The gap between training and new-data error is the signature of a model that has learned the noise.">overfitting: high variance, so penalise it or simplify it</span></li>
+<li>omitted variable bias in the coefficients</li>
+<li>underfitting: the model needs more flexibility</li>
+<li>a training sample that is too large</li>
+</ul>
+</section>
+<section id="quiz-2-soft-thresholding" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: Soft Thresholding</h2>
+<p>Regressors are uncorrelated and standardised. Least squares gives <span class="math inline">\(b = (0.50,\ -0.15)\)</span>. The lasso with <span class="math inline">\(\lambda = 0.2\)</span> gives</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Subtract 0.2 from each absolute value and stop at zero: 0.50 − 0.20 = 0.30, and 0.15 < 0.20 gives 0."><span class="math inline">\((0.30,\ 0)\)</span></span></li>
+<li><span class="math inline">\((0.30,\ 0.05)\)</span></li>
+<li><span class="math inline">\((0.42,\ -0.13)\)</span></li>
+<li><span class="math inline">\((0.50,\ 0)\)</span></li>
+</ul>
+</section>
+<section id="quiz-3-what-did-the-lasso-prove" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: What Did the Lasso Prove?</h2>
+<p>You study the effect of an export subsidy on firm sales with 200 candidate controls. One lasso of sales on the subsidy and the controls drops <strong>firm age</strong>. You conclude that</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Being useless for predicting Y given D does not make a variable harmless. If it predicts D, dropping it can bias the effect.">nothing yet: age may still predict who gets the subsidy, so run a second lasso for the subsidy</span></li>
+<li>firm age has no effect on sales</li>
+<li>firm age is not a confounder and can be left out</li>
+<li>the subsidy effect is now free of selection bias</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2 tight">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 28px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>prediction error at <span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(\sigma^2 + \text{bias}^2 + \text{variance}\)</span></td>
+</tr>
+<tr class="even">
+<td>cross-validation</td>
+<td><span class="math inline">\(\text{CV}(\lambda) = \frac1n\sum_i \bigl(y_i - \hat f_\lambda^{(-k(i))}(x_i)\bigr)^2\)</span>, where <span class="math inline">\(k(i)\)</span> is the fold of <span class="math inline">\(i\)</span></td>
+</tr>
+<tr class="odd">
+<td>lasso</td>
+<td><span class="math inline">\(\min_\beta \frac{1}{2n}\sum_i (y_i - x_i'\beta)^2 + \lambda\sum_j\lvert\beta_j\rvert\)</span></td>
+</tr>
+<tr class="even">
+<td>lasso, uncorrelated <span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(\operatorname{sign}(b_j)\max(\lvert b_j\rvert - \lambda, 0)\)</span></td>
+</tr>
+<tr class="odd">
+<td>ridge, uncorrelated <span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(b_j/(1 + \lambda)\)</span></td>
+</tr>
+<tr class="even">
+<td>average of <span class="math inline">\(B\)</span> trees</td>
+<td><span class="math inline">\(\rho\sigma^2 + (1 - \rho)\sigma^2/B\)</span></td>
+</tr>
+<tr class="odd">
+<td>double selection</td>
+<td>least squares of <span class="math inline">\(Y\)</span> on <span class="math inline">\(D\)</span> and <span class="math inline">\(S_Y \cup S_D\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="summary-and-the-end-of-the-course" class="slide level2 tight">
+<h2>📋 Summary, and the End of the Course</h2>
+<div style="font-size: 29px">
+<ul>
+<li><p>Prediction asks for <span class="math inline">\(\hat y\)</span> on new data. Causation asks for <span class="math inline">\(\hat\tau\)</span> in a world we do not see</p></li>
+<li><p>Training error flatters. Cross-validate to choose, and keep a test set to report</p></li>
+<li><p>The lasso selects because its constraint has corners. Trees find interactions, and averages of trees are steadier</p></li>
+<li><p>A selected variable is not a cause, and a dropped one is not harmless</p></li>
+<li><p>Double selection chooses well <strong>among the controls you have</strong>. It cannot create the one you lack</p></li>
+</ul>
+<div class="fragment">
+<p><strong>Lecture 1 asked</strong> what goes wrong without a lever. Fourteen lectures later the answer stands: no method, old or new, replaces knowing <strong>what moved <span class="math inline">\(D\)</span></strong>.</p>
+</div>
+<div class="fragment">
+<p><strong>What comes next is yours:</strong> one question, one dataset, one lever, and an honest list of the ways it could fail.</p>
+</div>
+</div>
+</section>
+<section id="reading-and-practice" class="slide level2 tight">
+<h2>📚 Reading and Practice</h2>
+<div style="font-size: 26px">
+<ul>
+<li>Mullainathan, S. and Spiess, J. (2017). Machine learning: an applied econometric approach. <em>Journal of Economic Perspectives</em> 31(2), 87–106.</li>
+<li>Belloni, A., Chernozhukov, V. and Hansen, C. (2014). High-dimensional methods and inference on structural and treatment effects. <em>Journal of Economic Perspectives</em> 28(2), 29–50.</li>
+<li>Varian, H. (2014). Big data: new tricks for econometrics. <em>Journal of Economic Perspectives</em> 28(2), 3–28.</li>
+<li>Sala-i-Martin, X. (1997). I just ran two million regressions. <em>American Economic Review</em> 87(2), 178–183.</li>
+</ul>
+<p><strong>Practice</strong></p>
+<ol type="1">
+<li>Show that <span class="math inline">\(\rho\sigma^2 + (1 - \rho)\sigma^2/B\)</span> is the variance of a mean of <span class="math inline">\(B\)</span> correlated trees.</li>
+<li>Refit the Ames lasso with <code>lambda.1se</code>. What does it cost on the test set?</li>
+<li>Use double selection for the effect of central air conditioning on log price. Name two confounders missing from the data.</li>
+</ol>
+<p>The structure follows Patrick Gaulé’s course. The slides, the code and any errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Prediction, Not Causation</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

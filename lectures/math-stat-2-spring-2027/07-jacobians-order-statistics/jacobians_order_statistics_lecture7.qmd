@@ -1,0 +1,671 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Jacobians and Order Statistics: Stretched Cells, Sorted Samples"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-13"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Jacobians and Order Statistics"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Find** the joint density of two functions of two variables with the Jacobian
+
+- **Describe** the new support before writing the new density
+
+- **Derive** the distributions of the minimum and the maximum of a sample
+
+- **Use** Theorem 6.5 for any order statistic, and read Value-at-Risk as one of them
+:::
+
+::: {.fragment style="font-size: 28px"}
+So far each question had one answer variable. Today we ask for two at once, and then we sort the data.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+$Y_1$ and $Y_2$ are independent, each exponential with mean 3. What is the moment-generating function of $Y_1 + Y_2$?
+
+- [$(1 - 3t)^{-2}$, so the sum is gamma with $\alpha = 2$, $\beta = 3$]{.correct data-explanation="✅ Independent sums multiply: (1 − 3t)⁻¹ times (1 − 3t)⁻¹. That is the gamma function with α = 2 and β = 3."}
+- $(1 - 6t)^{-1}$, so the sum is exponential with mean 6
+- $2(1 - 3t)^{-1}$, which is in no table
+- $(1 - 9t)^{-1}$, so the sum is exponential with mean 9
+
+---
+
+## ❓ Motivating Questions
+
+::: {.callout-important}
+## Two questions from a risk desk
+**The insurer.** Two branches in Baku report claim totals $Y_1$ and $Y_2$. Head office wants the overall **total** and the first branch's **share** of it. Does a large total tell us anything about the share?
+
+**The fund.** A month has 21 trading days. What is the distribution of the **worst** day?
+:::
+
+::: {.fragment style="font-size: 30px"}
+The first needs the joint distribution of two new variables. Moment-generating functions do not help with a ratio.
+:::
+
+::: {.fragment style="font-size: 30px"}
+The second needs the smallest of 21 variables. The minimum is a function of the whole sample, but not a sum.
+:::
+
+---
+
+## 💡 From Strips to Cells {.tight}
+
+::: {style="font-size: 30px"}
+In Lecture 5 a map stretched a **strip** of the axis, and $|dy/du|$ corrected the height. In two dimensions a map stretches a small **cell** of the plane.
+
+::: {.fragment}
+The same outcomes fall in the old cell and in its image, so the probability is the same:
+$$f_{U_1,U_2}(u_1, u_2)\cdot \text{new area} = f_{Y_1,Y_2}(y_1, y_2)\cdot \text{old area}.$$
+:::
+
+::: {.fragment}
+For a small cell, the ratio of the areas is a determinant of partial derivatives:
+$$\frac{\text{old area}}{\text{new area}} = |J|, \qquad J = \det\begin{bmatrix} \dfrac{\partial y_1}{\partial u_1} & \dfrac{\partial y_1}{\partial u_2} \\[2ex] \dfrac{\partial y_2}{\partial u_1} & \dfrac{\partial y_2}{\partial u_2} \end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Note the direction: we differentiate the **old** variables with respect to the **new** ones.
+:::
+:::
+
+---
+
+## 📐 The Bivariate Transformation Method {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Bivariate transformation (Wackerly §6.6)
+Let $Y_1, Y_2$ have joint density $f_{Y_1,Y_2}$. Suppose that wherever this density is positive, $u_1 = h_1(y_1, y_2)$ and $u_2 = h_2(y_1, y_2)$ is a **one-to-one** map with inverse $y_1 = h_1^{-1}(u_1, u_2)$, $y_2 = h_2^{-1}(u_1, u_2)$. If the inverse has continuous partial derivatives and $J \ne 0$, then
+$$f_{U_1,U_2}(u_1, u_2) = f_{Y_1,Y_2}\!\left(h_1^{-1}(u_1, u_2),\, h_2^{-1}(u_1, u_2)\right)|J|.$$
+:::
+
+**Four steps.**
+
+1. Solve for $y_1$ and $y_2$ in terms of $u_1$ and $u_2$.
+2. Compute $J$ and take its absolute value.
+3. Substitute into the joint density and multiply by $|J|$.
+4. Translate the old support into conditions on $u_1$ and $u_2$. Most mistakes happen here.
+:::
+
+---
+
+## ✏️ The Simplest Case: Sum and Difference {.tight}
+
+::: {style="font-size: 30px"}
+Two suppliers deliver at independent times $Y_1, Y_2$, uniform on $[0, 1]$ day. Let $U_1 = Y_1 + Y_2$ and $U_2 = Y_1 - Y_2$.
+
+::: {.fragment}
+**Invert:** $\;y_1 = \dfrac{u_1 + u_2}{2}, \quad y_2 = \dfrac{u_1 - u_2}{2}.$
+:::
+
+::: {.fragment}
+**Jacobian:** $\;J = \det\begin{bmatrix} \frac12 & \frac12 \\ \frac12 & -\frac12 \end{bmatrix} = -\dfrac12.$
+:::
+
+::: {.fragment}
+**Density:** $\;f_{U_1,U_2}(u_1, u_2) = 1 \cdot \dfrac12$ on the image of the square.
+:::
+
+::: {.fragment}
+**Support:** $0 \le u_1 + u_2 \le 2$ and $0 \le u_1 - u_2 \le 2$. This is a square turned by 45 degrees, with corners $(0, 0)$, $(1, 1)$, $(2, 0)$, $(1, -1)$. Its area is 2, and $2 \cdot \tfrac12 = 1$.
+:::
+
+::: {.fragment}
+$Y_1$ and $Y_2$ were independent, but $U_1$ and $U_2$ are not: if $u_1 = 2$, then $u_2$ must be 0.
+:::
+:::
+
+---
+
+## 🔬 Interactive: One Cell, Before and After {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><select id="d1"><option value="ts">share and total of claims</option><option value="sd">sum and difference of uniforms</option></select><label for="s1">cell at y₁</label><input id="s1" type="range" min="0" max="1" step="0.05" value="0.35" style="width:230px"><span id="t1"></span></div>
+<script>
+(function(){
+  const M={sd:{U:(a,b)=>[a+b,a-b],f:(a,b)=>1,J:(a,b)=>.5,L:1,w:.2,b0:.4,pos:t=>.8*t,z:1.3,X:["u₁ = y₁ + y₂","u₂ = y₁ − y₂"],r:[[0,2],[-1,1]],eps:0},
+    ts:{U:(a,b)=>[a/(a+b),a+b],f:(a,b)=>a*Math.exp(-a-b),J:(a,b)=>a+b,L:5,w:.5,b0:.25,pos:t=>.1+2.4*t,z:.6,cm:.4,X:["u₁ share","u₂ total"],r:[[0,1],[0,7]],eps:.02}};
+  const A=document.getElementById("p1a"),B=document.getElementById("p1b"),s=document.getElementById("s1"),d=document.getElementById("d1");
+  function traces(k,map,h,p){ // map: point on the y plane -> point on the plane drawn; h: height there
+    const g=S3.seq(k.eps,k.L,40), q=g.map(b=>g.map(a=>map(a,b))), out=[];
+    const inside=v=>k.eps===0||v[1]<=7.001;
+    out.push({type:"surface",x:q.map(r=>r.map(v=>v[0])),y:q.map(r=>r.map(v=>v[1])),z:g.map((b,i)=>g.map((a,j)=>inside(q[i][j])?h(a,b):null)),cmin:0,cmax:k.cm||k.z,showscale:false,opacity:.5,hoverinfo:"skip",colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]]});
+    const fine=S3.seq(k.eps,k.L,60);
+    S3.seq(k.eps,k.L,k.eps?10:5).forEach(c=>{[[t=>map(c,t)],[t=>map(t,c)]].forEach(F=>{const v=fine.map(F[0]).filter(inside);out.push(S3.line3(v.map(r=>r[0]),v.map(r=>r[1]),v.map(()=>0),"#9c917f",2.5));});});
+    const e=S3.seq(0,1,12),a0=p[0],b0=p[1],w=k.w,per=[].concat(e.map(t=>[a0+w*t,b0]),e.map(t=>[a0+w,b0+w*t]),e.map(t=>[a0+w-w*t,b0+w]),e.map(t=>[a0,b0+w-w*t]));
+    const P=per.map(v=>map(v[0],v[1]));
+    out.push(S3.sheet(P.map(v=>v[0]),P.map(v=>v[1]),per.map(v=>h(v[0],v[1])),S3.RED,1));
+    const c=S3.seq(0,w,6),C=c.map(y=>c.map(x=>map(a0+x,b0+y)));
+    out.push({type:"surface",x:C.map(r=>r.map(v=>v[0])),y:C.map(r=>r.map(v=>v[1])),z:c.map(y=>c.map(x=>h(a0+x,b0+y)+.002)),showscale:false,hoverinfo:"skip",colorscale:[[0,"#b8505f"],[1,"#b8505f"]],lighting:{ambient:1,diffuse:0}});
+    return [out,P];
+  }
+  function draw(){
+    const k=M[d.value],p=[k.pos(+s.value),k.b0],w=k.w, cam={eye:{x:1.25,y:-1.35,z:1.0},center:{x:0,y:0,z:-.18}};
+    const [T1]=traces(k,(a,b)=>[a,b],k.f,p), [T2,P]=traces(k,k.U,(a,b)=>k.f(a,b)*k.J(a,b),p);
+    Plotly.react(A,T1,S3.layout3("y₁","y₂","density",k.z,{w:560,h:400,x:{range:[0,k.L]},y:{range:[0,k.L]},camera:cam}),S3.cfg);
+    Plotly.react(B,T2,S3.layout3(k.X[0],k.X[1],"density",k.z,{w:560,h:400,x:{range:k.r[0]},y:{range:k.r[1]},camera:cam}),S3.cfg);
+    let ar=0; P.forEach((v,i)=>{const n=P[(i+1)%P.length];ar+=v[0]*n[1]-n[0]*v[1];}); ar=Math.abs(ar)/2;
+    let vol=0;const m=40;for(let i=0;i<m;i++)for(let j=0;j<m;j++)vol+=k.f(p[0]+(i+.5)*w/m,p[1]+(j+.5)*w/m)*w*w/m/m;
+    document.getElementById("t1").innerHTML="area "+(w*w).toFixed(3)+" → <b>"+ar.toFixed(3)+"</b>, height "+(vol/w/w).toFixed(2)+" → <b>"+(vol/ar).toFixed(2)+"</b>, volume <b>"+vol.toFixed(4)+"</b> both times";
+  }
+  S3.hold(A);S3.hold(B);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: a square cell of the $(y_1, y_2)$ plane and the probability standing on it. Right: its image. The floor area changes, the height answers, the volume stays.
+:::
+
+---
+
+## ✏️ Example 1: Total and Share {.tight}
+
+::: {style="font-size: 28px"}
+Claims are independent exponentials with mean $\beta$. Branch 1 has two claims, so $Y_1$ is gamma with $\alpha = 2$ (Lecture 6). Branch 2 has one, so $Y_2$ is exponential. Let $U_1 = Y_1/(Y_1 + Y_2)$ be the share and $U_2 = Y_1 + Y_2$ the total.
+
+::: {.fragment}
+**Invert:** $y_1 = u_1u_2$, $\;y_2 = u_2(1 - u_1)$. $\quad$ $J = \det\begin{bmatrix} u_2 & u_1 \\ -u_2 & 1 - u_1 \end{bmatrix} = u_2(1 - u_1) + u_1u_2 = u_2.$
+:::
+
+::: {.fragment}
+**Substitute** into $f(y_1, y_2) = \dfrac{y_1}{\beta^3}\,e^{-(y_1 + y_2)/\beta}$:
+$$f_{U_1,U_2}(u_1, u_2) = \frac{u_1u_2}{\beta^3}\,e^{-u_2/\beta}\cdot u_2 = \underbrace{2u_1}_{0 < u_1 < 1}\cdot\underbrace{\frac{u_2^2\,e^{-u_2/\beta}}{2\beta^3}}_{u_2 > 0}.$$
+:::
+
+::: {.fragment}
+A function of $u_1$ times a function of $u_2$, on a rectangular support: the share and the total are **independent**. The total is gamma with $\alpha = 3$. A large total says nothing about the share.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-share
+#| code-fold: false
+set.seed(2027)
+y1 <- rexp(1e5, 1/3) + rexp(1e5, 1/3)      # branch 1: two claims, mean 3 each
+y2 <- rexp(1e5, 1/3)                       # branch 2: one claim
+share <- y1 / (y1 + y2);  total <- y1 + y2
+
+big <- total > 12                          # condition on a large total
+c(P_over_0.8 = mean(share > 0.8), given_big = mean(share[big] > 0.8),
+  theory = 1 - 0.8^2, corr = cor(share, total)) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+The chance that branch 1 has more than 80% of the money is 0.36, with or without the news that the total is large. The common mean $\beta$ is essential: with different means the independence is lost.
+:::
+
+---
+
+## 🔢 Order Statistics {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y_1, \ldots, Y_n$ be independent continuous variables with the same distribution function $F(y)$ and density $f(y)$. Put them in increasing order:
+$$Y_{(1)} \le Y_{(2)} \le \cdots \le Y_{(n)}.$$
+These are the **order statistics**. $Y_{(1)} = \min(Y_1, \ldots, Y_n)$ and $Y_{(n)} = \max(Y_1, \ldots, Y_n)$.
+
+::: {.fragment}
+| who asks | order statistic |
+|---|---|
+| auctioneer: the highest bid | $Y_{(n)}$ |
+| labour economist: the median wage in a sample of 101 | $Y_{(51)}$ |
+| bank: the fifth worst day in 250 | $Y_{(5)}$ |
+:::
+
+::: {.fragment}
+The $Y_i$ are independent. The $Y_{(i)}$ are not: the second smallest cannot be below the smallest.
+:::
+:::
+
+---
+
+## 📐 The Maximum and the Minimum {.tight}
+
+::: {style="font-size: 30px"}
+**Maximum.** The largest value is at most $y$ exactly when **every** value is at most $y$:
+$$F_{Y_{(n)}}(y) = P(Y_1 \le y, \ldots, Y_n \le y) = [F(y)]^n, \qquad g_{(n)}(y) = n\,[F(y)]^{n-1} f(y).$$
+
+::: {.fragment}
+**Minimum.** The smallest value exceeds $y$ exactly when **every** value exceeds $y$:
+$$1 - F_{Y_{(1)}}(y) = P(Y_1 > y, \ldots, Y_n > y) = [1 - F(y)]^n,$$
+$$F_{Y_{(1)}}(y) = 1 - [1 - F(y)]^n, \qquad g_{(1)}(y) = n\,[1 - F(y)]^{n-1} f(y).$$
+:::
+
+::: {.fragment}
+The densities come from the chain rule. $\blacksquare$ $\;$ Independence is used in both lines, to turn "and" into a product. We shall see in the case study what happens without it.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Best Day, Worst Day {.tight}
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><select id="d2"><option value="n">normal returns</option><option value="t">heavy tails, same sd</option></select><label for="s2">days n</label><input id="s2" type="range" min="1" max="42" step="1" value="21" style="width:200px"><span id="t2"></span></div>
+<script>
+(function(){
+  const erfc=x=>{const z=Math.abs(x),t=1/(1+z/2),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r;};
+  const D={n:{f:y=>Math.exp(-y*y/2)/Math.sqrt(2*Math.PI),F:y=>erfc(-y/Math.SQRT2)/2},
+    t:{f:y=>2/Math.PI/Math.pow(1+y*y,2),F:y=>.5+(y/(1+y*y)+Math.atan(y))/Math.PI}};
+  const A=document.getElementById("p2a"),B=document.getElementById("p2b"),d=document.getElementById("d2"),s=document.getElementById("s2"),y=S3.seq(-5,5,100),N=S3.seq(1,42,41);
+  function draw(){
+    const k=D[d.value],n=+s.value,mx=(v,m)=>m*Math.pow(k.F(v),m-1)*k.f(v),mn=(v,m)=>mx(-v,m), a=y.map(v=>mn(v,n)),b=y.map(v=>mx(v,n));
+    const sf=(f,c)=>S3.surface(y,N,f,{opacity:.55,cmin:0,cmax:.9,colorscale:[[0,"#fbf9f6"],[1,c]]});
+    Plotly.react(A,[sf(mn,S3.RED),sf(mx,S3.GOLD),S3.sheet(y,y.map(()=>n),a,S3.RED,.8),S3.sheet(y,y.map(()=>n),b,S3.GOLD,.8),S3.line3(y,y.map(()=>n),a,S3.DARK,5),S3.line3(y,y.map(()=>n),b,S3.DARK,5)],
+      S3.layout3("daily return, %","days n","density",1,{x:{range:[-5,5],tickvals:[-4,-2,0,2,4]},y:{range:[1,42],tickvals:[1,10,21,42]},camera:{eye:{x:.45,y:-1.75,z:.95},center:{x:0,y:0,z:-.16}}}),S3.cfg);
+    const L=S3.layout2("daily return, %","density",[-5,5],1);
+    Plotly.react(B,[{x:y,y:y.map(k.f),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},{x:y,y:a,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},{x:y,y:b,mode:"lines",fill:"tozeroy",fillcolor:"rgba(217,154,0,.25)",line:{color:S3.GOLD,width:4},hoverinfo:"skip"}],L,S3.cfg);
+    const p=c=>1-Math.pow(1-k.F(-c),n);
+    document.getElementById("t2").innerHTML="n = "+n+": P(worst < −2) = <b>"+p(2).toFixed(3)+"</b>, P(worst < −4) = <b>"+p(4).toFixed(4)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Dashed: one day (sd 1%). Red: the worst of $n$ days. Gold: the best. More days push the two apart. The tail of $F$ decides how far: compare the last number for the two shapes.
+:::
+
+---
+
+## ✏️ Example 2: First Failure, Last Failure {.tight}
+
+::: {style="font-size: 30px"}
+A provider runs 8 independent links. Each works for an exponential time with mean 400 days, so $1 - F(y) = e^{-y/400}$.
+
+::: {.fragment}
+**First failure.** $\;P(Y_{(1)} > y) = \left(e^{-y/400}\right)^8 = e^{-y/50}.$
+
+The minimum is again exponential, with mean $400/8 = 50$ days. A failure within 30 days has probability $1 - e^{-0.6} = 0.451$, although each single link fails that early with probability only 0.072.
+:::
+
+::: {.fragment}
+**Last failure.** $\;P(Y_{(8)} \le 1000) = \left(1 - e^{-2.5}\right)^8 = 0.504.$
+
+The maximum is not exponential. Its median is near 1000 days, two and a half times the mean life of one link.
+:::
+
+::: {.fragment}
+In general, the minimum of $n$ independent exponentials with mean $\beta$ is exponential with mean $\beta/n$. If the service needs **all** links, adding links makes it less reliable.
+:::
+:::
+
+---
+
+## 📐 Theorem 6.5: The $k$-th Order Statistic {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Theorem 6.5
+Let $Y_1, \ldots, Y_n$ be independent, identically distributed continuous variables with distribution function $F(y)$ and density $f(y)$. The density of $Y_{(k)}$ is
+$$g_{(k)}(y) = \frac{n!}{(k-1)!\,(n-k)!}\,[F(y)]^{k-1}\,[1 - F(y)]^{n-k}\,f(y), \qquad -\infty < y < \infty.$$
+:::
+
+**Where it comes from.** If $Y_{(k)}$ is near $y$, the sample splits in three. The factorials count the ways:
+
+| where | how many | probability of each |
+|---|---|---|
+| below $y$ | $k - 1$ | $F(y)$ |
+| at $y$, within $dy$ | $1$ | $f(y)\,dy$ |
+| above $y$ | $n - k$ | $1 - F(y)$ |
+:::
+
+---
+
+## 📉 Value-at-Risk Is an Order Statistic {.tight}
+
+::: {style="font-size: 29px"}
+A bank keeps $n = 250$ daily returns and reports the **5th worst**, $Y_{(5)}$, as the level that is crossed on about 2% of days. How reliable is that 2%?
+
+::: {.fragment}
+The true chance of a day below the reported level is $F(Y_{(5)})$. By Lecture 5, $F(Y_1), \ldots, F(Y_n)$ are uniform on $(0, 1)$, and $F(Y_{(5)})$ is the 5th smallest of them. Theorem 6.5 with $F(u) = u$ gives
+$$g_{(5)}(u) = \frac{250!}{4!\;245!}\,u^{4}(1 - u)^{245}, \qquad 0 < u < 1,$$
+a **beta** density with $\alpha = 5$ and $\beta = 246$, whatever $F$ is.
+:::
+
+::: {.fragment}
+| | true crossing probability |
+|---|---|
+| mean, $5/251$ | 1.99% |
+| middle 90% of samples | 0.8% to 3.6% |
+:::
+
+::: {.fragment}
+A reported "2% risk" may be 1% or 3.5%. A year of data is short for a rare event.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A plot of land in Baku is sold by sealed bids. The $n = 4$ bids are independent and uniform on $[100, 200]$ thousand manat.
+
+**Five minutes, in pairs:**
+
+1. Find the distribution function and the density of the highest bid. What is $P(Y_{(4)} > 190)$?
+2. Find the expected highest bid and the expected second-highest bid. *Hint: subtract 100, divide by 100, and use the beta distribution. Its mean is $\alpha/(\alpha + \beta)$.*
+3. How many bidders are needed for a 90% chance that the highest bid exceeds 190?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. $F(y) = \dfrac{y - 100}{100}$, so $\;F_{Y_{(4)}}(y) = \left(\dfrac{y - 100}{100}\right)^4$ and $\;g_{(4)}(y) = \dfrac{4}{100}\left(\dfrac{y - 100}{100}\right)^3$ on $[100, 200]$.
+$$P(Y_{(4)} > 190) = 1 - 0.9^4 = 0.344.$$
+
+::: {.fragment}
+2. For uniforms on $(0, 1)$, $Y_{(k)}$ is beta with $\alpha = k$, $\beta = n - k + 1$ and mean $k/(n + 1)$. Hence
+$$E(Y_{(4)}) = 100 + 100\cdot\tfrac45 = 180, \qquad E(Y_{(3)}) = 100 + 100\cdot\tfrac35 = 160.$$
+:::
+
+::: {.fragment}
+3. $1 - 0.9^n \ge 0.9$ means $n \ge \ln 0.1/\ln 0.9 = 21.85$, so 22 bidders.
+:::
+
+::: {.fragment}
+If the winner pays the second-highest bid, the seller expects 160 from 4 bidders.
+:::
+:::
+
+---
+
+## 💰 Case Study: The Worst Day of the Month
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+How bad is the worst day in a block of 21 trading days?
+
+1. What does the formula for the minimum say, if days are independent and normal?
+2. What does it say with the **real** distribution of daily returns?
+3. What happened?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 daily close (FRED `SP500`)
+
+**Period:** 26 September 2016 to 22 September 2026
+
+**Variables:** $Y_i$ = daily log return, %; $Y_{(1)}$ = smallest of 21 consecutive returns, 119 blocks
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Two Predictions and the Truth {.tight}
+
+```{r}
+#| label: case-min
+#| results: hold
+#| code-fold: false
+p <- read.csv("data/sp500.csv")$close
+y <- 100 * diff(log(p))
+worst <- apply(matrix(y[1:(21 * (length(y) %/% 21))], nrow = 21), 2, min)
+
+a <- -(1:4)                                        # P(worst day < a), a = -1, ..., -4
+tab <- data.frame(below = a,
+  normal_F = 1 - (1 - pnorm(a, mean(y), sd(y)))^21,          # normal, independent
+  real_F   = 1 - (1 - sapply(a, function(k) mean(y < k)))^21,  # real F, independent
+  observed = sapply(a, function(k) mean(worst < k)))
+c(days = length(y), blocks = length(worst), sd = round(sd(y), 2))
+round(tab, 3)
+```
+
+::: {style="font-size: 28px"}
+Both predictions use $1 - [1 - F(y)]^{21}$ and differ only in $F$.
+:::
+
+---
+
+## 💰 Case Study: Two Assumptions, Two Errors {.tight .nostretch}
+
+```{r}
+#| label: case-min-plot
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+#| out-width: "1000px"
+g  <- seq(-7, 0, .02)
+cu <- rbind(data.frame(x = g, p = 1 - (1 - pnorm(g, mean(y), sd(y)))^21, k = "formula, normal F"),
+            data.frame(x = g, p = 1 - (1 - ecdf(y)(g))^21, k = "formula, real F"),
+            data.frame(x = g, p = ecdf(worst)(g), k = "observed blocks"))
+ggplot(cu, aes(x, p, colour = k)) + geom_line(linewidth = 1.6) +
+  scale_colour_manual(values = c("#d99a00", "#4f74a8", "#8b2635"), name = NULL) +
+  labs(x = "worst day in 21, %", y = "P(worst day ≤ x)") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), legend.text = element_text(size = 17),
+        legend.position = c(.2, .8), legend.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** a day below −4% spoiled `r sprintf("%.1f%%", 100*tab$observed[4])` of the blocks, where the normal formula allows `r sprintf("%.1f%%", 100*tab$normal_F[4])`. The real $F$ repairs the tail but still overstates ordinary bad days: `r sprintf("%.0f%%", 100*tab$real_F[2])` against `r sprintf("%.0f%%", 100*tab$observed[2])` below −2%. The other assumption fails too. Bad days arrive together, so they fill fewer blocks than independent days would.
+:::
+
+---
+
+## 🏛️ Economics Option: The Best of Two Goods {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+A household chooses internet provider A or B. Provider $j$ gives utility $U_j = v_j + \varepsilon_j$, with $v_j = q_j - 0.1\,p_j$ at monthly price $p_j$. The tastes $\varepsilon_j$ are independent with the Gumbel distribution function $F(\varepsilon) = \exp(-e^{-\varepsilon})$.
+
+**The problem:** $\max(U_A, U_B)$. How large is it, and which provider attains it?
+
+::: {.fragment}
+**The value.** The maximum is at most $m$ when both utilities are. With $S = \ln(e^{v_A} + e^{v_B})$,
+$$F_{\max}(m) = F(m - v_A)\,F(m - v_B) = \exp\!\left(-e^{-m}(e^{v_A} + e^{v_B})\right) = F(m - S).$$
+The best of the two is Gumbel again, moved to $S$.
+:::
+
+::: {.fragment}
+**The choice.** A wins at level $u$ if $U_A$ is near $u$ and $U_B$ is below it. Integrate, with $w = e^{-u}$:
+$$P(A) = \int_{-\infty}^{\infty} e^{-(u - v_A)}\,e^{-e^{-u}(e^{v_A} + e^{v_B})}\,du = \int_0^\infty e^{v_A}e^{-w(e^{v_A} + e^{v_B})}\,dw = \frac{e^{v_A}}{e^{v_A} + e^{v_B}}.$$
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+```{r}
+#| label: econ-logit
+#| code-fold: false
+set.seed(2027)
+gumbel <- function(n) -log(-log(runif(n)))
+sim <- function(pA, pB = 15, n = 1e6) {
+  vA <- 3 - 0.1 * pA;  vB <- 1.9 - 0.1 * pB            # q_A = 3, q_B = 1.9
+  uA <- vA + gumbel(n);  uB <- vB + gumbel(n)
+  c(price_A = pA, share_A = mean(uA > uB), logit = plogis(vA - vB),
+    best_utility = mean(pmax(uA, uB)), theory = log(exp(vA) + exp(vB)) + 0.5772) }
+round(rbind(sim(20), sim(26)), 3)
+```
+
+::: {style="font-size: 29px"}
+The Gumbel distribution has mean 0.5772, so the average best utility is $S + 0.5772$. When A raises its price from 20 to 26 manat, its share falls from 65% to 50%, and the average household loses 0.34 units of utility. At 0.1 units per manat that is worth 3.4 manat a month, less than the increase of 6, because some households switch.
+
+**The statistical point:** a market share is the probability that one variable is the maximum of the sample.
+:::
+
+---
+
+## 📝 Quiz #1: Which Way Round? {.quiz-question}
+
+$U_1 = 2Y_1$ and $U_2 = 3Y_2$. If $f_{Y_1,Y_2}$ is the old density, the new one is
+
+- [$\frac16\, f_{Y_1,Y_2}(u_1/2,\ u_2/3)$]{.correct data-explanation="✅ y1 = u1/2 and y2 = u2/3, so J = (1/2)(1/3) = 1/6. A cell becomes six times larger, and the density six times lower."}
+- $6\, f_{Y_1,Y_2}(u_1/2,\ u_2/3)$
+- $\frac16\, f_{Y_1,Y_2}(2u_1,\ 3u_2)$
+- $f_{Y_1,Y_2}(u_1/2,\ u_2/3)$
+
+---
+
+## 📝 Quiz #2: The Weakest Link {.quiz-question}
+
+Five machines have independent exponential lives with mean 10 years. What is the distribution of the time to the first failure?
+
+- [exponential with mean 2 years]{.correct data-explanation="✅ P(min > y) = (e^(−y/10))⁵ = e^(−y/2). The minimum of n exponentials with mean β is exponential with mean β/n."}
+- exponential with mean 10 years
+- exponential with mean 50 years
+- gamma with $\alpha = 5$ and $\beta = 10$
+
+---
+
+## 📝 Quiz #3: Sorting Two Numbers {.quiz-question}
+
+$Y_1, Y_2$ are independent and uniform on $(0, 1)$. What is the joint density of $(Y_{(1)}, Y_{(2)})$?
+
+- [$2$ on the triangle $0 < y_1 < y_2 < 1$]{.correct data-explanation="✅ Sorting folds the unit square along its diagonal. Two layers of height 1 lie on the triangle of area 1/2, so the density is 2."}
+- $1$ on the triangle $0 < y_1 < y_2 < 1$
+- $1$ on the unit square
+- $4y_1y_2$ on the unit square
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | Formula |
+|-----|---------------|
+| two functions of two variables | $f_{U_1,U_2}(u_1, u_2) = f_{Y_1,Y_2}(h_1^{-1}, h_2^{-1})\,\lvert J\rvert$ |
+| Jacobian | $J = \frac{\partial y_1}{\partial u_1}\frac{\partial y_2}{\partial u_2} - \frac{\partial y_2}{\partial u_1}\frac{\partial y_1}{\partial u_2}$ |
+| maximum | $F_{(n)}(y) = [F(y)]^n$ |
+| minimum | $F_{(1)}(y) = 1 - [1 - F(y)]^n$ |
+| $k$-th order statistic | $g_{(k)}(y) = \dfrac{n!}{(k-1)!\,(n-k)!}\,[F(y)]^{k-1}[1 - F(y)]^{n-k} f(y)$ |
+| uniform sample on $(0, 1)$ | $Y_{(k)}$ is beta, $\alpha = k$, $\beta = n - k + 1$, mean $k/(n + 1)$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A smooth one-to-one map of the plane stretches cells, and $|J|$ corrects the height of the density
+
+- The new support is half of the work. If it is not a rectangle, the new variables are dependent
+
+- "Maximum below $y$" and "minimum above $y$" are statements about **every** observation
+
+- A Value-at-Risk read off past data is an order statistic, with its own sampling error
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Chapter 6 is complete.** We have four tools: distribution functions, transformations, moment-generating functions and Jacobians. **Next class** applies them to the functions of a sample that matter most, the mean $\overline{Y}$ and the variance $S^2$ (Wackerly §7.1 and §7.2).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §6.6, Exercises 6.63 to 6.71; §6.7, Exercises 6.72 to 6.91. Start with 6.63, 6.65, 6.72, 6.74, 6.81 and 6.87.
+
+**To hand yourself:**
+
+- $Y_1, Y_2$ are independent, exponential with mean 1. Find the joint density of $U_1 = Y_1 + Y_2$ and $U_2 = Y_1$. Sketch the support. Are they independent?
+
+- A shop asks 6 suppliers for a price, independent and uniform on $[50, 80]$ manat. What does it expect to pay if it takes the lowest? *(Answer: 54.29)*
+
+- For daily returns with $P(Y < -3) = 0.01$, find the chance that a year of 250 independent days has at least one such day. *(Answer: 0.919)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

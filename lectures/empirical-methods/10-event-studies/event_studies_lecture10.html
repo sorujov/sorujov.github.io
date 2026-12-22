@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 10: Event Studies</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Build</strong> the return a share would have earned without the event, and subtract it</p></li>
+<li><p><strong>Test</strong> a cumulative abnormal return, and say what a longer window costs</p></li>
+<li><p><strong>Judge</strong> a result against placebo dates instead of the normal table</p></li>
+<li><p><strong>Correct</strong> the inference when many firms share one event date</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up-last-time" class="slide level2 quiz-question">
+<h2>🔁 Warm-up: Last Time</h2>
+<p>In a regression discontinuity design you <strong>widen the bandwidth</strong> around the cutoff. What usually happens to the estimated jump?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ More observations, but further from the cutoff, where the two sides need not be comparable. Today the same trade-off returns with days instead of test scores.">Its variance falls and its bias can grow</span></li>
+<li>Its variance and its bias both fall</li>
+<li>Its variance rises and its bias falls</li>
+<li>Nothing: the jump is defined at the cutoff only</li>
+</ul>
+</section>
+<section id="what-is-a-new-name-worth" class="slide level2">
+<h2>❓ What Is a New Name Worth?</h2>
+<div style="font-size: 30px">
+<p>On Monday <strong>10 August 2015</strong>, after the New York market had closed, Google announced that it would become a holding company called <strong>Alphabet</strong>, with search and advertising reported apart from the experimental projects.</p>
+<p>On Tuesday its shares rose by <strong>4.27%</strong>.</p>
+<div class="fragment">
+<p>Was that the announcement? Shares move every day. On that Tuesday the S&amp;P 500 <strong>fell</strong> by 0.96%.</p>
+</div>
+<div class="fragment">
+<p>Last lecture compared people just below and just above a cutoff. Here the cutoff is a <strong>date</strong>, and there is one firm. The price just before is known. What we lack is the price just after, <strong>had there been no news</strong>.</p>
+</div>
+</div>
+</section>
+<section id="the-abnormal-return" class="slide level2 tight">
+<h2>📐 The Abnormal Return</h2>
+<div style="font-size: 29px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition</strong></p>
+</div>
+<div class="callout-content">
+<p>Let <span class="math inline">\(R_{it}\)</span> be the return of firm <span class="math inline">\(i\)</span> on day <span class="math inline">\(t\)</span>. The <strong>abnormal return</strong> is the return minus what was expected without the event: <span class="math display">\[AR_{it} = R_{it} - E(R_{it} \mid \text{no event}).\]</span> The second term is a <strong>counterfactual</strong>, so it needs a model.</p>
+</div>
+</div>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Expected return without the event</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>constant mean</td>
+<td><span class="math inline">\(\bar R_i\)</span>, the firm’s own average</td>
+</tr>
+<tr class="even">
+<td>market-adjusted</td>
+<td><span class="math inline">\(R_{mt}\)</span>, the return on the market</td>
+</tr>
+<tr class="odd">
+<td><strong>market model</strong></td>
+<td><span class="math inline">\(\hat\alpha_i + \hat\beta_i R_{mt}\)</span>, fitted <strong>before</strong> the event</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>Why prices?</strong> In an efficient market the price moves <strong>at once</strong> to the new value of all future profits. One day shows what the accounts will show in years.</p>
+</div>
+</div>
+</section>
+<section id="the-timeline" class="slide level2 tight nostretch">
+<h2>🗓️ The Timeline</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="event_studies_lecture10_files/figure-revealjs/timeline-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<ul>
+<li><strong>Estimation window:</strong> normal times only. The event must not teach the model what is normal.</li>
+<li><strong>Gap:</strong> keeps rumours before the event out of the estimates.</li>
+<li><strong>Event window:</strong> short, and chosen <strong>before</strong> looking at the returns.</li>
+<li><strong>Day 0</strong> is the first day on which the market can trade on the news. Alphabet was announced after the close on 10 August, so day 0 is <strong>11 August</strong>.</li>
+</ul>
+</div>
+</section>
+<section id="three-models-one-day" class="slide level2 tight">
+<h2>💻 Three Models, One Day</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>d    <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/alphabet_2015.csv"</span>)</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>day0 <span class="ot">&lt;-</span> <span class="fu">which</span>(d<span class="sc">$</span>date <span class="sc">==</span> <span class="st">"2015-08-11"</span>)</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>est  <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">59</span>                             <span class="co"># 4 May to 27 July 2015</span></span>
+<span id="cb1-4"><a href="" aria-label="4"></a>est  <span class="ot">&lt;-</span> est[d<span class="sc">$</span>date[est] <span class="sc">!=</span> <span class="st">"2015-07-17"</span>] <span class="co"># leave out an earnings day (see below)</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a></span>
+<span id="cb1-6"><a href="" aria-label="6"></a>m <span class="ot">&lt;-</span> <span class="fu">lm</span>(goog <span class="sc">~</span> sp500, <span class="at">data =</span> d[est, ])</span>
+<span id="cb1-7"><a href="" aria-label="7"></a><span class="fu">round</span>(<span class="fu">coef</span>(m), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(Intercept)       sp500 
+     0.0006      1.4297 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a><span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="at">raw =</span> d<span class="sc">$</span>goog[day0], <span class="at">constant_mean =</span> d<span class="sc">$</span>goog[day0] <span class="sc">-</span> <span class="fu">mean</span>(d<span class="sc">$</span>goog[est]),</span>
+<span id="cb3-2"><a href="" aria-label="2"></a>        <span class="at">market_adjusted =</span> d<span class="sc">$</span>goog[day0] <span class="sc">-</span> d<span class="sc">$</span>sp500[day0],</span>
+<span id="cb3-3"><a href="" aria-label="3"></a>        <span class="at">market_model =</span> d<span class="sc">$</span>goog[day0] <span class="sc">-</span> <span class="fu">predict</span>(m, d[day0, ])[[<span class="dv">1</span>]]) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            raw   constant_mean market_adjusted    market_model 
+           4.27            4.25            5.22            5.57 </code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Google moved about 1.43% for each 1% of the market. On a day when the market lost 0.96%, the model expected a loss of 1.30%. The abnormal return is therefore <strong>larger</strong> than the raw one: 5.57% against 4.27%.</p>
+</div>
+</section>
+<section id="the-abnormal-return-is-a-vertical-distance" class="slide level2 tight nostretch">
+<h2>📊 The Abnormal Return Is a Vertical Distance</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="event_studies_lecture10_files/figure-revealjs/scatter-fig-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>The line is the counterfactual. The red segment is the abnormal return. The gold point is <strong>another event</strong>: earnings, released the evening before, moved the share by 16%.</p>
+</div>
+</section>
+<section id="how-uncertain-is-an-abnormal-return" class="slide level2 tight">
+<h2>📐 How Uncertain Is an Abnormal Return?</h2>
+<div style="font-size: 29px">
+<p>Assume market-model errors are independent with mean 0 and variance <span class="math inline">\(\sigma^2\)</span>. Add the abnormal returns over an event window of <span class="math inline">\(L\)</span> days: <span class="math display">\[CAR = \sum_{t=\tau_1}^{\tau_2} AR_t, \qquad L = \tau_2 - \tau_1 + 1.\]</span></p>
+<div class="fragment">
+<p>If the estimation window is long, <span class="math inline">\(\hat\alpha\)</span> and <span class="math inline">\(\hat\beta\)</span> are almost exact and, with no event effect, <span class="math inline">\(AR_t \approx e_t\)</span>. Variances of independent errors add: <span class="math display">\[V(CAR) \approx V(e_{\tau_1}) + \cdots + V(e_{\tau_2}) = L\,\sigma^2, \qquad t = \frac{CAR}{\hat\sigma\sqrt{L}}.\]</span></p>
+</div>
+<div class="fragment">
+<p><strong>Alphabet, day 0 alone:</strong> <span class="math inline">\(\hat\sigma = 0.80\%\)</span>, so <span class="math inline">\(t = 5.57/0.80 = 6.9\)</span>.</p>
+<p><strong>Alphabet, days −5 to +5:</strong> <span class="math inline">\(CAR = 3.35\%\)</span> and <span class="math inline">\(t = 3.35/(0.805\sqrt{11}) = 1.3\)</span>. The news is the same. Ten ordinary days have been added to it.</p>
+</div>
+</div>
+</section>
+<section id="interactive-what-a-long-window-costs" class="slide level2 tight">
+<h2>🔬 Interactive: What a Long Window Costs</h2>
+<div class="s3row"><div id="p1"></div><div id="p2"></div></div>
+<div class="s3ctl"><label for="p3">true effect</label><input id="p3" type="range" min="0.5" max="6" step="0.5" value="3" style="width:250px"><label for="p5">daily σ</label><input id="p5" type="range" min="0.6" max="2.4" step="0.2" value="1.2" style="width:250px"></div>
+<div class="s3ctl"><span id="p4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1"),B=document.getElementById("p2"),s=document.getElementById("p3"),u=document.getElementById("p5");
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?1-p:p};
+  const pow=(d,L,g)=>{const m=d/(g*Math.sqrt(L));return Phi(m-1.96)+Phi(-m-1.96)};
+  const D=S3.seq(0,6,30),L=S3.seq(1,31,30);
+  function draw(){
+    const d=+s.value,g=+u.value,c=L.map(l=>pow(d,l,g));
+    Plotly.react(A,[S3.surface(L,D,(l,e)=>pow(e,l,g),{opacity:.95,cmin:0,cmax:1,colorscale:[[0,"#d3ddec"],[1,"#2f5a96"]]}),S3.line3(L,L.map(()=>d),c.map(v=>v+.012),S3.RED,10)],
+      S3.layout3("window length L, days","true effect, %","power",1.02,{w:660,h:400,x:{tickvals:[1,11,21,31]},y:{tickvals:[2,4,6]},camera:{eye:{x:1.2,y:-1.5,z:.85},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:L,y:c,line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[1,31],y:[.05,.05],line:{color:"#8a8175",width:2,dash:"dot"},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[1,3,11],y:[1,3,11].map(l=>pow(d,l,g)),marker:{size:13,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout2("window length L, days","power at the chosen effect",[0,32],1.03,{w:470,h:400}),S3.cfg);
+    document.getElementById("p4").innerHTML="effect "+d.toFixed(1)+"%, σ "+g.toFixed(1)+"%: &nbsp;power <b>"+[1,3,11].map(l=>pow(d,l,g).toFixed(2)).join("</b>, <b>")+"</b> with windows of 1, 3, 11 days";
+  }
+  [A,B,s,u].forEach(S3.hold);s.addEventListener("input",draw);u.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>The red path falls as days are added: the effect stays the same while the noise grows like <span class="math inline">\(\sqrt{L}\)</span>. A window should be as short as the uncertainty about <strong>when</strong> the market learned the news allows.</p>
+</div>
+</section>
+<section id="one-bad-day-in-the-estimation-window" class="slide level2 tight">
+<h2>💻 One Bad Day in the Estimation Window</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a>tstat <span class="ot">&lt;-</span> <span class="cf">function</span>(est, w) {                  <span class="co"># est: estimation days, w: event window</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a>  m  <span class="ot">&lt;-</span> <span class="fu">lm</span>(goog <span class="sc">~</span> sp500, <span class="at">data =</span> d[est, ])</span>
+<span id="cb5-3"><a href="" aria-label="3"></a>  ar <span class="ot">&lt;-</span> d<span class="sc">$</span>goog[day0 <span class="sc">+</span> w] <span class="sc">-</span> <span class="fu">predict</span>(m, d[day0 <span class="sc">+</span> w, ])</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>  <span class="fu">c</span>(<span class="at">sigma_pct =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sigma</span>(m), <span class="at">CAR_pct =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(ar),</span>
+<span id="cb5-5"><a href="" aria-label="5"></a>    <span class="at">t =</span> <span class="fu">sum</span>(ar) <span class="sc">/</span> (<span class="fu">sigma</span>(m) <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(w))))</span>
+<span id="cb5-6"><a href="" aria-label="6"></a>}</span>
+<span id="cb5-7"><a href="" aria-label="7"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="st">"day 0, all 59 days"</span>          <span class="ot">=</span> <span class="fu">tstat</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">59</span>, <span class="dv">0</span>),</span>
+<span id="cb5-8"><a href="" aria-label="8"></a>            <span class="st">"day 0, without 17 July"</span>      <span class="ot">=</span> <span class="fu">tstat</span>(est, <span class="dv">0</span>),</span>
+<span id="cb5-9"><a href="" aria-label="9"></a>            <span class="st">"days -5..5, all 59 days"</span>     <span class="ot">=</span> <span class="fu">tstat</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">59</span>, <span class="sc">-</span><span class="dv">5</span><span class="sc">:</span><span class="dv">5</span>),</span>
+<span id="cb5-10"><a href="" aria-label="10"></a>            <span class="st">"days -5..5, without 17 July"</span> <span class="ot">=</span> <span class="fu">tstat</span>(est, <span class="sc">-</span><span class="dv">5</span><span class="sc">:</span><span class="dv">5</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                            sigma_pct CAR_pct    t
+day 0, all 59 days               2.23    5.38 2.42
+day 0, without 17 July           0.80    5.57 6.92
+days -5..5, all 59 days          2.23    0.37 0.05
+days -5..5, without 17 July      0.80    3.35 1.25</code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>The abnormal return on day 0 hardly changes, but its <span class="math inline">\(t\)</span> falls from 6.9 to 2.4. One earnings day almost triples <span class="math inline">\(\hat\sigma\)</span>. It also raises <span class="math inline">\(\hat\alpha\)</span>, and over 11 days that error is subtracted eleven times. Decide which days to leave out, and say why, <strong>before</strong> computing the test.</p>
+</div>
+</section>
+<section id="ask-the-other-days" class="slide level2 tight nostretch">
+<h2>📊 Ask the Other Days</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="event_studies_lecture10_files/figure-revealjs/placebo-google-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Treat <strong>every</strong> day from July 2014 to February 2018 as if it were the event. On 7 of 904 days the abnormal return was at least as large in size as on 11 August 2015, that day included. The placebo <span class="math inline">\(p\)</span>-value is <span class="math inline">\(7/904 = 0.008\)</span>.</p>
+<p>The normal table, with <span class="math inline">\(t = 6.9\)</span>, would say less than one in <span class="math inline">\(10^{11}\)</span>. Returns have <strong>fat tails</strong>, and one firm on one day gets no help from the central limit theorem.</p>
+</div>
+</section>
+<section id="many-firms-one-average" class="slide level2 tight">
+<h2>📐 Many Firms, One Average</h2>
+<div style="font-size: 28px">
+<p>Research papers average over <span class="math inline">\(N\)</span> events, so that the noise of single firms cancels: <span class="math display">\[\overline{CAR} = \frac1N\sum_{i=1}^N CAR_i, \qquad t = \frac{\overline{CAR}}{s_{CAR}/\sqrt N}.\]</span></p>
+<p>This is a one-sample <span class="math inline">\(t\)</span> test. It needs the <span class="math inline">\(CAR_i\)</span> to be <strong>independent</strong>. That is plausible for 200 mergers on 200 dates, and wrong for 20 firms hit on the <strong>same day</strong>.</p>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Variance of an average with common correlation</strong></p>
+</div>
+<div class="callout-content">
+<p>If every <span class="math inline">\(CAR_i\)</span> has variance <span class="math inline">\(\sigma^2\)</span> and every pair has correlation <span class="math inline">\(\rho\)</span>, then <span class="math display">\[V(\overline{CAR}) = \frac{1}{N^2}\left[N\sigma^2 + N(N-1)\rho\sigma^2\right] = \frac{\sigma^2}{N}\,\bigl[1 + (N-1)\rho\bigr].\]</span></p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><strong>Example.</strong> 20 exporters, one devaluation, <span class="math inline">\(\rho = 0.3\)</span>: the bracket is <span class="math inline">\(1 + 19 \times 0.3 = 6.7\)</span>. The true standard error is <span class="math inline">\(\sqrt{6.7} = 2.6\)</span> times the reported one.</p>
+</div>
+</div>
+</section>
+<section id="interactive-a-5-test-that-is-not" class="slide level2 tight">
+<h2>🔬 Interactive: A 5% Test That Is Not</h2>
+<div class="s3row"><div id="r1"></div><div id="r2"></div></div>
+<div class="s3ctl"><label for="r3">firms N</label><input id="r3" type="range" min="2" max="60" step="1" value="20" style="width:270px"><label for="r5">correlation ρ</label><input id="r5" type="range" min="0" max="0.8" step="0.02" value="0.3" style="width:270px"></div>
+<div class="s3ctl"><span id="r4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r1"),B=document.getElementById("r2"),s=document.getElementById("r3"),u=document.getElementById("r5");
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?1-p:p};
+  const rej=(n,r)=>2*(1-Phi(1.96/Math.sqrt(1+(n-1)*r)));
+  const N=S3.seq(1,60,30).map(v=>Math.max(1,v)),R=S3.seq(0,.8,32);
+  function draw(){
+    const n=+s.value,r=+u.value,h=rej(n,r),X=S3.seq(1,60,59);
+    Plotly.react(A,[S3.surface(N,R,rej,{opacity:.88,cmin:0,cmax:.9,colorscale:[[0,"#dfe6f1"],[.25,"#8ba3c7"],[1,"#8b2635"]]}),S3.line3(N,N.map(()=>r),N.map(v=>rej(v,r)+.01),S3.DARK,8),
+      S3.line3([n,n],[r,r],[0,h],S3.GOLD,9),{type:"scatter3d",mode:"markers",x:[n],y:[r],z:[h+.015],marker:{size:8,color:S3.GOLD},hoverinfo:"skip"}],
+      S3.layout3("firms N","correlation ρ","false alarms",.9,{w:660,h:400,x:{tickvals:[20,40,60]},y:{tickvals:[.2,.4,.6]},camera:{eye:{x:-1.4,y:-1.35,z:.75},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:X,y:X.map(v=>rej(v,r)),line:{color:S3.DARK,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[1,60],y:[.05,.05],line:{color:"#8a8175",width:2,dash:"dot"},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[n],y:[h],marker:{size:15,color:S3.GOLD},hoverinfo:"skip"}],
+      S3.layout2("firms N","chance of a false alarm",[0,61],.9,{w:470,h:400}),S3.cfg);
+    document.getElementById("r4").innerHTML="N = "+n+", ρ = "+r.toFixed(2)+": &nbsp;true s.e. = <b>"+Math.sqrt(1+(n-1)*r).toFixed(1)+"</b> × reported, &nbsp;false alarms <b>"+(100*h).toFixed(0)+"%</b> instead of 5%";
+  }
+  [A,B,s,u].forEach(S3.hold);s.addEventListener("input",draw);u.addEventListener("input",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Along the edge <span class="math inline">\(\rho = 0\)</span> the test is honest for every <span class="math inline">\(N\)</span>. Anywhere else, <strong>more firms make it worse</strong>: the reported error shrinks and the true one hardly moves.</p>
+</div>
+</section>
+<section id="case-study-bank-shares-after-an-election" class="slide level2">
+<h2>💰 Case Study: Bank Shares After an Election</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>The US presidential election of <strong>8 November 2016</strong> ended with a result that most polls had not predicted. It was known during the night. Day 0 is Wednesday, 9 November.</p>
+<ol type="1">
+<li>Did investors revalue banks relative to other firms?</li>
+<li>How sure can we be, with 22 banks but <strong>one</strong> election?</li>
+</ol>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Shares:</strong> daily returns of 22 large US banks, February 2013 to February 2018</p>
+<p><strong>Market:</strong> equal-weighted mean of 447 other members of the S&amp;P 500</p>
+<p><strong>Model:</strong> market model on 120 days, then a gap of 10 days</p>
+<p><strong>Source:</strong> public file of S&amp;P 500 closing prices (Kaggle, C. Nugent)</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="case-study-the-landscape" class="slide level2 tight">
+<h2>🔬 Case Study: The Landscape</h2>
+<div class="cell" data-layout-align="center">
+<script>window.BK={n:["BK","STT","BBT","C","CMA","USB","HBAN","PNC","FITB","NTRS","COF","PBCT","STI","MTB","MS","JPM","ZION","GS","KEY","WFC","BAC","RF"],m:[[[-0.30,0.49,0.23,-0.32,-1.26,1.12,2.07,3.27,4.14,3.93,2.41,2.86,2.89,1.69,0.87,0.98],[-0.05,0.84,0.68,0.21,-0.59,2.38,3.36,3.00,4.73,4.49,3.05,3.03,3.34,2.16,0.87,0.77],[-0.29,-0.28,-1.11,-0.88,-2.61,0.59,2.09,3.15,4.77,4.13,3.99,6.10,7.47,6.72,6.01,5.91],[0.20,-0.09,-0.30,-0.19,-0.67,1.13,4.46,3.08,5.64,5.87,4.74,5.43,5.85,4.70,5.19,5.84],[-2.12,-1.53,-1.70,-2.69,-3.49,-0.10,2.14,4.73,5.68,6.17,4.90,6.20,7.39,5.64,6.00,6.48],[-0.35,0.06,-0.30,-0.16,-0.43,2.34,4.00,4.68,5.83,5.03,3.58,4.77,6.18,5.47,4.65,5.07],[-1.13,-1.43,-2.41,-2.67,-5.17,-0.17,5.65,6.66,8.03,6.97,7.12,8.91,11.57,9.91,10.12,10.51],[-0.13,0.30,-0.08,-0.55,-0.77,2.91,7.17,7.17,8.56,8.36,7.44,9.74,10.60,9.21,8.89,8.95],[-0.13,-0.71,-1.92,-1.97,-3.83,0.57,3.37,6.45,8.73,9.09,6.36,7.63,8.94,8.26,8.80,8.91],[0.02,0.97,0.48,0.26,-0.29,2.67,3.99,5.86,8.77,7.98,6.03,5.95,6.38,5.77,5.40,5.25],[0.07,0.07,1.01,0.46,-2.79,0.58,3.91,6.22,8.81,5.86,3.83,4.79,5.72,6.04,4.85,6.96],[0.24,1.07,0.95,1.49,0.48,4.32,6.48,8.45,9.37,8.31,6.22,6.43,6.91,6.58,5.97,6.48],[-0.38,0.37,0.12,0.14,-1.70,2.49,5.58,7.05,9.45,8.73,5.99,6.47,7.55,6.30,6.53,6.71],[-0.12,-0.11,0.14,0.34,0.10,4.15,5.41,7.22,9.49,7.90,6.66,8.44,9.73,8.70,9.24,9.89],[-0.33,-0.31,-0.67,-0.59,-1.11,4.21,7.60,8.82,9.94,10.24,8.49,9.51,10.99,9.83,9.13,9.83],[0.30,0.16,-0.89,-0.22,-0.51,2.91,7.10,7.19,10.15,9.08,6.84,7.02,6.90,6.36,6.57,6.67],[-2.99,-1.95,-1.50,-2.29,-2.61,2.53,7.55,8.57,11.45,11.00,7.93,8.20,9.33,8.76,8.45,9.13],[0.03,0.18,-0.12,0.26,-0.05,4.53,8.32,9.92,11.70,11.68,9.64,10.59,11.28,10.54,10.12,10.36],[-0.43,-0.01,0.44,0.79,-0.77,3.42,6.50,9.96,11.85,12.50,10.67,11.48,11.88,11.62,11.10,12.66],[-0.91,-0.32,-1.94,-1.98,-1.95,2.62,9.97,10.33,12.76,11.00,9.59,10.80,11.78,9.81,9.81,9.57],[0.08,0.40,0.62,0.36,-0.36,3.87,7.68,9.08,13.74,13.02,11.24,12.12,12.03,12.45,11.78,12.64],[-1.96,-2.00,-1.64,-1.12,-2.52,1.70,6.57,8.85,14.37,15.01,10.63,11.88,12.97,10.39,10.09,10.76]],[[-0.44,-1.11,-1.45,-2.01,-1.44,-0.75,-0.25,-0.84,-0.73,-0.75,-0.98,0.24,1.05,2.43,2.70,4.28],[-0.24,0.01,0.24,0.05,0.88,1.72,1.77,0.95,0.95,1.01,1.04,1.78,1.99,2.63,2.60,4.11],[0.34,-1.57,-2.22,-2.50,-1.58,-0.59,-0.18,-0.61,-0.40,-0.27,-0.48,0.37,0.94,1.72,1.28,2.38],[0.35,-0.00,-0.49,-0.48,0.65,2.70,2.70,1.57,1.79,2.34,1.68,3.40,3.86,5.53,4.91,6.97],[0.47,-0.68,-1.51,-2.04,-0.82,-0.73,-0.50,-0.89,-1.09,-1.17,-1.62,-0.29,0.47,2.86,2.43,3.61],[0.08,-0.26,-0.16,-0.13,0.09,1.19,1.68,1.18,1.61,1.86,1.74,2.30,2.91,3.47,3.93,4.96],[0.03,-1.06,-1.68,-2.31,-0.74,0.22,0.43,-1.84,-1.69,0.04,-0.49,-0.45,0.80,2.49,2.41,4.38],[0.13,-0.38,-0.89,-1.17,-0.77,0.38,0.59,-0.26,-0.13,0.26,0.22,1.30,1.83,3.43,4.31,5.94],[0.36,-0.75,-1.06,-1.51,-0.41,0.72,1.19,0.63,0.74,1.05,-0.01,0.99,1.92,3.12,2.78,5.11],[0.38,-0.31,-0.86,-1.75,-1.56,-0.51,-0.33,-1.12,-0.58,-0.28,-0.67,0.22,1.14,2.59,2.56,4.47],[-0.15,-0.98,-0.19,0.21,0.63,1.92,1.46,0.71,1.39,1.81,1.61,2.65,3.17,4.45,4.42,6.03],[0.77,0.61,0.26,0.15,0.56,1.14,1.65,1.27,2.01,2.76,2.55,3.66,4.64,5.65,5.70,7.62],[0.18,-0.96,-1.67,-1.95,-1.97,-0.72,0.08,0.11,0.18,0.36,-0.60,0.66,0.92,2.57,2.63,4.11],[0.25,-0.10,-0.64,-0.76,0.37,0.90,1.03,0.84,0.80,1.22,1.02,1.51,2.00,2.87,2.69,3.02],[1.19,0.97,0.73,0.30,1.27,4.76,5.09,4.76,4.86,5.23,5.06,7.20,7.67,9.07,8.86,12.01],[0.00,-0.44,-0.99,-0.97,-0.85,0.28,0.53,-0.02,-0.05,0.04,-0.39,1.04,1.46,2.31,2.69,4.03],[0.55,-0.67,-1.94,-2.23,-1.22,0.17,0.21,0.65,1.19,1.43,0.90,2.27,2.95,4.48,4.62,6.24],[0.76,0.48,0.76,0.66,1.64,2.85,2.89,2.55,2.80,3.05,2.62,3.31,3.94,4.63,4.54,6.58],[1.02,0.61,-0.28,-1.03,0.22,1.32,1.51,1.00,1.33,1.19,0.48,1.34,3.15,4.39,3.63,5.65],[0.38,-0.72,-1.20,-1.65,-1.21,0.12,0.52,-0.10,0.29,0.46,-0.24,1.21,0.94,1.77,3.42,6.04],[0.83,-1.11,-1.69,-1.19,-1.08,1.35,1.18,0.43,0.95,0.92,1.54,3.31,4.44,6.88,6.30,9.15],[0.26,-0.29,-1.00,-1.42,1.48,2.83,2.90,2.86,3.62,3.57,3.14,4.31,4.83,7.13,6.86,8.69]],[[0.29,-0.03,1.23,5.00,4.88,4.31,4.35,4.51,5.14,4.86,4.91,4.40,4.75,4.11,3.00,4.54],[0.02,-0.50,0.78,4.48,4.04,3.80,3.90,4.08,5.13,4.07,4.18,3.78,3.53,3.09,0.49,2.35],[-0.83,-0.57,0.65,4.70,5.84,5.00,5.00,5.17,6.95,6.44,6.58,6.65,7.40,7.74,6.61,7.26],[-0.48,-1.89,0.88,6.62,5.80,3.84,4.76,4.23,5.73,4.21,4.53,4.54,5.24,4.74,2.01,2.04],[-0.48,-0.45,2.15,6.15,6.27,6.69,6.92,6.72,7.85,7.60,7.75,7.92,8.42,7.11,4.90,5.20],[-0.28,-0.72,-2.14,0.49,0.80,0.19,0.22,0.18,1.14,0.55,0.66,0.30,0.58,0.26,-1.00,-0.37],[-1.18,-1.05,-0.13,5.71,5.68,4.70,4.72,5.02,6.76,5.43,6.11,4.91,5.43,5.53,4.07,5.22],[-0.69,-0.85,-0.15,4.03,4.06,3.34,3.20,3.12,3.88,3.20,3.56,3.01,2.92,2.83,1.63,2.66],[-1.05,0.34,0.85,6.03,6.01,5.47,5.00,4.53,6.27,5.29,6.04,6.16,6.86,7.86,5.87,7.27],[-0.26,-0.78,0.27,4.59,4.53,4.41,3.93,3.92,5.12,4.86,4.86,4.62,4.37,4.29,1.99,2.69],[0.20,-0.12,0.33,4.01,4.06,3.40,3.33,3.02,4.65,3.85,5.05,4.25,4.13,3.90,1.93,3.09],[-0.74,-0.42,-1.07,1.95,1.74,1.86,1.97,2.27,3.15,2.15,2.98,3.19,3.70,3.58,2.36,2.85],[-0.77,-0.76,0.40,5.09,5.32,3.80,3.93,3.56,4.84,3.48,3.94,3.89,3.75,3.70,2.51,3.32],[-0.64,-0.98,-0.78,2.85,2.65,2.01,1.79,1.96,2.35,2.04,2.26,2.35,2.05,2.30,1.19,2.07],[0.31,0.10,1.47,6.44,5.13,4.19,4.93,4.95,5.49,4.52,4.27,3.78,4.19,2.92,0.90,1.39],[0.23,-0.26,0.86,5.27,4.94,3.81,4.03,3.94,4.73,4.12,4.12,3.84,4.35,4.04,2.70,3.05],[-0.63,-0.59,0.56,5.56,4.91,4.33,4.60,4.22,5.61,4.64,5.14,4.65,5.87,6.33,5.71,7.83],[-0.45,-1.60,-0.83,3.25,0.76,-0.61,0.40,0.05,1.72,1.08,0.36,0.40,0.66,-0.18,-1.91,-1.57],[-0.68,0.15,1.54,6.92,6.53,6.04,6.33,6.83,7.80,6.32,6.78,6.30,6.73,6.82,5.31,5.74],[-0.94,-1.87,-2.24,0.43,0.49,0.20,0.39,-0.04,2.03,2.30,2.42,2.18,2.67,2.51,1.12,1.23],[-0.37,-1.39,0.62,6.22,6.04,4.49,4.60,4.01,4.86,3.65,4.24,3.76,4.10,4.14,1.27,1.30],[-0.25,-0.99,1.58,7.30,6.30,5.22,5.12,4.99,6.22,5.14,5.88,5.42,6.27,6.39,4.17,5.70]],[[-0.58,0.72,-0.04,0.39,-1.18,-0.95,1.24,0.08,1.23,2.18,2.00,2.68,2.44,2.63,1.02,0.29],[-1.18,0.17,-1.08,-1.48,-4.85,-5.28,-4.06,-4.18,-2.95,-2.74,-3.06,-2.36,-3.08,-2.92,-4.11,-4.80],[-1.59,-1.07,-1.11,-2.49,-3.43,-3.07,-0.61,-3.30,-1.69,-1.24,-0.64,-0.32,-1.10,-1.43,-2.59,-2.00],[-1.53,-1.06,-2.03,-3.59,-4.65,-4.68,-2.36,-2.96,0.25,1.83,2.38,2.05,1.15,-0.24,-0.64,-0.02],[1.33,2.14,3.60,0.68,-0.20,-0.43,1.63,-0.79,0.36,1.62,4.75,7.18,6.65,4.64,2.58,3.59],[-1.23,-1.23,-1.27,-3.43,-5.26,-4.72,-4.46,-5.74,-4.70,-3.84,-4.11,-3.88,-4.98,-5.59,-6.48,-7.19],[-2.37,-0.38,-0.15,-1.45,-2.79,-2.67,0.96,-0.48,2.19,2.86,5.54,6.04,4.83,4.14,3.56,5.78],[-1.39,-0.99,-0.97,-1.68,-2.98,-3.45,-2.29,-4.76,-3.36,-2.67,-2.40,-1.95,-2.77,-3.27,-4.43,-3.87],[-1.15,-0.05,0.36,-1.73,-2.75,-2.40,0.09,-1.67,1.47,2.83,4.23,5.51,4.60,4.23,3.44,5.05],[-0.40,0.29,0.66,0.25,-2.20,-2.20,-1.04,-1.59,0.84,1.28,2.28,3.82,3.73,2.79,1.62,1.56],[1.60,1.46,2.51,0.87,-0.29,-0.02,1.11,-0.28,0.54,1.55,1.46,1.01,0.49,0.85,0.53,1.29],[-0.94,0.30,0.02,-0.08,-1.60,-1.09,-0.30,-1.76,-0.21,0.28,1.18,1.38,1.15,1.50,0.53,2.49],[-1.09,-0.14,-0.23,-1.70,-3.63,-3.83,-1.68,-4.76,-2.01,0.07,0.75,1.75,0.49,-1.15,-2.84,-1.07],[-1.81,-0.86,-0.50,-2.46,-4.17,-4.94,-4.10,-6.89,-6.70,-3.85,-3.75,-3.76,-4.63,-4.73,-5.16,-5.39],[-0.41,0.10,-0.07,-1.59,-2.31,0.11,2.34,1.66,4.14,3.50,2.70,2.36,1.83,0.13,-2.11,-1.82],[-1.23,-1.11,-2.00,-4.81,-5.56,-5.40,-4.58,-5.97,-3.62,-3.45,-4.05,-4.33,-5.01,-5.09,-5.23,-6.16],[-1.37,0.02,1.61,-1.31,-4.50,-3.14,-0.56,-1.67,0.19,1.85,4.21,7.22,7.26,6.24,5.22,7.66],[-1.63,-1.98,-2.87,-3.98,-4.25,-3.75,-2.43,-2.03,-1.40,-2.40,-2.55,-1.94,-3.31,-3.73,-5.49,-4.74],[-2.13,-1.35,-1.38,-2.60,-4.15,-4.08,-3.81,-4.49,-3.98,-0.93,-0.38,-0.03,-1.39,-2.43,-4.78,-4.21],[-0.43,0.45,0.75,-0.17,-1.88,-2.84,-2.25,-3.90,-2.61,-1.55,-1.99,-1.67,-2.18,-2.48,-3.64,-4.25],[-1.98,-2.63,-1.51,-2.92,-3.89,-3.72,-0.63,-1.07,1.35,2.30,2.07,2.02,1.54,0.22,0.18,1.22],[-2.04,-1.44,-0.48,-3.08,-5.84,-6.07,-2.91,-4.95,-1.81,-0.82,0.21,1.14,0.57,-1.27,-4.20,-2.93]]]};</script>
+</div>
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="b2">day 0 is</label><select id="b2"><option value="0">9 November 2016, the election</option><option value="1">placebo: 16 August 2016</option><option value="2">placebo: 20 May 2016</option><option value="3">placebo: 25 February 2016</option></select><span id="b3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),d=document.getElementById("b2"),T=S3.seq(-5,10,15),F=BK.n.map((_,i)=>i);
+  function draw(){
+    const M=BK.m[+d.value],mean=T.map((_,j)=>M.reduce((a,r)=>a+r[j],0)/M.length);
+    const tr=[{type:"surface",x:T,y:F,z:M,showscale:false,hoverinfo:"skip",cmin:-16,cmax:16,colorscale:[[0,"#2f5a96"],[.35,"#a9bcd8"],[.5,"#f4efe6"],[.65,"#d9a3aa"],[1,"#7a1c2b"]],
+      contours:{y:{show:true,start:0,end:21,size:1,color:"rgba(20,19,15,.35)",width:1},x:{show:false}},lighting:{ambient:.85,diffuse:.35,specular:.05}},
+      S3.line3([0,0,0,0,0],[0,21,21,0,0],[-8,-8,19,19,-8],S3.DARK,5)];
+    Plotly.react(A,tr,{width:1000,height:425,margin:{l:0,r:0,t:0,b:0},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",
+      scene:{xaxis:{title:{text:"event day",font:{size:20}},tickvals:[-5,0,5,10],tickfont:{size:16}},yaxis:{title:{text:"bank",font:{size:20}},tickvals:[4,8,12,16,20],ticktext:[4,8,12,16,20].map(i=>BK.n[i]),tickfont:{size:15}},
+      zaxis:{title:{text:"CAR, %",font:{size:20}},range:[-8,19],tickvals:[-5,0,5,10,15],tickfont:{size:15}},aspectmode:"manual",aspectratio:{x:1.25,y:1.45,z:.8},camera:{eye:{x:-.85,y:-1.58,z:.62},center:{x:.05,y:.05,z:-.34}}}},S3.cfg);
+    document.getElementById("b3").innerHTML="average gain, days 0 to 3: <b>"+(mean[8]-mean[4]).toFixed(1)+"%</b>";
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 28px">
+<p>Flat before the black frame at day 0, then <strong>every</strong> bank climbs. On the placebo dates, 60, 120 and 180 trading days earlier, the ground has no cliff at 0. One of them climbs at day −2: banks have other news days.</p>
+</div>
+</section>
+<section id="case-study-three-tests-of-the-same-number" class="slide level2 tight">
+<h2>💻 Case Study: Three Tests of the Same Number</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-label="1"></a>CARi <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">AR</span>(e, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>))              <span class="co"># market model, 4 days, 22 banks</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a>R    <span class="ot">&lt;-</span> <span class="fu">sapply</span>(banks, <span class="cf">function</span>(k) <span class="fu">resid</span>(<span class="fu">lm</span>(b[[k]][e <span class="sc">-</span> <span class="dv">130</span><span class="sc">:</span><span class="dv">11</span>] <span class="sc">~</span> b<span class="sc">$</span>market[e <span class="sc">-</span> <span class="dv">130</span><span class="sc">:</span><span class="dv">11</span>])))</span>
+<span id="cb7-3"><a href="" aria-label="3"></a>rho  <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">cor</span>(R)[<span class="fu">upper.tri</span>(<span class="fu">cor</span>(R))]) <span class="co"># correlation before the election</span></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>port <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(R)                      <span class="co"># the 22 banks as ONE portfolio</span></span>
+<span id="cb7-5"><a href="" aria-label="5"></a>days <span class="ot">&lt;-</span> <span class="dv">131</span><span class="sc">:</span>(<span class="fu">nrow</span>(b) <span class="sc">-</span> <span class="dv">3</span>)                <span class="co"># every possible event date</span></span>
+<span id="cb7-6"><a href="" aria-label="6"></a>placebo <span class="ot">&lt;-</span> <span class="fu">sapply</span>(days, <span class="cf">function</span>(k) <span class="fu">sum</span>(<span class="fu">AR</span>(k, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>)) <span class="sc">/</span> <span class="dv">22</span>)</span>
+<span id="cb7-7"><a href="" aria-label="7"></a></span>
+<span id="cb7-8"><a href="" aria-label="8"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">CAR_pct =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(CARi), <span class="at">rho =</span> rho, <span class="at">t_22 =</span> <span class="fu">mean</span>(CARi) <span class="sc">/</span> (<span class="fu">sd</span>(CARi) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">22</span>)),</span>
+<span id="cb7-9"><a href="" aria-label="9"></a>        <span class="at">t_portfolio =</span> <span class="fu">mean</span>(CARi) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">4</span> <span class="sc">*</span> <span class="fu">sum</span>(port<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">118</span>),</span>
+<span id="cb7-10"><a href="" aria-label="10"></a>        <span class="at">dates =</span> <span class="fu">length</span>(days), <span class="at">as_large =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(placebo) <span class="sc">&gt;=</span> <span class="fu">mean</span>(CARi))), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    CAR_pct         rho        t_22 t_portfolio       dates    as_large 
+      10.49        0.68       15.53        5.53     1125.00        1.00 </code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>Outside the event the banks’ abnormal returns have correlation 0.68, so 22 banks are worth far fewer than 22 observations. Counted as independent they give an absurd <span class="math inline">\(t\)</span>. As one portfolio they give 5.5. Among 1125 possible dates, none does better.</p>
+</div>
+</section>
+<section id="what-the-data-say" class="slide level2 tight nostretch">
+<h2>📊 What the Data Say</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="event_studies_lecture10_files/figure-revealjs/case-fig-1.png" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p><strong>What the data say:</strong> in four days banks gained about 10.5% more than their market exposure explains, and they kept most of it.</p>
+<p><strong>What they do not say:</strong> <em>why</em>. Expected interest rates, taxes and regulation all moved that week, and an event study adds them up. There was one election, so 22 banks do not make 22 experiments. The market model also assumes that <span class="math inline">\(\beta\)</span> stayed as it was before the election.</p>
+</div>
+</section>
+<section id="only-the-surprise-is-priced" class="slide level2">
+<h2>📐 Only the Surprise Is Priced</h2>
+<div style="font-size: 29px">
+<p>A retailer trades at 100 AZN without a takeover and would trade at 130 with one. Before the announcement investors give the takeover probability <span class="math inline">\(\pi = 0.6\)</span>.</p>
+<p><span class="math display">\[P_{\text{before}} = 0.6 \times 130 + 0.4 \times 100 = 118, \qquad \frac{130 - 118}{118} = 10.2\%.\]</span></p>
+<div class="fragment">
+<p>The takeover is worth <strong>30%</strong>. The event study finds <strong>10.2%</strong>.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>A small abnormal return has two readings</strong></p>
+</div>
+<div class="callout-content">
+<p>In value terms the jump is <span class="math inline">\((1 - \pi) \times \Delta\)</span>: the effect <span class="math inline">\(\Delta\)</span>, scaled down by what was already expected. Either the event does not matter, or it was no news.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><strong>In practice:</strong> find the first date on which the news could be known, and look for drift before day 0. Rumour and insider trading both appear there.</p>
+</div>
+</div>
+</section>
+<section id="using-event-studies-overconfident-managers" class="slide level2 tight">
+<h2>🏢 Using Event Studies: Overconfident Managers</h2>
+<div style="font-size: 29px">
+<p>A price reaction becomes interesting when it is the <strong>outcome</strong> in a larger argument. Malmendier and Tate (2008) ask who makes acquisitions.</p>
+<ul>
+<li><strong>Overconfidence</strong> is measured by behaviour: a chief executive who keeps stock options long after a careful, undiversified manager would have cashed them.</li>
+<li><strong>Prediction 1:</strong> such managers buy other firms more often.</li>
+<li><strong>Prediction 2:</strong> their deals create less value.</li>
+</ul>
+<div class="fragment">
+<p>The second is tested with the acquirer’s CAR on days −1, 0, +1. They report about <strong>−0.90%</strong> for overconfident managers against <strong>−0.12%</strong> for the others.</p>
+</div>
+<div class="fragment">
+<p><strong>Read it with care.</strong> The CAR of one deal measures the news in <strong>that</strong> deal. The <strong>difference</strong> between two groups of managers is a comparison of people who were not randomised: Lecture 1 again.</p>
+</div>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_d511371d" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 29px">
+<p>A regulator fines a listed mobile operator. The decision is published on Friday at 19:00, after trading. In the estimation window <span class="math inline">\(\hat\alpha = 0\)</span>, <span class="math inline">\(\hat\beta = 0.8\)</span>, <span class="math inline">\(\hat\sigma = 1.5\%\)</span>. On Monday the operator returns −4.4% and the market −1.0%. On Tuesday they return +0.6% and +0.5%.</p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>Which day is day 0? Compute its abnormal return and <span class="math inline">\(t\)</span>.</li>
+<li>Compute the CAR for days 0 and 1, and its <span class="math inline">\(t\)</span>.</li>
+<li>The press had written about a “likely fine” for two weeks. What does this do to your estimate?</li>
+<li>A colleague adds the three other operators, all fined by the same decision, and reports <span class="math inline">\(t = 7\)</span>. What do you ask?</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 29px">
+<ol type="1">
+<li><strong>Monday</strong>, the first day on which anyone could trade on the news. <span class="math inline">\(AR_0 = -4.4 - 0.8(-1.0) = -3.6\%\)</span> and <span class="math inline">\(t = -3.6/1.5 = -2.4\)</span>.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li><span class="math inline">\(AR_1 = 0.6 - 0.8(0.5) = 0.2\%\)</span>, so <span class="math inline">\(CAR = -3.4\%\)</span> and <span class="math inline">\(t = -3.4/(1.5\sqrt 2) = -1.6\)</span>. One quiet day is enough to lose significance.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>Part of the fine was already in the price. The estimate is the effect of the <strong>surprise</strong>, smaller in size than the whole cost of the fine.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="4" type="1">
+<li>“Are the four firms treated as independent?” They share a date and an industry. Put them in one portfolio, or compare with placebo dates.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="quiz-1-which-day-is-zero" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: Which Day Is Zero?</h2>
+<p>An exporter publishes a profit warning at 18:30 on Thursday, after the exchange has closed. Day 0 is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ Thursday's closing price was fixed before the news. Coding Thursday as day 0 would show no effect on the event day and a jump on the day after.">Friday</span></li>
+<li>Thursday, the date printed on the announcement</li>
+<li>the average of Thursday and Friday</li>
+<li>the first day of the estimation window</li>
+</ul>
+</section>
+<section id="quiz-2-stretch-the-window" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: Stretch the Window</h2>
+<p>An event moves a share by 3% on one day. Daily <span class="math inline">\(\sigma\)</span> is 1.5%. You report the CAR over 9 days instead of 1. On average, the <span class="math inline">\(t\)</span> statistic goes from 2 to</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The effect stays 3%, and the standard error becomes 1.5% × √9 = 4.5%. So t = 3/4.5 = 0.67.">about 0.67</span></li>
+<li>about 6, because there are more observations</li>
+<li>about 2, because the effect is the same</li>
+<li>about 0.22</li>
+</ul>
+</section>
+<section id="quiz-3-fifty-banks-one-speech" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: Fifty Banks, One Speech</h2>
+<p>A central bank governor gives an unexpected speech. A study of 50 banks on that day finds a mean CAR with <span class="math inline">\(t = 6\)</span>, computed as if the banks were independent. The main problem is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ With ρ = 0.5 and N = 50 the variance is understated by 1 + 49 × 0.5 = 25.5 times. The corrected t would be 6/√25.5 = 1.2.">the banks’ abnormal returns are correlated, so the standard error is too small</span></li>
+<li>fifty banks are too few for a t test</li>
+<li>the market model cannot be used for banks</li>
+<li>the event window should be longer</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 29px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>market model</td>
+<td><span class="math inline">\(R_{it} = \alpha_i + \beta_i R_{mt} + e_{it}\)</span>, fitted in the estimation window</td>
+</tr>
+<tr class="even">
+<td>abnormal return</td>
+<td><span class="math inline">\(AR_{it} = R_{it} - (\hat\alpha_i + \hat\beta_i R_{mt})\)</span></td>
+</tr>
+<tr class="odd">
+<td>cumulative, <span class="math inline">\(L\)</span> days</td>
+<td><span class="math inline">\(CAR_i = \sum_t AR_{it}, \quad t = CAR_i/(\hat\sigma_i\sqrt L)\)</span></td>
+</tr>
+<tr class="even">
+<td>average, separate dates</td>
+<td><span class="math inline">\(t = \overline{CAR}/(s_{CAR}/\sqrt N)\)</span></td>
+</tr>
+<tr class="odd">
+<td>average, one date</td>
+<td><span class="math inline">\(V(\overline{CAR}) = \frac{\sigma^2}{N}\,[1 + (N-1)\rho]\)</span></td>
+</tr>
+<tr class="even">
+<td>placebo <span class="math inline">\(p\)</span>-value</td>
+<td>share of dates with <span class="math inline">\(\lvert CAR\rvert\)</span> at least as large</td>
+</tr>
+<tr class="odd">
+<td>anticipated event</td>
+<td>jump <span class="math inline">\(= (1 - \pi)\,\Delta\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>📋 Summary</h2>
+<div style="font-size: 30px">
+<ul>
+<li><p>An event study is a counterfactual for a price: the market model says what the share would have done</p></li>
+<li><p>Day 0 is the first day the market can trade on the news</p></li>
+<li><p>Short windows have power. Long windows add noise, and need more faith in the model</p></li>
+<li><p>Placebo dates give a <span class="math inline">\(p\)</span>-value that respects fat tails</p></li>
+<li><p>Firms that share a date share shocks. Treat them as one portfolio</p></li>
+<li><p>A price measures the <strong>surprise</strong>, and the sum of everything that was learned that day</p></li>
+</ul>
+<div class="fragment">
+<p><strong>Next lecture:</strong> placebo dates are one case of a general habit. How do we attack our own result, before a referee does?</p>
+</div>
+</div>
+</section>
+<section id="reading-and-practice" class="slide level2 tight">
+<h2>📚 Reading and Practice</h2>
+<div style="font-size: 26px">
+<ul>
+<li>MacKinlay, A. C. (1997). Event studies in economics and finance. <em>Journal of Economic Literature</em> 35(1), 13–39.</li>
+<li>Malmendier, U. and Tate, G. (2008). Who makes acquisitions? CEO overconfidence and the market’s reaction. <em>Journal of Financial Economics</em> 89(1), 20–43.</li>
+<li>Huntington-Klein, N. (2021). <em>The Effect</em>, chapter 17. The Alphabet example and its data come from there.</li>
+</ul>
+<p><strong>Practice</strong></p>
+<ol type="1">
+<li>Repeat the Alphabet study with the constant-mean model. Which of <span class="math inline">\(CAR\)</span>, <span class="math inline">\(\hat\sigma\)</span> and <span class="math inline">\(t\)</span> changes most over days 0 to 3?</li>
+<li>In <code>banks_2013_2018.csv</code>, take 24 June 2016, the day after the British referendum, as day 0. Were banks hit more than their <span class="math inline">\(\beta\)</span> explains? Report the portfolio <span class="math inline">\(t\)</span> and the placebo rank.</li>
+<li>Show that <span class="math inline">\(V(\overline{CAR}) \to \rho\sigma^2\)</span> as <span class="math inline">\(N \to \infty\)</span>. What does this say about adding firms?</li>
+</ol>
+<p>The structure of the lecture follows Patrick Gaulé’s course. The slides, the code and any errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Event Studies</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

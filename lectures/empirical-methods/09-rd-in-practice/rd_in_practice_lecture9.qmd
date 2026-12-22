@@ -1,0 +1,651 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 9: Regression Discontinuity in Practice"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Regression Discontinuity in Practice"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(sandwich)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+s <- subset(read.csv("data/senate.csv"), !is.na(next_vote))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Choose** a bandwidth by trading bias against variance, and report an honest interval
+
+- **Judge** an estimate by how it moves with the bandwidth and the order of the polynomial
+
+- **Detect** manipulation of the score from its density, and know when the test misleads
+
+- **Estimate** an effect when the cutoff changes only the **probability** of treatment
+:::
+
+---
+
+## 🔁 Warm-up: From Last Time {.quiz-question}
+
+Outcomes rise with the score on both sides of the cutoff, and the treatment works. You compare the mean just above with the mean just below, in a window of width $h$ on each side. The difference is
+
+- [too large, and the excess shrinks with $h$]{.correct data-explanation="✅ The excess is about h/2 times the sum of the two slopes, for scores spread evenly."}
+- too small, and the error grows with $h$
+- exactly the jump, whatever $h$
+- too large by an amount that does not depend on $h$
+
+---
+
+## ❓ Seven Points, or Fourteen?
+
+::: {style="font-size: 30px"}
+Last time: holding a Senate seat is worth about 7 points at the next election. We used a window of 15 points and straight lines, and gave no reason for either.
+
+| Window | Curve on each side | Jump |
+|---|---|---|
+| ±18 | straight line | 7.4 |
+| ±8 | straight line | 9.2 |
+| ±14 | cubic | 13.2 |
+| ±60 | constant (means) | 13.9 |
+
+::: {.fragment}
+Same data, same design. A reader who sees one number in a paper cannot know which row it came from.
+:::
+
+::: {.fragment}
+Today we choose the window **by a rule**, show the other rows, and then attack the design itself.
+:::
+:::
+
+---
+
+## 📐 Local Linear Regression {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition
+On each side of $c$, fit a line by weighted least squares, with weights that fall to zero at distance $h$:
+$$\min_{a,\,b}\; \sum_{i} K\!\left(\frac{X_i - c}{h}\right)\bigl(Y_i - a - b\,(X_i - c)\bigr)^2, \qquad K(u) = \max(0,\, 1 - |u|).$$
+The estimate is $\hat\tau = \hat a_{\text{right}} - \hat a_{\text{left}}$. The number $h$ is the **bandwidth**.
+:::
+
+- The **triangular** weights $K$ trust the closest units most. A unit at $h/2$ counts half.
+- We want the value of a curve at the **end** of its range. Averages lag behind a slope there. A line does not.
+
+::: {.fragment}
+The kernel matters little. The bandwidth matters a great deal.
+:::
+:::
+
+---
+
+## 📐 The Price of a Wide Window
+
+::: {style="font-size: 29px"}
+Suppose the two regression functions have continuous second derivatives. For small $h$ and large $nh$,
+$$\text{bias} \approx B h^2, \qquad \text{variance} \approx \frac{V}{n h}.$$
+$B$ reflects the **curvature** a line cannot follow, $V$ the noise and the density of scores at $c$.
+
+::: {.fragment}
+Minimise the mean squared error $M(h) = B^2 h^4 + V/(nh)$, with $B \neq 0$:
+$$M'(h) = 4B^2h^3 - \frac{V}{nh^2} = 0 \quad\Longrightarrow\quad h^* = \left(\frac{V}{4B^2\,n}\right)^{1/5}.$$
+:::
+
+::: {.fragment}
+**At the optimum** $V/(nh^*) = 4B^2h^{*4}$: the variance is four times the squared bias. So the bias is **half a standard error**, however large the sample.
+:::
+:::
+
+---
+
+## ✏️ Worked Example: Three Windows {.tight}
+
+::: {style="font-size: 29px"}
+A bank studies its credit-score cutoff with $n = 1{,}000$ firms, $B = 0.0025$ and $V = 80{,}000$. The outcome is sales growth in per cent.
+$$h^* = \left(\frac{80\,000}{4 \times 0.0025^2 \times 1000}\right)^{1/5} = (3\,200\,000)^{1/5} = 20 \text{ points}.$$
+
+| $h$ | Bias $Bh^2$ | $\sqrt{V/(nh)}$ | Root of the MSE |
+|---|---|---|---|
+| 10 | 0.25 | 2.83 | 2.84 |
+| **20** | **1.00** | **2.00** | **2.24** |
+| 40 | 4.00 | 1.41 | 4.24 |
+
+::: {.fragment}
+**More data?** With 32 times as many firms $h^*$ halves, since $32^{1/5} = 2$. Then $nh$ grows 16-fold and the standard error falls by a factor of 4, not $\sqrt{32} \approx 5.7$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Estimate as a Landscape {.tight}
+
+```{r}
+#| label: land-data
+#| echo: false
+#| results: asis
+rd <- function(y, x, h, p = 1, c = 0) {              # triangular kernel, order p, robust standard error
+  x <- x - c; i <- abs(x) < h; y <- y[i]; x <- x[i]; d <- as.numeric(x >= 0); w <- 1 - abs(x) / h
+  m <- if (p == 0) lm(y ~ d, weights = w) else lm(y ~ d * poly(x, p, raw = TRUE), weights = w)
+  c(est = coef(m)[["d"]], se = sqrt(vcovHC(m, "HC1")["d", "d"]), n = length(y))
+}
+H <- seq(6, 60, 2)
+g <- lapply(0:4, function(p) sapply(H, function(h) rd(s$next_vote, s$margin, h, p)))
+js <- function(k, f) paste0("[", paste(sapply(g, function(m) paste0("[", paste(sprintf(f, m[k, ]), collapse = ","), "]")), collapse = ","), "]")
+cat(sprintf("<script>window.LND={e:%s,s:%s};</script>\n", js(1, "%.3f"), js(2, "%.3f")))
+```
+
+```{=html}
+<div class="s3row"><div id="l1"></div><div id="l2"></div></div>
+<div class="s3ctl"><label for="l3">bandwidth h</label><input id="l3" type="range" min="6" max="60" step="2" value="18" style="width:300px"><label for="l5">order</label><select id="l5"><option value="0">0, means</option><option value="1" selected>1, lines</option><option value="2">2, quadratics</option><option value="3">3, cubics</option><option value="4">4, quartics</option></select></div>
+<div class="s3ctl"><span id="l4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("l1"),B=document.getElementById("l2"),r=document.getElementById("l3"),d=document.getElementById("l5"),H=S3.seq(6,60,27);
+  function draw(){
+    const h=+r.value,p=+d.value,i=(h-6)/2,e=LND.e[p],s=LND.s[p];
+    const lines=[0,1,2,3,4].map(k=>S3.line3(H,H.map(()=>k),LND.e[k].map(v=>v+.12),k===p?S3.RED:"#7a8fb0",k===p?10:3));
+    Plotly.react(A,[{type:"surface",x:H,y:[0,1,2,3,4],z:LND.e,showscale:false,opacity:.85,hoverinfo:"skip",colorscale:[[0,"#e8edf5"],[.45,"#8ba3c7"],[1,"#d99a00"]],cmin:5,cmax:15}].concat(lines,
+      [{type:"scatter3d",mode:"markers",x:[h],y:[p],z:[e[i]+.2],marker:{size:9,color:S3.DARK},hoverinfo:"skip"}]),
+      S3.layout3("bandwidth h","order","estimate",17,{w:660,h:395,y:{tickvals:[0,1,2,3,4]},camera:{eye:{x:1.36,y:-1.24,z:.78},center:{x:0,y:0,z:-.17}}}),S3.cfg);
+    const up=e.map((v,k)=>v+1.96*s[k]),lo=e.map((v,k)=>v-1.96*s[k]),L=S3.layout2("bandwidth h","jump, points",[5,61],25,{w:480,h:395});
+    L.yaxis.range=[-3,25];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:H.concat([...H].reverse()),y:up.concat([...lo].reverse()),fill:"toself",fillcolor:"rgba(139,38,53,.16)",line:{width:0},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:H,y:e,line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[h,h],y:[lo[i],up[i]],line:{color:S3.DARK,width:3},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[h],y:[e[i]],marker:{size:13,color:S3.DARK},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("l4").innerHTML="h = "+h+", order "+p+": &nbsp;jump <b>"+e[i].toFixed(1)+"</b>, &nbsp;standard error "+s[i].toFixed(1)+", &nbsp;95% interval "+lo[i].toFixed(1).replace("-","−")+" to "+up[i].toFixed(1);
+  }
+  [A,B,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+The Senate data. Along order 1 the ground is nearly flat: from $h = 10$ to 40 the jump stays between 6.9 and 8.0. The gold hills are wide means and wiggly curves. Gelman and Imbens (2019) advise against orders above two.
+:::
+
+---
+
+## 📐 The Interval Is in the Wrong Place
+
+::: {style="font-size: 29px"}
+At $h^*$ the bias is half a standard error. The usual interval $\hat\tau \pm 1.96\,\text{se}$ then covers the truth with probability
+$$P(|Z + 0.5| \le 1.96) = \Phi(1.46) - \Phi(-2.46) = 0.928 - 0.007 = 0.921 .$$
+
+::: {.fragment}
+Not 95%. More data will not help, because the ratio does not depend on $n$.
+:::
+
+::: {.fragment}
+::: {.callout-tip}
+## Robust bias correction (Calonico, Cattaneo and Titiunik, 2014)
+Estimate the bias with a curve of one order more, subtract it, and **widen the standard error** for the noise in that estimate. The interval is centred at the corrected estimate.
+:::
+:::
+
+::: {.fragment}
+Report the estimate from $h^*$, the robust interval, and $h^*$ itself.
+:::
+:::
+
+---
+
+## 💻 A Data-Driven Answer {.tight}
+
+```{r}
+#| label: rdrobust
+#| code-fold: false
+library(rdrobust)
+r <- rdrobust(y = s$next_vote, x = s$margin, c = 0)      # line, MSE-optimal h
+c(h = r$bws[1, 1], n_left = r$N_h[1], n_right = r$N_h[2]) |> round(2)
+round(cbind(estimate = r$coef, r$ci), 2)
+round(rd(s$next_vote, s$margin, h = r$bws[1, 1]), 2)    # our own weighted regression
+```
+
+::: {style="font-size: 28px"}
+The rule picks a window of about ±18 points and a jump of **7.4**. The robust interval runs from **4.1 to 10.9**. It is wider than the conventional one, and slightly shifted. Our own regression gives the same estimate.
+:::
+
+---
+
+## 🕵️ When People Push the Score {.tight}
+
+::: {style="font-size: 29px"}
+The design needs luck. It fails when somebody can place a unit on the chosen side.
+
+- A family reports an income just under the limit for a lower tuition fee.
+- A loan officer rounds 618 up to 620 for a client he knows.
+- A firm stops hiring at 49 employees, because the rules change at 50.
+
+::: {.fragment}
+Then the two sides differ in **who had the means to push**: selection bias again.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## The footprint (McCrary, 2008)
+Pushing takes units from one side of the cutoff and stacks them on the other. Without it, the **density of the score** is continuous at $c$. Test
+$$\theta = \ln f(c^+) - \ln f(c^-) = 0 .$$
+:::
+:::
+:::
+
+---
+
+## 🔬 Interactive: Catching the Manipulators {.tight}
+
+```{=html}
+<div class="s3row"><div id="m1"></div><div id="m2"></div></div>
+<div class="s3ctl"><label for="m3">share who push</label><input id="m3" type="range" min="0" max="0.9" step="0.1" value="0.6" style="width:300px"><label for="m5">who?</label><select id="m5"><option value="1">the well connected</option><option value="0">anybody</option></select></div>
+<div class="s3ctl"><span id="m4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m1"),B=document.getElementById("m2"),r=document.getElementById("m3"),d=document.getElementById("m5"),b=.6;
+  const ph=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),W=S3.seq(-2.6,2.6,36),lg=w=>1/(1+Math.exp(-3*w));
+  // units at -a in (-b,0) move to +a with probability 2*m*(1-a/b)*g(w), where g averages one half
+  const F=S3.seq(-8,8,800);let EwL=0;F.forEach(w=>EwL+=w*lg(w)*ph(w)*.02);
+  function draw(){
+    const m=+r.value,c=+d.value,g=w=>c?lg(w):.5,q=(x,w)=>{const a=Math.abs(x);return a<b?m*(1-a/b)*g(w):0;};
+    const f=(x,w)=>ph(x)*ph(w)*(x<0?1-q(x,w):1+q(x,w));
+    const part=(u,v,n,c0,c1,op)=>({type:"surface",x:S3.seq(u,v,n),y:W,z:W.map(w=>S3.seq(u,v,n).map((x,k)=>{const t=(v===0&&k===n)?-1e-9:x;return f(t,w);})),showscale:false,opacity:op,hoverinfo:"skip",colorscale:[[0,c0],[1,c1]],cmin:0,cmax:.24});
+    Plotly.react(A,[part(-2.6,-b,18,"#e2ddd2","#a39b8c",.95),part(-b,0,12,"#c5d3e8","#4f74a8",1),part(0,b,12,"#e9ccd0","#8b2635",1),part(b,2.6,18,"#e2ddd2","#a39b8c",.95)],
+      S3.layout3("score","connections","density",.27,{w:650,h:390,camera:{eye:{x:-.66,y:-1.5,z:.85},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const X=S3.seq(-2.6,0,130),Y=X.map(x=>-x).reverse(),dn=X.map(x=>ph(x)*(1-(Math.abs(x)<b?m/2*(1+x/b):0))),up=Y.map(x=>ph(x)*(1+(x<b?m/2*(1-x/b):0)));
+    const L=S3.layout2("score minus cutoff","density of the score",[-2.6,2.6],.64,{w:490,h:390}),fl=(x,y,col,fc)=>({type:"scatter",mode:"lines",x:[x[0],...x,x[x.length-1]],y:[0,...y,0],fill:"toself",fillcolor:fc,line:{color:col,width:4},hoverinfo:"skip"});
+    Plotly.react(B,[fl(X,dn,"#4f74a8","rgba(79,116,168,.25)"),fl(Y,up,S3.RED,"rgba(139,38,53,.22)")],L,S3.cfg);
+    const th=Math.log((1+m/2)/(1-m/2)),wl=c?-m*EwL/(1-m/2):0,wr=c?m*EwL/(1+m/2):0,n=v=>(Math.abs(v)<.005?"0.00":v.toFixed(2)).replace("-","−");
+    document.getElementById("m4").innerHTML="log density gap θ = <b>"+n(th)+"</b>, &nbsp;mean connections just below "+n(wl)+", just above "+n(wr);
+  }
+  [A,B,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+A trench on one side, a ridge on the other. If the **well connected** push, the types differ too. If **anybody** pushes, connections stay balanced and only the density gives it away. Run both checks.
+:::
+
+---
+
+## 💻 A Density Test on Real Applicants {.tight}
+
+::: {style="font-size: 28px"}
+Uruguay's **PANES** paid transfers to households with an income score **below** a cutoff. We have 52,549 scores (Manacorda, Miguel and Vigorito, 2011).
+:::
+
+```{r}
+#| label: mccrary
+#| code-fold: false
+b <- read.csv("data/panes_counts.csv"); b$mid <- b$from + 0.0005; N <- sum(b$n)
+density_test <- function(h, c = 0) {
+  edge <- function(side) {              # height of the histogram at c, from one side
+    x <- b$mid - c; i <- side * x > 0 & abs(x) < h
+    lm.wfit(cbind(1, x[i]), b$n[i], 1 - abs(x[i]) / h)$coefficients[[1]] / (N * 0.001)
+  }
+  f <- c(edge(-1), edge(1)); theta <- log(f[2] / f[1])
+  se <- sqrt(24 / 5 / (N * h) * sum(1 / f))
+  c(h = h, below = f[1], above = f[2], theta = theta, z = theta / se)
+}
+round(t(sapply(c(0.005, 0.01, 0.03), density_test)), 3)
+```
+
+::: {style="font-size: 27px"}
+Narrow windows find **more** households where the money is. Have we caught somebody?
+:::
+
+---
+
+## 🩺 First, Test the Test {.tight .nostretch}
+
+```{r}
+#| label: panes-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+#| out-width: "1040px"
+cs <- round(seq(-0.035, 0.035, 0.001), 3); cs <- cs[abs(cs) > 0.01]
+zz <- sapply(cs, function(c) density_test(0.01, c)[["z"]]); z0 <- density_test(0.01)[["z"]]
+ggplot(b, aes(mid * 100, n, fill = mid < 0)) + geom_col(width = 0.092) + geom_vline(xintercept = 0, linewidth = 1, colour = "#14130f") +
+  scale_fill_manual(values = c("#8b2635", "#4f74a8"), guide = "none") +
+  annotate("text", x = -3.2, y = 830, label = "eligible", size = 7, colour = "#4f74a8") + annotate("text", x = 3.7, y = 1030, label = "not eligible", size = 7, colour = "#8b2635") +
+  labs(x = "income score minus cutoff (× 100)", y = "households per bin")
+```
+
+::: {style="font-size: 27px"}
+The histogram is **lumpy everywhere**, as scores computed from survey answers often are. Run the same test ($h = 0.01$) at `r length(cs)` places where nothing happens: it rejects at `r round(100 * mean(abs(zz) > 1.96))`% of them, not 5%. At `r round(100 * mean(abs(zz) >= abs(z0)))`% the statistic is larger in size than at the true cutoff. So the rejection is a reason to ask how the score was made. It is not proof of fraud.
+:::
+
+---
+
+## 🩺 Cutoffs That Do Not Exist {.tight .nostretch}
+
+```{r}
+#| label: placebo
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+#| out-width: "1030px"
+pc <- do.call(rbind, lapply(c(-20, -15, -10, -5, 0, 5, 10, 15, 20), function(k) {
+  z <- if (k == 0) s else s[(s$margin >= 0) == (k > 0), ]; q <- rd(z$next_vote, z$margin, 10, 1, k); data.frame(k, b = q[["est"]], se = q[["se"]]) }))
+ggplot(pc, aes(k, b, colour = k == 0)) + geom_hline(yintercept = 0, colour = "grey45") +
+  geom_errorbar(aes(ymin = b - 1.96 * se, ymax = b + 1.96 * se), width = 0.7, linewidth = 1.2) + geom_point(size = 4.5) +
+  scale_colour_manual(values = c("#4f74a8", "#8b2635"), guide = "none") + scale_x_continuous(breaks = pc$k) +
+  labs(x = "cutoff, points of margin (h = 10)", y = "estimated jump")
+```
+
+::: {style="font-size: 27px"}
+Move the cutoff to margins where no seat changes hands, using winners only or losers only. All eight intervals cover zero. At the real cutoff the same window gives `r sprintf("%.1f", pc$b[pc$k == 0])` with an interval from `r sprintf("%.1f", with(subset(pc, k == 0), b - 1.96 * se))` to `r sprintf("%.1f", with(subset(pc, k == 0), b + 1.96 * se))`. The fake jumps still reach 5 points either way: a fair picture of the noise in one such estimate.
+:::
+
+---
+
+## 📐 When the Line Only Nudges {.tight}
+
+::: {style="font-size: 29px"}
+Some eligible people never apply. Some others get in by another door.
+
+::: {.callout-note}
+## Fuzzy regression discontinuity
+The **probability** of treatment jumps at $c$, by less than one. Suppose that at the cutoff
+
+1. crossing it affects $Y$ **only through** the treatment (exclusion)
+2. crossing it makes **nobody less** likely to be treated (monotonicity)
+3. shares of types and their average potential outcomes are continuous in $x$
+
+Then
+$$\frac{\lim_{x \downarrow c} E(Y \mid X = x) - \lim_{x \uparrow c} E(Y \mid X = x)}{\lim_{x \downarrow c} E(D \mid X = x) - \lim_{x \uparrow c} E(D \mid X = x)} = E(Y_1 - Y_0 \mid \text{complier},\, X = c).$$
+:::
+
+::: {.fragment}
+The **Wald ratio** of Lecture 4, at one point. Being above the line is the instrument.
+:::
+:::
+
+---
+
+## ✏️ Worked Example: Grants for Scientists {.tight}
+
+::: {style="font-size: 29px"}
+In 1993 emergency grants went to Soviet scientists with at least **three** top publications in the preceding five years. Ganguli studied them with a fuzzy design, since many eligible scientists did not apply. With invented numbers:
+
+| | Just below | Just above | Jump |
+|---|---|---|---|
+| received a grant | 5% | 45% | **0.40** |
+| still in science years later | 52% | 60% | **0.08** |
+
+$$\hat\tau = \frac{0.08}{0.40} = 0.20 .$$
+
+::: {.fragment}
+Crossing the line raises survival in science by 8 points for the **average** scientist there. The grant raises it by 20 points for those who took it **because** they crossed.
+:::
+
+::: {.fragment}
+Why divide? The 60% whom the line did not move contribute nothing to the 8 points: $0.40 \times 0.20 + 0.60 \times 0 = 0.08$.
+:::
+:::
+
+---
+
+## 💰 Case Study: Mortgages for Veterans
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+US veterans could borrow for a house on **subsidised terms**. Did that raise home ownership?
+
+**Score:** quarter of birth. Men born after a certain quarter came of age too late for the Korean War.
+
+**Treatment:** being a veteran, hence eligible
+
+**Outcome:** owning a home
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Units:** 214,144 men in the 1960 US census, born in 84 consecutive quarters
+
+**Window:** 12 quarters on each side, 56,901 men
+
+**Source:** Fetter (2013), as distributed in the R package `causaldata`; we use counts by cell
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+Not every man of the right age served, and some younger men did. The design is **fuzzy**. Here the treatment is **below** the line.
+:::
+
+---
+
+## 💰 Case Study: Two Jumps and a Ratio {.tight}
+
+```{r}
+#| label: gi-est
+#| code-fold: false
+g <- read.csv("data/gi_bill.csv"); g$late <- as.numeric(g$quarter > 0)
+est <- function(h) {
+  d <- g[abs(g$quarter) < h, ]; d <- d[rep(seq_len(nrow(d)), d$n), ]    # one row per man
+  f  <- ~ late * quarter + nonwhite + factor(qob)
+  se <- function(m, v) sqrt(vcovCL(m, d$quarter)[v, v])      # by quarter of birth
+  m1 <- lm(update(f, veteran ~ .), d); m2 <- lm(update(f, owner ~ .), d)
+  iv <- AER::ivreg(owner ~ veteran + quarter + late:quarter + nonwhite + factor(qob) |
+                     late + quarter + late:quarter + nonwhite + factor(qob), data = d)
+  c(h = h, first = coef(m1)[["late"]], se1 = se(m1, "late"),
+    reduced = coef(m2)[["late"]], se2 = se(m2, "late"),
+    effect = coef(iv)[["veteran"]], se3 = se(iv, "veteran"))
+}
+round(t(sapply(c(6, 12, 16), est)), 3)
+```
+
+::: {style="font-size: 27px"}
+At $h = 12$, being born too late cuts veterans by 16 points and owners by 3. The ratio: eligibility raises ownership by about **18 points** among compliers, give or take 10.
+:::
+
+---
+
+## 💰 Case Study: The Picture {.tight .nostretch}
+
+```{r}
+#| label: gi-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.5
+#| out-width: "1020px"
+k <- subset(g, abs(quarter) < 20)
+a <- do.call(rbind, lapply(split(k, k$quarter), function(z) data.frame(quarter = z$quarter[1], n = sum(z$n), veteran = sum(z$n * z$veteran) / sum(z$n), owner = sum(z$n * z$owner) / sum(z$n))))
+L <- rbind(data.frame(q = a$quarter, y = a$veteran, n = a$n, k = "share of veterans"), data.frame(q = a$quarter, y = a$owner, n = a$n, k = "share owning a home"))
+L$k <- factor(L$k, c("share of veterans", "share owning a home"))
+ggplot(L, aes(q, 100 * y)) + geom_vline(xintercept = 0, colour = "grey50") + geom_point(size = 2.6, colour = "grey45") +
+  geom_smooth(data = subset(L, q < 0 & q > -12), aes(weight = n), method = "lm", se = FALSE, colour = "#4f74a8", linewidth = 1.8) +
+  geom_smooth(data = subset(L, q > 0 & q < 12), aes(weight = n), method = "lm", se = FALSE, colour = "#8b2635", linewidth = 1.8) +
+  facet_wrap(~k) + labs(x = "quarter of birth minus cutoff", y = "per cent")
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** ownership falls with youth and steps down a little at the line. **Where the model fails:** the share of veterans slides over about five quarters, so the ratio depends on the window: `r sprintf("%.2f", est(6)[["effect"]])` at $h = 6$, `r sprintf("%.2f", est(16)[["effect"]])` at $h = 16$. And military service changes more than access to a mortgage, which strains exclusion.
+:::
+
+---
+
+## 🧠 Think–Pair–Share {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An agency offers export training to firms that score at least **70** in an assessment. Just above the line 80% of firms are trained, just below 30%. A year later exports average 125 thousand manat just above and 110 thousand just below.
+
+**Five minutes, in pairs:**
+
+1. What is the effect of training on exports? For which firms?
+2. The number of firms at scores 68, 69, 70, 71 is 28, 12, 31, 29. What do you suspect? Whom would you ask?
+3. A colleague reports $h = 5$, "because it is significant". At $h = 8$, 10 and 15 it is not. What should the paper show?
+4. Someone proposes to drop the firms at 69 and 70 and estimate again. What does that fix, and what does it cost?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $\hat\tau = (125 - 110)/(0.80 - 0.30) = 15/0.5 = 30$ thousand manat, for **compliers at 70**: firms that train if they pass the line and not otherwise.
+
+::: {.fragment}
+2. Assessors seem to have lifted firms from 69 to 70. About 16 firms are missing at 69, but only 2 or 3 extra appear at 70, so some may have been moved further up. Ask the assessors, and look at the firms' exports **before** the assessment.
+:::
+
+::: {.fragment}
+3. The estimate at a bandwidth chosen by a **rule fixed in advance**, the robust interval, and a graph of the estimate over all bandwidths. Choosing $h$ by its p-value is specification searching.
+:::
+
+::: {.fragment}
+4. This is a **doughnut** estimate. It removes the units most likely to have been pushed. In return the lines must now bridge a gap with no data, so the answer leans harder on their shape.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Bias and Bandwidth {.quiz-question}
+
+A local linear estimate has $\text{bias} \approx Bh^2$ and $\text{variance} \approx V/(nh)$. You double the bandwidth. Approximately
+
+- [the bias is multiplied by 4 and the variance by 1/2]{.correct data-explanation="✅ (2h)² = 4h², and V/(2nh) is half of V/(nh)."}
+- the bias is multiplied by 2 and the variance by 1/4
+- both are halved
+- the bias stays the same and the variance is halved
+
+---
+
+## 📝 Quiz #2: A Hole Below the Line {.quiz-question}
+
+A scholarship goes to students with at least 60 points. Few students have 58 or 59 points, and very many have 60 or 61. What is the main worry?
+
+- [Those just above 60 may differ from those just below in unobserved ways]{.correct data-explanation="✅ If graders or students could push scores over the line, crossing it was not luck."}
+- The estimate has too little data on the left, and is otherwise fine
+- The scholarship has no effect
+- The design has become fuzzy, so we must divide by the first stage
+
+---
+
+## 📝 Quiz #3: The Fuzzy Ratio {.quiz-question}
+
+At a cutoff the share of households with a mortgage subsidy jumps from 20% to 45%. Home ownership jumps from 50% to 53%. The effect of the subsidy on compliers is
+
+- [12 percentage points]{.correct data-explanation="✅ 0.03 / 0.25 = 0.12."}
+- 3 percentage points
+- 25 percentage points
+- 0.75 percentage points
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | |
+|---|---|
+| **Kernel weight** | $K = \max\left(0,\, 1 - \lvert X_i - c\rvert / h\right)$ |
+| **Mean squared error** | $B^2h^4 + V/(nh)$ |
+| **Optimal bandwidth** | $h^* = \left(V / (4B^2 n)\right)^{1/5}$, where bias $= \tfrac12\,$se |
+| **Density gap** | $\hat\theta = \ln \hat f(c^+) - \ln \hat f(c^-)$ |
+| **Its standard error** | $\sqrt{\tfrac{24}{5}\cdot\tfrac{1}{nh}\left(1/\hat f(c^+) + 1/\hat f(c^-)\right)}$, triangular kernel |
+| **Fuzzy design** | $\tau = \text{jump in } E(Y \mid X) \,/\, \text{jump in } E(D \mid X)$ |
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Checklist:** the picture; the rule for $h$; the estimate over all $h$; the density of the score; earlier characteristics; false cutoffs.
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- A wide window buys precision with bias. The rule $h^*$ balances them and shrinks like $n^{-1/5}$
+
+- At $h^*$ the usual interval is off centre; report the robust one
+
+- Lines in a window, not high-order polynomials over all the data
+
+- A jump in the density of the score is a warning. Check how often the test fires where nothing happens
+
+- If the rule only nudges, divide the jump in the outcome by the jump in treatment: compliers at the cutoff
+
+- **Next question:** here the line was drawn on a scale. In financial markets it is drawn in time: news arrives, and prices jump within minutes. How do we measure that jump, and against what?
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- Cattaneo, M. D., Idrobo, N. and Titiunik, R. (2020). *A Practical Introduction to Regression Discontinuity Designs: Foundations*. Cambridge UP.
+- Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). *Econometrica* 82(6), 2295–2326.
+- McCrary, J. (2008). *Journal of Econometrics* 142(2), 698–714.
+- Gelman, A. and Imbens, G. (2019). *Journal of Business & Economic Statistics* 37(3), 447–456.
+
+**Practice**
+
+1. Show that at $h^*$ the root mean squared error is $\sqrt{5}\,\lvert B\rvert h^{*2}$, and that it falls like $n^{-2/5}$.
+2. With `data/senate.csv`, drop all margins within 1, 2 and 3 points of zero and re-estimate. What happens to the jump, and to its interval?
+3. Adapt `density_test` to the Senate margins, in bins of one point. Do parties push elections over the line?
+
+The questions follow Patrick Gaulé's course (CERGE-EI, 2016). The slides, the code and any errors are mine.
+:::

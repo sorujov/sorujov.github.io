@@ -1,0 +1,1 @@
+US dollars per euro, daily spot exchange rate, FRED series `DEXUSEU` (Board of Governors of the Federal Reserve System, H.10), https://fred.stlouisfed.org/series/DEXUSEU, 26 September 2016 to 18 September 2026, downloaded 27 September 2026.

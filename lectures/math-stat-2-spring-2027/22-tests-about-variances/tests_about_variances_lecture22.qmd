@@ -1,0 +1,535 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Tests About Variances: Is the Risk What They Say?"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-17"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Tests About Variances"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 📝 Quiz II First (30 Minutes) {.tight}
+
+:::: columns
+::: {.column width="42%"}
+::: {.callout-important}
+## Quiz II, on WeBWorK
+Chapter 9 and Sections 10.1 to 10.6
+
+- Log in now; every student has a different version
+
+- Statistical tables and the formula sheet are inside the quiz
+
+- The lecture starts when the 30 minutes end
+:::
+:::
+
+::: {.column width="58%"}
+::: {style="font-size: 28px; padding-left: 14px"}
+**🎯 Then, by the end of the lecture, you will be able to:**
+
+- **Test** a claim about one variance with $\chi^2$
+
+- **Compare** two variances with $F$, one-tailed or two-tailed
+
+- **Explain** why these tests fail when the data are not normal, even in large samples
+
+- **Decide** when a variance test should be trusted
+:::
+:::
+::::
+
+---
+
+## 🔁 Warm-up from Last Time {.quiz-question}
+
+On Wednesday we pooled two sample variances into one $S_p^2$ before computing the two-sample $t$. Which assumption allowed the pooling?
+
+- [$\sigma_1^2 = \sigma_2^2$]{.correct data-explanation="✅ If both populations have the same variance, both samples estimate it, so we combine them. Today we test that assumption."}
+- $\mu_1 = \mu_2$
+- $n_1 = n_2$
+- $S_1^2 = S_2^2$
+
+---
+
+## ❓ Motivating Question {.tight}
+
+::: {.callout-important}
+## A fund with a promise about risk
+A Baku pension fund promises that the standard deviation of its monthly return is at most **2%**. Over the last 16 months it was **2.6%**.
+
+Has the promise been broken, or is this what a sample of 16 months does?
+:::
+
+::: {style="font-size: 30px"}
+So far every test was about a **centre**: a mean, a proportion, a difference of means. This claim is about **spread**.
+
+::: {.fragment}
+Under normality we know how $S^2$ behaves. By Theorem 7.3,
+$$\frac{(n-1)S^2}{\sigma^2} \sim \chi^2 \text{ with } n-1 \text{ df}.$$
+Put the promised variance in the denominator and we have a test statistic.
+:::
+:::
+
+---
+
+## 📐 Testing One Variance {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## The $\chi^2$ test (§10.9)
+**Assumption:** $Y_1, \dots, Y_n$ a random sample from a **normal** distribution.
+$$H_0: \sigma^2 = \sigma_0^2, \qquad \chi^2 = \frac{(n-1)S^2}{\sigma_0^2}, \qquad n-1 \text{ df under } H_0.$$
+:::
+
+| Alternative | Reject $H_0$ when |
+|---|---|
+| $\sigma^2 > \sigma_0^2$ | $\chi^2 > \chi^2_{\alpha}$ |
+| $\sigma^2 < \sigma_0^2$ | $\chi^2 < \chi^2_{1-\alpha}$ |
+| $\sigma^2 \ne \sigma_0^2$ | $\chi^2 > \chi^2_{\alpha/2}$ or $\chi^2 < \chi^2_{1-\alpha/2}$ |
+
+A value near $n-1$ agrees with the claim. The $\chi^2$ density is not symmetric, so look up both tails.
+:::
+
+---
+
+## ✏️ Was the Promise Broken?
+
+::: {style="font-size: 30px"}
+**Hypotheses.** $H_0: \sigma^2 = 2^2 = 4$ against $H_a: \sigma^2 > 4$, with $\alpha = 0.05$ and $n = 16$.
+
+**Statistic.** Square the standard deviation first: $s^2 = 2.6^2 = 6.76$.
+$$\chi^2 = \frac{15 \times 6.76}{4} = 25.35$$
+
+::: {.fragment}
+**Decision.** With 15 df, $\chi^2_{0.05} = 24.996$. Since $25.35 > 24.996$, reject $H_0$: the data say the fund is riskier than promised. The $p$-value is $P(\chi^2 > 25.35) = 0.045$.
+:::
+
+::: {.fragment}
+**Read it with care.** The sample variance is 69% above the claim, and the test only just rejects. Sixteen months say little about a variance. An auditor who had asked "is it **different** from 2%?" would have $p = 0.091$ and no rejection.
+:::
+:::
+
+---
+
+## 📐 Two Variances: Why a Ratio {.tight}
+
+::: {style="font-size: 29px"}
+For independent samples from two **normal** populations,
+$$\frac{(n_1-1)S_1^2}{\sigma_1^2} \sim \chi^2_{n_1-1}, \qquad \frac{(n_2-1)S_2^2}{\sigma_2^2} \sim \chi^2_{n_2-1}, \quad \text{independent.}$$
+
+::: {.fragment}
+Divide each by its df, then divide one by the other. By Definition 7.3,
+$$F = \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F \text{ with } (n_1-1,\; n_2-1) \text{ df}.$$
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## The $F$ test of $H_0: \sigma_1^2 = \sigma_2^2$
+Same assumption. Under $H_0$ the $\sigma$'s cancel and $F = S_1^2/S_2^2$.
+
+- $H_a: \sigma_1^2 > \sigma_2^2$: reject when $F > F_\alpha$ with $(n_1-1, n_2-1)$ df.
+- $H_a: \sigma_1^2 \ne \sigma_2^2$: put the **larger** $S^2$ on top, reject when $F > F_{\alpha/2}$; its df go first.
+:::
+:::
+:::
+
+---
+
+## 🔬 Interactive: One F for Every Pair of Sample Sizes {.tight}
+
+```{=html}
+<script>
+window.ST=(function(){
+  function lg(z){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let x=z,y=z,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x)}
+  function cf(a,b,x){let q=a+b,p=a+1,m=a-1,c=1,d=1-q*x/p;d=1/(Math.abs(d)<1e-30?1e-30:d);let h=d;for(let i=1;i<300;i++){const k=2*i;let e=i*(b-i)*x/((m+k)*(a+k));d=1+e*d;c=1+e/c;d=1/(Math.abs(d)<1e-30?1e-30:d);c=Math.abs(c)<1e-30?1e-30:c;h*=d*c;e=-(a+i)*(q+i)*x/((a+k)*(p+k));d=1+e*d;c=1+e/c;d=1/(Math.abs(d)<1e-30?1e-30:d);c=Math.abs(c)<1e-30?1e-30:c;const g=d*c;h*=g;if(Math.abs(g-1)<1e-12)break}return h}
+  function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+  const Fup=(x,m,n)=>x<=0?1:ib(n/2,m/2,n/(n+m*x));
+  const df=(x,m,n)=>x<=0?0:Math.exp(lg((m+n)/2)-lg(m/2)-lg(n/2)+m/2*Math.log(m/n)+(m/2-1)*Math.log(x)-(m+n)/2*Math.log(1+m*x/n));
+  function qF(al,m,n){let a=0,b=500;for(let i=0;i<70;i++){const c=(a+b)/2;Fup(c,m,n)>al?a=c:b=c}return (a+b)/2}
+  return {Fup,df,qF};
+})();
+</script>
+<div class="s3row"><div id="q1a"></div><div id="q1b"></div></div>
+<div class="s3ctl"><label for="q1m">top df ν₁</label><input id="q1m" type="range" min="3" max="40" step="1" value="9" style="width:230px"><label for="q1n">bottom df ν₂</label><input id="q1n" type="range" min="4" max="40" step="1" value="12" style="width:230px"></div>
+<div class="s3ctl"><span id="q1t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("q1a"),B=document.getElementById("q1b"),M=document.getElementById("q1m"),N=document.getElementById("q1n");
+  const X=S3.seq(0,4.5,60), V=[3,4,5,6,8,10,13,16,20,25,30,35,40];
+  function draw(){
+    const m=+M.value,n=+N.value,c=ST.qF(.05,m,n),cr=V.map(v=>ST.qF(.05,v,n)),T=S3.seq(0,1,12);
+    const tail={type:"surface",x:V.map((v,i)=>T.map(t=>Math.min(cr[i],4.5)+(4.5-Math.min(cr[i],4.5))*t)),y:V.map(v=>T.map(()=>v)),showscale:false,hoverinfo:"skip",opacity:1,colorscale:[[0,S3.RED],[1,S3.RED]],lighting:{ambient:1,diffuse:0}};
+    tail.z=V.map((v,i)=>tail.x[i].map(x=>ST.df(x,v,n)+.012));
+    const h=X.map(x=>ST.df(x,m,n));
+    Plotly.react(A,[S3.surface(X,V,(x,v)=>ST.df(x,v,n),{opacity:.8}),tail,S3.line3(X,X.map(()=>m),h.map(v=>v+.015),S3.DARK,8)],
+      S3.layout3("F","top df ν₁","density",1.3,{h:400,camera:{eye:{x:.75,y:-1.5,z:.72},center:{x:0,y:0,z:-.12}},x:{range:[0,4.5]},y:{range:[3,40]}}),S3.cfg);
+    const xt=X.filter(x=>x>c); xt.unshift(c);
+    Plotly.react(B,[{x:X,y:h,mode:"lines",line:{color:S3.DARK,width:4},hoverinfo:"skip"},
+      {x:xt,y:xt.map(x=>ST.df(x,m,n)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.6)",line:{color:S3.RED,width:3},hoverinfo:"skip"},
+      {x:[1,1],y:[0,1.25],mode:"lines",line:{color:"#8a8175",width:2,dash:"dash"},hoverinfo:"skip"}],
+      S3.layout2("F = S₁² / S₂²","density",[0,4.5],1.3,{h:400}),S3.cfg);
+    document.getElementById("q1t").innerHTML="reject when S₁² is more than <b>"+c.toFixed(2)+"</b> times S₂² (α = 0.05, upper tail)";
+  }
+  S3.hold(A);S3.hold(M);S3.hold(N);M.addEventListener("input",draw);N.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red is always 5% of the slice. More data on both sides pulls the density towards 1, and smaller ratios become evidence.
+:::
+
+---
+
+## ✏️ May We Pool? {.tight}
+
+::: {style="font-size: 29px"}
+Two call-centre teams are to be compared by a pooled $t$ test on handling time (minutes).
+
+| | calls $n$ | $s$ | $s^2$ |
+|---|---|---|---|
+| Team A | 21 | 4.2 | 17.64 |
+| Team B | 25 | 3.1 | 9.61 |
+
+We have no prior view about which is larger, so $H_a: \sigma_A^2 \ne \sigma_B^2$, with $\alpha = 0.05$.
+
+::: {.fragment}
+Larger on top: $F = 17.64 / 9.61 = 1.84$, with $(20, 24)$ df. The critical value is $F_{0.025} = 2.33$. Do not reject; $p = 2\,P(F > 1.84) = 0.156$.
+:::
+
+::: {.fragment}
+**Lower tail from the same table:** $F^{20}_{24,\,0.975} = 1 \big/ F^{24}_{20,\,0.025} = 1/2.41 = 0.42$. Inverting the ratio swaps the df.
+:::
+
+::: {.fragment}
+Pooling is not contradicted. Nor is it proved: one variance is 84% above the other, and samples of 21 and 25 cannot tell. If in doubt, use a $t$ test that does not pool.
+:::
+:::
+
+---
+
+## ⚠️ The Weak Point Is the Word "Normal" {.tight}
+
+::: {style="font-size: 29px"}
+Let $\kappa = E(Y-\mu)^4/\sigma^4 - 3$ be the **excess kurtosis**, 0 for the normal and positive for heavy tails. For any population with a finite fourth moment,
+
+$$V(S^2) = \sigma^4\left(\frac{2}{n-1} + \frac{\kappa}{n}\right), \qquad \text{while the } \chi^2 \text{ and } F \text{ tables assume } \; \frac{2\sigma^4}{n-1}.$$
+
+::: {.fragment}
+The true variance of $S^2$ is about $1 + \kappa/2$ times what the table believes. **The factor does not depend on $n$.** So a test meant to reject 5% of true nulls (one-tailed) tends, as $n$ grows, to
+
+| $\kappa$ | 0 | 1 | 3 | 6 |
+|---|---|---|---|---|
+| $P(Z > 1.645/\sqrt{1+\kappa/2})$ | 0.050 | 0.090 | 0.149 | 0.205 |
+:::
+
+::: {.fragment}
+For the mean, the central limit theorem repairs non-normality: $V(\overline{Y}) = \sigma^2/n$ whatever the shape. Nothing repairs it here. Daily returns often have $\kappa$ of 3 or more.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Alarm That Rings Too Often {.tight}
+
+```{r}
+#| label: size-grid
+#| echo: false
+#| results: asis
+size1 <- function(n, k, R = 8000) {                 # both populations identical: H0 is true
+  g <- function() matrix(if (k == 0) rnorm(n * R) else rt(n * R, 4 + 6 / k), n)
+  x <- g(); z <- g(); mx <- colMeans(x); mz <- colMeans(z)
+  vx <- colSums((x - rep(mx, each = n))^2) / (n - 1); vz <- colSums((z - rep(mz, each = n))^2) / (n - 1)
+  c(mean(vx / vz > qf(.95, n - 1, n - 1)), mean((mx - mz) / sqrt((vx + vz) / n) > qt(.95, 2 * n - 2)))
+}
+kk <- c(0, .5, 1, 2, 3, 4.5, 6); nn <- c(5, 10, 20, 40, 80, 160)
+G <- sapply(kk, function(k) sapply(nn, function(n) size1(n, k)))     # rows: F,t within n; cols: kurtosis
+js <- function(M) paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.4f", r), collapse = ","), "]")), collapse = ","), "]")
+cat(sprintf("<script>window.SIZE={F:%s,t:%s};</script>\n", js(G[seq(1, 11, 2), ]), js(G[seq(2, 12, 2), ])))
+```
+
+```{=html}
+<div class="s3row"><div id="q2a"></div><div id="q2b"></div></div>
+<div class="s3ctl"><select id="q2d"><option value="F">F test for variances</option><option value="t">t test for means</option></select><label for="q2n">n in each sample</label><input id="q2n" type="range" min="0" max="5" step="1" value="4" style="width:200px"><span id="q2t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("q2a"),B=document.getElementById("q2b"),D=document.getElementById("q2d"),N=document.getElementById("q2n");
+  const K=[0,.5,1,2,3,4.5,6],n=[5,10,20,40,80,160],I=[0,1,2,3,4,5];
+  function draw(){
+    const G=SIZE[D.value],i=Math.round(+N.value),r=G[i];
+    Plotly.react(A,[{type:"surface",x:K,y:I,z:G,showscale:false,opacity:.92,hoverinfo:"skip",cmin:.05,cmax:.16,colorscale:[[0,"#dfe6f1"],[.35,"#d9a6ad"],[1,"#8b2635"]],
+        contours:{x:{show:true,start:0,end:6,size:1,color:"#fff",width:1},y:{show:true,start:0,end:5,size:1,color:"#fff",width:1}}},
+      {type:"surface",x:[0,6],y:[0,5],z:[[.05,.05],[.05,.05]],showscale:false,opacity:.4,hoverinfo:"skip",colorscale:[[0,"#4f74a8"],[1,"#4f74a8"]]},
+      S3.line3(K,K.map(()=>i),r.map(v=>v+.002),S3.DARK,9)],
+      S3.layout3("kurtosis κ","n","false alarms",.18,{h:410,camera:{eye:{x:-1.0,y:-1.5,z:.62},center:{x:0,y:0,z:-.2}},x:{tickvals:[1,3,5]},y:{tickvals:[1,2,3,4],ticktext:["10","20","40","80"]}}),S3.cfg);
+    Plotly.react(B,[{x:[0,6],y:[.05,.05],mode:"lines",line:{color:"#4f74a8",width:4,dash:"dash"},hoverinfo:"skip"},
+      {x:K,y:r,mode:"lines+markers",line:{color:S3.RED,width:4},marker:{size:10,color:S3.RED},hoverinfo:"skip"}],
+      Object.assign(S3.layout2("excess kurtosis κ","P(false alarm)",[-.1,6.2],.18,{h:410}),{yaxis:{title:{text:"P(false alarm)",font:{size:20}},tickfont:{size:18},tickvals:[0,.05,.1,.15],range:[0,.18],fixedrange:true}}),S3.cfg);
+    document.getElementById("q2t").innerHTML="n = <b>"+n[i]+"</b>, κ = 6: false alarms <b>"+(100*r[6]).toFixed(1)+"%</b>";
+  }
+  S3.hold(A);S3.hold(D);S3.hold(N);D.addEventListener("change",draw);N.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The two populations are identical, so every rejection is a false alarm. Blue: the promised 5%. **More data make the $F$ test worse**; the $t$ test stays flat. (8,000 simulated pairs per point.)
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 4, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An exporter in Ganja records delivery times (days) on two routes.
+
+| | shipments $n$ | $s^2$ |
+|---|---|---|
+| Old route | 10 | 18 |
+| New route | 13 | 6 |
+
+Critical values: $F_{0.05} = 2.80$ with $(9, 12)$ df; $\chi^2_{0.05} = 16.92$ with 9 df.
+
+**Four minutes, in pairs:**
+
+1. The new route was chosen because it should be **steadier**. Test this at $\alpha = 0.05$.
+2. The contract for the old route allowed $\sigma = 3$ days. Was it broken?
+3. A few shipments wait at customs for weeks. Which conclusion do you still trust?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 30px"}
+1. $H_a: \sigma_{old}^2 > \sigma_{new}^2$, so $F = 18/6 = 3.00 > 2.80$. Reject, with $p = 0.040$: the new route is steadier.
+
+::: {.fragment}
+2. $\chi^2 = \dfrac{9 \times 18}{3^2} = 18.0 > 16.92$. Reject, with $p = 0.035$: the old route broke the contract.
+:::
+
+::: {.fragment}
+3. Neither, as it stands. A few very long waits mean a skewed, heavy-tailed distribution, and both tests take a long wait as proof of a large $\sigma$ far too easily. Both $p$-values are close to 0.05, so a true level of 10% or 15% would undo them.
+:::
+
+::: {.fragment}
+**First plot the data. Then test.** For a variance the order matters more than it does for a mean.
+:::
+:::
+
+---
+
+## 💰 Case Study: Was 2025 Riskier Than 2024? {.tight}
+
+:::: columns
+::: {.column width="36%"}
+::: {.callout-note}
+## 📈 The question
+Did the variance of daily US stock returns rise from 2024 to 2025? How much of the answer depends on a handful of days?
+:::
+
+::: {.callout-tip}
+## 📊 The data
+S&P 500 close (FRED `SP500`), 2024 and 2025. $Y$ = daily log return, %.
+:::
+:::
+
+::: {.column width="64%"}
+```{r}
+#| label: case-f
+#| results: hold
+#| code-fold: false
+m <- read.csv("data/sp500.csv")
+r <- 100 * diff(log(m$close))
+yr <- substr(m$date[-1], 1, 4)
+a <- r[yr == "2024"]; b <- r[yr == "2025"]
+Ftest <- function(b, a) { F <- var(b) / var(a)
+  c(n = length(b), sd = sd(b), F = F,
+    p = 1 - pf(F, length(b)-1, length(a)-1)) }
+calm <- b[rank(-abs(b)) > 5]    # drop 5 largest moves
+signif(rbind(all = Ftest(b, a), without5 = Ftest(calm, a)), 3)
+kurt <- function(x) mean(scale(x)^4) - 3
+round(c(kurt_2024 = kurt(a), kurt_2025 = kurt(b)), 1)
+```
+:::
+::::
+
+::: {style="font-size: 28px"}
+The first $p$-value is below one in a billion. Remove five days out of `r length(b)` and it is no longer significant.
+:::
+
+---
+
+## 💰 Case Study: Five Days in 2025 {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.1
+#| out-width: "1000px"
+e <- data.frame(d = as.Date(m$date[-1]), r = r); e <- e[yr %in% c("2024", "2025"), ]
+e$big <- FALSE; i25 <- which(format(e$d, "%Y") == "2025"); e$big[i25[rank(-abs(b)) <= 5]] <- TRUE
+ggplot(e, aes(d, r, xend = d, yend = 0, colour = big)) + geom_segment(linewidth = .8) +
+  scale_colour_manual(values = c("#4f74a8", "#8b2635"), guide = "none") +
+  geom_vline(xintercept = as.Date("2025-01-01"), linetype = 2, colour = "#8a8175") +
+  annotate("text", x = as.Date("2024-02-20"), y = 7.5, label = sprintf("2024: s = %.2f", sd(a)), size = 6.5, hjust = 0, colour = "#14130f") +
+  annotate("text", x = as.Date("2025-07-01"), y = 7.5, label = sprintf("2025: s = %.2f", sd(b)), size = 6.5, hjust = 0, colour = "#14130f") +
+  labs(x = NULL, y = "daily return, %") + theme_minimal(base_size = 19) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+pool <- c(a - mean(a), b - mean(b)); nb <- length(b); obs <- var(b) / var(a)
+perm <- replicate(9999, { i <- sample(length(pool), nb); var(pool[i]) / var(pool[-i]) })
+pperm <- mean(c(perm, obs) >= obs); cperm <- quantile(perm, .95); cF <- qf(.95, nb - 1, length(a) - 1)
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the year was riskier, but the $F$ table overstates the proof. Shuffle the centred returns between the years 9,999 times, and 5% of the ratios exceed `r sprintf("%.2f", cperm)`; the table says `r sprintf("%.2f", cF)`. The shuffling $p$-value is `r sprintf("%.2f", pperm)`.
+
+**Where the model fails:** returns are heavy-tailed, and large days arrive together (four of the five came between 3 and 10 April). Shuffling cures only the first fault.
+:::
+
+---
+
+## 🏛️ Economics Option: The Riskier Supplier {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A risk-averse bakery buys flour from two suppliers. Unit costs $C_A$ and $C_B$ are independent, with the **same mean** 50 AZN. It buys a share $w$ from A and minimises expected cost plus a charge for risk ($\rho > 0$):
+$$\min_{w}\;\; E(C) + \frac{\rho}{2}V(C), \qquad V(C) = w^2\sigma_A^2 + (1-w)^2\sigma_B^2.$$
+
+::: {.fragment}
+**First-order condition.** $E(C) = 50$ for every $w$, so only the variance matters:
+$$w\,\sigma_A^2 - (1-w)\,\sigma_B^2 = 0 \;\;\Longrightarrow\;\; w^* = \frac{\sigma_B^2}{\sigma_A^2 + \sigma_B^2} = \frac{1}{1 + \sigma_A^2/\sigma_B^2}.$$
+:::
+
+::: {.fragment}
+The optimal order depends on the **ratio of variances** and on nothing else, not even on $\rho$. With equal variances, buy half from each. The records: $n_A = 13$, $s_A^2 = 9.6$; $n_B = 16$, $s_B^2 = 3.2$. Should the bakery leave the 50:50 split?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+**Test** $H_0: \sigma_A^2 = \sigma_B^2$ against $\ne$, at $\alpha = 0.05$, costs assumed normal. $F = 9.6/3.2 = 3.00$ with $(12, 15)$ df, and $F_{0.025} = 2.96$. Here $p = 0.048$: reject, narrowly.
+
+::: {.fragment}
+**Order.** $\hat w = \dfrac{1}{1+3} = 0.25$. If the estimates are right, the cost variance falls from
+$$\frac{9.6 + 3.2}{4} = 3.2 \quad \text{to} \quad 0.25^2(9.6) + 0.75^2(3.2) = 2.4.$$
+:::
+
+::: {.fragment}
+**How sure?** Inverting the $F$ test gives a 95% interval for the ratio:
+$$\left(\frac{3.00}{2.96},\; 3.00 \times 3.18\right) = (1.01,\; 9.53) \quad\Longrightarrow\quad 0.09 < w^* < 0.50.$$
+:::
+
+::: {.fragment}
+**The statistical point:** the test decides whether to leave the even split; the interval shows that the data barely settle how far.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Set It Up {.quiz-question}
+
+$s_1^2 = 5$ from $n_1 = 8$, and $s_2^2 = 20$ from $n_2 = 11$. For $H_a: \sigma_1^2 \ne \sigma_2^2$ at $\alpha = 0.10$, compare
+
+- [$20/5 = 4$ with $F_{0.05}$, df $(10, 7)$]{.correct data-explanation="✅ Larger variance on top, its df first, and half of alpha in the upper tail. F.05 with (10, 7) df is 3.64, so H0 is rejected."}
+- $20/5 = 4$ with $F_{0.10}$, df $(10, 7)$
+- $20/5 = 4$ with $F_{0.05}$, df $(7, 10)$
+- $5/20 = 0.25$ with $F_{0.05}$, df $(7, 10)$
+
+---
+
+## 📝 Quiz #2: More Data, Better Test? {.quiz-question}
+
+Two funds have equal variances and heavy-tailed returns ($\kappa = 6$). As both samples grow, the 5% upper-tail $F$ test rejects
+
+- [far more often than 5% of the time, however large $n$ is]{.correct data-explanation="✅ The spread of the sample variance stays about 1 + κ/2 = 4 times what the table assumes. The rate tends to about 20%."}
+- 5% of the time, by the central limit theorem
+- less and less often, tending to 0%
+- 5% of the time if the two sample sizes are equal
+
+---
+
+## 📋 Key Formulas and What Comes Next {.tight}
+
+::: {style="font-size: 28px"}
+| Question | Statistic under $H_0$ | df |
+|---|---|---|
+| Is $\sigma^2$ equal to $\sigma_0^2$? | $\chi^2 = (n-1)S^2/\sigma_0^2$ | $n-1$ |
+| Is $\sigma_1^2$ equal to $\sigma_2^2$? | $F = S_1^2/S_2^2$ | $n_1-1,\; n_2-1$ |
+| Lower-tail point | $F^{a}_{b,\,1-\alpha} = 1/F^{b}_{a,\,\alpha}$ | swap them |
+
+- Both need **normal** populations, in large samples too.
+
+**Practice, Wackerly §10.9:** Exercises 10.78 to 10.87. Start with 10.79, 10.81, 10.83 and 10.86.
+
+**To hand yourself:** (a) For the fund, how large must $s$ be, with 16 months, before the 5% test rejects? *(2.58%)* (b) Show that the two-tailed test does not change when the samples are relabelled.
+
+**Next class:** we now have many tests, all built by good sense. Is there a **best** one? Power, the Neyman–Pearson lemma and the likelihood ratio (§§10.10–10.11).
+:::

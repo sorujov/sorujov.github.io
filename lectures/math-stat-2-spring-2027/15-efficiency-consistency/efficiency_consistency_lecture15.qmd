@@ -1,0 +1,698 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Efficiency and Consistency: Two Estimators, One Target"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-03-17"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Efficiency and Consistency"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Compute** the efficiency of one unbiased estimator relative to another (Definition 9.1)
+
+- **Translate** an efficiency into observations saved or wasted
+
+- **Prove** that an estimator is consistent, with Theorem 9.1 or directly from Definition 9.2
+
+- **Combine** consistent estimators with Theorems 9.2 and 9.3, and justify the large-sample intervals of Chapter 8
+:::
+
+::: {.fragment style="font-size: 28px"}
+Before the midterm we asked whether one estimator is good. Now two estimators compete.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Twenty-five daily takings from a normal population have mean $\bar y = 12$ and $s = 5$ (thousand manat). With $t_{.025} = 2.064$ on 24 df, what is the 95% confidence interval for $\mu$?
+
+- [$12 \pm 2.06$]{.correct data-explanation="✅ The half-width is t times s over the square root of n: 2.064 × 5 / 5 = 2.064."}
+- $12 \pm 10.32$
+- $12 \pm 0.41$
+- $12 \pm 1.96$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## "We call back within θ minutes"
+A bank's call centre keeps its promise, but will not tell you $\theta$. You suspect that the delay is uniform on $(0, \theta)$. Five test calls wait
+
+$$4, \quad 11, \quad 19, \quad 7, \quad 26 \quad \text{minutes}. \qquad \text{What is } \theta?$$
+:::
+
+::: {.fragment style="font-size: 30px"}
+- Analyst A: the mean delay is $\theta/2$, so double the average: $\hat\theta_1 = 2\bar Y = 26.8$.
+
+- Analyst B: the longest delay sits just below $\theta$, so stretch it: $\hat\theta_2 = \frac{n+1}{n}\,Y_{(n)} = \frac65 \cdot 26 = 31.2$.
+:::
+
+::: {.fragment style="font-size: 30px"}
+Both estimators are **unbiased**, so bias cannot choose between them.
+:::
+
+---
+
+## 📐 Definition 9.1: Relative Efficiency {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 9.1
+Let $\hat\theta_1$ and $\hat\theta_2$ be unbiased estimators of $\theta$ with variances $V(\hat\theta_1)$ and $V(\hat\theta_2)$. The **efficiency of $\hat\theta_1$ relative to $\hat\theta_2$** is
+$$\text{eff}(\hat\theta_1, \hat\theta_2) = \frac{V(\hat\theta_2)}{V(\hat\theta_1)}.$$
+:::
+
+The estimator being judged goes **below**. Above 1 it wins; under 1 it loses.
+
+::: {.fragment}
+**In observations.** If both variances fall like $1/n$, an efficiency of $0.64$ means that $\hat\theta_2$ needs only 64 observations to be as precise as $\hat\theta_1$ with 100. An inefficient estimator throws away data that somebody paid for.
+:::
+
+::: {.fragment}
+If an estimator is biased, compare mean square errors instead.
+:::
+:::
+
+---
+
+## 🧮 Analyst A: Double the Mean
+
+::: {style="font-size: 30px"}
+For a uniform delay on $(0, \theta)$, $\;E(Y_i) = \theta/2$ and $V(Y_i) = \theta^2/12$.
+
+$$E(2\bar Y) = 2 \cdot \frac{\theta}{2} = \theta, \qquad V(2\bar Y) = 4 \cdot \frac{\theta^2/12}{n} = \frac{\theta^2}{3n}.$$
+
+::: {.fragment}
+If $\theta = 30$ and $n = 5$, the standard error is $30/\sqrt{15} = 7.75$ minutes.
+:::
+
+::: {.fragment}
+There is a second complaint. Suppose the five delays had been $2, 3, 4, 5, 26$. Then $2\bar y = 16$, although one customer waited 26 minutes. The estimate contradicts the data it came from.
+:::
+:::
+
+---
+
+## 🧮 Analyst B: Stretch the Maximum {.tight}
+
+::: {style="font-size: 29px"}
+From Lecture 7, $Y_{(n)}$ has density $n y^{n-1}/\theta^n$ on $[0, \theta]$. Hence
+
+$$E(Y_{(n)}) = \int_0^\theta \frac{n y^n}{\theta^n}\,dy = \frac{n}{n+1}\,\theta, \qquad E(Y_{(n)}^2) = \frac{n}{n+2}\,\theta^2.$$
+
+::: {.fragment}
+The factor $\frac{n+1}{n}$ removes the bias, and
+$$V(\hat\theta_2) = \Big(\frac{n+1}{n}\Big)^2 \frac{n}{n+2}\,\theta^2 - \theta^2 = \frac{\theta^2}{n(n+2)}.$$
+:::
+
+::: {.fragment}
+$$\text{eff}(\hat\theta_1, \hat\theta_2) = \frac{\theta^2/[n(n+2)]}{\theta^2/(3n)} = \frac{3}{n+2}.$$
+
+That is 0.43 at $n = 5$ and 0.029 at $n = 100$.
+
+Analyst B wins for every $n > 1$, and the gap **widens**: one variance falls like $1/n$, the other like $1/n^2$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Two Estimators Collapse on θ
+
+```{=html}
+<div class="s3row"><div id="p1a"></div><div id="p1b"></div></div>
+<div class="s3ctl"><label for="s1">calls n</label><input id="s1" type="range" min="2" max="12" step="1" value="5"><span id="t1"></span></div>
+<script>
+(function(){
+  const T=30, A=document.getElementById("p1a"), B=document.getElementById("p1b"), s=document.getElementById("s1"), BL="#4f74a8";
+  const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}, F=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+  const ih=(u,n)=>{let v=0;for(let k=0;k<=Math.floor(u);k++)v+=(k%2?-1:1)*C(n,k)*Math.pow(u-k,n-1);return Math.max(0,v/F(n-1))};
+  const d1=(x,n)=>x<=0||x>=2*T?0:ih(x*n/(2*T),n)*n/(2*T);
+  const top=n=>T*(n+1)/n, d2=(x,n)=>x<0||x>top(n)?0:n*Math.pow(x/top(n),n-1)/top(n);
+  const N=S3.seq(2,12,10), G=S3.seq(5,55,50);
+  const flat={showscale:false,hoverinfo:"skip"};
+  const s1=Object.assign({type:"surface",x:G,y:N,z:N.map(n=>G.map(x=>d1(x,n))),opacity:.85,colorscale:[[0,"#cfdaeb"],[1,"#4f74a8"]]},flat);
+  const ux=S3.seq(0,1,40);
+  const s2=Object.assign({type:"surface",x:N.map(n=>ux.map(u=>5+u*(top(n)-5)).concat([top(n)])),y:N.map(n=>ux.map(()=>n).concat([n])),z:N.map(n=>ux.map(u=>d2(5+u*(top(n)-5),n)).concat([0])),opacity:.6,colorscale:[[0,"#f0dcdc"],[1,"#8b2635"]]},flat);
+  function draw(){
+    const n=+s.value, k=x=>x.map(()=>n), g2=ux.map(u=>5+u*(top(n)-5)).concat([top(n)]), z2=ux.map(u=>d2(5+u*(top(n)-5),n)).concat([0]), z1=G.map(x=>d1(x,n));
+    Plotly.react(A,[s1,s2,S3.line3(G,k(G),z1,"#24426e",8),S3.line3(g2,k(g2),z2,"#5c1420",9),S3.line3([T,T],[2,12],[0,0],S3.GOLD,8)],
+      S3.layout3("estimate","calls n","density",.38,{x:{range:[5,55]},y:{range:[2,12]},camera:{eye:{x:-.68,y:-1.4,z:.76},center:{x:0,y:0,z:-.19}}}),S3.cfg);
+    Plotly.react(B,[{x:G,y:z1,mode:"lines",fill:"tozeroy",fillcolor:"rgba(79,116,168,.25)",line:{color:BL,width:4},hoverinfo:"skip"},
+      {x:g2,y:z2,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.25)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[T,T],y:[0,.38],mode:"lines",line:{color:S3.GOLD,width:3,dash:"dash"},hoverinfo:"skip"}],
+      S3.layout2("estimate of θ, minutes","density",[5,55],.38),S3.cfg);
+    document.getElementById("t1").innerHTML="n = "+n+", &nbsp;s.e. of 2Ȳ <b>"+(T/Math.sqrt(3*n)).toFixed(2)+"</b>, &nbsp;of the stretched maximum <b>"+(T/Math.sqrt(n*(n+2))).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Truth: $\theta = 30$ (gold). Blue is $2\bar Y$, red is the stretched maximum. Both ridges close in on 30. The red one climbs much faster.
+:::
+
+---
+
+## 💻 The Winner Depends on the Population
+
+```{r}
+#| label: eff-sim
+#| code-fold: false
+eff <- function(rpop, n = 101, R = 20000) {    # median against mean
+  b <- replicate(R, { y <- rpop(n); c(mean(y), median(y)) })
+  var(b[1, ]) / var(b[2, ])
+}
+c(normal  = eff(rnorm),
+  t_3df   = eff(function(n) rt(n, 3)),
+  laplace = eff(function(n) rexp(n) - rexp(n))) |> round(2)
+```
+
+::: {style="font-size: 29px"}
+All three populations are symmetric, so mean and median aim at the same centre.
+
+- **Normal:** for large $n$, $V(\text{median}) \approx (1.2533)^2\,\sigma^2/n$, and the efficiency is $1/1.2533^2 = 0.64$. Use the mean.
+
+- **Heavy tails:** the ranking reverses. Extreme values pull the mean about and leave the median almost still.
+:::
+
+---
+
+## 📐 Definition 9.2: Consistency
+
+::: {style="font-size: 30px"}
+Efficiency compares two estimators at the same $n$. Consistency follows **one** estimator as $n$ grows.
+
+::: {.callout-note}
+## Definition 9.2
+$\hat\theta_n$ is a **consistent** estimator of $\theta$ if, for every $\varepsilon > 0$,
+$$\lim_{n \to \infty} P(|\hat\theta_n - \theta| \le \varepsilon) = 1, \qquad \text{equivalently} \qquad \lim_{n \to \infty} P(|\hat\theta_n - \theta| > \varepsilon) = 0.$$
+We also say that $\hat\theta_n$ **converges in probability** to $\theta$.
+:::
+
+::: {.fragment}
+Read it as a contract. You name a tolerance $\varepsilon$, however small. A consistent estimator can meet it as reliably as you like, provided you pay for enough data.
+:::
+
+::: {.fragment}
+It is a minimum requirement: an estimator that fails it stays wrong even with unlimited data.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Forty Analysts Keep Calling
+
+```{=html}
+<div class="s3row"><div id="p2"></div></div>
+<div class="s3ctl"><select id="d2"><option value="0">2 × mean of all calls</option><option value="1">stretched maximum</option><option value="2">2 × mean of last 10 calls</option></select><label for="s2">tolerance ε</label><input id="s2" type="range" min="1" max="6" step="0.5" value="3" style="width:220px"><span id="t2"></span></div>
+<script>
+(function(){
+  const T=30,N=300,K=40,A=document.getElementById("p2"),d=document.getElementById("d2"),s=document.getElementById("s2");
+  let seed=2027; const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+  const P=[[],[],[]];
+  for(let k=0;k<K;k++){let S=0,M=0;const y=[],a=[],b=[],c=[];
+    for(let i=1;i<=N;i++){const u=T*rnd();y.push(u);S+=u;M=Math.max(M,u);a.push(2*S/i);b.push((i+1)/i*M);const w=y.slice(-10);c.push(2*w.reduce((p,q)=>p+q,0)/w.length);}
+    P[0].push(a);P[1].push(b);P[2].push(c);}
+  const X=Array.from({length:N},(_,i)=>i+1);
+  function draw(){
+    const e=+s.value,Q=P[+d.value],col=["rgba(79,116,168,.45)","rgba(139,38,53,.45)","rgba(217,154,0,.45)"][+d.value];
+    const tr=[{x:[1,N,N,1],y:[T-e,T-e,T+e,T+e],mode:"lines",fill:"toself",fillcolor:"rgba(63,125,82,.16)",line:{width:0},hoverinfo:"skip"}]
+      .concat(Q.map(q=>({x:X,y:q,mode:"lines",line:{color:col,width:1.6},hoverinfo:"skip"})),[{x:[1,N],y:[T,T],mode:"lines",line:{color:S3.DARK,width:2.5,dash:"dash"},hoverinfo:"skip"}]);
+    const L=S3.layout2("calls made, n","estimate of θ",[1,N],60,{w:1080,h:400});L.yaxis.range=[10,50];
+    Plotly.react(A,tr,L,S3.cfg);
+    const share=n=>Q.filter(q=>Math.abs(q[n-1]-T)<=e).length;
+    document.getElementById("t2").innerHTML="ε = "+e.toFixed(1)+": inside at n = 20 <b>"+share(20)+"</b>/40, &nbsp;at n = 300 <b>"+share(300)+"</b>/40";
+  }
+  [d,s].forEach(S3.hold);d.addEventListener("change",draw);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each path is one analyst. Two of the funnels close. The third estimator is unbiased, but it forgets old calls, so its funnel never closes.
+:::
+
+---
+
+## 📜 Theorem 9.1: The Usual Route {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 9.1
+An **unbiased** estimator $\hat\theta_n$ of $\theta$ is consistent if $\;\displaystyle\lim_{n \to \infty} V(\hat\theta_n) = 0$.
+:::
+
+**Proof.** Tchebysheff's theorem says that $P(|\hat\theta_n - \theta| > k\sigma_{\hat\theta_n}) \le 1/k^2$, since $E(\hat\theta_n) = \theta$.
+
+::: {.fragment}
+Given $\varepsilon > 0$, choose $k = \varepsilon/\sigma_{\hat\theta_n}$. Then $k\,\sigma_{\hat\theta_n} = \varepsilon$ and
+$$0 \le P(|\hat\theta_n - \theta| > \varepsilon) \le \frac{V(\hat\theta_n)}{\varepsilon^2} \longrightarrow 0. \qquad \blacksquare$$
+:::
+
+::: {.fragment}
+**Analysts A and B** are both consistent: $\theta^2/(3n) \to 0$ and $\theta^2/[n(n+2)] \to 0$.
+:::
+
+::: {.fragment}
+The condition is **not necessary**: the raw maximum is biased, yet $P(|Y_{(n)} - \theta| > \varepsilon) = \big(\frac{\theta - \varepsilon}{\theta}\big)^n \to 0$ for $0 < \varepsilon < \theta$.
+:::
+:::
+
+---
+
+## 📏 The Law of Large Numbers, with a Price Tag
+
+::: {style="font-size: 30px"}
+If $E(Y_i) = \mu$ and $V(Y_i) = \sigma^2 < \infty$, then $\bar Y_n$ is unbiased and $V(\bar Y_n) = \sigma^2/n \to 0$. So $\bar Y_n$ converges in probability to $\mu$: the **law of large numbers**.
+
+::: {.fragment}
+**How many observations?** Daily card spending has $\sigma = 60$ manat. We want $\bar Y_n$ within $\varepsilon = 5$ manat of $\mu$ with probability at least 0.95.
+
+| Tool | Condition | $n$ |
+|---|---|---|
+| Tchebysheff, any population | $\sigma^2/(n\varepsilon^2) \le 0.05$ | **2880** |
+| central limit theorem | $1.96\,\sigma/\sqrt n \le \varepsilon$ | **554** |
+:::
+
+::: {.fragment}
+Tchebysheff proves that the probability vanishes. The normal approximation tells you how fast.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Consistency Is a Falling Surface
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><label for="s3">tolerance ε</label><input id="s3" type="range" min="0.1" max="0.5" step="0.02" value="0.2" style="width:240px"><span id="t3"></span></div>
+<script>
+(function(){
+  const erfc=z=>{const t=1/(1+.5*z);return t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))))};
+  const P=(n,e)=>erfc(e*Math.sqrt(n)/Math.SQRT2), Tc=(n,e)=>Math.min(1,1/(n*e*e));
+  const N=S3.seq(1,401,50),E=S3.seq(.1,.5,40),A=document.getElementById("p3a"),B=document.getElementById("p3b"),s=document.getElementById("s3");
+  const bot=S3.surface(N,E,P,{opacity:.95,contours:{y:{show:true,start:.1,end:.5,size:.05,color:"#fff",width:1}}});
+  function draw(){
+    const e=+s.value,k=N.map(()=>e),p=N.map(n=>P(n,e)),t=N.map(n=>Tc(n,e));
+    Plotly.react(A,[bot,S3.line3(N,k,p,S3.RED,9),S3.line3(N,k,t,"#a87400",7)],
+      S3.layout3("n","ε / σ","P(miss)",1,{y:{range:[.1,.5]},x:{range:[0,400],tickvals:[100,200,300,400]},camera:{eye:{x:1.3,y:1.2,z:.8},center:{x:0,y:0,z:-.22}}}),S3.cfg);
+    Plotly.react(B,[{x:N,y:t,mode:"lines",line:{color:S3.GOLD,width:4,dash:"dash"},hoverinfo:"skip"},{x:N,y:p,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.2)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[0,400],y:[.05,.05],mode:"lines",line:{color:S3.DARK,width:2,dash:"dot"},hoverinfo:"skip"}],S3.layout2("sample size n","P(|Ȳₙ − μ| > ε)",[0,400],1.02),S3.cfg);
+    document.getElementById("t3").innerHTML="ε = "+e.toFixed(2)+"σ: &nbsp;5% miss at n =  <b>"+Math.ceil(Math.pow(1.959964/e,2)-1e-9)+"</b>; bound says <b>"+Math.ceil(20/(e*e)-1e-6)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Surface and red cut: the exact chance that $\bar Y_n$ misses $\mu$ by more than $\varepsilon$ (normal data). Gold: Tchebysheff's bound. Every cut falls to 0.
+:::
+
+---
+
+## 📜 Theorem 9.2: Building with Consistent Parts {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Theorem 9.2
+Let $\hat\theta_n \to \theta$ and $\hat\theta_n' \to \theta'$ in probability. Then, in probability,
+
+**(a)** $\hat\theta_n + \hat\theta_n' \to \theta + \theta'$ &emsp; **(b)** $\hat\theta_n \hat\theta_n' \to \theta\,\theta'$ &emsp; **(c)** $\hat\theta_n/\hat\theta_n' \to \theta/\theta'$ if $\theta' \ne 0$
+
+**(d)** $g(\hat\theta_n) \to g(\theta)$ for any real function $g$ that is continuous at $\theta$.
+:::
+
+**The sample variance is consistent.** Let $E(Y_i^4) < \infty$ and write
+$$S_n^2 = \frac{n}{n-1}\Big(\frac1n \sum_{i=1}^n Y_i^2 - \bar Y_n^2\Big).$$
+
+::: {.fragment}
+- $\frac1n \sum Y_i^2$ is a sample mean and $V(Y_i^2) < \infty$, so it converges to $E(Y^2)$.
+
+- $\bar Y_n^2 \to \mu^2$ by (d), and $n/(n-1) \to 1$.
+
+- By (a) and (b), $S_n^2 \to E(Y^2) - \mu^2 = \sigma^2$. By (d), $S_n \to \sigma$.
+:::
+:::
+
+---
+
+## 📜 Theorem 9.3: Why We May Plug In S {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem 9.3 (a case of Slutsky's theorem)
+If the distribution function of $U_n$ converges to the standard normal and $W_n$ converges in probability to 1, then the distribution function of $U_n/W_n$ converges to the standard normal.
+:::
+
+Let $V(Y_i) = \sigma^2 < \infty$. The central limit theorem handles the top, consistency the bottom:
+$$\frac{\sqrt n\,(\bar Y_n - \mu)}{S_n} = \frac{\sqrt n\,(\bar Y_n - \mu)/\sigma}{S_n/\sigma} = \frac{U_n}{W_n}, \qquad W_n \to 1.$$
+
+::: {.fragment}
+So $\bar Y_n \pm z_{\alpha/2}\,S_n/\sqrt n$ is a valid large-sample interval for **any** population with finite variance. In Lecture 12 we used it on trust. Now it has a proof.
+:::
+
+::: {.fragment}
+The same step replaces $p$ by $\hat p$ in the standard error of a proportion, because $\sqrt{\hat p_n \hat q_n/(pq)} \to 1$.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Daily deposits $Y_1, Y_2, \dots$ are independent and normal with mean $\mu$ and variance $\sigma^2$; $Y_1$ is **today**, $Y_2$ yesterday, and so on. Three desks estimate $\mu$ from $n$ days:
+
+- **Desk 1:** the mean of all $n$ days, $\bar Y$
+- **Desk 2:** the mean of the latest $n/2$ days
+- **Desk 3:** $\displaystyle\sum_{i=1}^n w_i Y_i$ with $w_i = \dfrac{0.9^{\,i-1}}{\sum_{j=1}^n 0.9^{\,j-1}}$, so recent days count more
+
+**Five minutes, in pairs:**
+
+1. Show that all three are unbiased.
+2. Find the efficiency of Desk 2 relative to Desk 1.
+3. Which desks are consistent? *(For large $n$, $w_i \approx 0.1 \cdot 0.9^{\,i-1}$.)*
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. In each case the weights add to 1, so the expected value is $\mu \cdot 1 = \mu$.
+
+::: {.fragment}
+2. $V(\bar Y) = \sigma^2/n$ and Desk 2 has variance $\sigma^2/(n/2) = 2\sigma^2/n$. The efficiency is $\frac12$: half the data, half the efficiency.
+:::
+
+::: {.fragment}
+3. Desks 1 and 2 are consistent, since both variances tend to 0. For Desk 3,
+$$V \longrightarrow \sigma^2 \sum_{i=1}^\infty (0.1)^2 (0.81)^{i-1} = \sigma^2\,\frac{0.01}{0.19} = 0.0526\,\sigma^2.$$
+The estimator is normal with a variance that never falls below this, so the chance of missing $\mu$ by $\varepsilon$ does not vanish. Desk 3 is **not** consistent. However long it waits, it knows as much as a plain mean of $1/0.0526 = 19$ days.
+:::
+
+::: {.fragment}
+Risk desks still weight recent days, for a good reason: if $\mu$ drifts, old data are about a different $\mu$.
+:::
+:::
+
+---
+
+## 💰 Case Study: Mean or Median of Market Returns?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A fund wants the centre of the daily return distribution from a sample of $n$ days.
+
+1. Which has the smaller variance, the sample mean or the sample median?
+2. Is the ratio near the normal value 0.64?
+3. Do both settle down as $n$ grows?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 daily close (FRED `SP500`)
+
+**Period:** 27 September 2016 to 18 September 2026
+
+**Variable:** daily log return in %
+
+**Design:** treat the ten years of returns as the population, and draw many samples of 25, 100 and 400 days from it, with replacement
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Computation
+
+```{r}
+#| label: case-compute
+#| results: hold
+#| code-summary: "📦 Sample the returns 10,000 times at each n"
+d <- read.csv("data/sp500.csv")
+r <- 100 * diff(log(d$close))
+cat("population: days", length(r), " mean", round(mean(r), 3), " median", round(median(r), 3),
+    " sd", round(sd(r), 2), "\n")
+sim <- do.call(rbind, lapply(c(25, 100, 400), function(n) {
+  b <- replicate(10000, { y <- sample(r, n, replace = TRUE); c(mean(y), median(y)) })
+  data.frame(n = n, estimator = rep(c("mean", "median"), each = 10000), est = c(b[1, ], b[2, ]))
+}))
+out <- sapply(split(sim, sim$n), function(s) {
+  v <- tapply(s$est, s$estimator, var)
+  c(se_mean = sqrt(v[["mean"]]), se_median = sqrt(v[["median"]]), eff_median_vs_mean = v[["mean"]] / v[["median"]])
+})
+round(out, 3)
+```
+
+::: {style="font-size: 28px"}
+Columns are sample sizes. Standard errors halve when $n$ is multiplied by 4: consistency at the rate $1/\sqrt n$. The efficiency of the median is about **2**, not 0.64.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-figure
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: 980px
+sim$lab <- factor(paste("n =", sim$n), levels = paste("n =", c(25, 100, 400)))
+ggplot(sim, aes(est, colour = estimator, fill = estimator)) +
+  geom_density(alpha = .22, linewidth = 1.1, adjust = 1.3) + facet_wrap(~lab) +
+  coord_cartesian(xlim = c(-.6, .6)) + scale_x_continuous(breaks = c(-.5, 0, .5)) +
+  scale_colour_manual(values = c(mean = "#4f74a8", median = "#8b2635")) +
+  scale_fill_manual(values = c(mean = "#4f74a8", median = "#8b2635")) +
+  labs(x = "estimate, % per day", y = "density", colour = NULL, fill = NULL) +
+  theme_minimal(base_size = 19) +
+  theme(legend.position = "top", legend.margin = margin(0,0,0,0), legend.box.spacing = unit(0,"pt"), plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.spacing = unit(1.4, "lines"))
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** tails are heavy, so the median needs about half as many days as the mean.
+
+**Where the model fails:** the targets differ. The population mean is `r sprintf("%.3f", mean(r))`% and the median `r sprintf("%.3f", median(r))`%, and wealth compounds the mean. Real days also cluster into calm and storm.
+:::
+
+---
+
+## 🏛️ Economics Option: What Is Efficiency Worth?
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 30px"}
+A monopolist must choose output **before** seeing the market. Inverse demand is $P = A - q$, where $A$ is random with unknown mean $\mu$. Marginal cost is $c = 4$. Expected profit is
+$$\pi(q) = E\big[(A - q)\,q - c\,q\big] = (\mu - c)\,q - q^2.$$
+
+::: {.fragment}
+**First-order condition:** $\;\mu - c - 2q = 0$, so $q^* = \dfrac{\mu - c}{2}$ and $\pi(q^*) = \dfrac{(\mu - c)^2}{4}$.
+:::
+
+::: {.fragment}
+The firm does not know $\mu$. It observes $A$ in $n = 100$ test markets, forms an unbiased $\hat\mu$, and produces $\hat q = (\hat\mu - c)/2$.
+
+**Your task:** how much profit does the estimation error cost on average? Compare the sample mean with the sample median when $A$ is normal with $\mu = 20$ and $\sigma = 6$.
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+Profit is quadratic, so $\pi(q^*) - \pi(\hat q) = (\hat q - q^*)^2 = \dfrac{(\hat\mu - \mu)^2}{4}$. Take expectations:
+
+$$\text{expected loss} = \frac{E(\hat\mu - \mu)^2}{4} = \frac{V(\hat\mu)}{4}.$$
+
+::: {.fragment}
+With perfect knowledge $q^* = 8$ and $\pi(q^*) = 64$.
+
+| Estimator | $V(\hat\mu)$ | Expected loss |
+|---|---|---|
+| sample mean | $36/100 = 0.360$ | **0.090** |
+| sample median | $1.2533^2 \cdot 0.360 = 0.565$ | **0.141** |
+:::
+
+::: {.fragment}
+The ratio of the losses, $0.090/0.141 = 0.64$, is $\text{eff}(\text{median}, \text{mean})$.
+:::
+
+::: {.fragment}
+**The statistical point:** near an optimum, the money lost through estimation error is proportional to the variance of the estimator, so relative efficiency is a ratio of profits lost.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Observations Saved {.quiz-question}
+
+Two unbiased estimators have variances proportional to $1/n$, and $\text{eff}(\hat\theta_1, \hat\theta_2) = 0.4$. An analyst uses $\hat\theta_1$ with 200 observations. How many does $\hat\theta_2$ need for the same variance?
+
+- [80]{.correct data-explanation="✅ V of the second estimator is 0.4 times V of the first at equal n, so 0.4 × 200 = 80 observations suffice."}
+- 500
+- 120
+- 200
+
+---
+
+## 📝 Quiz #2: Biased but Consistent {.quiz-question}
+
+$Y_1, \dots, Y_n$ are uniform on $(0, \theta)$. Which estimator of $\theta$ is biased **and** consistent?
+
+- [$Y_{(n)}$]{.correct data-explanation="✅ Its mean is nθ/(n+1), below θ, yet the chance of being more than ε below θ is ((θ − ε)/θ)^n, which tends to 0."}
+- $2\bar Y$
+- $2Y_1$
+- $\frac{n+1}{n}\,Y_{(n)}$
+
+---
+
+## 📝 Quiz #3: Log-Odds of Default {.quiz-question}
+
+$\hat p_n$ is the sample proportion of defaults and the true rate is $p = 0.2$. To what does $\ln\big(\hat p_n/(1 - \hat p_n)\big)$ converge in probability?
+
+- [$\ln 0.25 = -1.386$]{.correct data-explanation="✅ g(p) = ln(p/(1 − p)) is continuous at 0.2, so Theorem 9.2(d) gives g(0.2) = ln(0.2/0.8)."}
+- $\ln 0.2 = -1.609$
+- $0.25$
+- It does not converge, because the logarithm is not linear
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | Formula | Use |
+|---|---|---|
+| relative efficiency | $\text{eff}(\hat\theta_1, \hat\theta_2) = V(\hat\theta_2)/V(\hat\theta_1)$ | compare unbiased estimators |
+| consistency | $P(\lvert\hat\theta_n - \theta\rvert > \varepsilon) \to 0$ for every $\varepsilon > 0$ | definition |
+| Theorem 9.1 | unbiased and $V(\hat\theta_n) \to 0$ | the usual proof |
+| rate | $P(\lvert\hat\theta_n - \theta\rvert > \varepsilon) \le V(\hat\theta_n)/\varepsilon^2$ | a guaranteed $n$ |
+| Theorem 9.2(d) | $g(\hat\theta_n) \to g(\theta)$, $g$ continuous at $\theta$ | functions of estimators |
+| Theorem 9.3 | $U_n/W_n$ is asymptotically $N(0,1)$ | plug in $S_n$ or $\hat p_n$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- Among unbiased estimators, the smaller variance wins; the ratio of variances counts observations
+
+- The winner depends on the population: the mean for normal data, the median for heavy tails
+
+- Consistency means that every tolerance is met in the end, and it is a minimum requirement
+
+- Unbiased with vanishing variance is enough for consistency, but it is not necessary
+
+- Sums, products, ratios and continuous functions of consistent estimators are consistent
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** the maximum beat the mean for uniform data. Did the mean throw away information? What must a statistic keep? That is **sufficiency** (Wackerly §§9.4–9.5).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §9.2, Exercises 9.1 to 9.8, starting with 9.1, 9.3 and 9.5. §9.3, Exercises 9.15 to 9.36, starting with 9.17, 9.19, 9.21, 9.25 and 9.32.
+
+**To hand yourself:**
+
+- For the call centre with $n = 20$, how many calls would $2\bar Y$ need to match the stretched maximum? *(Answer: $20 \cdot 22/3$, about 147)*
+
+- $Y_1, \dots, Y_n$ are exponential with mean $\theta$. To what does $\bar Y_n^2$ converge in probability? Is it unbiased for that limit?
+
+- Desk 3 changes its weight from 0.9 to 0.97. How many days of plain averaging does it now equal? *(Answer: $1.97/0.03$, about 66)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

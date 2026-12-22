@@ -1,0 +1,703 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Elements of a Test: Two Ways to Be Wrong"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-04-07"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Elements of a Statistical Test"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Set up** a test: null hypothesis, alternative, test statistic, rejection region
+
+- **Compute** $\alpha$ and $\beta$, the probabilities of the two possible errors (Definition 10.1)
+
+- **Explain** why, with the sample fixed, making one error rarer makes the other more common
+
+- **Carry out** large-sample $Z$ tests for means, proportions and their differences
+:::
+
+::: {.fragment style="font-size: 28px"}
+Chapters 8 and 9 asked *how large is* $\theta$? Chapter 10 asks *is it this value, yes or no*?
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Internet outages per day are Poisson with mean $\lambda$. Four days gave 3, 5, 4 and 0 outages. What is the maximum likelihood estimate of $P(Y = 0) = e^{-\lambda}$?
+
+- [$e^{-3} = 0.050$]{.correct data-explanation="✅ The MLE of λ is the sample mean, 12/4 = 3. By invariance the MLE of e^(−λ) is e^(−3) = 0.050."}
+- $1/4 = 0.250$
+- $e^{-4} = 0.018$
+- $e^{-1/3} = 0.717$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Is the analyst any good?
+A currency analyst says she calls the weekly direction of EUR/USD better than a coin. Your fund lets her make $n = 20$ calls. Let $Y$ be the number she gets right.
+
+How many correct calls should you demand before you hire her?
+:::
+
+::: {.fragment style="font-size: 30px"}
+The estimate $\hat p = Y/20$ does not settle it: a coin also scores 12 or 13 out of 20 quite often.
+
+Demand too little and you hire a coin. Demand too much and you send away a real talent. A **test** is a rule fixed in advance, and we judge the rule by how often it makes each mistake.
+:::
+
+---
+
+## 📐 The Elements of a Statistical Test {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Four elements
+1. **Null hypothesis** $H_0$: here $p = 0.5$
+2. **Alternative hypothesis** $H_a$: here $p > 0.5$, the claim that has to be supported by the data
+3. **Test statistic**, a function of the sample: here $Y$
+4. **Rejection region** RR: the values of the statistic for which $H_0$ is rejected, here $\{y \ge k\}$
+:::
+
+::: {.fragment}
+The two hypotheses are not treated alike. The claim you want to establish goes into $H_a$, and the data must work to get it accepted. The analyst has to beat the coin; the coin has nothing to prove.
+:::
+
+::: {.fragment}
+Everything is chosen **before** the data are seen. Only one choice is left: where to put $k$.
+:::
+:::
+
+---
+
+## 📐 Definition 10.1: Two Ways to Be Wrong {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition 10.1
+A **type I error** is made if $H_0$ is rejected when $H_0$ is true. Its probability is $\alpha$, the **level** of the test.
+
+A **type II error** is made if $H_0$ is accepted when $H_a$ is true. Its probability is $\beta$.
+:::
+
+| | $H_0$ true: she is a coin | $H_a$ true: she has skill |
+|---|---|---|
+| **reject** $H_0$ (hire) | type I error, $\alpha$ | correct |
+| **accept** $H_0$ (do not hire) | correct | type II error, $\beta$ |
+
+::: {.fragment}
+Neither number is the probability that a hypothesis is true. Each is computed **assuming** one of the hypotheses, and describes the rule, not the analyst.
+:::
+:::
+
+---
+
+## 🧮 The Price of a Rule {.tight}
+
+::: {style="font-size: 30px"}
+Take RR $= \{y \ge 15\}$. If she is a coin, $Y$ is binomial with $n = 20$, $p = 0.5$:
+$$\alpha = P(Y \ge 15 \mid p = 0.5) = \sum_{y=15}^{20} \binom{20}{y} (0.5)^{20} = 0.021.$$
+
+::: {.fragment}
+For $\beta$ we need a **particular** alternative. Suppose she is right 70% of the time:
+$$\beta = P(Y \le 14 \mid p = 0.7) = 0.584.$$
+The rule almost never hires a coin, and it turns away a 70% analyst more often than not.
+:::
+
+::: {.fragment}
+| true $p$ | 0.6 | 0.7 | 0.8 | 0.9 |
+|---|---|---|---|---|
+| $\beta$ for $\{y \ge 15\}$ | 0.874 | 0.584 | 0.196 | 0.011 |
+
+The further the truth lies from $H_0$, the harder it is to miss.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Where to Put the Bar {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1"></div></div>
+<div class="s3ctl"><label for="s1">reject if y ≥</label><input id="s1" type="range" min="11" max="19" step="1" value="15"><label for="d1">true p under Hₐ</label><select id="d1"><option value="0.6">0.6</option><option value="0.7" selected>0.7</option><option value="0.8">0.8</option><option value="0.9">0.9</option></select><span id="t1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1"), s=document.getElementById("s1"), d=document.getElementById("d1");
+  const C=(n,r)=>{let v=1;for(let i=1;i<=r;i++)v=v*(n-r+i)/i;return v}, b=(y,p)=>C(20,y)*Math.pow(p,y)*Math.pow(1-p,20-y);
+  const ys=S3.seq(0,20,20).map(Math.round);
+  function draw(){
+    const k=+s.value, pa=+d.value, G=[[],[],[],[]]; let al=0, be=0;
+    ys.forEach(y=>{const h0=b(y,.5), ha=b(y,pa);
+      if(y>=k){al+=h0;G[0].push({x:y,y:0,h:h0});G[2].push({x:y,y:1,h:ha});}
+      else{be+=ha;G[1].push({x:y,y:0,h:h0});G[3].push({x:y,y:1,h:ha});}});
+    const L=S3.layout3("y, correct calls","","p(y)",.3,{w:1000,h:405,camera:{eye:{x:.22,y:-1.38,z:.55},center:{x:.03,y:0,z:-.13}},
+      x:{range:[-1,21],tickvals:[0,5,10,15,20]},y:{range:[-.6,1.6],showticklabels:false}});
+    L.scene.aspectratio={x:2,y:.6,z:.72};
+    L.annotations=[["back row, Hₐ: p = "+pa,"#9a6d00",.97],["front row, H₀: p = 0.5",S3.RED,.88]].map(a=>({xref:"paper",yref:"paper",x:.2,y:a[2],xanchor:"left",text:a[0],showarrow:false,font:{size:23,color:a[1]}}));
+    Plotly.react(A,[S3.bars(G[0],.38,S3.RED),S3.bars(G[1],.38,"#c3cfe3"),S3.bars(G[2],.38,"#c3cfe3"),S3.bars(G[3],.38,S3.GOLD)],L,S3.cfg);
+    document.getElementById("t1").innerHTML="k = "+k+": &nbsp;α = <b>"+al.toFixed(3)+"</b>, &nbsp;<span style='color:#9a6d00;font-weight:650'>β = "+be.toFixed(3)+"</span>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+**Red** in the front row is $\alpha$: a coin that gets hired. **Gold** in the back row is $\beta$: a talent sent away. Move the bar and one shrinks while the other grows.
+:::
+
+---
+
+## 🧠 Why the Two Errors Pull Apart
+
+::: {style="font-size: 30px"}
+Enlarge the rejection region from RR to RR$^*$, with RR $\subset$ RR$^*$. Write $W$ for the test statistic.
+
+$$\alpha^* = P(W \in \text{RR}^* \mid H_0) \;\ge\; P(W \in \text{RR} \mid H_0) = \alpha,$$
+$$\beta^* = P(W \notin \text{RR}^* \mid H_a) \;\le\; P(W \notin \text{RR} \mid H_a) = \beta.$$
+
+::: {.fragment}
+A larger set has at least as large a probability, whichever distribution measures it. So with $n$ fixed, a lower $\beta$ is paid for with a higher $\alpha$.
+:::
+
+::: {.fragment}
+Two ways out:
+
+- **decide which mistake costs more**, fix $\alpha$ accordingly, and accept the $\beta$ that comes with it
+- **collect more data**: this lowers $\beta$ with $\alpha$ held where it was
+:::
+:::
+
+---
+
+## 🧮 From Counts to Estimators {.tight}
+
+::: {style="font-size: 30px"}
+Let $\hat\theta$ be approximately normal with mean $\theta$ and standard error $\sigma_{\hat\theta}$, like $\bar Y$ and $\hat p$ in large samples. To test $H_0: \theta = \theta_0$ against $H_a: \theta > \theta_0$, reject when $\hat\theta > k$.
+
+::: {.fragment}
+**Choose $k$ from $\alpha$.** Under $H_0$,
+$$\alpha = P(\hat\theta > k) = P\!\left(Z > \frac{k - \theta_0}{\sigma_{\hat\theta}}\right) \quad\Longrightarrow\quad k = \theta_0 + z_\alpha\, \sigma_{\hat\theta}.$$
+:::
+
+::: {.fragment}
+Dividing by the standard error gives the same rule on one scale for all problems:
+$$\text{reject when } \; Z = \frac{\hat\theta - \theta_0}{\sigma_{\hat\theta}} > z_\alpha.$$
+:::
+
+::: {.fragment}
+$Z$ counts how many standard errors separate the estimate from the value $H_0$ claims.
+:::
+:::
+
+---
+
+## 🔬 Interactive: One Boundary, Two Densities {.tight}
+
+::: {style="font-size: 28px"}
+A Baku call centre promises a mean handling time of 180 s. A regulator worries that it is 190&nbsp;s. Here $\sigma = 40$ s.
+:::
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><label for="s2">boundary k</label><input id="s2" type="range" min="178" max="198" step="0.2" value="188.2"><label for="d2">n</label><select id="d2"><option value="36">36</option><option value="64" selected>64</option><option value="144">144</option></select><span id="t2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p2a"), B=document.getElementById("p2b"), s=document.getElementById("s2"), d=document.getElementById("d2");
+  const phi=(x,m,e)=>Math.exp(-.5*((x-m)/e)**2)/(e*Math.sqrt(2*Math.PI));
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),q=phi(z,0,1)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-q:q};
+  const fill=(a,b,m,e,c)=>{const g=S3.seq(a,b,120);return {x:[a,...g,b],y:[0,...g.map(v=>phi(v,m,e)),0],mode:"lines",fill:"toself",fillcolor:c,line:{width:0},hoverinfo:"skip"}};
+  const g=S3.seq(160,212,260);
+  function draw(){
+    const k=+s.value, n=+d.value, e=40/Math.sqrt(n), top=phi(0,0,e)*1.2, al=1-Phi((k-180)/e), be=Phi((k-190)/e);
+    const L=S3.layout2("sample mean ȳ, seconds","",[160,212],top,{w:700,h:375}); L.yaxis.showticklabels=false; L.margin.l=20;
+    L.shapes=[{type:"line",x0:k,x1:k,y0:0,y1:top*.97,line:{color:S3.DARK,width:4}}];
+    L.annotations=[[180,"H₀: 180",S3.RED,"right"],[190,"Hₐ: 190","#9a6d00","left"]].map(a=>({x:a[0]+(a[3]==="right"?-1:1)*e*1.0,y:phi(0,0,e)*.92,text:a[1],showarrow:false,xanchor:a[3],font:{size:21,color:a[2]}}));
+    Plotly.react(A,[fill(k,212,180,e,"rgba(139,38,53,.6)"),fill(160,k,190,e,"rgba(217,154,0,.45)"),
+      {x:g,y:g.map(v=>phi(v,180,e)),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:g,y:g.map(v=>phi(v,190,e)),mode:"lines",line:{color:S3.GOLD,width:4},hoverinfo:"skip"}],L,S3.cfg);
+    const ks=S3.seq(150,220,350);
+    const cur=[36,64,144].map(m=>{const u=40/Math.sqrt(m);return {x:ks.map(v=>1-Phi((v-180)/u)),y:ks.map(v=>Phi((v-190)/u)),mode:"lines",line:{color:m===n?S3.DARK:"#c3cfe3",width:m===n?4:3},hoverinfo:"skip"}});
+    cur.push({x:[al],y:[be],mode:"markers",marker:{size:17,color:S3.RED},hoverinfo:"skip"});
+    const M=S3.layout2("α","β",[0,1],1,{w:420,h:375});
+    Plotly.react(B,cur,M,S3.cfg);
+    document.getElementById("t2").innerHTML="k = "+k.toFixed(1)+": &nbsp;α = <b>"+al.toFixed(3)+"</b>, &nbsp;<span style='color:#9a6d00;font-weight:650'>β = "+be.toFixed(3)+"</span>";
+  }
+  S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Moving $k$ slides the point **along** a curve on the right. Only a larger $n$ moves it to a **better** curve.
+:::
+
+---
+
+## 📐 Large-Sample $\alpha$-Level Tests {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## $H_0: \theta = \theta_0$, with $\hat\theta$ approximately normal
+Test statistic: $\;Z = \dfrac{\hat\theta - \theta_0}{\sigma_{\hat\theta}}$
+
+| Alternative | Rejection region | $\alpha = 0.05$ |
+|---|---|---|
+| $H_a: \theta > \theta_0$ (upper tail) | $\{z > z_\alpha\}$ | $z > 1.645$ |
+| $H_a: \theta < \theta_0$ (lower tail) | $\{z < -z_\alpha\}$ | $z < -1.645$ |
+| $H_a: \theta \ne \theta_0$ (two tails) | $\{\lvert z\rvert > z_{\alpha/2}\}$ | $\lvert z\rvert > 1.960$ |
+:::
+
+::: {.fragment}
+Pick the row from the **question**, before looking at the data. The regulator fears long calls only: upper tail. An auditor who would report an error in either direction uses two tails.
+:::
+
+::: {.fragment}
+If $\sigma_{\hat\theta}$ contains unknown variances, large samples ($n > 30$, say) let us put $s^2$ in their place.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Same Rule for Every Truth {.tight}
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><label for="d3">Hₐ</label><select id="d3"><option value="u">μ &gt; 180</option><option value="l">μ &lt; 180</option><option value="t">μ ≠ 180</option></select><label for="s3">level α</label><input id="s3" type="range" min="0.01" max="0.25" step="0.01" value="0.05"><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3a"), B=document.getElementById("p3b"), s=document.getElementById("s3"), d=document.getElementById("d3"), e=5;
+  const phi=(x,m,e)=>Math.exp(-.5*((x-m)/e)**2)/(e*Math.sqrt(2*Math.PI));
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),q=phi(z,0,1)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-q:q};
+  const inv=p=>{let a=-6,b=6;for(let i=0;i<50;i++){const c=(a+b)/2;Phi(c)<p?a=c:b=c}return (a+b)/2};
+  const mus=[165,170,175,180,185,190,195], lo=150, hi=210;
+  function draw(){
+    const al=+s.value, m=d.value, c=inv(1-(m==="t"?al/2:al)), kU=m==="l"?hi:180+c*e, kL=m==="u"?lo:180-c*e;
+    const tr=[];
+    const part=(a,b,mu,col)=>{if(b-a<.01)return;const g=S3.seq(a,b,40);tr.push(S3.sheet(g,g.map(()=>mu),g.map(v=>phi(v,mu,e)),col,.95))};
+    mus.forEach(mu=>{part(lo,kL,mu,S3.RED);part(kL,kU,mu,"#a9bcd8");part(kU,hi,mu,S3.RED);
+      const g=S3.seq(lo,hi,90);tr.push(S3.line3(g,g.map(()=>mu),g.map(v=>phi(v,mu,e)),mu===180?S3.DARK:"#6b7f9f",mu===180?7:3));});
+    [kL,kU].forEach(k=>{if(k>lo&&k<hi)tr.push(S3.line3([k,k],[163,197],[0,0],S3.DARK,7))});
+    Plotly.react(A,tr,S3.layout3("sample mean ȳ","true μ","density",.09,{w:680,h:420,x:{range:[lo,hi]},y:{range:[162,198],tickvals:mus},camera:{eye:{x:.4,y:-1.62,z:1.02},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const R=mu=>Phi((kL-mu)/e)*(m==="u"?0:1)+(1-Phi((kU-mu)/e))*(m==="l"?0:1), g=S3.seq(162,198,120);
+    const L=S3.layout2("true μ","P(reject H₀)",[162,198],1.02,{w:450,h:420});
+    Plotly.react(B,[{x:g,y:g.map(R),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},
+      {x:mus,y:mus.map(R),mode:"markers",marker:{size:mus.map(v=>v===180?17:11),color:mus.map(v=>v===180?S3.RED:"#4f74a8")},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("t3").innerHTML="α = <b>"+al.toFixed(2)+"</b>, &nbsp;P(reject | μ = 190) = <b>"+R(190).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Each ridge is the sampling density for one true $\mu$ ($n = 64$). The part in the rejection region is **red**; its area is plotted on the right. At $\mu = 180$ that area is $\alpha$.
+:::
+
+---
+
+## 📞 Worked Example: A Mean
+
+::: {style="font-size: 30px"}
+The regulator times $n = 64$ calls and finds $\bar y = 191$ s, $s = 40$ s. Is the mean handling time above the promised 180 s? Use $\alpha = 0.05$.
+
+::: {.fragment}
+1. $H_0: \mu = 180$ against $H_a: \mu > 180$
+
+2. $Z = \dfrac{\bar Y - 180}{\sigma/\sqrt n}$, with $s = 40$ in place of $\sigma$ since $n$ is large
+
+3. RR: $\{z > 1.645\}$, which in seconds is $\bar y > 180 + 1.645 \times 5 = 188.2$
+
+4. $z = \dfrac{191 - 180}{40/\sqrt{64}} = \dfrac{11}{5} = 2.2$
+:::
+
+::: {.fragment}
+Since $2.2 > 1.645$, reject $H_0$. At the 5% level the data support a mean above 180 s.
+:::
+
+::: {.fragment}
+If the truth were 190 s, this test would have missed it with probability $\beta = 0.361$, almost exactly the slider's starting position on the two-density slide.
+:::
+:::
+
+---
+
+## 🛡️ Worked Example: A Proportion
+
+::: {style="font-size: 30px"}
+A motor insurer budgets for 8% of claims being fraudulent. An audit of $n = 400$ claims finds 43 fraudulent ones. Is the rate higher than 8%? The board insists on $\alpha = 0.01$.
+
+::: {.fragment}
+Under $H_0$ the variance of $\hat p$ is **known**, because $p_0$ fixes it:
+$$z = \frac{\hat p - p_0}{\sqrt{p_0(1 - p_0)/n}} = \frac{0.1075 - 0.08}{\sqrt{0.08 \times 0.92/400}} = \frac{0.0275}{0.01356} = 2.03.$$
+:::
+
+::: {.fragment}
+The rejection region is $z > z_{0.01} = 2.326$. We do **not** reject $H_0$ at the 1% level.
+:::
+
+::: {.fragment}
+Is the fraud rate therefore 8%? No. The estimate is 10.75%; the evidence is not strong enough for a board that set $\alpha$ so low. At $\alpha = 0.05$ the same data would reject.
+:::
+:::
+
+---
+
+## 💻 Is the Level Really 5%? {.tight}
+
+::: {style="font-size: 28px"}
+Handling times are skewed, and $s$ replaces $\sigma$. Simulate a world where $H_0$ is **true** (exponential times, mean 180 s) and count the rejections.
+:::
+
+```{r}
+#| label: level-check
+#| code-fold: false
+level <- function(n, B = 20000) {
+  y <- matrix(rexp(B * n, rate = 1/180), nrow = n)          # B samples of size n
+  z <- (colMeans(y) - 180) / (apply(y, 2, sd) / sqrt(n))
+  c(n = n, upper = mean(z > 1.645), lower = mean(z < -1.645), two = mean(abs(z) > 1.96))
+}
+round(t(sapply(c(16, 64, 400), level)), 3)
+```
+
+::: {.fragment style="font-size: 28px"}
+All three tests should show 0.050. At $n = 16$ they do not; at $n = 400$ they are closer. "Large sample" is a statement about the **approximation**. With skewed data one tail rejects too rarely and the other too often.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+Two internet providers report the hours needed to repair an outage. The samples are independent.
+
+| | outages | mean, h | variance, h² |
+|---|---|---|---|
+| Provider A | $n_1 = 50$ | $\bar y_1 = 6.4$ | $s_1^2 = 4.0$ |
+| Provider B | $n_2 = 80$ | $\bar y_2 = 5.6$ | $s_2^2 = 6.4$ |
+
+**Five minutes, in pairs:**
+
+1. Test at $\alpha = 0.05$ whether the mean repair times **differ**. State all four elements.
+2. Would $\alpha = 0.01$ change the decision?
+3. A manager sees the table and says: "A is slower, so let us test $\mu_1 > \mu_2$; then 1.645 is enough." What is wrong with that?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 29px"}
+1. $H_0: \mu_1 - \mu_2 = 0$ against $H_a: \mu_1 - \mu_2 \ne 0$, with RR $\{\lvert z\rvert > 1.96\}$ and
+$$z = \frac{(\bar y_1 - \bar y_2) - 0}{\sqrt{s_1^2/n_1 + s_2^2/n_2}} = \frac{0.8}{\sqrt{0.08 + 0.08}} = \frac{0.8}{0.4} = 2.0.$$
+Since $2.0 > 1.96$, reject $H_0$: the mean repair times differ, narrowly.
+
+::: {.fragment}
+2. Yes. The two-tailed 1% boundary is $z_{0.005} = 2.576$, and $2.0$ falls short.
+:::
+
+::: {.fragment}
+3. The direction was chosen **after** seeing which mean was larger. Had B been slower, the manager would have tested the other tail. In effect the rule rejects when $\lvert z\rvert > 1.645$, and its true level is $2 \times 0.05 = 0.10$.
+:::
+:::
+
+---
+
+## 💰 Case Study: What Is in a Name?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+Does the name at the top of a CV change the chance of a call from the employer?
+
+1. Is there a difference in callback rates?
+2. Could it be chance, at $\alpha = 0.01$?
+3. What may we conclude, and about whom?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** the field experiment of Bertrand and Mullainathan (2004, *American Economic Review*), data set `ResumeNames` in the R package `AER`
+
+**Design:** 4870 fictitious CVs sent to job advertisements in Boston and Chicago, with names assigned at random
+
+**Variables:** type of name; callback yes or no
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Test {.tight}
+
+::: {style="font-size: 28px"}
+$H_0: p_1 - p_2 = 0$ against $H_a: p_1 - p_2 \ne 0$. Under $H_0$ there is one common $p$, so both samples are pooled to estimate it.
+:::
+
+```{r}
+#| label: case-test
+#| results: hold
+#| code-fold: false
+cv <- read.csv("data/resume_names.csv")
+y  <- tapply(cv$call == "yes", cv$name_type, sum)      # callbacks
+n  <- tapply(cv$call == "yes", cv$name_type, length)   # CVs sent
+phat   <- y / n
+pooled <- sum(y) / sum(n);  se0 <- sqrt(pooled * (1 - pooled) * sum(1 / n))   # se under H0
+z      <- unname((phat["white"] - phat["black"]) / se0)
+rbind(callbacks = y, sent = n, rate = round(phat, 4))
+cat("pooled p =", round(pooled, 4), "  se =", round(se0, 5),
+    "  z =", round(z, 2), "  boundary =", round(qnorm(0.995), 3), "\n")
+```
+
+::: {.fragment style="font-size: 28px"}
+The observed difference lies more than four standard errors from zero, far beyond 2.576. Reject $H_0$ at the 1% level.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight}
+
+::: {style="text-align:center"}
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.0
+#| out-width: "960px"
+d <- 100 * unname(phat["white"] - phat["black"]); s <- 100 * se0; k <- qnorm(.995) * s
+g <- data.frame(x = seq(-4, 4, length.out = 801)); g$f <- dnorm(g$x, 0, s)
+ggplot(g, aes(x, f)) +
+  geom_area(data = subset(g, x >= k), fill = "#8b2635") + geom_area(data = subset(g, x <= -k), fill = "#8b2635") +
+  geom_line(linewidth = 1.3, colour = "#4f74a8") +
+  geom_vline(xintercept = c(-k, k), linetype = 2, colour = "#14130f") +
+  annotate("segment", x = d, xend = d, y = 0, yend = .22, colour = "#8b2635", linewidth = 1.6) +
+  annotate("point", x = d, y = .22, colour = "#8b2635", size = 4) +
+  annotate("text", x = d, y = .28, label = sprintf("observed: %.1f points", d), colour = "#8b2635", size = 6) +
+  annotate("text", x = -k - .1, y = .47, label = "reject", hjust = 1, size = 6) + annotate("text", x = k + .1, y = .47, label = "reject", hjust = 0, size = 6) +
+  labs(x = "difference in callback rates if names did not matter, percentage points", y = NULL) +
+  coord_cartesian(xlim = c(-4, 4.3)) +
+  theme_minimal(base_size = 19) + theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(), plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+:::
+
+::: {style="font-size: 28px"}
+**What the data say:** CVs with distinctively white names drew callbacks at a rate of `r sprintf("%.1f%%", 100*phat["white"])`, those with distinctively Black names at `r sprintf("%.1f%%", 100*phat["black"])`. Names were assigned at random, so chance and the names are the only candidates, and chance is rejected.
+
+**Where the model is thin:** employers typically received several of these CVs, so the answers are not independent, as the formula assumes. And the result covers two cities, not all hiring.
+:::
+
+---
+
+## 🏛️ Economics Option: Do Firms Mix as Theory Says? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+A **leader** and an **imitator** each promote on payday (P) or mid-month (M). The leader wants to be alone; the imitator wants to be there too. Monthly profits (leader, imitator), thousand AZN:
+
+| | imitator P | imitator M |
+|---|---|---|
+| **leader P** | 2, **6** | 8, **3** |
+| **leader M** | 5, **2** | 1, **4** |
+
+::: {.fragment}
+In every cell one firm wants to switch, so there is no equilibrium in pure strategies. Let the leader play P with probability $p$. The imitator mixes only if both moves pay the same:
+$$\underbrace{6p + 2(1-p)}_{\text{imitator plays P}} = \underbrace{3p + 4(1-p)}_{\text{imitator plays M}} \;\Longrightarrow\; 3p = 2(1-p) \;\Longrightarrow\; p^* = 0.4.$$
+:::
+
+::: {.fragment}
+The leader's probability is fixed by the **imitator's** payoffs. In the same way, the imitator plays P with probability $0.7$. Do leaders really choose payday 40% of the time?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**Illustrative sample, not real data:** in 150 separate towns the leader chose payday 69 times, so $\hat p = 0.46$. Test $H_0: p = 0.4$ against $H_a: p \ne 0.4$ at $\alpha = 0.05$.
+
+::: {.fragment}
+$$z = \frac{0.46 - 0.40}{\sqrt{0.4 \times 0.6 / 150}} = \frac{0.06}{0.04} = 1.5, \qquad \lvert 1.5\rvert < 1.96: \text{ do not reject } H_0.$$
+:::
+
+::: {.fragment}
+Is that support for the theory? Ask what the test would have **missed**. It accepts when $0.322 \le \hat p \le 0.478$. If leaders simply tossed a coin, $p = 0.5$ and
+$$\beta \approx P\!\left(Z \le \frac{0.478 - 0.5}{\sqrt{0.5 \times 0.5/150}}\right) = P(Z \le -0.53) = 0.30.$$
+:::
+
+::: {.fragment}
+**The statistical point:** equilibrium supplies $p_0$, and the $Z$ test compares it with play. Play is consistent with equilibrium, but three times in ten the same test would also pass a coin. A rejection, in turn, could mean that the payoffs are wrong, not the theory.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Name the Error {.quiz-question}
+
+A bank tests $H_0$: "this transaction is honest" against $H_a$: "it is fraudulent". It blocks an honest customer's card. This is
+
+- [a type I error, with probability $\alpha$]{.correct data-explanation="✅ H₀ is true (the transaction is honest) and was rejected. That is a type I error."}
+- a type II error, with probability $\beta$
+- a correct decision
+- a type I error, with probability $1 - \beta$
+
+---
+
+## 📝 Quiz #2: Move the Boundary {.quiz-question}
+
+With $n$ fixed, the upper-tail rejection region is changed from $\{\bar y > 188\}$ to $\{\bar y > 192\}$. Then
+
+- [$\alpha$ falls and $\beta$ rises]{.correct data-explanation="✅ The new region is a subset of the old one, so rejecting is less likely under either hypothesis: α falls and β rises."}
+- $\alpha$ rises and $\beta$ falls
+- both fall
+- $\alpha$ falls and $\beta$ stays the same
+
+---
+
+## 📝 Quiz #3: Compute It {.quiz-question}
+
+Last year 20% of a bank's customers used the mobile app. In a sample of 400, now 96 do. For $H_0: p = 0.20$ against $H_a: p > 0.20$ at $\alpha = 0.05$:
+
+- [$z = 2.00$, reject $H_0$]{.correct data-explanation="✅ p̂ = 0.24 and the standard error under H₀ is √(0.2·0.8/400) = 0.02, so z = 0.04/0.02 = 2.00 > 1.645."}
+- $z = 2.00$, do not reject $H_0$
+- $z = 1.00$, do not reject $H_0$
+- $z = 4.00$, reject $H_0$
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 29px"}
+| | Formula |
+|---|---|
+| level | $\alpha = P(\text{statistic in RR when } H_0 \text{ is true})$ |
+| type II error | $\beta = P(\text{statistic not in RR when } \theta = \theta_a)$ |
+| boundary, upper tail | $k = \theta_0 + z_\alpha\,\sigma_{\hat\theta}$ |
+| one mean | $z = \dfrac{\bar y - \mu_0}{s/\sqrt n}$ |
+| one proportion | $z = \dfrac{\hat p - p_0}{\sqrt{p_0(1 - p_0)/n}}$ |
+| two means | $z = \dfrac{(\bar y_1 - \bar y_2) - D_0}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A test is a rule fixed in advance: $H_0$, $H_a$, a statistic and a rejection region
+
+- $\alpha$ is the chance of rejecting a true $H_0$; $\beta$ is the chance of missing a true $H_a$
+
+- With $n$ fixed they move in opposite directions; more data improves both
+
+- In large samples one statistic does all the work: estimate minus claimed value, over the standard error
+
+- "Not rejected" does not mean "shown to be true"
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** we fixed $\alpha$ and took whatever $\beta$ came. How large must $n$ be to make $\beta$ small as well? And what should we report besides "reject" or "do not reject"? (Wackerly §§10.4–10.6)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §10.2, Exercises 10.2 to 10.7; §10.3, Exercises 10.17 to 10.35. Start with 10.2, 10.3, 10.6, 10.7, 10.21 and 10.33.
+
+**To hand yourself:**
+
+- For the currency analyst, find the rule $\{y \ge k\}$ with the largest $\alpha$ not above 0.10, and its $\beta$ at $p = 0.7$. *(Answer: $k = 14$, $\alpha = 0.058$, $\beta = 0.392$)*
+
+- The call centre takes $n = 144$ calls. Find $k$ for $\alpha = 0.05$ and then $\beta$ at 190 s. *(Answer: 185.5 s and 0.088)*
+
+- Both errors cost the call centre's regulator the same, and 180 s and 190 s are equally likely beforehand. Show that $k = 185$ minimises the expected cost, whatever $n$ is.
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

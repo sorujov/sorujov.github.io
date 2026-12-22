@@ -6,29 +6,24 @@ classes: wide
 share: false
 ---
 
-<div class="course-header">
-  <h1>Empirical Methods</h1>
-  <p>Open lecture notes on one question: when does a difference between two groups tell us what caused it? Each lecture takes one research design, shows what it needs in order to work, and tries it on real data where the answer can be checked.</p>
+<div class="lec-hero">
+  <div>
+    <p class="lec-hero__lead">When does a difference between two groups tell us what caused it?</p>
+    <p>Fourteen lectures of open notes. Each takes one research design, shows what it needs in order to work, and tries it on real data.</p>
+    <p>The structure and many of the papers discussed follow Patrick Gaulé&rsquo;s graduate course <em>Empirical Methods</em>, taught at CERGE-EI in 2016. The slides, the examples, the code and any errors are mine.</p>
+    <div class="lec-actions">
+      <a class="lec-btn lec-btn--main" href="/lectures/empirical-methods/01-selection-problem/selection_problem_lecture1.html" target="_blank" rel="noopener">Open Lecture 1</a>
+      <a class="lec-btn" href="#reading">Reading</a>
+    </div>
+  </div>
+  <img class="lec-hero__img" src="/lectures/empirical-methods/thumbs/hero.jpg" alt="Three-dimensional figures from the slides" width="960" height="600">
 </div>
 
-<p>The structure and many of the papers discussed follow Patrick Gaulé's graduate course <em>Empirical Methods</em>, taught at CERGE-EI in 2016. The slides, the examples, the code and any errors are mine.</p>
+<p>The slides open in the browser. The arrow keys move between slides and <code>F</code> gives full screen. The three-dimensional figures turn when you drag them, the quiz questions check themselves, and every number comes from R code that runs on data shipped with the deck.</p>
 
-<p>The lectures are added one at a time. Each deck opens with a short film that gives the idea before the formalism; it is narrated by a synthetic copy of my voice. The figures are interactive, the quiz questions check themselves, and every number comes from R code that runs on data shipped with the deck. Open a deck in a browser; the arrow keys move between slides, and <code>F</code> gives full screen.</p>
+<h2 id="lectures">Lectures</h2>
 
-<h3 class="tse-part">Comparisons</h3>
-<div class="schedule-table">
-  <table>
-    <thead><tr><th>&nbsp;</th><th>Lecture</th><th>What it covers</th><th>Materials</th></tr></thead>
-    <tbody>
-      <tr>
-        <td>1</td>
-        <td><strong>The Selection Problem</strong></td>
-        <td>Potential outcomes, selection bias, what randomisation buys, omitted variable bias, and controls that hurt. Data: a job-training lottery against a survey comparison.</td>
-        <td><div class="material-links"><a class="slide-link" href="/lectures/empirical-methods/01-selection-problem/selection_problem_lecture1.html" target="_blank">Slides &rarr;</a><a class="slide-link" href="/lectures/empirical-methods/01-selection-problem/video/lecture1_intuition.mp4" target="_blank">Film 1:45 &#9654;</a></div></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+{% include lecture-cards.html data="lectures_empirical" %}
 
 <h2 id="reading">Reading</h2>
 

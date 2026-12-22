@@ -1,0 +1,667 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 10: Event Studies"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Event Studies"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Build** the return a share would have earned without the event, and subtract it
+
+- **Test** a cumulative abnormal return, and say what a longer window costs
+
+- **Judge** a result against placebo dates instead of the normal table
+
+- **Correct** the inference when many firms share one event date
+:::
+
+---
+
+## 🔁 Warm-up: Last Time {.quiz-question}
+
+In a regression discontinuity design you **widen the bandwidth** around the cutoff. What usually happens to the estimated jump?
+
+- [Its variance falls and its bias can grow]{.correct data-explanation="✅ More observations, but further from the cutoff, where the two sides need not be comparable. Today the same trade-off returns with days instead of test scores."}
+- Its variance and its bias both fall
+- Its variance rises and its bias falls
+- Nothing: the jump is defined at the cutoff only
+
+---
+
+## ❓ What Is a New Name Worth?
+
+::: {style="font-size: 30px"}
+On Monday **10 August 2015**, after the New York market had closed, Google announced that it would become a holding company called **Alphabet**, with search and advertising reported apart from the experimental projects.
+
+On Tuesday its shares rose by **4.27%**.
+
+::: {.fragment}
+Was that the announcement? Shares move every day. On that Tuesday the S&P 500 **fell** by 0.96%.
+:::
+
+::: {.fragment}
+Last lecture compared people just below and just above a cutoff. Here the cutoff is a **date**, and there is one firm. The price just before is known. What we lack is the price just after, **had there been no news**.
+:::
+:::
+
+---
+
+## 📐 The Abnormal Return {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition
+Let $R_{it}$ be the return of firm $i$ on day $t$. The **abnormal return** is the return minus what was expected without the event:
+$$AR_{it} = R_{it} - E(R_{it} \mid \text{no event}).$$
+The second term is a **counterfactual**, so it needs a model.
+:::
+
+| Model | Expected return without the event |
+|---|---|
+| constant mean | $\bar R_i$, the firm's own average |
+| market-adjusted | $R_{mt}$, the return on the market |
+| **market model** | $\hat\alpha_i + \hat\beta_i R_{mt}$, fitted **before** the event |
+
+::: {.fragment}
+**Why prices?** In an efficient market the price moves **at once** to the new value of all future profits. One day shows what the accounts will show in years.
+:::
+:::
+
+---
+
+## 🗓️ The Timeline {.tight .nostretch}
+
+```{r}
+#| label: timeline
+#| echo: false
+#| fig-width: 10
+#| out-width: "1000px"
+#| fig-height: 2.6
+b <- data.frame(x0 = c(-69.5, -10.5, -5.5), x1 = c(-10.5, -5.5, 5.5), f = c("#4f74a8", "#d9d2c6", "#8b2635"))
+ggplot(b) + geom_rect(aes(xmin = x0, xmax = x1, ymin = 0, ymax = 1, fill = f)) + scale_fill_identity() +
+  annotate("segment", x = 0, xend = 0, y = -.15, yend = 1.35, linewidth = 1.3, colour = "#14130f") +
+  annotate("text", x = 0, y = 1.62, label = "day 0", size = 6.5, fontface = "bold", colour = "#14130f") +
+  annotate("text", x = -40, y = .5, label = "estimation window: fit the market model", colour = "white", size = 6.5) +
+  annotate("text", x = -8, y = 1.35, label = "gap", size = 6, colour = "#6f675b", hjust = .8) +
+  annotate("text", x = 6.2, y = .5, label = "event\nwindow", size = 5.8, hjust = 0, colour = "#8b2635", lineheight = .9) +
+  scale_x_continuous(breaks = c(-69, -40, -10, -5, 5), limits = c(-70, 14)) + ylim(-.15, 1.8) +
+  labs(x = "trading days relative to the event", y = NULL) +
+  theme(axis.text.y = element_blank(), panel.grid = element_blank())
+```
+
+::: {style="font-size: 28px"}
+- **Estimation window:** normal times only. The event must not teach the model what is normal.
+- **Gap:** keeps rumours before the event out of the estimates.
+- **Event window:** short, and chosen **before** looking at the returns.
+- **Day 0** is the first day on which the market can trade on the news. Alphabet was announced after the close on 10 August, so day 0 is **11 August**.
+:::
+
+---
+
+## 💻 Three Models, One Day {.tight}
+
+```{r}
+#| label: three-models
+#| code-fold: false
+d    <- read.csv("data/alphabet_2015.csv")
+day0 <- which(d$date == "2015-08-11")
+est  <- 1:59                             # 4 May to 27 July 2015
+est  <- est[d$date[est] != "2015-07-17"] # leave out an earnings day (see below)
+
+m <- lm(goog ~ sp500, data = d[est, ])
+round(coef(m), 4)
+100 * c(raw = d$goog[day0], constant_mean = d$goog[day0] - mean(d$goog[est]),
+        market_adjusted = d$goog[day0] - d$sp500[day0],
+        market_model = d$goog[day0] - predict(m, d[day0, ])[[1]]) |> round(4)
+```
+
+::: {style="font-size: 28px"}
+Google moved about 1.43% for each 1% of the market. On a day when the market lost 0.96%, the model expected a loss of 1.30%. The abnormal return is therefore **larger** than the raw one: 5.57% against 4.27%.
+:::
+
+---
+
+## 📊 The Abnormal Return Is a Vertical Distance {.tight .nostretch}
+
+```{r}
+#| label: scatter-fig
+#| echo: false
+#| fig-width: 10
+#| out-width: "1000px"
+#| fig-height: 4.1
+g <- d[1:59, ]; g$k <- ifelse(g$date == "2015-07-17", "e", "n"); a <- coef(m)
+ggplot(g, aes(100 * sp500, 100 * goog)) + geom_abline(intercept = 100 * a[1], slope = a[2], colour = "#4f74a8", linewidth = 1.2) +
+  geom_point(aes(colour = k), size = 3.2, alpha = .8) + scale_colour_manual(values = c(n = "#4f74a8", e = "#d99a00"), guide = "none") +
+  annotate("segment", x = 100 * d$sp500[day0], xend = 100 * d$sp500[day0], y = 100 * (a[1] + a[2] * d$sp500[day0]), yend = 100 * d$goog[day0], colour = "#8b2635", linewidth = 2) +
+  annotate("point", x = 100 * d$sp500[day0], y = 100 * d$goog[day0], size = 5.5, colour = "#8b2635") +
+  annotate("text", x = -1.03, y = 5.7, label = "11 August: +5.57%", colour = "#8b2635", size = 6.2, hjust = 1) +
+  annotate("text", x = .03, y = 15.7, label = "17 July: second-quarter results", colour = "#a87600", size = 6.2, hjust = 1) +
+  labs(x = "S&P 500 return, %", y = "Google return, %")
+```
+
+::: {style="font-size: 28px"}
+The line is the counterfactual. The red segment is the abnormal return. The gold point is **another event**: earnings, released the evening before, moved the share by 16%.
+:::
+
+---
+
+## 📐 How Uncertain Is an Abnormal Return? {.tight}
+
+::: {style="font-size: 29px"}
+Assume market-model errors are independent with mean 0 and variance $\sigma^2$. Add the abnormal returns over an event window of $L$ days:
+$$CAR = \sum_{t=\tau_1}^{\tau_2} AR_t, \qquad L = \tau_2 - \tau_1 + 1.$$
+
+::: {.fragment}
+If the estimation window is long, $\hat\alpha$ and $\hat\beta$ are almost exact and, with no event effect, $AR_t \approx e_t$. Variances of independent errors add:
+$$V(CAR) \approx V(e_{\tau_1}) + \cdots + V(e_{\tau_2}) = L\,\sigma^2, \qquad t = \frac{CAR}{\hat\sigma\sqrt{L}}.$$
+:::
+
+::: {.fragment}
+**Alphabet, day 0 alone:** $\hat\sigma = 0.80\%$, so $t = 5.57/0.80 = 6.9$.
+
+**Alphabet, days −5 to +5:** $CAR = 3.35\%$ and $t = 3.35/(0.805\sqrt{11}) = 1.3$. The news is the same. Ten ordinary days have been added to it.
+:::
+:::
+
+---
+
+## 🔬 Interactive: What a Long Window Costs {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1"></div><div id="p2"></div></div>
+<div class="s3ctl"><label for="p3">true effect</label><input id="p3" type="range" min="0.5" max="6" step="0.5" value="3" style="width:250px"><label for="p5">daily σ</label><input id="p5" type="range" min="0.6" max="2.4" step="0.2" value="1.2" style="width:250px"></div>
+<div class="s3ctl"><span id="p4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1"),B=document.getElementById("p2"),s=document.getElementById("p3"),u=document.getElementById("p5");
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?1-p:p};
+  const pow=(d,L,g)=>{const m=d/(g*Math.sqrt(L));return Phi(m-1.96)+Phi(-m-1.96)};
+  const D=S3.seq(0,6,30),L=S3.seq(1,31,30);
+  function draw(){
+    const d=+s.value,g=+u.value,c=L.map(l=>pow(d,l,g));
+    Plotly.react(A,[S3.surface(L,D,(l,e)=>pow(e,l,g),{opacity:.95,cmin:0,cmax:1,colorscale:[[0,"#d3ddec"],[1,"#2f5a96"]]}),S3.line3(L,L.map(()=>d),c.map(v=>v+.012),S3.RED,10)],
+      S3.layout3("window length L, days","true effect, %","power",1.02,{w:660,h:400,x:{tickvals:[1,11,21,31]},y:{tickvals:[2,4,6]},camera:{eye:{x:1.2,y:-1.5,z:.85},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:L,y:c,line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[1,31],y:[.05,.05],line:{color:"#8a8175",width:2,dash:"dot"},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[1,3,11],y:[1,3,11].map(l=>pow(d,l,g)),marker:{size:13,color:S3.DARK},hoverinfo:"skip"}],
+      S3.layout2("window length L, days","power at the chosen effect",[0,32],1.03,{w:470,h:400}),S3.cfg);
+    document.getElementById("p4").innerHTML="effect "+d.toFixed(1)+"%, σ "+g.toFixed(1)+"%: &nbsp;power <b>"+[1,3,11].map(l=>pow(d,l,g).toFixed(2)).join("</b>, <b>")+"</b> with windows of 1, 3, 11 days";
+  }
+  [A,B,s,u].forEach(S3.hold);s.addEventListener("input",draw);u.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The red path falls as days are added: the effect stays the same while the noise grows like $\sqrt{L}$. A window should be as short as the uncertainty about **when** the market learned the news allows.
+:::
+
+---
+
+## 💻 One Bad Day in the Estimation Window {.tight}
+
+```{r}
+#| label: contaminated
+#| code-fold: false
+tstat <- function(est, w) {                  # est: estimation days, w: event window
+  m  <- lm(goog ~ sp500, data = d[est, ])
+  ar <- d$goog[day0 + w] - predict(m, d[day0 + w, ])
+  c(sigma_pct = 100 * sigma(m), CAR_pct = 100 * sum(ar),
+    t = sum(ar) / (sigma(m) * sqrt(length(w))))
+}
+round(rbind("day 0, all 59 days"          = tstat(1:59, 0),
+            "day 0, without 17 July"      = tstat(est, 0),
+            "days -5..5, all 59 days"     = tstat(1:59, -5:5),
+            "days -5..5, without 17 July" = tstat(est, -5:5)), 2)
+```
+
+::: {style="font-size: 28px"}
+The abnormal return on day 0 hardly changes, but its $t$ falls from 6.9 to 2.4. One earnings day almost triples $\hat\sigma$. It also raises $\hat\alpha$, and over 11 days that error is subtracted eleven times. Decide which days to leave out, and say why, **before** computing the test.
+:::
+
+---
+
+## 📊 Ask the Other Days {.tight .nostretch}
+
+```{r}
+#| label: placebo-google
+#| echo: false
+#| fig-width: 10
+#| out-width: "1000px"
+#| fig-height: 3.3
+b <- read.csv("data/banks_2013_2018.csv")
+ar_at <- function(e, y, w = 0, T = 120, gap = 10) { s <- (e - gap - T):(e - gap - 1)
+  X <- cbind(1, b$market[s]); a <- solve(crossprod(X), crossprod(X, y[s])); y[e + w] - a[1] - a[2] * b$market[e + w] }
+ok <- (which(!is.na(b$GOOG))[1] + 70):nrow(b)
+pl <- data.frame(date = b$date[ok], ar = 100 * sapply(ok, ar_at, y = b$GOOG, T = 60))
+ev <- pl$ar[pl$date == "2015-08-11"]; n_big <- sum(abs(pl$ar) >= ev)
+stopifnot(nrow(pl) == 904, n_big == 7, round(ev, 1) == 4.7)
+ggplot(pl, aes(ar)) + geom_histogram(binwidth = .4, fill = "#8ba3c7", colour = "#fbf9f6") +
+  geom_vline(xintercept = c(-ev, ev), colour = "#8b2635", linewidth = 1.2, linetype = c("dashed", "solid")) +
+  annotate("text", x = ev + .25, y = 120, label = "11 August 2015", colour = "#8b2635", size = 6, hjust = 0) +
+  annotate("point", x = 16.7, y = 2, colour = "#d99a00", size = 4) +
+  annotate("text", x = 16.7, y = 24, label = "17 July 2015: +16.7%", colour = "#a87600", size = 6, hjust = .9) +
+  labs(x = "Google's one-day abnormal return on 904 trading days, %", y = "days")
+```
+
+::: {style="font-size: 28px"}
+Treat **every** day from July 2014 to February 2018 as if it were the event. On 7 of 904 days the abnormal return was at least as large in size as on 11 August 2015, that day included. The placebo $p$-value is $7/904 = 0.008$.
+
+The normal table, with $t = 6.9$, would say less than one in $10^{11}$. Returns have **fat tails**, and one firm on one day gets no help from the central limit theorem.
+:::
+
+---
+
+## 📐 Many Firms, One Average {.tight}
+
+::: {style="font-size: 28px"}
+Research papers average over $N$ events, so that the noise of single firms cancels:
+$$\overline{CAR} = \frac1N\sum_{i=1}^N CAR_i, \qquad t = \frac{\overline{CAR}}{s_{CAR}/\sqrt N}.$$
+
+This is a one-sample $t$ test. It needs the $CAR_i$ to be **independent**. That is plausible for 200 mergers on 200 dates, and wrong for 20 firms hit on the **same day**.
+
+::: {.fragment}
+::: {.callout-note}
+## Variance of an average with common correlation
+If every $CAR_i$ has variance $\sigma^2$ and every pair has correlation $\rho$, then
+$$V(\overline{CAR}) = \frac{1}{N^2}\left[N\sigma^2 + N(N-1)\rho\sigma^2\right] = \frac{\sigma^2}{N}\,\bigl[1 + (N-1)\rho\bigr].$$
+:::
+:::
+
+::: {.fragment}
+**Example.** 20 exporters, one devaluation, $\rho = 0.3$: the bracket is $1 + 19 \times 0.3 = 6.7$. The true standard error is $\sqrt{6.7} = 2.6$ times the reported one.
+:::
+:::
+
+---
+
+## 🔬 Interactive: A 5% Test That Is Not {.tight}
+
+```{=html}
+<div class="s3row"><div id="r1"></div><div id="r2"></div></div>
+<div class="s3ctl"><label for="r3">firms N</label><input id="r3" type="range" min="2" max="60" step="1" value="20" style="width:270px"><label for="r5">correlation ρ</label><input id="r5" type="range" min="0" max="0.8" step="0.02" value="0.3" style="width:270px"></div>
+<div class="s3ctl"><span id="r4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("r1"),B=document.getElementById("r2"),s=document.getElementById("r3"),u=document.getElementById("r5");
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?1-p:p};
+  const rej=(n,r)=>2*(1-Phi(1.96/Math.sqrt(1+(n-1)*r)));
+  const N=S3.seq(1,60,30).map(v=>Math.max(1,v)),R=S3.seq(0,.8,32);
+  function draw(){
+    const n=+s.value,r=+u.value,h=rej(n,r),X=S3.seq(1,60,59);
+    Plotly.react(A,[S3.surface(N,R,rej,{opacity:.88,cmin:0,cmax:.9,colorscale:[[0,"#dfe6f1"],[.25,"#8ba3c7"],[1,"#8b2635"]]}),S3.line3(N,N.map(()=>r),N.map(v=>rej(v,r)+.01),S3.DARK,8),
+      S3.line3([n,n],[r,r],[0,h],S3.GOLD,9),{type:"scatter3d",mode:"markers",x:[n],y:[r],z:[h+.015],marker:{size:8,color:S3.GOLD},hoverinfo:"skip"}],
+      S3.layout3("firms N","correlation ρ","false alarms",.9,{w:660,h:400,x:{tickvals:[20,40,60]},y:{tickvals:[.2,.4,.6]},camera:{eye:{x:-1.4,y:-1.35,z:.75},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:X,y:X.map(v=>rej(v,r)),line:{color:S3.DARK,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[1,60],y:[.05,.05],line:{color:"#8a8175",width:2,dash:"dot"},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[n],y:[h],marker:{size:15,color:S3.GOLD},hoverinfo:"skip"}],
+      S3.layout2("firms N","chance of a false alarm",[0,61],.9,{w:470,h:400}),S3.cfg);
+    document.getElementById("r4").innerHTML="N = "+n+", ρ = "+r.toFixed(2)+": &nbsp;true s.e. = <b>"+Math.sqrt(1+(n-1)*r).toFixed(1)+"</b> × reported, &nbsp;false alarms <b>"+(100*h).toFixed(0)+"%</b> instead of 5%";
+  }
+  [A,B,s,u].forEach(S3.hold);s.addEventListener("input",draw);u.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Along the edge $\rho = 0$ the test is honest for every $N$. Anywhere else, **more firms make it worse**: the reported error shrinks and the true one hardly moves.
+:::
+
+---
+
+## 💰 Case Study: Bank Shares After an Election
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+The US presidential election of **8 November 2016** ended with a result that most polls had not predicted. It was known during the night. Day 0 is Wednesday, 9 November.
+
+1. Did investors revalue banks relative to other firms?
+2. How sure can we be, with 22 banks but **one** election?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Shares:** daily returns of 22 large US banks, February 2013 to February 2018
+
+**Market:** equal-weighted mean of 447 other members of the S&P 500
+
+**Model:** market model on 120 days, then a gap of 10 days
+
+**Source:** public file of S&P 500 closing prices (Kaggle, C. Nugent)
+:::
+:::
+::::
+
+---
+
+## 🔬 Case Study: The Landscape {.tight}
+
+```{r}
+#| label: landscape-data
+#| echo: false
+#| results: asis
+banks <- names(b)[-(1:3)]; e <- which(b$date == "2016-11-09"); w <- -5:10
+AR  <- function(e, w) sapply(banks, function(k) ar_at(e, b[[k]], w))
+CAR <- lapply(c(0, -60, -120, -180), function(s) 100 * apply(AR(e + s, w), 2, cumsum))
+o   <- order(CAR[[1]][w == 3, ])
+mat <- function(M) paste0("[", paste(apply(M[, o], 2, function(r) paste0("[", paste(sprintf("%.2f", r), collapse = ","), "]")), collapse = ","), "]")
+stopifnot(b$date[e - c(60, 120, 180)] == c("2016-08-16", "2016-05-20", "2016-02-25"))
+cat(sprintf('<script>window.BK={n:["%s"],m:[%s]};</script>\n', paste(banks[o], collapse = '","'), paste(sapply(CAR, mat), collapse = ",")))
+```
+
+```{=html}
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="b2">day 0 is</label><select id="b2"><option value="0">9 November 2016, the election</option><option value="1">placebo: 16 August 2016</option><option value="2">placebo: 20 May 2016</option><option value="3">placebo: 25 February 2016</option></select><span id="b3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),d=document.getElementById("b2"),T=S3.seq(-5,10,15),F=BK.n.map((_,i)=>i);
+  function draw(){
+    const M=BK.m[+d.value],mean=T.map((_,j)=>M.reduce((a,r)=>a+r[j],0)/M.length);
+    const tr=[{type:"surface",x:T,y:F,z:M,showscale:false,hoverinfo:"skip",cmin:-16,cmax:16,colorscale:[[0,"#2f5a96"],[.35,"#a9bcd8"],[.5,"#f4efe6"],[.65,"#d9a3aa"],[1,"#7a1c2b"]],
+      contours:{y:{show:true,start:0,end:21,size:1,color:"rgba(20,19,15,.35)",width:1},x:{show:false}},lighting:{ambient:.85,diffuse:.35,specular:.05}},
+      S3.line3([0,0,0,0,0],[0,21,21,0,0],[-8,-8,19,19,-8],S3.DARK,5)];
+    Plotly.react(A,tr,{width:1000,height:425,margin:{l:0,r:0,t:0,b:0},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",
+      scene:{xaxis:{title:{text:"event day",font:{size:20}},tickvals:[-5,0,5,10],tickfont:{size:16}},yaxis:{title:{text:"bank",font:{size:20}},tickvals:[4,8,12,16,20],ticktext:[4,8,12,16,20].map(i=>BK.n[i]),tickfont:{size:15}},
+      zaxis:{title:{text:"CAR, %",font:{size:20}},range:[-8,19],tickvals:[-5,0,5,10,15],tickfont:{size:15}},aspectmode:"manual",aspectratio:{x:1.25,y:1.45,z:.8},camera:{eye:{x:-.85,y:-1.58,z:.62},center:{x:.05,y:.05,z:-.34}}}},S3.cfg);
+    document.getElementById("b3").innerHTML="average gain, days 0 to 3: <b>"+(mean[8]-mean[4]).toFixed(1)+"%</b>";
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Flat before the black frame at day 0, then **every** bank climbs. On the placebo dates, 60, 120 and 180 trading days earlier, the ground has no cliff at 0. One of them climbs at day −2: banks have other news days.
+:::
+
+---
+
+## 💻 Case Study: Three Tests of the Same Number {.tight}
+
+```{r}
+#| label: three-tests
+#| code-summary: "📦 Cumulative abnormal returns of 22 banks, days 0 to 3"
+#| code-fold: false
+CARi <- colSums(AR(e, 0:3))              # market model, 4 days, 22 banks
+R    <- sapply(banks, function(k) resid(lm(b[[k]][e - 130:11] ~ b$market[e - 130:11])))
+rho  <- mean(cor(R)[upper.tri(cor(R))]) # correlation before the election
+port <- rowMeans(R)                      # the 22 banks as ONE portfolio
+days <- 131:(nrow(b) - 3)                # every possible event date
+placebo <- sapply(days, function(k) sum(AR(k, 0:3)) / 22)
+
+round(c(CAR_pct = 100 * mean(CARi), rho = rho, t_22 = mean(CARi) / (sd(CARi) / sqrt(22)),
+        t_portfolio = mean(CARi) / sqrt(4 * sum(port^2) / 118),
+        dates = length(days), as_large = sum(abs(placebo) >= mean(CARi))), 2)
+```
+
+```{r}
+#| include: false
+stopifnot(length(days) == 1125, sum(abs(placebo) >= mean(CARi)) == 1, all(CARi > 0))
+```
+
+::: {style="font-size: 28px"}
+Outside the event the banks' abnormal returns have correlation 0.68, so 22 banks are worth far fewer than 22 observations. Counted as independent they give an absurd $t$. As one portfolio they give 5.5. Among 1125 possible dates, none does better.
+:::
+
+---
+
+## 📊 What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| out-width: "1000px"
+#| fig-height: 3.4
+C <- 100 * apply(AR(e, w), 2, cumsum); se <- 100 * sqrt(sum(port^2) / 118)
+g <- data.frame(day = rep(w, 22), car = c(C), bank = rep(banks, each = length(w)))
+h <- data.frame(day = w, car = rowMeans(C), lo = -1.96 * se * sqrt(w + 6), hi = 1.96 * se * sqrt(w + 6))
+ggplot(g, aes(day, car)) + geom_ribbon(data = h, aes(ymin = lo, ymax = hi), fill = "#d9d2c6", alpha = .7) +
+  geom_line(aes(group = bank), colour = "#8ba3c7", linewidth = .6) + geom_line(data = h, colour = "#8b2635", linewidth = 1.8) +
+  geom_vline(xintercept = -.5, linetype = "dashed", colour = "#14130f") + scale_x_continuous(breaks = seq(-5, 10, 5)) +
+  annotate("text", x = 7.5, y = -4, label = "95% band if nothing happened", size = 5.6, colour = "#6f675b") +
+  annotate("text", x = -3.4, y = 9, label = "average of 22 banks", size = 5.6, colour = "#8b2635") +
+  labs(x = "event day (0 = 9 November 2016)", y = "CAR from day −5, %")
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** in four days banks gained about 10.5% more than their market exposure explains, and they kept most of it.
+
+**What they do not say:** *why*. Expected interest rates, taxes and regulation all moved that week, and an event study adds them up. There was one election, so 22 banks do not make 22 experiments. The market model also assumes that $\beta$ stayed as it was before the election.
+:::
+
+---
+
+## 📐 Only the Surprise Is Priced
+
+::: {style="font-size: 29px"}
+A retailer trades at 100 AZN without a takeover and would trade at 130 with one. Before the announcement investors give the takeover probability $\pi = 0.6$.
+
+$$P_{\text{before}} = 0.6 \times 130 + 0.4 \times 100 = 118, \qquad \frac{130 - 118}{118} = 10.2\%.$$
+
+::: {.fragment}
+The takeover is worth **30%**. The event study finds **10.2%**.
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+## A small abnormal return has two readings
+In value terms the jump is $(1 - \pi) \times \Delta$: the effect $\Delta$, scaled down by what was already expected. Either the event does not matter, or it was no news.
+:::
+:::
+
+::: {.fragment}
+**In practice:** find the first date on which the news could be known, and look for drift before day 0. Rumour and insider trading both appear there.
+:::
+:::
+
+---
+
+## 🏢 Using Event Studies: Overconfident Managers {.tight}
+
+::: {style="font-size: 29px"}
+A price reaction becomes interesting when it is the **outcome** in a larger argument. Malmendier and Tate (2008) ask who makes acquisitions.
+
+- **Overconfidence** is measured by behaviour: a chief executive who keeps stock options long after a careful, undiversified manager would have cashed them.
+- **Prediction 1:** such managers buy other firms more often.
+- **Prediction 2:** their deals create less value.
+
+::: {.fragment}
+The second is tested with the acquirer's CAR on days −1, 0, +1. They report about **−0.90%** for overconfident managers against **−0.12%** for the others.
+:::
+
+::: {.fragment}
+**Read it with care.** The CAR of one deal measures the news in **that** deal. The **difference** between two groups of managers is a comparison of people who were not randomised: Lecture 1 again.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A regulator fines a listed mobile operator. The decision is published on Friday at 19:00, after trading. In the estimation window $\hat\alpha = 0$, $\hat\beta = 0.8$, $\hat\sigma = 1.5\%$. On Monday the operator returns −4.4% and the market −1.0%. On Tuesday they return +0.6% and +0.5%.
+
+**Five minutes, in pairs:**
+
+1. Which day is day 0? Compute its abnormal return and $t$.
+2. Compute the CAR for days 0 and 1, and its $t$.
+3. The press had written about a "likely fine" for two weeks. What does this do to your estimate?
+4. A colleague adds the three other operators, all fined by the same decision, and reports $t = 7$. What do you ask?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. **Monday**, the first day on which anyone could trade on the news. $AR_0 = -4.4 - 0.8(-1.0) = -3.6\%$ and $t = -3.6/1.5 = -2.4$.
+
+::: {.fragment}
+2. $AR_1 = 0.6 - 0.8(0.5) = 0.2\%$, so $CAR = -3.4\%$ and $t = -3.4/(1.5\sqrt 2) = -1.6$. One quiet day is enough to lose significance.
+:::
+
+::: {.fragment}
+3. Part of the fine was already in the price. The estimate is the effect of the **surprise**, smaller in size than the whole cost of the fine.
+:::
+
+::: {.fragment}
+4. "Are the four firms treated as independent?" They share a date and an industry. Put them in one portfolio, or compare with placebo dates.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Which Day Is Zero? {.quiz-question}
+
+An exporter publishes a profit warning at 18:30 on Thursday, after the exchange has closed. Day 0 is
+
+- [Friday]{.correct data-explanation="✅ Thursday's closing price was fixed before the news. Coding Thursday as day 0 would show no effect on the event day and a jump on the day after."}
+- Thursday, the date printed on the announcement
+- the average of Thursday and Friday
+- the first day of the estimation window
+
+---
+
+## 📝 Quiz #2: Stretch the Window {.quiz-question}
+
+An event moves a share by 3% on one day. Daily $\sigma$ is 1.5%. You report the CAR over 9 days instead of 1. On average, the $t$ statistic goes from 2 to
+
+- [about 0.67]{.correct data-explanation="✅ The effect stays 3%, and the standard error becomes 1.5% × √9 = 4.5%. So t = 3/4.5 = 0.67."}
+- about 6, because there are more observations
+- about 2, because the effect is the same
+- about 0.22
+
+---
+
+## 📝 Quiz #3: Fifty Banks, One Speech {.quiz-question}
+
+A central bank governor gives an unexpected speech. A study of 50 banks on that day finds a mean CAR with $t = 6$, computed as if the banks were independent. The main problem is
+
+- [the banks' abnormal returns are correlated, so the standard error is too small]{.correct data-explanation="✅ With ρ = 0.5 and N = 50 the variance is understated by 1 + 49 × 0.5 = 25.5 times. The corrected t would be 6/√25.5 = 1.2."}
+- fifty banks are too few for a t test
+- the market model cannot be used for banks
+- the event window should be longer
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 29px"}
+| | |
+|---|---|
+| market model | $R_{it} = \alpha_i + \beta_i R_{mt} + e_{it}$, fitted in the estimation window |
+| abnormal return | $AR_{it} = R_{it} - (\hat\alpha_i + \hat\beta_i R_{mt})$ |
+| cumulative, $L$ days | $CAR_i = \sum_t AR_{it}, \quad t = CAR_i/(\hat\sigma_i\sqrt L)$ |
+| average, separate dates | $t = \overline{CAR}/(s_{CAR}/\sqrt N)$ |
+| average, one date | $V(\overline{CAR}) = \frac{\sigma^2}{N}\,[1 + (N-1)\rho]$ |
+| placebo $p$-value | share of dates with $\lvert CAR\rvert$ at least as large |
+| anticipated event | jump $= (1 - \pi)\,\Delta$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- An event study is a counterfactual for a price: the market model says what the share would have done
+
+- Day 0 is the first day the market can trade on the news
+
+- Short windows have power. Long windows add noise, and need more faith in the model
+
+- Placebo dates give a $p$-value that respects fat tails
+
+- Firms that share a date share shocks. Treat them as one portfolio
+
+- A price measures the **surprise**, and the sum of everything that was learned that day
+
+::: {.fragment}
+**Next lecture:** placebo dates are one case of a general habit. How do we attack our own result, before a referee does?
+:::
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- MacKinlay, A. C. (1997). Event studies in economics and finance. *Journal of Economic Literature* 35(1), 13–39.
+- Malmendier, U. and Tate, G. (2008). Who makes acquisitions? CEO overconfidence and the market's reaction. *Journal of Financial Economics* 89(1), 20–43.
+- Huntington-Klein, N. (2021). *The Effect*, chapter 17. The Alphabet example and its data come from there.
+
+**Practice**
+
+1. Repeat the Alphabet study with the constant-mean model. Which of $CAR$, $\hat\sigma$ and $t$ changes most over days 0 to 3?
+2. In `banks_2013_2018.csv`, take 24 June 2016, the day after the British referendum, as day 0. Were banks hit more than their $\beta$ explains? Report the portfolio $t$ and the placebo rank.
+3. Show that $V(\overline{CAR}) \to \rho\sigma^2$ as $N \to \infty$. What does this say about adding firms?
+
+The structure of the lecture follows Patrick Gaulé's course. The slides, the code and any errors are mine.
+:::

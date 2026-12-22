@@ -1,0 +1,721 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Prediction and Correlation: The Mean Is Not the Next One"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-05-01"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Prediction and Correlation"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Separate** the uncertainty about a mean from the uncertainty about one new observation
+
+- **Build** a prediction interval for $Y$ at $x = x^*$, and say what more data can and cannot remove
+
+- **Test** $H_0: \rho = 0$ and $H_0: \rho = \rho_0$ from a sample correlation $r$
+
+- **Interpret** $r^2$ as a share of variation, and say what it leaves out
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last class located the line. Today we ask where the next **point** will fall, and then let $x$ be random too.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+Ten branches gave $\hat y = 4.5 + 1.5x$ with $\bar x = 5$. The 95% confidence interval for $E(Y)$ at $x^* = 8$ is $(14.45, 18.55)$. What does it describe?
+
+- [the mean number of mortgages over all branches with 8 advisers]{.correct data-explanation="✅ It is an interval for the parameter β0 + 8β1. It says nothing yet about how single branches scatter around that mean."}
+- where 95% of branches with 8 advisers will fall
+- the result of the next branch with 8 advisers
+- where 95% of the ten observed values fall
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## One new branch
+The bank opens a branch in Sumgait with **8 advisers**. Finance must put a number in next week's budget: how many mortgages will **this** branch sign?
+
+An analyst hands over the interval from last class, 14.45 to 18.55.
+:::
+
+::: {.fragment style="font-size: 30px"}
+Look at the ten branches again. Two of them sit 2 or more mortgages off the line, and $S = 1.5$.
+
+Even if we knew the line **perfectly**, one branch would still land above or below it. The analyst's interval ignores that scatter, so it is too short for the question asked.
+:::
+
+---
+
+## 🔬 Interactive: A Normal Curve on Every $x$ {.tight}
+
+```{=html}
+<div class="s3row"><div id="k1a"></div><div id="k1b"></div></div>
+<div class="s3ctl"><label for="ks1">advisers x*</label><input id="ks1" type="range" min="2" max="8" step="0.5" value="6"><select id="kd1"><option value="1.5">σ = 1.5</option><option value="0.8">σ = 0.8</option><option value="2.5">σ = 2.5</option></select><span id="kt1"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("k1a"),B=document.getElementById("k1b"),s=document.getElementById("ks1"),d=document.getElementById("kd1");
+  const phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  function Phi(z){const t=1/(1+.2316419*Math.abs(z)),p=phi(z)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p}
+  function draw(){
+    const c=+s.value,sg=+d.value,mu=x=>4.5+1.5*x,tr=[];
+    [2,3,4,5,6,7,8].forEach(x=>{const y=S3.seq(mu(x)-3.2*sg,mu(x)+3.2*sg,40),h=y.map(v=>phi((v-mu(x))/sg)/sg);
+      tr.push(S3.sheet(y.map(()=>x),y,h,"#8ba3c7",.42));tr.push(S3.line3(y.map(()=>x),y,h,"#4f74a8",4))});
+    const y=S3.seq(mu(c)-3.2*sg,mu(c)+3.2*sg,50),h=y.map(v=>phi((v-mu(c))/sg)/sg);
+    tr.push(S3.sheet(y.map(()=>c+.04),y,h,S3.RED,.85));tr.push(S3.line3(y.map(()=>c+.04),y,h,S3.DARK,6));
+    tr.push(S3.line3([1.5,8.5],[mu(1.5),mu(8.5)],[0.003,0.003],S3.DARK,9));
+    const zm=.55;
+    Plotly.react(A,tr,S3.layout3("advisers x","mortgages y","density",zm,{x:{range:[1.5,8.5],tickvals:[2,4,6,8]},y:{range:[0,25],tickvals:[0,10,20]},camera:{eye:{x:1.35,y:-1.1,z:.85},center:{x:0,y:0,z:-.13}}}),S3.cfg);
+    const g=S3.seq(0,25,150);
+    Plotly.react(B,[{x:g,y:g.map(v=>phi((v-mu(c))/sg)/sg),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[mu(c),mu(c)],y:[0,phi(0)/sg],mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],S3.layout2("mortgages y at x*","density",[0,25],zm),S3.cfg);
+    document.getElementById("kt1").innerHTML="E(Y) = <b>"+mu(c).toFixed(2)+"</b>, &nbsp;P(Y > 15) = <b>"+(1-Phi((15-mu(c))/sg)).toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The model $Y = \beta_0 + \beta_1 x + \varepsilon$: the line on the floor carries the means, and the same normal curve stands over each $x$. Finance asks about one draw from the red curve.
+:::
+
+---
+
+## 📐 The Error of a Prediction {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y^*$ be the **future** response at $x^*$. Predict it by $\hat Y^* = \hat\beta_0 + \hat\beta_1 x^*$. The error is $Y^* - \hat Y^*$, with mean
+$$E(Y^* - \hat Y^*) = (\beta_0 + \beta_1 x^*) - (\beta_0 + \beta_1 x^*) = 0.$$
+
+::: {.fragment}
+The new response was not used to fit the line, so $Y^*$ and $\hat Y^*$ are independent and their variances **add**:
+$$V(Y^* - \hat Y^*) = \underbrace{\sigma^2}_{\text{the new branch}} + \underbrace{\sigma^2\left[\frac1n + \frac{(x^*-\bar x)^2}{S_{xx}}\right]}_{\text{our error about the line}}.$$
+:::
+
+::: {.fragment}
+The second part shrinks as $n$ grows. The first part never does: it belongs to the branch, not to the study.
+:::
+:::
+
+---
+
+## 📐 The Prediction Interval {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## $100(1-\alpha)\%$ prediction interval for $Y$ at $x = x^*$ (§11.7)
+Under the normal linear model, with $n-2$ df,
+$$\hat\beta_0 + \hat\beta_1 x^* \pm t_{\alpha/2}\, S\sqrt{1 + \frac1n + \frac{(x^* - \bar x)^2}{S_{xx}}}.$$
+:::
+
+**Why.** $Y^* - \hat Y^*$ is normal, as a difference of independent normals. Divide by its standard deviation, replace $\sigma$ by $S$, and the ratio is $t$ with $n-2$ df.
+
+::: {.fragment}
+| Interval | Target | Half-width as $n, S_{xx} \to \infty$ |
+|---|---|---|
+| confidence | $E(Y)$, a **parameter** | $\to 0$ |
+| prediction | $Y^*$, a **random variable** | $\to z_{\alpha/2}\,\sigma$ |
+:::
+:::
+
+---
+
+## 🏦 The Budget for the Sumgait Branch
+
+::: {style="font-size: 30px"}
+From the ten branches: $n = 10$, $\bar x = 5$, $S_{xx} = 36$, $S = 1.5$, $t_{0.025} = 2.306$ (8 df). At $x^* = 8$ the point prediction is $4.5 + 1.5(8) = 16.5$.
+
+::: {.fragment}
+$$16.5 \pm 2.306\,(1.5)\sqrt{1 + \frac1{10} + \frac{(8-5)^2}{36}} = 16.5 \pm 3.459\sqrt{1.35} = 16.5 \pm 4.02$$
+:::
+
+::: {.fragment}
+| Interval at 8 advisers | From | To | Half-width |
+|---|---|---|---|
+| mean of all such branches | 14.45 | 18.55 | 2.05 |
+| **this** branch | 12.48 | 20.52 | 4.02 |
+:::
+
+::: {.fragment}
+Of the 1.35 under the root, 1 is the branch's own luck and only 0.35 is our ignorance of the line. A budget that must survive a bad week should use 12, not 14.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight}
+
+```{r}
+#| label: check-pred
+#| code-fold: false
+#| results: hold
+x <- c(2, 3, 3, 4, 5, 5, 6, 7, 7, 8)
+y <- c(6, 9.5, 8, 12.5, 11, 14.5, 13, 16, 14, 15.5)
+m <- lm(y ~ x);  new <- data.frame(x = 8)
+rbind(mean_response = predict(m, new, interval = "confidence")[1, ],
+      new_branch    = predict(m, new, interval = "prediction")[1, ]) |> round(2)
+# does it work? simulate 20000 studies, each followed by one new branch
+hit <- replicate(20000, {
+  y1 <- 4.5 + 1.5 * x + rnorm(10, sd = 1.5);  f <- lm.fit(cbind(1, x), y1)
+  s  <- sqrt(sum(f$residuals^2) / 8);  y_new <- 16.5 + rnorm(1, sd = 1.5)
+  e  <- abs(y_new - sum(f$coefficients * c(1, 8)));  k <- qt(.975, 8) * s
+  c(confidence = e < k * sqrt(.35), prediction = e < k * sqrt(1.35)) })
+rowMeans(hit)
+```
+
+```{r}
+#| label: cover
+#| include: false
+cc <- rowMeans(hit)
+```
+
+::: {style="font-size: 28px"}
+The prediction interval catches the new branch 95% of the time. The confidence interval catches it only `r sprintf("%.0f%%", 100*cc[1])` of the time.
+:::
+
+---
+
+## 🔬 Interactive: What More Data Cannot Buy {.tight}
+
+```{=html}
+<div class="s3row"><div id="k2a"></div><div id="k2b"></div></div>
+<div class="s3ctl"><label for="kn2">branches n</label><input id="kn2" type="range" min="10" max="40" step="5" value="15" style="width:250px"><label for="ks2">x*</label><input id="ks2" type="range" min="1" max="9" step="0.5" value="8" style="width:250px"><span id="kt2"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("k2a"),B=document.getElementById("k2b"),s=document.getElementById("ks2"),N=document.getElementById("kn2");
+  const sg=1.5,phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),mu=x=>4.5+1.5*x,g=S3.seq(1,9,40);
+  const rib=(h,col,op,z)=>({type:"surface",x:[g,g],y:[g.map(x=>mu(x)-h(x)),g.map(x=>mu(x)+h(x))],z:[g.map(()=>z),g.map(()=>z)],showscale:false,opacity:op,hoverinfo:"skip",colorscale:[[0,col],[1,col]],lighting:{ambient:1,diffuse:0}});
+  function draw(){
+    const c=+s.value,n=+N.value,v=x=>1/n+(x-5)*(x-5)/(3.6*n),hc=x=>1.96*sg*Math.sqrt(v(x)),hp=x=>1.96*sg*Math.sqrt(1+v(x));
+    const sc=sg*Math.sqrt(v(c)),sp=sg*Math.sqrt(1+v(c)),yc=S3.seq(mu(c)-3.3*sc,mu(c)+3.3*sc,50),yp=S3.seq(mu(c)-3.3*sp,mu(c)+3.3*sp,50);
+    const dc=yc.map(q=>phi((q-mu(c))/sc)/sc),dp=yp.map(q=>phi((q-mu(c))/sp)/sp);
+    const L=S3.layout3("advisers x","mortgages y","density",1.7,{x:{range:[1,9],tickvals:[2,4,6,8]},y:{range:[1,23],tickvals:[5,10,15,20]},camera:{eye:{x:1.85,y:-1.1,z:.95},center:{x:0,y:0,z:-.2}}});L.scene.aspectratio={x:1.15,y:1.25,z:1.1};
+    Plotly.react(A,[rib(hp,"#e6c9cc",.95,.004),rib(hc,"#8ba3c7",1,.014),S3.line3([1,9],[mu(1),mu(9)],[.024,.024],S3.DARK,7),
+      S3.sheet(yp.map(()=>c),yp,dp,S3.RED,.8),S3.line3(yp.map(()=>c),yp,dp,S3.RED,7),S3.sheet(yc.map(()=>c+.05),yc,dc,"#4f74a8",.6),S3.line3(yc.map(()=>c+.05),yc,dc,"#4f74a8",7)],
+      L,S3.cfg);
+    const band=(h,col)=>({x:g.concat(g.slice().reverse()),y:g.map(x=>mu(x)+h(x)).concat(g.slice().reverse().map(x=>mu(x)-h(x))),mode:"lines",fill:"toself",fillcolor:col,line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"});
+    Plotly.react(B,[band(hp,"rgba(139,38,53,.18)"),band(hc,"rgba(79,116,168,.6)"),{x:[1,9],y:[mu(1),mu(9)],mode:"lines",line:{color:S3.DARK,width:3},hoverinfo:"skip"},
+      {x:[c-.12,c-.12],y:[mu(c)-hp(c),mu(c)+hp(c)],mode:"lines",line:{color:S3.RED,width:7},hoverinfo:"skip"},{x:[c+.12,c+.12],y:[mu(c)-hc(c),mu(c)+hc(c)],mode:"lines",line:{color:"#2f5488",width:7},hoverinfo:"skip"}],
+      S3.layout2("advisers x","mortgages y",[.8,9.2],24),S3.cfg);
+    document.getElementById("kt2").innerHTML="n = "+n+", x* = "+c.toFixed(1)+": &nbsp;mean ± <b>"+hc(c).toFixed(2)+"</b>, &nbsp;new branch ± <b>"+hp(c).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(N);s.addEventListener("input",draw);N.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Blue: the estimated mean. Red: a new branch. With $\sigma = 1.5$ known and the $x_i$ equally spread, more data sharpen blue to a spike. Red stops at $\pm 1.96\sigma = \pm 2.94$.
+:::
+
+---
+
+## 🎲 When $x$ Is Random Too {.tight}
+
+::: {style="font-size: 29px"}
+A bank **chooses** how many advisers to hire. Nobody chooses the daily return of a market index: there $(X, Y)$ is a random pair. The model then describes a **conditional** mean, $E(Y \mid X = x) = \beta_0 + \beta_1 x$.
+
+::: {.callout-note}
+## The bivariate normal case (§11.8)
+If $(X, Y)$ is bivariate normal with means $\mu_X, \mu_Y$, variances $\sigma_X^2, \sigma_Y^2$ and correlation $\rho$, then given $X = x$ the variable $Y$ is normal with
+$$E(Y \mid X = x) = \beta_0 + \beta_1 x, \quad \beta_1 = \rho\,\tfrac{\sigma_Y}{\sigma_X}, \qquad V(Y \mid X = x) = \sigma_Y^2(1-\rho^2).$$
+:::
+
+::: {.fragment}
+Conditionally on the observed $x_i$, this is the same normal linear model. So the tests and intervals for $\beta_0$ and $\beta_1$ carry over unchanged.
+:::
+
+::: {.fragment}
+Since $\sigma_X, \sigma_Y > 0$, the slope is 0 exactly when $\rho = 0$. For a **bivariate normal** pair, that is the same as independence.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Line Inside the Hill {.tight}
+
+```{=html}
+<div class="s3row"><div id="k3a"></div><div id="k3b"></div></div>
+<div class="s3ctl"><label for="kr3">ρ</label><input id="kr3" type="range" min="-0.9" max="0.9" step="0.1" value="0.7" style="width:250px"><label for="ks3">x</label><input id="ks3" type="range" min="-2" max="2" step="0.25" value="1" style="width:250px"><span id="kt3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("k3a"),B=document.getElementById("k3b"),s=document.getElementById("ks3"),R=document.getElementById("kr3");
+  const g=S3.seq(-3,3,54),phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  function draw(){
+    const r=+R.value,c=+s.value,q=Math.sqrt(1-r*r),f=(a,b)=>phi(a)*phi((b-r*a)/q)/q,h=g.map(b=>f(c,b)),top=f(0,0);
+    const gl=g.filter(a=>Math.abs(r*a)<=3);
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:.55,cmin:0,cmax:top}),S3.sheet(g.map(()=>c),g,h,S3.RED,.9),S3.line3(g.map(()=>c),g,h,S3.DARK,6),
+      S3.line3(gl,gl.map(a=>r*a),gl.map(a=>f(a,r*a)+.004),S3.GOLD,10)],
+      S3.layout3("x","y","density",.38,{x:{range:[-3,3]},y:{range:[-3,3]},camera:{eye:{x:1.68,y:-.58,z:1.0},center:{x:0,y:0,z:-.21}}}),S3.cfg);
+    Plotly.react(B,[{x:g,y:g.map(phi),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:g,y:g.map(b=>phi((b-r*c)/q)/q),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x:[r*c,r*c],y:[0,phi(0)/q],mode:"lines",line:{color:S3.GOLD,width:5},hoverinfo:"skip"}],S3.layout2("y","density",[-3,3],.95),S3.cfg);
+    document.getElementById("kt3").innerHTML="ρ = "+r.toFixed(1).replace("-0.0","0.0")+", x = "+c.toFixed(2)+": &nbsp;E(Y | x) = <b>"+(r*c+0).toFixed(2).replace("-0.00","0.00")+"</b>, &nbsp;V(Y | x) = <b>"+(1-r*r).toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(R);s.addEventListener("input",draw);R.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Standard units. Gold: the regression line lifted onto the surface. Right: the marginal of $Y$ (dashed) and its conditional given $x$ (red). At $\rho = 0.7$ the variance falls by $\rho^2 = 49\%$.
+:::
+
+---
+
+## 📐 The Sample Correlation {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Sample correlation coefficient
+For a bivariate normal random sample, the maximum-likelihood estimator of $\rho$ is
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}} = \hat\beta_1\sqrt{\frac{S_{xx}}{S_{yy}}}.$$
+:::
+
+So $r$ is the slope in standard units, with $-1 \le r \le 1$ and the sign of $\hat\beta_1$.
+
+::: {.fragment}
+**Its square is a share.** Since $\text{SSE} = S_{yy} - \hat\beta_1 S_{xy}$,
+$$r^2 = \frac{\hat\beta_1 S_{xy}}{S_{yy}} = \frac{S_{yy} - \text{SSE}}{S_{yy}} = 1 - \frac{\text{SSE}}{S_{yy}}.$$
+:::
+
+::: {.fragment}
+So the **coefficient of determination** $r^2$ is the share of the variation in $y$ that the line accounts for.
+:::
+:::
+
+---
+
+## 📐 Testing $\rho = 0$ Is Testing $\beta_1 = 0$ {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Test of $H_0: \rho = 0$ (bivariate normal sample)
+$$T = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}} \quad \text{has a } t \text{ distribution with } n-2 \text{ df when } H_0 \text{ is true.}$$
+:::
+
+**Proof.** Start from the slope statistic. Put $\hat\beta_1 = r\sqrt{S_{yy}/S_{xx}}$ and $S^2 = \dfrac{\text{SSE}}{n-2} = \dfrac{(1-r^2)S_{yy}}{n-2}$:
+
+::: {.fragment}
+$$\frac{\hat\beta_1}{S/\sqrt{S_{xx}}} = \frac{r\sqrt{S_{yy}/S_{xx}}\;\sqrt{S_{xx}}\,\sqrt{n-2}}{\sqrt{(1-r^2)\,S_{yy}}} = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}}. \qquad \blacksquare$$
+:::
+
+::: {.fragment}
+The two tests are one test. Notice what $t$ mixes: the **strength** of the relation, $r$, and the **amount** of data, $n$. With $n$ large enough, a feeble $r$ becomes significant.
+:::
+:::
+
+---
+
+## 🏦 The Ten Branches Once More {.tight}
+
+::: {style="font-size: 30px"}
+We had $S_{xx} = 36$, $S_{xy} = 54$, $\text{SSE} = 18$, so $S_{yy} = 18 + 1.5(54) = 99$.
+
+::: {.fragment}
+$$r = \frac{54}{\sqrt{36 \times 99}} = 0.905, \qquad r^2 = 1 - \frac{18}{99} = 0.818$$
+The number of advisers accounts for 82% of the variation in mortgages across these branches.
+:::
+
+::: {.fragment}
+$$t = \frac{0.905\sqrt{8}}{\sqrt{1 - 0.818}} = 6.00,$$
+the same value we found for the slope last class.
+:::
+
+::: {.fragment}
+Two warnings.
+
+- The bank **chose** the numbers of advisers, so 0.905 estimates no population $\rho$. It still summarises the fit.
+
+- Widen the range of $x$ and $r^2$ rises, with the same line and the same $\sigma$.
+:::
+:::
+
+---
+
+## 👀 Four Pictures, One Correlation {.tight .nostretch}
+
+```{r}
+#| label: anscombe
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.5
+a <- do.call(rbind, lapply(1:4, function(i) data.frame(set = paste("set", i), x = anscombe[[i]], y = anscombe[[i + 4]])))
+rs <- sapply(1:4, function(i) cor(anscombe[[i]], anscombe[[i + 4]]))
+ggplot(a, aes(x, y)) + geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "#8b2635", linewidth = 1.3, fullrange = TRUE) +
+  geom_point(size = 2.8, colour = "#4f74a8") + facet_wrap(~set, nrow = 1) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), strip.text = element_text(size = 18))
+```
+
+::: {style="font-size: 29px; margin-top: -46px"}
+Anscombe's quartet (R data set `anscombe`), built to make a point. In all four sets $r = `r sprintf("%.2f", rs[1])`$ and the line is $\hat y = 3.0 + 0.5x$.
+
+::: {.fragment}
+Only the first fits our model. The second is a curve, the third is bent by one outlier, and in the fourth a single point makes the slope. **Plot first. Then quote $r$.**
+:::
+:::
+
+---
+
+## 📐 Testing a Correlation Other Than 0 {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Fisher's $Z$ (bivariate normal sample, $n$ moderately large)
+For $\rho \neq 0$ the distribution of $r$ is skewed, but $\frac12\ln\frac{1+r}{1-r}$ is approximately normal with mean $\frac12\ln\frac{1+\rho}{1-\rho}$ and variance $\frac1{n-3}$. To test $H_0: \rho = \rho_0$ use
+$$Z = \sqrt{n-3}\left[\tfrac12\ln\tfrac{1+r}{1-r} - \tfrac12\ln\tfrac{1+\rho_0}{1-\rho_0}\right].$$
+:::
+
+::: {.fragment}
+**A pension fund** says it diversifies: the correlation of its monthly return with the market is at most 0.4. Over $n = 39$ months, $r = 0.62$. Test $H_0: \rho = 0.4$ against $H_a: \rho > 0.4$ at $\alpha = 0.05$:
+$$z = \sqrt{36}\,(0.725 - 0.424) = 1.81 > 1.645.$$
+Reject: the fund follows the market more closely than it says ($p = 0.035$).
+:::
+
+::: {.fragment}
+A 95% interval: $0.725 \pm 1.96/6$ is $(0.398,\ 1.052)$. Transform back to get $0.38 < \rho < 0.78$.
+:::
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A hotel in Gabala compared 27 weeks: $x$ is spending on online advertising (hundred AZN) and $Y$ the rooms booked.
+$$\hat y = 40 + 3x, \qquad \bar x = 10, \qquad S_{xx} = 150, \qquad S = 6.$$
+
+**Five minutes, in pairs** ($t_{0.025} = 2.060$ with 25 df):
+
+1. Next week the hotel spends 14. Give a 95% interval for the rooms booked **that week**.
+2. Give a 95% interval for the **mean** over all weeks with spending 14.
+3. Find SSE, then $S_{yy}$, then $r^2$ and $r$. Check that the $t$ from $r$ equals the $t$ from the slope.
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+The point estimate is $40 + 3(14) = 82$ in both cases, and $\frac1{27} + \frac{(14-10)^2}{150} = 0.1437$.
+
+1. $82 \pm 2.060\,(6)\sqrt{1.1437} = 82 \pm 13.2$, or $(68.8,\ 95.2)$ rooms.
+
+::: {.fragment}
+2. $82 \pm 2.060\,(6)\sqrt{0.1437} = 82 \pm 4.7$, or $(77.3,\ 86.7)$ rooms.
+:::
+
+::: {.fragment}
+3. $\text{SSE} = 25 \times 36 = 900$, and $\hat\beta_1 S_{xy} = \hat\beta_1^2 S_{xx} = 1350$, so $S_{yy} = 2250$. Then
+$$r^2 = \frac{1350}{2250} = 0.60, \quad r = 0.775, \quad \frac{0.775\sqrt{25}}{\sqrt{0.40}} = 6.12 = \frac{3}{6/\sqrt{150}}.$$
+:::
+
+::: {.fragment}
+The first interval is for the manager who must staff the desk next week. The second is for the owner who judges the advertising over many weeks.
+:::
+:::
+
+---
+
+## 💰 Case Study: Pricing a Chief Executive
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 💼 The question
+
+A board must set the pay of its next chief executive. Larger firms pay more. How far does size alone go?
+
+1. How strong is the correlation?
+2. What is typical pay at a firm with sales of \$4 billion?
+3. How well can we predict **one** executive's pay?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** 209 US chief executives, 1990 pay and firm sales, sampled from *Business Week*, 6 May 1991 (Wooldridge's `ceosal1`)
+
+**Transformation:** $X = \ln(\text{sales})$, $Y = \ln(\text{salary})$, as in §11.9 of the book: pay grows by a **percentage**
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Correlation, Mean, Prediction
+
+```{r}
+#| label: case-fit
+#| results: hold
+#| code-fold: false
+ceo <- read.csv("data/ceosal1.csv")          # salary in $1000, sales in $ million
+X <- log(ceo$sales); Y <- log(ceo$salary); n <- length(X)
+r <- cor(X, Y)
+rho_ci <- tanh(atanh(r) + c(-1, 1) * 1.96 / sqrt(n - 3))      # Fisher
+round(c(n = n, r = r, r2 = r^2, t = r * sqrt(n - 2) / sqrt(1 - r^2),
+        lower = rho_ci[1], upper = rho_ci[2]), 3)
+mc <- lm(Y ~ X);  at <- data.frame(X = log(4000))
+round(exp(rbind(typical = predict(mc, at, interval = "confidence")[1, ],
+                one_ceo = predict(mc, at, interval = "prediction")[1, ])))     # $1000
+```
+
+::: {style="font-size: 28px"}
+Exponents turn the limits for $\ln(\text{salary})$ back into thousand dollars. Under the model the typical value is then a **median**, because the exponential of a mean of logs is not a mean.
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+gx <- data.frame(X = seq(min(X), max(X), length.out = 120))
+pc <- exp(predict(mc, gx, interval = "confidence")); pp <- exp(predict(mc, gx, interval = "prediction"))
+D  <- data.frame(s = exp(gx$X) / 1000, f = pc[, 1], cl = pc[, 2], cu = pc[, 3], pl = pp[, 2], pu = pp[, 3])
+obs <- exp(predict(mc, interval = "prediction")); out <- sum(ceo$salary < obs[, 2] | ceo$salary > obs[, 3])
+gap <- mean(resid(mc)[ceo$utility == 1])
+ggplot(D, aes(s)) + geom_ribbon(aes(ymin = pl, ymax = pu), fill = "#8b2635", alpha = 0.14) +
+  geom_ribbon(aes(ymin = cl, ymax = cu), fill = "#4f74a8", alpha = 0.55) + geom_line(aes(y = f), linewidth = 1.2) +
+  geom_point(data = ceo, aes(sales / 1000, salary, colour = factor(utility, labels = c("other firms", "transport and utilities"))), size = 2.2, alpha = 0.85) +
+  scale_x_log10(labels = function(v) format(v, drop0trailing = TRUE, trim = TRUE)) + scale_y_log10(labels = function(v) format(v, big.mark = ",", trim = TRUE)) +
+  scale_colour_manual(values = c("#14130f", "#d99a00"), name = NULL) +
+  labs(x = "sales, billion dollars (log scale)", y = "salary, $1000 (log scale)") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), legend.position = "top", legend.margin = margin(0, 0, -8, 0), axis.title.y = element_text(size = 15))
+```
+
+::: {style="font-size: 28px; margin-top: -46px"}
+**What the data say:** size settles the typical pay within about 7% either way, yet one executive at a \$4 billion firm may earn from 0.39 to 2.83 million. With $r^2 = 0.21$, most of the variation is elsewhere. The model fails for transport and utilities, whose pay is about `r sprintf("%.0f%%", 100*(1-exp(gap)))` below the line, and for the few very highly paid: one earned \$14.8 million.
+:::
+
+---
+
+## 🏛️ Economics Option: One Household or the Average One? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+```{r}
+#| label: econ
+#| include: false
+en <- read.csv("data/engel.csv"); me <- lm(foodexp ~ income, en); b <- coef(me)
+E1 <- predict(me, data.frame(income = 1000), interval = "confidence"); E2 <- predict(me, data.frame(income = 1000), interval = "prediction")
+gam <- b[1] / (1 - b[2]); q3 <- cut(en$income, quantile(en$income, 0:3/3), include.lowest = TRUE); sds <- tapply(resid(me), q3, sd)
+sh <- (b[1] + b[2] * c(500, 1000, 2000)) / c(500, 1000, 2000)
+```
+
+::: {style="font-size: 28px"}
+A household with income $x$ spends $f > \gamma$ on food and $g$ on the rest, where $\gamma$ is a minimum need:
+$$\max_{f,\,g}\; \alpha\ln(f - \gamma) + (1-\alpha)\ln g \quad \text{subject to } f + g = x.$$
+With $g = x - f$ the first-order condition is
+$$\frac{\alpha}{f-\gamma} = \frac{1-\alpha}{x-f} \;\Rightarrow\; f = \underbrace{(1-\alpha)\gamma}_{\beta_0} + \underbrace{\alpha}_{\beta_1}\,x.$$
+
+A **straight line**. If $\gamma > 0$ the food share $f/x$ falls as income rises: Engel's law.
+
+::: {.callout-tip}
+## 🍞 The data
+Income and food spending of 235 Belgian working-class households, francs per year. At $x^* = 1000$, what do they spend on food **on average**, and what will **one** spend?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+:::: columns
+::: {.column width="54%"}
+```{r}
+#| label: econ-fig
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.1
+gi <- data.frame(income = seq(377, 2800, length.out = 80))
+G <- cbind(gi, c = predict(me, gi, interval = "confidence"), p = predict(me, gi, interval = "prediction"))
+ggplot(G, aes(income)) + geom_ribbon(aes(ymin = p.lwr, ymax = p.upr), fill = "#8b2635", alpha = 0.15) +
+  geom_ribbon(aes(ymin = c.lwr, ymax = c.upr), fill = "#4f74a8", alpha = 0.6) + geom_line(aes(y = c.fit), linewidth = 1.1) +
+  geom_point(data = subset(en, income < 2850), aes(y = foodexp), size = 1.7, alpha = 0.7) +
+  labs(x = "income, francs (one above 2850 not drawn)", y = "food, francs") + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+:::
+
+::: {.column width="46%"}
+::: {style="font-size: 28px"}
+$$\hat f = `r sprintf("%.1f", b[1])` + `r sprintf("%.3f", b[2])`\,x$$
+so $\hat\alpha = `r sprintf("%.3f", b[2])`$ and $\hat\gamma = `r sprintf("%.0f", gam)`$ francs.
+
+At $x^* = 1000$, 95% intervals:
+
+| | Food, francs |
+|---|---|
+| average | `r sprintf("%.0f to %.0f", E1[2], E1[3])` |
+| one household | `r sprintf("%.0f to %.0f", E2[2], E2[3])` |
+
+Food share: `r sprintf("%.0f%%", 100*sh[1])` at 500, `r sprintf("%.0f%%", 100*sh[2])` at 1000, `r sprintf("%.0f%%", 100*sh[3])` at 2000. But `r sum(en$foodexp < gam)` poor households spend less than $\hat\gamma$, which this utility forbids.
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+**The point:** the average is pinned down well, one household poorly. The scatter also **fans out**: residual s.d. is `r round(sds[1])` in the poorest third and `r round(sds[3])` in the richest, so one $\sigma$ misstates both.
+:::
+
+---
+
+## 📝 Quiz #1: The Limit of Data {.quiz-question}
+
+The line is estimated from ever more branches, with the same spread of $x$. The half-width of the 95% **prediction** interval at $x^*$ tends to
+
+- [$1.96\,\sigma$]{.correct data-explanation="✅ The terms 1/n and (x* − x̄)²/Sxx vanish, S tends to σ and t to 1.96, but the 1 under the root stays."}
+- $0$
+- $1.96\,\sigma/\sqrt n$
+- infinity
+
+---
+
+## 📝 Quiz #2: Is It Significant? {.quiz-question}
+
+A sample of $n = 27$ pairs gives $r = 0.50$. The statistic for $H_0: \rho = 0$ is about
+
+- [$2.89$]{.correct data-explanation="✅ t = 0.5·√25/√(1 − 0.25) = 2.5/0.866 = 2.89, on 25 df. It exceeds 2.060, so reject at the 5% level."}
+- $2.50$
+- $0.50$
+- $3.33$
+
+---
+
+## 📝 Quiz #3: From $r^2$ to $r$ {.quiz-question}
+
+A regression of electricity demand on price gives $\hat\beta_1 = -4$ and $r^2 = 0.64$. Which statement is right?
+
+- [$r = -0.8$, and the line accounts for 64% of the variation in demand]{.correct data-explanation="✅ r has the sign of the slope, so r = −√0.64 = −0.8. The share of variation is r², not |r|."}
+- $r = 0.8$, and the line accounts for 64% of the variation in demand
+- $r = -0.8$, and the line accounts for 80% of the variation in demand
+- $r = -4$, because $r$ measures the slope
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 29px"}
+| Purpose | Formula | Reference |
+|---|---|---|
+| mean response at $x^*$ | $\hat y^* \pm t_{\alpha/2}S\sqrt{\frac1n + \frac{(x^*-\bar x)^2}{S_{xx}}}$ | $t$, $n-2$ df |
+| new response at $x^*$ | $\hat y^* \pm t_{\alpha/2}S\sqrt{1 + \frac1n + \frac{(x^*-\bar x)^2}{S_{xx}}}$ | $t$, $n-2$ df |
+| correlation | $r = S_{xy}\big/\sqrt{S_{xx}S_{yy}}$ | |
+| share accounted for | $r^2 = 1 - \text{SSE}/S_{yy}$ | |
+| test $\rho = 0$ | $t = r\sqrt{n-2}\big/\sqrt{1-r^2}$ | $t$, $n-2$ df |
+| test $\rho = \rho_0$ | $z = \sqrt{n-3}\left[\frac12\ln\frac{1+r}{1-r} - \frac12\ln\frac{1+\rho_0}{1-\rho_0}\right]$ | normal, approx. |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A confidence interval is for a mean. A prediction interval is for one new value, and it carries the extra $\sigma^2$
+
+- More data shrink the first to a point and the second only to $\pm z_{\alpha/2}\,\sigma$
+
+- For a bivariate normal pair, the regression line is the ridge of conditional means, and $\rho = 0$ means independence
+
+- $r^2$ is a share of variation. It does not say that the line is the right shape
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** pay depends on more than size. With **two** explanatory variables the line becomes a plane, and matrices keep the algebra short (Wackerly §§11.9 and 11.10). We then review for Midterm II.
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 29px"}
+**Wackerly, 7th edition:** §11.7, Exercises 11.42 to 11.47; §11.8, Exercises 11.48 to 11.60. Start with 11.42, 11.48, 11.52, 11.55 and 11.56.
+
+**To hand yourself:**
+
+- For the ten branches, find a 95% prediction interval at $x^* = 5$. *(Answer: $12 \pm 3.63$)*
+
+- With $n = 10$, how large must $r$ be to reject $\rho = 0$ in a two-tailed 5% test? *(Answer: $\lvert r \rvert > 0.632$)*
+
+- A month has $n = 21$ trading days and $r = 0.30$. Test $\rho = 0$. Repeat with $n = 252$ days and the same $r$. *(Answer: $t = 1.37$ and $t = 4.97$)*
+:::
+
+::: {style="font-size: 26px"}
+Dr. Samir Orujov, sorujov@ada.edu.az, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

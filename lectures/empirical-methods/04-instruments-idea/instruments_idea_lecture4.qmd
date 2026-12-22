@@ -1,0 +1,673 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 4: The Idea of an Instrument"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — The Idea of an Instrument"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+suppressPackageStartupMessages(library(AER))       # ivreg, coeftest, vcovHC
+theme_set(theme_minimal(base_size = 19))
+card <- read.csv("data/card.csv"); card$expersq <- card$exper^2
+paper <- theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **State** the three conditions that make a variable an instrument, and say which of them can be tested
+
+- **Compute** a causal effect as reduced form divided by first stage
+
+- **Run** two-stage least squares, and explain why its second stage must not be run by hand
+
+- **Attack** an exclusion restriction, and measure how much a violation would matter
+:::
+
+---
+
+## 🔁 Warm-Up: Last Lecture {.quiz-question}
+
+Matching on the propensity score recovers the effect of a treatment when, besides overlap,
+
+- [treatment is as good as random among units with the same observed covariates]{.correct data-explanation="✅ This is selection on observables. Matching balances the covariates we have; it says nothing about those we do not."}
+- the treated and the untreated groups have the same size
+- the propensity score has a high R² for treatment
+- the outcome is normally distributed
+
+---
+
+## ❓ What If the Confounder Has No Column?
+
+::: {style="font-size: 30px"}
+Among American men in 1976, one more year of schooling goes with about **7.5% higher wages**, holding region, race and experience fixed. Is that what a year of school does?
+
+::: {.fragment}
+Able and ambitious people stay in school longer, and would earn more anyway. Regression and matching both need a **column for ambition**. No survey has one.
+:::
+
+::: {.fragment}
+::: {.callout-important}
+## A change of question
+Until now we asked: *what must I hold fixed?* Today we ask: *what moved schooling for a reason that has nothing to do with ambition?*
+:::
+:::
+
+::: {.fragment}
+If something did, we can use **only that part** of the variation and discard the rest.
+:::
+:::
+
+---
+
+## 💡 Clean Variation and Dirty Variation
+
+```{=html}
+<svg viewBox="0 0 1120 330" style="width:1080px;display:block;margin:0 auto" font-family="Inter Variable, Inter, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14130f"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b2635"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a59b8b"/></marker></defs>
+<g stroke-width="4" fill="none"><path d="M262 210H446" stroke="#14130f" marker-end="url(#ah)"/><path d="M676 210H856" stroke="#8b2635" marker-end="url(#ar)"/>
+<path d="M700 72L596 164" stroke="#a59b8b" stroke-dasharray="9 7" marker-end="url(#ag)"/><path d="M824 72L936 164" stroke="#a59b8b" stroke-dasharray="9 7" marker-end="url(#ag)"/></g>
+<g stroke-width="2.5"><rect x="22" y="168" width="238" height="84" rx="12" fill="#fff" stroke="#d99a00"/><rect x="450" y="168" width="224" height="84" rx="12" fill="#fff" stroke="#4f74a8"/><rect x="860" y="168" width="224" height="84" rx="12" fill="#fff" stroke="#8b2635"/><rect x="650" y="8" width="224" height="62" rx="12" fill="#f4f0ea" stroke="#a59b8b" stroke-dasharray="8 6"/></g>
+<g text-anchor="middle" fill="#14130f" font-size="26" font-weight="600"><text x="141" y="203">Z instrument</text><text x="562" y="203">D treatment</text><text x="972" y="203">Y outcome</text><text x="762" y="47">U unobserved</text></g>
+<g text-anchor="middle" fill="#6f675b" font-size="22"><text x="141" y="234">a college nearby</text><text x="562" y="234">years of school</text><text x="972" y="234">wage</text><text x="354" y="194" fill="#14130f">moves D</text><text x="768" y="194" fill="#8b2635">effect τ</text><text x="354" y="300">no arrow from Z to Y that avoids D, and no link between Z and U</text></g>
+</svg>
+```
+
+::: {style="font-size: 30px"}
+Schooling varies for two reasons: some of it comes from $U$, some from $Z$. The first part is **dirty**, because $U$ also moves wages. The second is **clean**.
+
+An instrument lets us compare people whose schooling differs **only because of $Z$**.
+:::
+
+---
+
+## 📐 Three Conditions {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition
+Let $Y_i = \alpha + \tau D_i + u_i$ with $\operatorname{Cov}(D_i, u_i) \neq 0$. A variable $Z_i$ is an **instrument** for $D_i$ if
+
+1. **Relevance:** $\operatorname{Cov}(Z_i, D_i) \neq 0$.
+2. **Independence:** $Z_i$ is as good as randomly assigned, possibly given covariates.
+3. **Exclusion:** $Z_i$ affects $Y_i$ only through $D_i$.
+
+Conditions 2 and 3 together give $\operatorname{Cov}(Z_i, u_i) = 0$.
+:::
+
+| Condition | Can the data check it? |
+|---|---|
+| Relevance | Yes: regress $D$ on $Z$ |
+| Independence | In part: is $Z$ related to traits fixed beforehand? |
+| Exclusion | **No.** It needs an argument about how the world works |
+:::
+
+---
+
+## 📐 The Effect Is a Ratio {.tight}
+
+::: {style="font-size: 29px"}
+Take the covariance of $Z_i$ with both sides of $Y_i = \alpha + \tau D_i + u_i$:
+
+$$\operatorname{Cov}(Z_i, Y_i) = \tau \operatorname{Cov}(Z_i, D_i) + \underbrace{\operatorname{Cov}(Z_i, u_i)}_{=\,0}.$$
+
+::: {.fragment}
+Relevance lets us divide. Then divide top and bottom by $\operatorname{Var}(Z_i)$:
+
+$$\tau = \frac{\operatorname{Cov}(Z_i, Y_i)}{\operatorname{Cov}(Z_i, D_i)} = \frac{\operatorname{Cov}(Z_i, Y_i)/\operatorname{Var}(Z_i)}{\operatorname{Cov}(Z_i, D_i)/\operatorname{Var}(Z_i)} = \frac{\text{reduced form}}{\text{first stage}}.$$
+:::
+
+::: {.fragment}
+- **First stage:** the slope from regressing the **treatment** on $Z$.
+- **Reduced form:** the slope from regressing the **outcome** on $Z$.
+:::
+
+::: {.fragment}
+Both are ordinary regressions, and both are causal if $Z$ is as good as random. Exclusion is needed only for the **division**.
+:::
+:::
+
+---
+
+## 📐 When the Instrument Is a Yes or a No
+
+::: {style="font-size: 30px"}
+If $Z_i \in \{0, 1\}$, each regression slope is a difference between two means.
+
+::: {.callout-note}
+## The Wald estimator
+$$\hat\tau_{W} = \frac{\bar Y_{Z=1} - \bar Y_{Z=0}}{\bar D_{Z=1} - \bar D_{Z=0}}$$
+:::
+
+::: {.fragment}
+The numerator says how much the outcome moved when $Z$ was switched on. But $Z$ moved the treatment of only **some** people. The denominator says how many, so the division scales the effect up **per person moved**.
+:::
+
+::: {.fragment}
+If everybody complies, the denominator is 1 and we are back to a randomised experiment.
+:::
+:::
+
+---
+
+## 🧮 Worked Example: Export Vouchers
+
+::: {style="font-size: 28px"}
+An agency has 1,200 small exporters and draws 600 by lot. Winners get a voucher for an export consultant. Some do not use it, and some losers pay for a consultant themselves.
+
+| | Voucher ($Z=1$) | No voucher ($Z=0$) | Difference |
+|---|---|---|---|
+| used a consultant ($D$) | 60% | 10% | **0.50** |
+| export growth, % ($Y$) | 8.0 | 5.0 | **3.0** |
+
+::: {.fragment}
+$$\hat\tau_W = \frac{8.0 - 5.0}{0.60 - 0.10} = \frac{3.0}{0.50} = 6.0 \text{ percentage points per firm that was moved.}$$
+:::
+
+::: {.fragment}
+**Not 3.0.** That is the effect of *offering* a voucher, diluted by firms whose behaviour did not change.
+:::
+
+::: {.fragment}
+**And not users against non-users.** In the agency's files that gap is 7.6 points: ambitious firms hire consultants. Only the lottery takes ambition out of the comparison.
+:::
+:::
+
+---
+
+## 🔬 One Cloud, Three Shadows {.tight}
+
+```{r}
+#| label: shadow-data
+#| echo: false
+#| results: asis
+n <- 110
+z <- seq(-1.7, 1.7, length.out = n)
+v <- resid(lm(rnorm(n) ~ z));     v <- 0.60 * v / sqrt(mean(v^2))
+e <- resid(lm(rnorm(n) ~ z + v)); e <- 0.35 * e / sqrt(mean(e^2))
+f <- function(x) paste(sprintf("%.4f", x), collapse = ",")
+cat(sprintf('<script>window.IV3={z:[%s],v:[%s],e:[%s]};</script>\n', f(z), f(v), f(e)))
+```
+
+```{=html}
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><label for="a3">first stage π</label><input id="a3" type="range" min="0.2" max="1.4" step="0.1" value="1.1" style="width:210px"><label for="a4">true effect τ</label><input id="a4" type="range" min="-1" max="1" step="0.1" value="0.9" style="width:210px"></div>
+<div class="s3ctl"><span id="a5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("a1"),B=document.getElementById("a2"),p=document.getElementById("a3"),t=document.getElementById("a4");
+  const Z=IV3.z,V=IV3.v,U=V.map((v,i)=>1.3*v+IV3.e[i]),B1="#4f74a8";
+  const cov=(a,b)=>{const m=a.reduce((s,x)=>s+x,0)/a.length,k=b.reduce((s,x)=>s+x,0)/b.length;return a.reduce((s,x,i)=>s+(x-m)*(b[i]-k),0)/a.length};
+  function draw(){
+    const pi=+p.value,ta=+t.value,D=Z.map((z,i)=>pi*z+V[i]),Y=D.map((d,i)=>ta*d+U[i]);
+    const fs=cov(Z,D)/cov(Z,Z),rf=cov(Z,Y)/cov(Z,Z),ols=cov(D,Y)/cov(D,D),iv=rf/fs;
+    const x0=-2.2,y1=4.4,z0=-4.4,e=[-1.7,1.7],W=c=>({showbackground:true,backgroundcolor:c,gridcolor:'#e6ddd0',zeroline:false});
+    const pts=(x,y,z,c,s,o)=>({type:"scatter3d",mode:"markers",x,y,z,marker:{size:s,color:c,opacity:o},hoverinfo:"skip"});
+    const k=v=>Z.map(()=>v);
+    Plotly.react(A,[pts(Z,D,Y,"#6f675b",2.8,.75),
+      pts(Z,D,k(z0+.12),B1,2,.35),pts(Z,k(y1-.12),Y,S3.GOLD,2,.4),pts(k(x0+.06),D,Y,S3.RED,2,.3),
+      S3.line3(e,e.map(z=>fs*z),e.map(z=>rf*z),S3.DARK,9),
+      S3.line3(e,e.map(z=>fs*z),[z0+.15,z0+.15],B1,13),S3.line3(e,[y1-.15,y1-.15],e.map(z=>rf*z),S3.GOLD,13),S3.line3([x0+.08,x0+.08],e.map(z=>fs*z),e.map(z=>rf*z),S3.RED,13)],
+      {width:690,height:415,margin:{l:0,r:0,t:0,b:0},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",uirevision:"k",
+       scene:{xaxis:{...W("#fbf1f0"),title:{text:"Z instrument",font:{size:19}},range:[x0,2.2],tickfont:{size:13},nticks:4},yaxis:{...W("#fdf6e6"),title:{text:"D treatment",font:{size:19}},range:[-4.4,y1],tickfont:{size:13},nticks:5},
+        zaxis:{...W("#eef2f8"),title:{text:"Y outcome",font:{size:19}},range:[z0,4.4],tickfont:{size:13},nticks:5},aspectmode:"manual",aspectratio:{x:1.15,y:1.15,z:.95},camera:{eye:{x:1.33,y:-1.4,z:.64},center:{x:0,y:0,z:-.14}}}},S3.cfg);
+    const r=[-4.2,4.2];
+    Plotly.react(B,[{type:"scatter",mode:"markers",x:D,y:Y,marker:{size:6,color:"#a59b8b",opacity:.7},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:r,y:r.map(d=>ols*d),line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:r,y:r.map(d=>iv*d),line:{color:S3.RED,width:5},hoverinfo:"skip"}],
+      {width:450,height:400,margin:{l:58,r:8,t:12,b:56},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
+       xaxis:{title:{text:"D treatment",font:{size:20}},range:[-4.4,4.4],tickfont:{size:17},fixedrange:true},yaxis:{title:{text:"Y outcome",font:{size:20}},range:[-4.4,5.4],tickfont:{size:17},fixedrange:true},
+       annotations:[{x:.03,y:.99,xref:"paper",yref:"paper",xanchor:"left",showarrow:false,text:"<b>instrument</b>",font:{size:20,color:S3.RED}},{x:.03,y:.91,xref:"paper",yref:"paper",xanchor:"left",showarrow:false,text:"- - ordinary regression",font:{size:20,color:S3.DARK}}]},S3.cfg);
+    document.getElementById("a5").innerHTML="<span style='color:#a87500'>reduced form "+rf.toFixed(2)+"</span> ÷ <span style='color:#4f74a8'>first stage "+fs.toFixed(2)+"</span> = <b>"+iv.toFixed(2)+"</b> &nbsp;&nbsp;|&nbsp;&nbsp; ordinary regression: "+ols.toFixed(2);
+  }
+  [A,p,t].forEach(S3.hold);[p,t].forEach(x=>x.addEventListener("input",draw));draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+The black line shows how the cloud moves with $Z$. Its shadow on the floor is the first stage, on the gold wall the reduced form, on the red wall **their ratio**, the effect.
+:::
+
+---
+
+## 📐 Two-Stage Least Squares
+
+::: {style="font-size: 28px"}
+With covariates $X_i$, or several instruments, the ratio becomes two regressions.
+
+$$\begin{aligned}
+\text{first stage:} \quad & D_i = \pi_0 + \pi_1 Z_i + X_i'\pi_2 + v_i &&\longrightarrow\ \hat D_i \\
+\text{second stage:} \quad & Y_i = \alpha + \tau \hat D_i + X_i'\gamma + \varepsilon_i
+\end{aligned}$$
+
+::: {.fragment}
+**Why it is the same number.** Without covariates, $\hat D_i = \hat\pi_0 + \hat\pi_1 Z_i$, so
+$$\hat\tau_{2SLS} = \frac{\widehat{\operatorname{Cov}}(\hat D, Y)}{\widehat{\operatorname{Var}}(\hat D)} = \frac{\hat\pi_1 \widehat{\operatorname{Cov}}(Z, Y)}{\hat\pi_1^2\, \widehat{\operatorname{Var}}(Z)} = \frac{\widehat{\operatorname{Cov}}(Z, Y)/\widehat{\operatorname{Var}}(Z)}{\hat\pi_1} = \frac{\text{reduced form}}{\text{first stage}}.$$
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+## Two rules
+Every covariate of the second stage must also be in the first. And we need **at least as many instruments as endogenous regressors**.
+:::
+:::
+:::
+
+---
+
+## 💻 Four Routes, One Number
+
+```{r}
+#| label: routes
+#| code-fold: false
+#| results: hold
+n <- 5000
+U <- rnorm(n);  Z <- rbinom(n, 1, 0.5)            # U is never observed
+D <- 0.8 * Z + U + rnorm(n)
+Y <- 0.5 * D + U + rnorm(n)                       # the true effect is 0.5
+Dhat    <- fitted(lm(D ~ Z))
+by_hand <- summary(lm(Y ~ Dhat))$coef[2, 1:2]
+iv      <- summary(ivreg(Y ~ D | Z))$coef[2, 1:2]
+round(c(OLS = coef(lm(Y ~ D))[["D"]],
+        ratio = coef(lm(Y ~ Z))[["Z"]] / coef(lm(D ~ Z))[["Z"]],
+        cov_form = cov(Z, Y) / cov(Z, D), by_hand = by_hand[[1]], ivreg = iv[[1]]), 3)
+round(c(se_by_hand = by_hand[[2]], se_ivreg = iv[[2]]), 3)
+```
+
+::: {style="font-size: 28px"}
+OLS is far off; the four instrumental estimates coincide. The **standard errors** do not. The second stage by hand takes residuals from $\hat D$; the model's residual is $Y - \hat\alpha - \hat\tau D$, with the real $D$. Let `ivreg` do it.
+:::
+
+---
+
+## 🎲 Instruments Drawn by Lot
+
+::: {style="font-size: 29px"}
+The best instruments are random by construction. Independence is then settled, and only exclusion is left to argue.
+
+| Study | $Z$, drawn by lot | $D$ | $Y$ |
+|---|---|---|---|
+| Angrist (1990) | draft lottery number | served in the Vietnam war | later earnings |
+| Ginsburgh and van Ours (2003) | order of playing in a piano competition | ranking by the jury | later recordings and reviews |
+| our example | voucher lottery | used a consultant | export growth |
+
+::: {.fragment}
+In each case the lottery is **not** the treatment. Some drafted men never served, and some undrafted men volunteered. Dividing by the first stage deals with both.
+:::
+
+::: {.fragment}
+**Still ask:** could the lottery act by another road? A man with a bad number may stay in college to avoid the draft, and college raises earnings.
+:::
+:::
+
+---
+
+## 🌧️ Instruments Found in the World {.tight}
+
+::: {style="font-size: 28px"}
+| $Z$ | used to study the effect of | the awkward question |
+|-----|------|--------|
+| rain on the day | protest size on votes | does rain move votes otherwise? |
+| strictness of the judge drawn | detention on later work | does the judge do more than detain? |
+| sexes of two children | a third child on work | are two boys cheaper to raise? |
+| settlers' mortality long ago | institutions on income | is the disease still there? |
+
+::: {.fragment}
+Most instruments are found, not drawn, and the same types come back. The third column decides whether a paper is believed. Find the best objection **before** the audience does.
+:::
+
+::: {.fragment}
+Gaulé's warning: strong instruments tend to be endogenous, and exogenous ones tend to be weak.
+:::
+:::
+
+---
+
+## ⚠️ When Exclusion Fails {.tight}
+
+::: {style="font-size: 30px"}
+Suppose $Z$ also has a small **direct** effect $\delta$ on the outcome:
+$$Y_i = \alpha + \tau D_i + \delta Z_i + u_i, \qquad \operatorname{Cov}(Z_i, u_i) = 0.$$
+
+::: {.fragment}
+The reduced form is now $\tau\pi_1 + \delta$. Dividing by the first stage $\pi_1$ gives, in a large sample,
+
+::: {.callout-note}
+## Bias from a violated exclusion restriction
+$$\hat\tau_{IV} \longrightarrow \tau + \frac{\delta}{\pi_1}$$
+:::
+:::
+
+::: {.fragment}
+Division by a small number magnifies everything, including mistakes. With $\pi_1 = 0.2$, a direct effect of 0.02 adds **0.10** to the estimate.
+:::
+
+::: {.fragment}
+A larger sample does not help. This is a bias, not noise.
+:::
+:::
+
+---
+
+## 🔬 A Small Sin, Divided by a Small Number
+
+```{=html}
+<div class="s3row"><div id="b1"></div><div id="b2"></div></div>
+<div class="s3ctl"><label for="b3">first stage π</label><input id="b3" type="range" min="0.1" max="1" step="0.05" value="0.3" style="width:240px"><label for="b4">direct effect δ</label><input id="b4" type="range" min="0" max="0.05" step="0.005" value="0.02" style="width:240px"></div>
+<div class="s3ctl"><span id="b5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),B=document.getElementById("b2"),p=document.getElementById("b3"),q=document.getElementById("b4"),tau=.07;
+  const P=S3.seq(.1,1,36),Q=S3.seq(0,.05,20);
+  function draw(){
+    const pi=+p.value,de=+q.value,b=de/pi;
+    const L=S3.layout3("first stage π","direct effect δ","bias",.5,{w:660,h:420,camera:{eye:{x:-1.2,y:-1.3,z:.75},center:{x:0,y:0,z:-.12}}});
+    Plotly.react(A,[S3.surface(P,Q,(x,y)=>y/x,{opacity:.85,colorscale:[[0,"#dfe6f1"],[.35,"#8ba3c7"],[1,"#8b2635"]]}),
+      S3.line3(P,P.map(()=>de),P.map(x=>de/x+.004),S3.DARK,7),
+      S3.line3([pi,pi],[de,de],[0,b],S3.GOLD,8),
+      {type:"scatter3d",mode:"markers",x:[pi],y:[de],z:[b+.006],marker:{size:9,color:S3.GOLD,line:{color:"#fff",width:1}},hoverinfo:"skip"}],L,S3.cfg);
+    const box=(k,a,h,c)=>({type:"scatter",mode:"lines",x:[k-.3,k-.3,k+.3,k+.3,k-.3],y:[a,h,h,a,a],fill:"toself",fillcolor:c,line:{color:c,width:1},hoverinfo:"skip"});
+    Plotly.react(B,[box(0,0,tau,S3.RED),box(1,0,tau,S3.RED),box(1,tau,tau+b,S3.GOLD)],
+      {width:470,height:420,margin:{l:66,r:10,t:14,b:46},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
+       xaxis:{zeroline:false,tickvals:[0,1],ticktext:["true effect","IV estimate"],range:[-.5,1.5],tickfont:{size:21},showgrid:false,fixedrange:true},yaxis:{range:[0,.6],tickfont:{size:18},fixedrange:true,nticks:7},
+       annotations:[{x:1,y:Math.min(tau+b+.03,.58),showarrow:false,text:"bias "+b.toFixed(3),font:{size:21,color:"#a87500"}}]},S3.cfg);
+    document.getElementById("b5").innerHTML="τ = 0.07, &nbsp; bias δ/π = "+de.toFixed(3)+" / "+pi.toFixed(2)+" = "+b.toFixed(3)+", &nbsp; IV estimate <b>"+(tau+b).toFixed(3)+"</b>";
+  }
+  [A,p,q].forEach(S3.hold);[p,q].forEach(x=>x.addEventListener("input",draw));draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+With a first stage near 1, the surface is almost flat and small violations are forgiven. Move $\pi$ towards 0.1 and the same violation climbs a cliff.
+:::
+
+---
+
+## 💰 Case Study: Growing Up Near a College
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+What does a year of schooling do to wages? Card (1995) used the **distance to a college**. If a four-year college is nearby, a boy can study and live at home, so studying is cheaper.
+
+1. Does a nearby college raise schooling?
+2. Does it raise wages, and by how much **per year of school**?
+3. Could it raise wages in another way?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+**Who:** 3,010 men aged 24–34, US National Longitudinal Survey of Young Men, wages in 1976
+
+**$Z$:** four-year college in the local labour market in 1966
+
+**$D$:** years of schooling
+
+**$Y$:** log of the hourly wage
+
+**Source:** Card's extract, R package `wooldridge`, data set `card`
+:::
+:::
+::::
+
+---
+
+## 💰 Is the College Placed at Random? {.tight}
+
+```{r}
+#| label: balance
+#| code-fold: false
+#| results: hold
+near <- card$nearc4 == 1
+gap  <- function(v) c(near = mean(card[near, v], na.rm = TRUE),
+                      far  = mean(card[!near, v], na.rm = TRUE))
+m <- sapply(c(schooling = "educ", log_wage = "lwage", father_school = "fatheduc",
+              city_1966 = "smsa66", south_1966 = "south66"), gap)
+diffs <- m["near", ] - m["far", ]
+round(rbind(m, difference = diffs), 2)
+round(diffs[["log_wage"]] / diffs[["schooling"]], 3)          # the Wald ratio
+```
+
+::: {style="font-size: 28px"}
+The raw Wald ratio says **19% per year of school**. Do not believe it. Boys near a college lived mostly in cities, outside the South, with better educated fathers. Cities pay more anyway.
+
+::: {.fragment}
+So independence can hold only **among boys from the same kind of place**. Region and city must be covariates.
+:::
+:::
+
+---
+
+## 💰 Three Regressions
+
+```{r}
+#| label: card-2sls
+#| code-fold: false
+X  <- paste("exper + expersq + black + smsa + south + smsa66 +",
+            paste0("reg66", 2:9, collapse = " + "))
+fm <- function(l, r) as.formula(paste(l, "~", r, "+", X))
+rob <- function(m, v) coeftest(m, vcov = vcovHC(m, "HC1"))[v, 1:2]    # robust
+IV <- as.formula(paste("lwage ~ educ +", X, "| nearc4 +", X))
+tab <- rbind(first_stage  = rob(lm(fm("educ",  "nearc4"), card), "nearc4"),
+             reduced_form = rob(lm(fm("lwage", "nearc4"), card), "nearc4"),
+             two_stage    = rob(ivreg(IV, data = card), "educ"),
+             OLS          = rob(lm(fm("lwage", "educ"), card), "educ"))
+round(cbind(tab, t = tab[, 1] / tab[, 2]), 4)
+```
+
+::: {style="font-size: 28px"}
+A nearby college adds **0.32 years** of school and **4.2%** to the wage: $0.0421 / 0.3199 = 0.132$, about 13% per year. With these covariates, parents' schooling no longer differs significantly between near and far.
+:::
+
+---
+
+## 💰 What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: card-fig
+#| echo: false
+#| fig-width: 10.4
+#| out-width: "1000px"
+#| fig-height: 3.5
+sets <- c("no covariates" = "1", "+ experience, race" = "exper + expersq + black", "+ region and city" = X)
+est <- function(s, k) { o <- rob(lm(as.formula(paste("lwage ~ educ +", s)), card), "educ")
+  i <- rob(ivreg(as.formula(paste("lwage ~ educ +", s, "| nearc4 +", s)), data = card), "educ")
+  data.frame(set = k, who = c("least squares", "instrument"), b = c(o[1], i[1]), se = c(o[2], i[2])) }
+g <- do.call(rbind, Map(est, sets, names(sets))); g$set <- factor(g$set, levels = rev(names(sets)))
+ggplot(g, aes(b, set, colour = who)) + geom_vline(xintercept = 0, colour = "grey60") +
+  geom_errorbarh(aes(xmin = b - 1.96 * se, xmax = b + 1.96 * se), height = 0.2, linewidth = 1.2, position = position_dodge(0.5)) +
+  geom_point(size = 4, position = position_dodge(0.5)) +
+  scale_colour_manual(values = c("instrument" = "#8b2635", "least squares" = "#4f74a8"), name = NULL) +
+  labs(x = "Effect of one year of school on log wage, 95% interval", y = NULL) + theme(legend.position = "top") + paper
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** the instrument gives 0.13. Its interval, 0.03 to 0.24, contains the least-squares 0.075. We bought credibility and paid in precision.
+
+**Where the design is fragile:** a direct effect of nearness on wages of only **1.8%** would bring 0.132 down to 0.075. And ambition should make least squares too *large*, not too small.
+:::
+
+---
+
+## 🧠 Think–Pair–Share {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A mobile operator in Baku wants to know whether its **loyalty app** reduces churn. App users churn less, but they are also the satisfied customers. The operator sends a random half of its customers an SMS with 1 GB free **for installing the app**.
+
+| | SMS | no SMS |
+|---|---|---|
+| installed the app | 35% | 15% |
+| left within a year | 11% | 13% |
+
+**Five minutes, in pairs:**
+
+1. Name $Z$, $D$ and $Y$. Compute the first stage, the reduced form and the Wald estimate.
+2. Which of the three conditions does the random draw guarantee?
+3. Give one way in which exclusion could fail here.
+4. Suppose the SMS itself, app or no app, lowers churn by 0.5 points. What is the effect of the app then?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. $Z$: the SMS. $D$: the app. $Y$: leaving. First stage $0.35 - 0.15 = 0.20$; reduced form $0.11 - 0.13 = -0.02$; Wald $-0.02/0.20 = -0.10$. The app lowers churn by **10 points** among the customers whom the SMS moved.
+
+::: {.fragment}
+2. **Independence** only. Relevance is a fact to check in the data, and here it holds. Exclusion is an argument.
+:::
+
+::: {.fragment}
+3. A message from the operator may remind customers that they are valued, or that they have a contract to cancel. The free gigabyte may itself keep people.
+:::
+
+::: {.fragment}
+4. Remove the direct effect first: $(-0.02 + 0.005)/0.20 = -0.075$, so **7.5 points**. Half a point in the reduced form is worth two and a half points in the answer.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Compute It {.quiz-question}
+
+A lottery raises enrolment in evening classes from 20% to 60%, and average monthly income from 900 to 940 manats. The Wald estimate of the effect of the classes is
+
+- [100 manats]{.correct data-explanation="✅ Reduced form 40, first stage 0.40, and 40 / 0.40 = 100 manats."}
+- 40 manats
+- 16 manats
+- 67 manats
+
+---
+
+## 📝 Quiz #2: Which One Is Not Testable? {.quiz-question}
+
+You have one instrument and one endogenous regressor. Which statement cannot be checked with the data?
+
+- [The instrument affects the outcome only through the treatment]{.correct data-explanation="✅ Exclusion compares the outcome with a world we do not see. It rests on an argument, not on a test."}
+- The instrument is correlated with the treatment
+- The instrument is correlated with a covariate measured before treatment
+- The reduced form is different from zero
+
+---
+
+## 📝 Quiz #3: No Reduced Form {.quiz-question}
+
+The first stage is strong, and the reduced form is a precise zero. Under the three conditions and a constant effect, you conclude that
+
+- [the treatment has no effect]{.correct data-explanation="✅ The effect is the ratio: zero divided by a clearly nonzero first stage is zero. Always look at the reduced form first."}
+- the instrument is weak
+- the exclusion restriction has failed
+- least squares must be correct
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | |
+|---|---|
+| Conditions | relevance $\operatorname{Cov}(Z, D) \neq 0$; independence and exclusion, $\operatorname{Cov}(Z, u) = 0$ |
+| Effect as a ratio | $\tau = \dfrac{\operatorname{Cov}(Z, Y)}{\operatorname{Cov}(Z, D)} = \dfrac{\text{reduced form}}{\text{first stage}}$ |
+| Wald estimator | $\hat\tau_W = \dfrac{\bar Y_{Z=1} - \bar Y_{Z=0}}{\bar D_{Z=1} - \bar D_{Z=0}}$ |
+| Two-stage least squares | regress $D$ on $Z, X$; then $Y$ on $\hat D, X$, with the residual $Y - \hat\alpha - \hat\tau D - X'\hat\gamma$ |
+| Direct effect $\delta$ of $Z$ | $\hat\tau_{IV} \to \tau + \delta / \pi_1$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- An instrument moves the treatment for a reason unrelated to the outcome. We use that variation and discard the rest
+
+- Effect = **reduced form ÷ first stage**. Report all three numbers
+
+- Relevance can be tested. Exclusion cannot, so argue it and look for the best objection
+
+- Two-stage least squares is the same ratio with covariates. Let the software compute its standard errors
+
+- A violation is divided by the first stage too, so a small first stage magnifies small sins
+
+**Next lecture:** Card's first stage was 0.32 years. How small is too small? And if effects differ between people, **whose** effect have we estimated?
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- Angrist and Pischke (2009). *Mostly Harmless Econometrics*. Princeton UP, §4.1. Angrist and Krueger (2001). Instrumental variables and the search for identification. *Journal of Economic Perspectives* 15(4), 69–85.
+- Card (1995). Using geographic variation in college proximity to estimate the return to schooling. In *Aspects of Labour Market Behaviour*, University of Toronto Press.
+- Angrist (1990). Lifetime earnings and the Vietnam era draft lottery. *American Economic Review* 80(3), 313–336. Ginsburgh and van Ours (2003). Expert opinion and compensation. *AER* 93(1), 289–296.
+
+**Practice**
+
+1. In `card.csv`, replace experience by age and age squared. Experience is computed as age − schooling − 6; why might that be a bad control? How do the estimates change?
+2. Show that $\hat\tau_W$ equals $\widehat{\operatorname{Cov}}(Z,Y)/\widehat{\operatorname{Cov}}(Z,D)$ when $Z$ is 0 or 1.
+3. Find an instrument for the effect of internet speed on small-firm sales. Write its best objection.
+
+The structure follows Patrick Gaulé's course. The slides, the code and any errors are mine.
+:::

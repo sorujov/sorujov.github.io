@@ -1,0 +1,706 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Small Samples, Unknown Variance, and Review for Midterm I"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-03-06"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Small Samples and Variance"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Build** a $t$ interval for a mean, and for a difference of two means, from small normal samples
+
+- **Build** a chi-square interval for a variance, and explain why it is lopsided
+
+- **Judge** which of these intervals survives when the data are not normal
+
+- **Choose** the right method for each kind of Midterm I problem
+:::
+
+::: {.fragment style="font-size: 28px"}
+Midterm I is on 13 March: §§5.3 to 5.8, §5.11 and Chapters 6 to 8. The last part of today is a review.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A random sample of 100 invoices has mean 50 manat and standard deviation 20 manat. What is the 95% confidence interval for the mean of all invoices?
+
+- [$(46.1,\ 53.9)$]{.correct data-explanation="✅ The standard error is 20/√100 = 2, and 50 ± 1.96 × 2 = 50 ± 3.9."}
+- $(30.0,\ 70.0)$
+- $(48.0,\ 52.0)$
+- $(10.8,\ 89.2)$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## Eight months of a young fund
+A fund reports eight monthly returns, in percent:
+
+$$1.8,\;\; -0.6,\;\; 2.4,\;\; 0.9,\;\; 3.1,\;\; -1.2,\;\; 1.5,\;\; 0.9$$
+
+The mean is $\overline y = 1.10$ and the standard deviation is $s = 1.44$. Its leaflet says: "With 95% confidence, our true mean return is positive."
+:::
+
+::: {style="font-size: 30px"}
+The leaflet used last lecture's formula: $1.10 \pm 1.96 \times 1.44/\sqrt 8 = (0.10,\ 2.10)$.
+
+::: {.fragment}
+But that formula treats $s$ as if it were $\sigma$. With eight normal observations, $s$ comes out more than a third too small one time in eight. **Does the claim survive an honest calculation?**
+:::
+:::
+
+---
+
+## 📐 The $t$ Interval for a Mean {.tight}
+
+::: {style="font-size: 29px"}
+Let $Y_1, \dots, Y_n$ be a random sample from a **normal** population, with $\mu$ and $\sigma^2$ both unknown. By Theorems 7.1 and 7.3 and Definition 7.2,
+$$T = \frac{\overline Y - \mu}{S/\sqrt n} \quad \text{has a } t \text{ distribution with } n - 1 \text{ df.}$$
+
+Its only unknown is $\mu$, and its distribution involves neither $\mu$ nor $\sigma$: a **pivot**. Trap it between $\pm t_{\alpha/2}$ and turn it inside out:
+
+::: {.callout-note}
+## Small-sample confidence interval for $\mu$
+$$\overline Y \pm t_{\alpha/2}\,\frac{S}{\sqrt n}, \qquad n - 1 \text{ df.}$$
+:::
+
+::: {.fragment}
+The extra width is the price of not knowing $\sigma$: $t_{0.025}$ is 2.365 with 7 df and 2.042 with 30, against $z_{0.025} = 1.960$. One-sided bounds use $t_\alpha$ instead of $t_{\alpha/2}$.
+:::
+:::
+
+---
+
+## 📉 Worked Example: The Leaflet Is Wrong {.tight}
+
+::: {style="font-size: 30px"}
+With $n = 8$ there are 7 df and $t_{0.025} = 2.365$:
+$$1.10 \pm 2.365 \times \frac{1.44}{\sqrt 8} = 1.10 \pm 1.21 = (-0.11,\ 2.31).$$
+Zero is inside. Eight months do not show that the mean return is positive.
+:::
+
+```{r}
+#| label: fund-t
+#| code-fold: false
+y <- c(1.8, -0.6, 2.4, 0.9, 3.1, -1.2, 1.5, 0.9)
+z <- mean(y) + c(-1, 1) * qnorm(0.975) * sd(y) / sqrt(8)
+rbind(t = c(t.test(y)$conf.int, confidence = 0.95),
+      z = c(z, 1 - 2 * pt(-qnorm(0.975), df = 7))) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+The leaflet's interval is a 91% interval sold as 95%. This rests on two assumptions: the months are independent, and returns are roughly normal. For the $t$ interval, "roughly" is enough.
+:::
+
+---
+
+## 🔬 Interactive: What Ignorance Costs {.tight}
+
+```{r}
+#| label: t-grid
+#| echo: false
+#| results: asis
+cf <- seq(0.80, 0.99, by = 0.01); nn <- 4:40
+arr <- function(M) paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.4f", r), collapse = ","), "]")), collapse = ","), "]")
+tq <- outer(nn, cf, function(n, c) qt((1 + c) / 2, n - 1))
+zc <- outer(nn, cf, function(n, c) 1 - 2 * pt(-qnorm((1 + c) / 2), n - 1))
+cat(sprintf("<script>window.TQ={t:%s,cov:%s,z:%s};</script>\n", arr(tq), arr(zc), arr(matrix(qnorm((1 + cf) / 2), 1))))
+```
+
+```{=html}
+<div class="s3row"><div id="u1a"></div><div id="u1b"></div></div>
+<div class="s3ctl"><label for="u1n">sample size n</label><input id="u1n" type="range" min="4" max="40" step="1" value="8" style="width:260px"><label for="u1c">confidence</label><input id="u1c" type="range" min="80" max="99" step="1" value="95" style="width:260px"></div>
+<div class="s3ctl" id="u1x"></div>
+<script>
+(function(){
+  const A=document.getElementById("u1a"),B=document.getElementById("u1b"),sn=document.getElementById("u1n"),sc=document.getElementById("u1c");
+  const N=S3.seq(4,40,36),C=S3.seq(80,99,19),zq=TQ.z[0],T=N.map((n,i)=>C.map((_,j)=>2*TQ.t[i][j]/Math.sqrt(n))),Z=N.map(n=>C.map((_,j)=>2*zq[j]/Math.sqrt(n)));
+  function draw(){
+    const n=+sn.value,i=n-4,j=Math.round(sc.value)-80;
+    const L=S3.layout3("confidence, %","n","width / s",6,{h:400,x:{range:[80,99],tickvals:[80,90,99]},y:{range:[4,40],tickvals:[4,20,40]},camera:{eye:{x:1.0,y:-1.5,z:.6},center:{x:0,y:0,z:-.2}}});
+    Plotly.react(A,[{type:"surface",x:C,y:N,z:Z,showscale:false,hoverinfo:"skip",opacity:.95,colorscale:[[0,"#c3d0e4"],[1,"#4f74a8"]]},{type:"surface",x:C,y:N,z:T,showscale:false,hoverinfo:"skip",opacity:.6,colorscale:[[0,"#e3bfc4"],[1,"#8b2635"]]},
+      S3.line3(N.map(()=>C[j]),N,T.map(r=>r[j]+.02),"#5e1420",8),S3.line3(N.map(()=>C[j]),N,Z.map(r=>r[j]+.02),"#2f4f80",8),
+      {type:"scatter3d",mode:"markers",x:[C[j],C[j]],y:[n,n],z:[T[i][j]+.04,Z[i][j]+.04],marker:{size:7,color:["#5e1420","#2f4f80"]},hoverinfo:"skip"}],L,S3.cfg);
+    const l=S3.layout2("sample size n","width / s",[4,40],4.2,{h:400});
+    l.annotations=[{x:12,y:2*TQ.t[8][j]/Math.sqrt(12)+.4,text:"t",showarrow:false,font:{size:24,color:S3.RED}},{x:7,y:2*zq[j]/Math.sqrt(7)-.4,text:"z",showarrow:false,font:{size:24,color:"#4f74a8"}}];
+    Plotly.react(B,[{x:N,y:T.map(r=>r[j]),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"},{x:N,y:Z.map(r=>r[j]),mode:"lines",line:{color:"#4f74a8",width:4},hoverinfo:"skip"},
+      {x:[n,n],y:[T[i][j],Z[i][j]],mode:"markers",marker:{size:13,color:[S3.RED,"#4f74a8"]},hoverinfo:"skip"}],l,S3.cfg);
+    document.getElementById("u1x").innerHTML="<span>n = "+n+", "+C[j].toFixed(0)+"%: t = <b>"+TQ.t[i][j].toFixed(3)+"</b>, z = "+zq[j].toFixed(3)+". Used with s, the z interval really covers <b>"+(100*TQ.cov[i][j]).toFixed(1)+"%</b></span>";
+  }
+  [A,sn,sc].forEach(S3.hold);sn.addEventListener("input",draw);sc.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red roof: the $t$ interval. Blue floor: the $z$ interval. They part company in one corner, **small $n$ and high confidence**. Beyond about 30 observations the choice hardly matters.
+:::
+
+---
+
+## 📐 Two Small Samples: Pool the Variance {.tight}
+
+::: {style="font-size: 29px"}
+Take **independent** random samples from two **normal** populations with a **common** variance $\sigma_1^2 = \sigma_2^2 = \sigma^2$. Both samples inform us about $\sigma^2$, so combine them:
+
+$$S_p^2 = \frac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{n_1 + n_2 - 2} .$$
+
+::: {.fragment}
+Why $t$ again? $(n_1 + n_2 - 2)S_p^2/\sigma^2$ is a sum of two independent $\chi^2$ variables, so it is $\chi^2$ with $n_1 + n_2 - 2$ df. It is also independent of $\overline Y_1 - \overline Y_2$. A standard normal over the root of a $\chi^2$ divided by its df is a $t$.
+:::
+
+::: {.callout-note}
+## Small-sample confidence interval for $\mu_1 - \mu_2$
+$$\overline Y_1 - \overline Y_2 \;\pm\; t_{\alpha/2}\,S_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}, \qquad n_1 + n_2 - 2 \text{ df.}$$
+:::
+
+::: {.fragment}
+Unequal variances do little harm when $n_1 \approx n_2$. **Dependent** samples do great harm.
+:::
+:::
+
+---
+
+## 🏦 Worked Example: Two Mortgage Desks {.tight}
+
+::: {style="font-size: 30px"}
+Days from application to decision, in independent random samples from two branches:
+
+| Branch | files $n$ | mean $\overline y$ | std. deviation $s$ |
+|---|---|---|---|
+| Nizami | 10 | 14.2 | 3.1 |
+| Khatai | 12 | 11.5 | 2.6 |
+
+::: {.fragment}
+**Pool:** $\;s_p^2 = \dfrac{9 \times 3.1^2 + 11 \times 2.6^2}{20} = \dfrac{86.49 + 74.36}{20} = 8.04, \qquad s_p = 2.836 .$
+:::
+
+::: {.fragment}
+**95% interval**, with 20 df and $t_{0.025} = 2.086$:
+$$2.7 \pm 2.086 \times 2.836\sqrt{\tfrac{1}{10} + \tfrac{1}{12}} = 2.7 \pm 2.53 = (0.17,\ 5.23) \text{ days.}$$
+:::
+
+::: {.fragment}
+Nizami is slower, but the data leave open whether by a few hours or by a working week.
+:::
+:::
+
+---
+
+## 📐 An Interval for a Variance {.tight}
+
+::: {style="font-size: 29px"}
+Risk is a variance, so we need intervals for $\sigma^2$ itself. For a random sample from a **normal** population, $(n-1)S^2/\sigma^2$ has a $\chi^2$ distribution with $n-1$ df (Theorem 7.3): a pivot.
+
+::: {.fragment}
+Cut $\alpha/2$ from each tail. Then $\sigma^2$ sits in the **denominator**, so turning it out swaps the ends:
+$$\chi^2_{1-\alpha/2} \le \frac{(n-1)S^2}{\sigma^2} \le \chi^2_{\alpha/2} \quad\Longleftrightarrow\quad \frac{(n-1)S^2}{\chi^2_{\alpha/2}} \le \sigma^2 \le \frac{(n-1)S^2}{\chi^2_{1-\alpha/2}} .$$
+:::
+
+::: {.callout-note}
+## $100(1 - \alpha)\%$ confidence interval for $\sigma^2$
+$$\left(\frac{(n-1)S^2}{\chi^2_{\alpha/2}},\; \frac{(n-1)S^2}{\chi^2_{1-\alpha/2}}\right), \qquad n - 1 \text{ df.}$$
+:::
+
+::: {.fragment}
+No "plus or minus" here: $\chi^2$ is not symmetric. Equal tails are a convenience and do not give the shortest interval.
+:::
+:::
+
+---
+
+## 💱 Worked Example: Currency Risk {.tight}
+
+::: {style="font-size: 30px"}
+An importer pays in euros and wants to know how much the rate moves in a week. Sixteen weekly changes, treated as a random sample from a normal population, have $s = 1.1\%$. Find 95% intervals for $\sigma^2$ and $\sigma$.
+
+::: {.fragment}
+**Table values** with 15 df: $\chi^2_{0.025} = 27.488$ and $\chi^2_{0.975} = 6.262$.
+:::
+
+::: {.fragment}
+**Variance:** $\;(n-1)s^2 = 15 \times 1.21 = 18.15$, so
+$$\left(\frac{18.15}{27.488},\ \frac{18.15}{6.262}\right) = (0.66,\ 2.90) .$$
+:::
+
+::: {.fragment}
+**Standard deviation:** the root is increasing, so take roots of both ends: $(0.81\%,\ 1.70\%)$.
+:::
+
+::: {.fragment}
+The estimate 1.1% lies nearer the **lower** end. From sixteen weeks we can rule out a much calmer currency, but not one that is half as risky again.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Lopsided Interval {.tight}
+
+```{r}
+#| label: chi-grid
+#| echo: false
+#| results: asis
+nu <- 4:30
+lev <- c(0.90, 0.95, 0.99)
+cat(sprintf("<script>window.CQ={lo:%s,hi:%s};</script>\n",
+    arr(outer(lev, nu, function(c, v) qchisq((1 - c) / 2, v))), arr(outer(lev, nu, function(c, v) qchisq((1 + c) / 2, v)))))
+```
+
+```{=html}
+<div class="s3row"><div id="u2a"></div><div id="u2b"></div></div>
+<div class="s3ctl"><label for="u2n">sample size n</label><input id="u2n" type="range" min="5" max="31" step="1" value="10" style="width:300px"><label for="u2c">confidence</label><select id="u2c"><option value="0">90%</option><option value="1" selected>95%</option><option value="2">99%</option></select></div>
+<div class="s3ctl" id="u2x"></div>
+<script>
+(function(){
+  const A=document.getElementById("u2a"),B=document.getElementById("u2b"),sn=document.getElementById("u2n"),c=document.getElementById("u2c");
+  const lg=v=>{let r=v%2?Math.log(Math.sqrt(Math.PI)):0;for(let k=v%2?.5:1;k<v/2-1e-9;k++)r+=Math.log(k);return r};
+  const f=(x,v)=>x<=0?0:Math.exp((v/2-1)*Math.log(x)-x/2-v/2*Math.LN2-lg(v)),X=S3.seq(0,55,110),V=S3.seq(4,30,26),N=V.map(v=>v+1);
+  function draw(){
+    const n=+sn.value,v=n-1,k=+c.value,lo=CQ.lo[k],hi=CQ.hi[k],i=v-4,mid=S3.seq(lo[i],hi[i],50);
+    const L=S3.layout3("value of the pivot","n","density",.19,{h:400,x:{range:[0,55]},y:{range:[5,31],tickvals:[5,10,20,30]},camera:{eye:{x:.4,y:-1.75,z:.85},center:{x:0,y:0,z:-.24}}});
+    Plotly.react(A,[S3.surface(X,N,(x,m)=>f(x,m-1),{opacity:.6,contours:{y:{show:true,start:5,end:31,size:2,color:"#fff",width:1}}}),
+      S3.sheet(mid,mid.map(()=>n),mid.map(x=>f(x,v)),S3.RED,.9),S3.line3(X,X.map(()=>n),X.map(x=>f(x,v)),S3.DARK,6),
+      S3.line3(lo,N,V.map((w,m)=>f(lo[m],w)+.002),S3.GOLD,9),S3.line3(hi,N,V.map((w,m)=>f(hi[m],w)+.002),S3.GOLD,9)],L,S3.cfg);
+    const gx=[],gy=[];V.forEach((w,m)=>{if(w!==v){gx.push(w/hi[m],w/lo[m],null);gy.push(w+1,w+1,null)}});
+    const l=S3.layout2("σ² / s²","sample size n",[0,7],32,{h:400});l.yaxis.range=[4,32];
+    l.shapes=[{type:"line",x0:1,x1:1,y0:4,y1:32,line:{color:S3.DARK,width:2,dash:"dash"}}];
+    Plotly.react(B,[{x:gx,y:gy,mode:"lines",line:{color:"#a9bcd8",width:4},hoverinfo:"skip"},{x:[v/hi[i],v/lo[i]],y:[n,n],mode:"lines",line:{color:S3.RED,width:9},hoverinfo:"skip"}],l,S3.cfg);
+    document.getElementById("u2x").innerHTML="<span>n = "+n+": the pivot lies in ("+lo[i].toFixed(2)+", "+hi[i].toFixed(2)+"), so σ² lies between <b>"+(v/hi[i]).toFixed(2)+"</b> and <b>"+(v/lo[i]).toFixed(2)+"</b> times s²</span>";
+  }
+  [A,sn,c].forEach(S3.hold);sn.addEventListener("input",draw);c.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: one $\chi^2$ density for each $n$; gold lines cut the tails. Right: the resulting intervals. A long upper arm warns that **a small sample can hide a large variance**.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A courier company times nine random deliveries across Baku. The mean is 52 minutes and the standard deviation is 12 minutes.
+
+Table values with 8 df: $t_{0.025} = 2.306$, $\;\chi^2_{0.05} = 15.507$, $\;\chi^2_{0.95} = 2.733$.
+
+**Five minutes, in pairs:**
+
+1. Find a 95% confidence interval for the mean delivery time.
+
+2. Find a 90% confidence interval for $\sigma^2$, and then for $\sigma$.
+
+3. Delivery times have a long right tail. Which of your two intervals worries you more, and why?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution {.tight}
+
+::: {style="font-size: 30px"}
+1. The standard error is $12/\sqrt 9 = 4$. The interval is $52 \pm 2.306 \times 4 = 52 \pm 9.2 = (42.8,\ 61.2)$ minutes.
+
+::: {.fragment}
+2. $(n-1)s^2 = 8 \times 144 = 1152$, so
+$$\left(\frac{1152}{15.507},\ \frac{1152}{2.733}\right) = (74.3,\ 421.5) \text{ min}^2, \qquad \sigma \in (8.6,\ 20.5) \text{ min.}$$
+:::
+
+::: {.fragment}
+3. The second. The $t$ interval depends on $\overline Y$, and averaging pulls it towards normality. The $\chi^2$ interval depends on **squared** deviations, which feel every outlier. The error does not average away.
+:::
+
+::: {.fragment}
+How bad can it get? The case study measures it.
+:::
+:::
+
+---
+
+## 💰 Case Study: Twenty Trading Days {.tight}
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A risk manager has the last **20 daily returns** of the S&P 500 and wants the mean and the volatility.
+
+1. What do the $t$ and $\chi^2$ intervals say?
+2. Do they really cover 95% of the time for returns like these?
+3. Does a longer sample help?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 close (FRED `SP500`) and dollars per euro (FRED `DEXUSEU`), daily
+
+**Period:** September 2016 to September 2026
+
+**Variable:** log return, in percent
+
+**For questions 2 and 3** the ten years of returns are the population, so $\mu$ and $\sigma^2$ are known, and we draw random samples from it
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Two Intervals {.tight}
+
+```{r}
+#| label: case-int
+#| results: hold
+#| code-fold: false
+m   <- read.csv("data/sp_eur.csv", na.strings = c("", ".", "NA"))
+ret <- function(p) 100 * diff(log(na.omit(p)))
+sp  <- ret(m$sp); eur <- ret(m$eur)
+y <- tail(sp, 20); n <- 20; s2 <- var(y)
+rbind(mean  = c(mean(y), t.test(y)$conf.int),
+      sigma = sqrt(c(s2, (n - 1) * s2 / qchisq(c(.975, .025), n - 1)))) |>
+  `colnames<-`(c("estimate", "lower", "upper")) |> round(3)
+
+kurt <- function(r) mean((r - mean(r))^4) / mean((r - mean(r))^2)^2     # 3 for a normal
+round(c(kurtosis_sp = kurt(sp), kurtosis_eur = kurt(eur)), 2)
+```
+
+```{r}
+#| label: case-cov
+#| include: false
+cover <- function(r, n, R = 10000) {
+  mu <- mean(r); v <- mean((r - mu)^2)
+  M <- matrix(sample(r, n * R, replace = TRUE), ncol = n); a <- rowMeans(M); s2 <- apply(M, 1, var)
+  c(t = mean(abs(a - mu) <= qt(.975, n-1) * sqrt(s2 / n)),
+    chi = mean((n-1) * s2 / qchisq(.975, n-1) <= v & v <= (n-1) * s2 / qchisq(.025, n-1)))
+}
+ns <- c(10, 20, 40, 80, 160, 250)
+cs <- t(sapply(ns, cover, r = sp)); ce <- t(sapply(ns, cover, r = eur))
+```
+
+::: {style="font-size: 28px"}
+In these 20 days volatility was somewhere between `r sprintf("%.2f%%", sqrt(19*s2/qchisq(.975,19)))` and `r sprintf("%.2f%%", sqrt(19*s2/qchisq(.025,19)))` a day, **if** returns are normal. Over all ten years it was `r sprintf("%.2f%%", sd(sp))`. But a kurtosis near 20 is far from normal: extreme days are too common.
+:::
+
+---
+
+## 💰 Case Study: One Interval Holds, One Breaks {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+#| out-width: "1020px"
+g <- data.frame(n = rep(ns, 4), cov = 100 * c(cs[, "t"], cs[, "chi"], ce[, "t"], ce[, "chi"]),
+                k = rep(c("mean, S&P 500", "variance, S&P 500", "mean, euro", "variance, euro"), each = length(ns)))
+lab <- data.frame(n = 260, cov = 100 * c(cs[6, "chi"], ce[6, "chi"], .99), k = c("variance, S&P 500", "variance, euro", "mean, S&P 500"),
+                  txt = c("variance, S&P 500", "variance, euro", "both means"))
+ggplot(g, aes(n, cov, colour = k)) +
+  geom_hline(yintercept = 95, linetype = 2, colour = "#14130f") +
+  geom_line(linewidth = 1.6) + geom_point(size = 3.5) +
+  geom_text(data = lab, aes(label = txt), hjust = 0, size = 6.5) +
+  scale_colour_manual(values = c("mean, S&P 500" = "#4f74a8", "mean, euro" = "#8ba3c7", "variance, S&P 500" = "#8b2635", "variance, euro" = "#d99a00"), guide = "none") +
+  scale_x_continuous(breaks = ns[-1], limits = c(5, 330)) + scale_y_continuous(limits = c(40, 100)) +
+  labs(x = "sample size (days)", y = "true coverage, %") +
+  theme_minimal(base_size = 19) +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), panel.grid.minor = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the $t$ interval keeps its promise at every $n$. The $\chi^2$ interval for the S&P 500, sold as 95%, covers `r sprintf("%.0f%%", 100*cs[2,"chi"])` at $n = 20$ and `r sprintf("%.0f%%", 100*cs[6,"chi"])` at $n = 250$. **More data make it worse**: it shrinks as if returns were normal. Real days are also dependent, which our random draws ignore.
+:::
+
+---
+
+## 🏛️ Economics Option: How Much to Produce Under Risk {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 30px"}
+A furniture maker has a contract price of $P = 50$ per container (thousand manat). The unit cost $C$ depends on timber prices: it is normal with known mean $\mu = 42$ and **unknown** variance $\sigma^2$. The owner is risk averse and chooses output $q$ to maximise
+$$U(q) = E(\pi) - \frac{A}{2}\,V(\pi), \qquad \pi = (P - C)\,q, \qquad A = 0.02 .$$
+
+::: {.fragment}
+Twelve independent past costs give $s = 4$, that is $s^2 = 16$.
+
+1. Find the optimal output $q^*$ as a function of $\sigma^2$, and its estimate.
+
+2. Find a 90% confidence interval for $\sigma^2$, and what it implies for $q^*$.
+
+(With 11 df, $\chi^2_{0.05} = 19.675$ and $\chi^2_{0.95} = 4.575$.)
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. $E(\pi) = (P - \mu)q$ and $V(\pi) = q^2\sigma^2$, so $U(q) = 8q - 0.01\,\sigma^2 q^2$. Then
+$$U'(q) = 8 - 0.02\,\sigma^2 q = 0 \quad\Rightarrow\quad q^* = \frac{P - \mu}{A\,\sigma^2} = \frac{400}{\sigma^2}, \qquad U'' < 0 .$$
+With $s^2 = 16$ the estimate is $\hat q = 25$ containers.
+
+::: {.fragment}
+2. $\;11 \times 16 = 176$, so $\sigma^2 \in \left(\dfrac{176}{19.675},\ \dfrac{176}{4.575}\right) = (8.9,\ 38.5)$. Output **falls** in $\sigma^2$, so the ends swap:
+$$q^* \in \left(\frac{400}{38.5},\ \frac{400}{8.9}\right) = (10.4,\ 44.7) \text{ containers.}$$
+:::
+
+::: {.fragment}
+**The statistical point:** a monotone function carries an interval to an interval with the same confidence. Here the mean cost is known exactly, and still the right output is uncertain by a factor of four.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Same Data, Two Intervals {.quiz-question}
+
+From 10 normal observations with unknown $\sigma$, you compute a 95% $t$ interval and a 95% $z$ interval, both with $s$. Which statement is correct?
+
+- [The $t$ interval is wider, and it is the one with true confidence 95%]{.correct data-explanation="✅ t with 9 df has t(0.025) = 2.262 > 1.960. Replacing σ by S adds randomness, and only t allows for it."}
+- The $z$ interval is wider, because it ignores the sample size
+- The two are equal, because both use $s$
+- The $t$ interval is narrower, because it uses more information
+
+---
+
+## 📝 Quiz #2: Degrees of Freedom {.quiz-question}
+
+Independent samples of 8 and 11 come from normal populations with a common variance. The interval for $\mu_1 - \mu_2$ uses $t$ with how many degrees of freedom?
+
+- [$17$]{.correct data-explanation="✅ n₁ + n₂ − 2 = 8 + 11 − 2 = 17: one degree of freedom is lost for each estimated mean."}
+- $18$
+- $19$
+- $7$
+
+---
+
+## 📝 Quiz #3: Turn It Inside Out {.quiz-question}
+
+The 95% interval for a variance $\sigma^2$ is $(4, 25)$. What is the 95% interval for $1/\sigma$?
+
+- [$(0.20,\ 0.50)$]{.correct data-explanation="✅ σ lies in (2, 5). The reciprocal is decreasing, so the ends swap: (1/5, 1/2)."}
+- $(0.04,\ 0.25)$
+- $(2,\ 5)$
+- It cannot be found from this interval
+
+---
+
+## 🗺️ Midterm I: Which Tool When? {.tight}
+
+::: {style="font-size: 28px"}
+| The problem gives... | Reach for | From |
+|:-----------------------------|:-------------------------------|:-------------|
+| a joint density, one value known | slice, then divide by the marginal | 5.3 |
+| a portfolio or a difference | $E$ and $V$ of linear functions, $\text{Cov}$ | 5.4–5.8 |
+| the mean of $Y_1$ given $Y_2$ | iterated mean, total variance | 5.11 |
+| $U = h(Y)$, find its density | $F_U(u)$, or the transformation rule | 6.3, 6.4 |
+| a sum of independent $Y_i$ | product of mgfs | 6.5 |
+| two new variables; a maximum | Jacobian; order statistics | 6.6, 6.7 |
+| a normal sample, $\overline Y$ and $S^2$ | normal, $\chi^2$, $t$, $F$ | 7.2 |
+| a large average or count | central limit theorem | 7.3, 7.5 |
+| an unknown parameter | bias and MSE, then a pivot | 8 |
+:::
+
+---
+
+## 📝 Review Problem 1: Two Layers of Chance {.tight}
+
+::: {style="font-size: 29px"}
+A stress index $X$ is uniform on $(0, 1)$. Given $X = x$, the share $Y$ of a loan that is lost is uniform on $(0, x)$. Find (a) $E(Y)$ and $V(Y)$; (b) the marginal density of $Y$ and $P(Y > 0.5)$.
+
+::: {.fragment}
+**(a)** Given $X$, the mean is $X/2$ and the variance $X^2/12$. So $E(Y) = E(X/2) = \frac14$ and
+$$V(Y) = E\Big(\frac{X^2}{12}\Big) + V\Big(\frac X2\Big) = \frac1{36} + \frac1{48} = \frac{7}{144} = 0.049 .$$
+:::
+
+::: {.fragment}
+**(b)** The joint density is $1/x$ on $0 < y < x < 1$. For fixed $y$, integrate from $x = y$ to 1:
+$$f_Y(y) = \int_y^1 \frac{dx}{x} = -\ln y, \qquad 0 < y < 1,$$
+$$P(Y > 0.5) = \int_{0.5}^1 (-\ln y)\,dy = \Big[y - y\ln y\Big]_{0.5}^{1} = 1 - 0.847 = 0.153 .$$
+:::
+:::
+
+---
+
+## 📝 Review Problem 2: One, Four, a Hundred {.tight}
+
+::: {style="font-size: 29px"}
+Server lifetimes are independent and exponential with mean 8 months. (a) A site runs four servers. Find the distribution of the time $U$ to the **first** failure, and $P(U > 3)$. (b) A site uses four servers **one after another**. Find the distribution of the total $T$, and $c$ with $P(T > c) = 0.10$. (c) Approximate the probability that 100 servers average more than 9 months.
+
+::: {.fragment}
+**(a)** $P(U > u) = \big(e^{-u/8}\big)^4 = e^{-u/2}$: exponential with mean 2. So $P(U > 3) = e^{-1.5} = 0.223$.
+:::
+
+::: {.fragment}
+**(b)** $m_T(t) = \big[(1 - 8t)^{-1}\big]^4$, so $T$ is gamma with $\alpha = 4$, $\beta = 8$. Then $2T/8$ is $\chi^2$ with 8 df and $\chi^2_{0.10} = 13.362$, so $c = 4 \times 13.362 = 53.4$ months.
+:::
+
+::: {.fragment}
+**(c)** $\overline Y$ is approximately normal with mean 8 and standard deviation $8/\sqrt{100} = 0.8$:
+$$P(\overline Y > 9) \approx P(Z > 1.25) = 0.106 .$$
+:::
+
+::: {.fragment}
+Same variables, three methods: distribution function for a minimum, mgf for a sum, central limit theorem for a large average.
+:::
+:::
+
+---
+
+## 📝 Review Problem 3: Counting Complaints {.tight}
+
+::: {style="font-size: 29px"}
+Daily complaints at a bank are Poisson with unknown mean $\lambda$. On 64 independent days the average was $\overline y = 2.25$. (a) Show that $\overline Y$ is unbiased and find its standard error. (b) Give a 95% interval for $\lambda$. (c) How many days give half-width 0.2? (d) A colleague prefers $\tilde\lambda = \sum Y_i/(n+1)$. When is its MSE smaller?
+
+::: {.fragment}
+**(a)** $E(\overline Y) = \lambda$ and $V(\overline Y) = \lambda/n$, so $\sigma_{\overline Y} = \sqrt{\lambda/n} \approx \sqrt{2.25/64} = 0.1875$.
+:::
+
+::: {.fragment}
+**(b)** $2.25 \pm 1.96 \times 0.1875 = 2.25 \pm 0.37 = (1.88,\ 2.62)$.
+:::
+
+::: {.fragment}
+**(c)** $n = 1.96^2 \times 2.25/0.2^2 = 216.1 \to 217$ days.
+:::
+
+::: {.fragment}
+**(d)** $B(\tilde\lambda) = -\dfrac{\lambda}{n+1}$ and $V(\tilde\lambda) = \dfrac{n\lambda}{(n+1)^2}$, so $\text{MSE}(\tilde\lambda) = \dfrac{\lambda(n + \lambda)}{(n+1)^2}$. This is below $\dfrac{\lambda}{n}$ exactly when $\lambda < 2 + \dfrac1n$. With $\lambda$ near 2.25, keep $\overline Y$.
+:::
+:::
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 29px"}
+| Target | Pivot | Interval | Needs |
+|---|---|---|---|
+| $\mu$ | $t$ with $n - 1$ df | $\overline Y \pm t_{\alpha/2}\,S/\sqrt n$ | roughly normal data |
+| $\mu_1 - \mu_2$ | $t$ with $n_1 + n_2 - 2$ df | $\overline Y_1 - \overline Y_2 \pm t_{\alpha/2}S_p\sqrt{\frac1{n_1} + \frac1{n_2}}$ | independence, equal variances |
+| $\sigma^2$ | $\chi^2$ with $n-1$ df | $\left(\dfrac{(n-1)S^2}{\chi^2_{\alpha/2}},\ \dfrac{(n-1)S^2}{\chi^2_{1-\alpha/2}}\right)$ | **truly** normal data |
+
+Pooled variance: $\;S_p^2 = \dfrac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}$
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- With small samples and unknown $\sigma$, $t$ replaces $z$ and the interval widens
+
+- Two small samples share one variance estimate, $S_p^2$, if the variances are equal
+
+- The interval for $\sigma^2$ is lopsided, with the longer arm on the side of danger
+
+- The $t$ interval forgives non-normal data; the $\chi^2$ interval does not
+
+- Any monotone function carries an interval along, swapping the ends if it decreases
+:::
+
+::: {.fragment style="font-size: 28px"}
+**13 March:** Midterm I. **After it:** we have seen several unbiased estimators of one parameter. How much better can one be than another, and does an estimator get there in the end? (Wackerly §§9.1 to 9.3)
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition:** §8.8, Exercises 8.80 to 8.94 (start with 8.82, 8.85, 8.90, 8.94); §8.9, Exercises 8.95 to 8.103 (start with 8.97, 8.98, 8.100, 8.103).
+
+**To hand yourself:**
+
+- For the fund, find a 95% **lower** confidence bound for the mean return. *(Answer: $1.10 - 1.895 \times 0.511 = 0.13$)* Why is it positive when the two-sided interval contains 0?
+
+- For the mortgage desks, find a 90% interval for the common variance from $S_p^2$ with 20 df. *(Answer: $(5.12,\ 14.82)$)*
+
+- In Review Problem 1, find $\text{Cov}(X, Y)$ from $E(XY) = E[X\,E(Y \mid X)]$. *(Answer: 1/24)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

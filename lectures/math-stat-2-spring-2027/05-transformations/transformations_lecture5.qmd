@@ -1,0 +1,686 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "The Method of Transformations: Probability on a Moving Axis"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-06"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - The Method of Transformations"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Explain** why a density changes height when its axis is stretched
+
+- **Find** the density of $U = h(Y)$ in three steps when $h$ is increasing or decreasing
+
+- **Recognise** when the method does not apply, and what to do then
+
+- **Simulate** any continuous distribution from uniform random numbers
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time we found $F_U(u) = P(U \le u)$ and differentiated. Today we do the differentiation once, for every monotone $h$.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+$Y$ is uniform on $(0, 1)$ and $U = Y^2$. By the method of distribution functions, what is $F_U(u)$ for $0 < u < 1$?
+
+- [$\sqrt{u}$]{.correct data-explanation="✅ P(Y² ≤ u) = P(Y ≤ √u) = √u, because Y is uniform and positive. The density is then 1/(2√u)."}
+- $u^2$
+- $u$
+- $1/(2\sqrt{u})$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## The fund reports in logs, the client counts manat
+A Baku fund models its yearly **log return** $Y$ as normal with mean 0.06 and standard deviation 0.20. A client puts in 100 manat and will hold $U = 100\,e^{Y}$.
+
+What is the density of the client's money?
+:::
+
+::: {.fragment style="font-size: 30px"}
+A natural first try is to put $y = \ln(u/100)$ into the normal density and stop. The curve looks sensible, but the area under it is
+$$\int_0^\infty f_Y\!\left(\ln \tfrac{u}{100}\right) du = 108.3, \quad \text{not } 1.$$
+:::
+
+::: {.fragment style="font-size: 30px"}
+Changing the letter is not enough. The **axis** changed too: one unit of $y$ is many manat.
+:::
+
+---
+
+## 💡 Probability Is Carried, Not Created
+
+::: {style="font-size: 30px"}
+Take a narrow strip of the $y$ axis, from $y$ to $y + dy$. The map $u = h(y)$ sends it to a strip of the $u$ axis, from $u$ to $u + du$.
+
+The same outcomes fall in both strips, so both hold the **same probability**:
+$$f_U(u)\,|du| = f_Y(y)\,|dy| \qquad\Longrightarrow\qquad f_U(u) = f_Y(y)\left|\frac{dy}{du}\right|.$$
+
+::: {.fragment}
+| the map makes the strip | the width is | the density |
+|---|---|---|
+| 4 times wider | multiplied by 4 | falls to a quarter |
+| half as wide | multiplied by 1/2 | doubles |
+:::
+
+::: {.fragment}
+The factor $|dy/du|$ is the exchange rate between the two axes.
+:::
+:::
+
+---
+
+## 📐 The Transformation Method {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Method of transformations (Wackerly §6.4)
+Let $Y$ have density $f_Y(y)$. If $h(y)$ is either increasing or decreasing for **all** $y$ with $f_Y(y) > 0$, then $U = h(Y)$ has density
+$$f_U(u) = f_Y\!\left[h^{-1}(u)\right]\left|\frac{dh^{-1}}{du}\right|, \qquad \frac{dh^{-1}}{du} = \frac{d\,[h^{-1}(u)]}{du}.$$
+:::
+
+**Three steps.**
+
+1. Solve $u = h(y)$ for $y = h^{-1}(u)$.
+
+2. Differentiate $h^{-1}(u)$ with respect to $u$, and take the absolute value.
+
+3. Substitute, and write down **the range of** $u$: the image of the support of $Y$.
+:::
+
+---
+
+## 🔍 Why It Is True
+
+::: {style="font-size: 30px"}
+**Increasing $h$.** The event $h(Y) \le u$ is the event $Y \le h^{-1}(u)$, so
+$$F_U(u) = F_Y[h^{-1}(u)] \quad\Longrightarrow\quad f_U(u) = f_Y[h^{-1}(u)]\,\frac{dh^{-1}}{du}.$$
+
+::: {.fragment}
+**Decreasing $h$.** Now a small $u$ comes from a large $y$: $h(Y) \le u$ is the event $Y \ge h^{-1}(u)$, so
+$$F_U(u) = 1 - F_Y[h^{-1}(u)] \quad\Longrightarrow\quad f_U(u) = -f_Y[h^{-1}(u)]\,\frac{dh^{-1}}{du}.$$
+:::
+
+::: {.fragment}
+In the second case $dh^{-1}/du$ is negative, so the minus sign makes the product positive. The absolute value covers both cases. $\blacksquare$
+:::
+:::
+
+---
+
+## 🔬 Interactive: Follow One Strip {.tight}
+
+```{=html}
+<div class="s3row"><div id="p1"></div></div>
+<div class="s3ctl"><select id="d1"><option value="sq">u = 2y²</option><option value="lin">u = 2y</option><option value="rt">u = 2√y</option><option value="dec">u = 2(1 − y)²</option></select><label for="s1">strip at y</label><input id="s1" type="range" min="0.05" max="0.85" step="0.05" value="0.7" style="width:260px"><span id="t1"></span></div>
+<script>
+(function(){
+  const f=y=>6*y*(1-y), F=y=>3*y*y-2*y*y*y;
+  const H={lin:{h:y=>2*y,g:y=>3*y*(1-y)}, sq:{h:y=>2*y*y,g:y=>1.5*(1-y)}, rt:{h:y=>2*Math.sqrt(y),g:y=>6*Math.pow(y,1.5)*(1-y)}, dec:{h:y=>2*(1-y)*(1-y),g:y=>1.5*y}};
+  const A=document.getElementById("p1"), s=document.getElementById("s1"), d=document.getElementById("d1"), g=S3.seq(0,1,60), w=.1;
+  const flat=(x,y)=>({type:"surface",x,y,z:x.map(r=>r.map(()=>.004)),showscale:false,opacity:.42,hoverinfo:"skip",colorscale:[[0,"#d99a00"],[1,"#d99a00"]],lighting:{ambient:1,diffuse:0}});
+  function draw(){
+    const k=H[d.value], a=+s.value, st=S3.seq(a,a+w,8), u=g.map(k.h), us=st.map(k.h), top=2;
+    Plotly.react(A,[
+      S3.sheet(g,g.map(()=>top),g.map(f),"#8ba3c7",.5), S3.line3(g,g.map(()=>top),g.map(f),"#4f74a8",5),
+      S3.sheet(g.map(()=>0),u,g.map(k.g),"#8ba3c7",.5), S3.line3(g.map(()=>0),u,g.map(k.g),"#4f74a8",5),
+      flat([st,st],[us,st.map(()=>top)]), flat([st.map(()=>0),st],[us,us]),
+      S3.line3(g,u,g.map(()=>.01),S3.DARK,7),
+      S3.sheet(st,st.map(()=>top),st.map(f),S3.RED,1), S3.sheet(st.map(()=>0),us,st.map(k.g),S3.RED,1)],
+      S3.layout3("y","u = h(y)","density",1.6,{w:980,h:430,x:{range:[0,1]},y:{range:[0,2]},camera:{eye:{x:1.28,y:-1.28,z:1.0},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const p=F(a+w)-F(a), du=Math.abs(k.h(a+w)-k.h(a));
+    document.getElementById("t1").innerHTML="width 0.10 → <b>"+du.toFixed(2)+"</b>, height "+(p/w).toFixed(2)+" → <b>"+(p/du).toFixed(2)+"</b>, area "+p.toFixed(3)+" → <b>"+p.toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Black: the map. A strip leaves the density of $Y$ (right wall), meets the map, and lands on the density of $U$ (left wall) with a new width, a new height and the same area.
+:::
+
+---
+
+## ✏️ Example 1: Loss on a Defaulted Loan {.tight}
+
+::: {style="font-size: 30px"}
+A bank recovers a share $Y$ of a defaulted loan of 200 thousand manat, with $f_Y(y) = 3y^2$ on $[0, 1]$. Its loss is $U = 200(1 - Y)$, a **decreasing** function of $Y$.
+
+::: {.fragment}
+1. $\;y = h^{-1}(u) = 1 - \dfrac{u}{200}$
+
+2. $\;\left|\dfrac{dh^{-1}}{du}\right| = \left|-\dfrac{1}{200}\right| = \dfrac{1}{200}$
+
+3. $\;f_U(u) = \dfrac{3}{200}\left(1 - \dfrac{u}{200}\right)^2, \qquad 0 \le u \le 200$
+:::
+
+::: {.fragment}
+**Use it.** $\;P(U > 100) = \left(1 - \tfrac{100}{200}\right)^3 = 0.125$, and $E(U) = 200\,(1 - \tfrac34) = 50$ thousand manat.
+
+**Check the ends.** Full recovery, $y = 1$, is a loss of 0. Nothing recovered, $y = 0$, is a loss of 200. The order is reversed, as it should be.
+:::
+:::
+
+---
+
+## ✏️ Example 2: The Client's Money {.tight}
+
+::: {style="font-size: 29px"}
+$Y$ is normal with $\mu = 0.06$, $\sigma = 0.20$, and $U = 100\,e^Y$ is increasing.
+
+**Step 1:** $\;y = \ln(u/100)$. $\quad$ **Step 2:** $\;dy/du = 1/u$.
+
+**Step 3:** $\;f_U(u) = \dfrac{1}{u\,\sigma\sqrt{2\pi}}\exp\!\left[-\dfrac{(\ln(u/100) - \mu)^2}{2\sigma^2}\right], \quad u > 0$
+
+This is a **lognormal** density. The missing factor was $1/u$.
+
+::: {.fragment}
+| quantity | formula | value |
+|---|---|---|
+| median | $100\,e^{\mu}$ | 106.18 |
+| mean | $100\,e^{\mu + \sigma^2/2}$ | 108.33 |
+| $P(U < 100)$ | $P(Y < 0) = \Phi(-0.3)$ | 0.382 |
+:::
+
+::: {.fragment}
+The exponential map stretches the axis more on the right than on the left. That is why the mean lies above the median, although $Y$ itself is symmetric.
+:::
+:::
+
+---
+
+## 💻 Check It in R {.tight .nostretch}
+
+```{r}
+#| label: check-lognormal
+#| code-fold: false
+set.seed(2027)
+u <- 100 * exp(rnorm(1e5, 0.06, 0.20))                  # simulate, then transform
+fU <- function(u) dnorm(log(u / 100), 0.06, 0.20) / u   # the three steps
+c(area = integrate(fU, 1, 1000)$value, mean = mean(u), P_loss = mean(u < 100)) |> round(3)
+```
+
+```{r}
+#| label: lognormal-plot
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.3
+#| out-width: "820px"
+ggplot(data.frame(u), aes(u)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 80, fill = "#4f74a8", alpha = .5) +
+  geom_function(fun = fU, colour = "#8b2635", linewidth = 1.4) + xlim(40, 220) +
+  labs(x = "client's money, manat", y = "density") +
+  theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA))
+```
+
+::: {style="font-size: 28px"}
+Blue: 100,000 simulated clients. Red: the density from the three steps. They agree.
+:::
+
+---
+
+## ⚠️ When the Map Folds {.tight}
+
+::: {style="font-size: 30px"}
+Let $Y$ be uniform on $(-1, 2)$ and $U = Y^2$. On this support $h$ falls, then rises.
+
+Applying the formula with $y = \sqrt{u}$ gives $\dfrac13 \cdot \dfrac{1}{2\sqrt u}$ on $(0, 4)$. Its area is $\tfrac23$. The third of the probability that sits on $(-1, 0)$ has been lost.
+
+::: {.fragment}
+**Go back to the distribution function.** For $0 < u < 1$ two pieces of the axis land on the same $u$:
+$$F_U(u) = P(-\sqrt u \le Y \le \sqrt u) = \frac{2\sqrt u}{3}, \qquad f_U(u) = \frac{1}{3\sqrt u}.$$
+For $1 < u < 4$ only one piece does: $\;F_U(u) = \dfrac{1 + \sqrt u}{3}$ and $f_U(u) = \dfrac{1}{6\sqrt u}$.
+:::
+
+::: {.fragment}
+Now $\int_0^1 \frac{du}{3\sqrt u} + \int_1^4 \frac{du}{6\sqrt u} = \frac23 + \frac13 = 1$. Before you use the method, check that $h$ is monotone **on the support**.
+:::
+:::
+
+---
+
+## 🎲 One Map Makes Every Variable Uniform {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Probability integral transform
+Let $Y$ be continuous with distribution function $F$, strictly increasing on the support of $Y$.
+
+**(a)** $U = F(Y)$ is uniform on $(0, 1)$. $\quad$ **(b)** If $U$ is uniform on $(0, 1)$, then $F^{-1}(U)$ has distribution function $F$.
+:::
+
+**Proof of (a).** Take $h = F$. Then $y = F^{-1}(u)$, and by the inverse function rule $dy/du = 1/f(y)$ wherever $f(y) > 0$. So
+$$f_U(u) = f(y)\cdot\frac{1}{f(y)} = 1, \qquad 0 < u < 1.$$
+
+::: {.fragment}
+**Proof of (b).** $P(F^{-1}(U) \le y) = P(U \le F(y)) = F(y)$. $\blacksquare$
+:::
+
+::: {.fragment}
+Part (a) tests a model: transformed data should look flat. Part (b) builds data: a computer needs only one random generator, the uniform one.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Any Distribution from a Uniform {.tight}
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><select id="d2"><option value="exp">exponential, mean 4</option><option value="par">Pareto, α = 3, β = 1</option><option value="log">logistic</option><option value="arc">U-shaped on (0, 1)</option></select><label for="s2">draws</label><input id="s2" type="range" min="20" max="4000" step="20" value="1000" style="width:260px"><button id="b2">new draws</button><span id="t2"></span></div>
+<script>
+(function(){
+  const D={exp:{F:y=>1-Math.exp(-y/4),f:y=>Math.exp(-y/4)/4,q:u=>-4*Math.log(1-u),r:[0,16],m:.3,med:"2.77"},
+    par:{F:y=>y<1?0:1-Math.pow(y,-3),f:y=>y<1?0:3*Math.pow(y,-4),q:u=>Math.pow(1-u,-1/3),r:[1,5],m:3.2,med:"1.26"},
+    log:{F:y=>1/(1+Math.exp(-y)),f:y=>Math.exp(-y)/Math.pow(1+Math.exp(-y),2),q:u=>Math.log(u/(1-u)),r:[-6,6],m:.3,med:"0.00"},
+    arc:{F:y=>2/Math.PI*Math.asin(Math.sqrt(y)),f:y=>1/(Math.PI*Math.sqrt(y*(1-y))),q:u=>Math.pow(Math.sin(Math.PI*u/2),2),r:[0,1],m:3.2,med:"0.50"}};
+  const A=document.getElementById("p2a"),B=document.getElementById("p2b"),d=document.getElementById("d2"),s=document.getElementById("s2"),b=document.getElementById("b2");
+  let seed=2027,U=[];
+  function fresh(){let a=seed++;U=Array.from({length:4000},()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;});}
+  function draw(){
+    const k=D[d.value], n=+s.value, r=k.r, L=r[1]-r[0], g=S3.seq(r[0]+(d.value==="arc"?.004:0),r[1]-(d.value==="arc"?.004:0),160);
+    const X=[],Y=[]; U.slice(0,20).forEach(u=>{const y=k.q(u); if(y<r[1]&&y>r[0]){X.push(r[0],y,y,null);Y.push(u,u,0,null);}});
+    Plotly.react(A,[{x:X,y:Y,mode:"lines",line:{color:S3.GOLD,width:1.6},hoverinfo:"skip"},{x:g,y:g.map(k.F),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      S3.layout2("y = F⁻¹(u)","u",r,1.02,{w:560,h:410}),S3.cfg);
+    const nb=32,h=L/nb,c=Array(nb).fill(0); let cnt=0,md=k.q(.5),below=0;
+    for(let i=0;i<n;i++){const y=k.q(U[i]); if(y<=md)below++; const j=Math.floor((y-r[0])/h); if(j>=0&&j<nb)c[j]++;}
+    const hx=[],hy=[]; c.forEach((v,j)=>{const x=r[0]+j*h,t=v/n/h; hx.push(x,x,x+h,x+h);hy.push(0,t,t,0);});
+    Plotly.react(B,[{x:hx,y:hy,mode:"lines",fill:"tozeroy",fillcolor:"rgba(79,116,168,.35)",line:{color:"#8ba3c7",width:1},hoverinfo:"skip"},{x:g,y:g.map(k.f),mode:"lines",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      Object.assign(S3.layout2("y","density",r,k.m,{w:560,h:410}),{margin:{l:84,r:10,t:12,b:58}}),S3.cfg);
+    document.getElementById("t2").innerHTML="n = "+n+", below the median "+k.med+": <b>"+(100*below/n).toFixed(1)+"%</b>";
+  }
+  S3.hold(A);S3.hold(B);S3.hold(s);S3.hold(d);S3.hold(b);s.addEventListener("input",draw);d.addEventListener("change",draw);b.addEventListener("click",()=>{fresh();draw();});fresh();draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Left: uniform draws enter on the vertical axis, meet $F$, and drop to the $y$ axis. Where $F$ is steep, many draws land close together, and the density on the right is high.
+:::
+
+---
+
+## 👥 Two Variables: Hold One Still {.tight}
+
+::: {style="font-size: 29px"}
+An exporter confirms a share $Y_1$ of its orders, with $f_1(y_1) = 2y_1$ on $[0, 1]$. Independently, buyers pay on time for a share $Y_2$ of the confirmed orders, uniform on $[0, 1]$. Find the density of $U = Y_1 Y_2$, the share of all orders paid on time.
+
+::: {.fragment}
+**Fix** $Y_1 = y_1 > 0$. Then $u = y_1 y_2$ is increasing in $y_2$, with $y_2 = u/y_1$ and $dy_2/du = 1/y_1$. The joint density of $(Y_1, U)$ is
+$$g(y_1, u) = f(y_1, u/y_1)\cdot\frac{1}{y_1} = \frac{2y_1}{y_1} = 2, \qquad 0 \le u \le y_1 \le 1.$$
+:::
+
+::: {.fragment}
+**Integrate out** $y_1$:
+$$f_U(u) = \int_u^1 2\,dy_1 = 2(1 - u), \qquad 0 \le u \le 1.$$
+:::
+
+::: {.fragment}
+$P(U > 0.5) = 0.25$ and $E(U) = \tfrac13 = \tfrac23 \cdot \tfrac12 = E(Y_1)E(Y_2)$, as independence requires.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Floor Shrinks, the Roof Rises {.tight}
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><label for="s3">from Y₂ to Y₁Y₂</label><input id="s3" type="range" min="0" max="1" step="0.05" value="1"><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3a"),B=document.getElementById("p3b"),s=document.getElementById("s3"),g=S3.seq(0,1,24),fine=S3.seq(.0005,.9995,500);
+  function draw(){
+    const t=+s.value, c=a=>1-t+t*a, z=a=>c(a)<1e-9?2:2*a/c(a);
+    const e=[[0,0],[1,0],[1,1],[0,1],[0,0]].map(p=>[p[0],p[1]*c(p[0])]), line=[];
+    Plotly.react(A,[{type:"surface",x:g.map(()=>g),y:g.map(b=>g.map(a=>b*c(a))),z:g.map(()=>g.map(z)),cmin:0,cmax:2,showscale:false,opacity:.88,hoverinfo:"skip",colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]],contours:{z:{show:false}}},
+      S3.line3(g,g.map(c),g.map(z),S3.RED,7),S3.line3(g,g.map(()=>0),g.map(z),S3.RED,7),
+      S3.line3(e.map(p=>p[0]),e.map(p=>p[1]),e.map(()=>0),S3.DARK,6)],
+      S3.layout3("y₁ confirmed",t===0?"y₂":t===1?"u = y₁y₂":"in between","density",2.2,{x:{range:[0,1]},y:{range:[0,1]},camera:{eye:{x:1.1,y:-1.5,z:.9},center:{x:0,y:0,z:-.18}}}),S3.cfg);
+    const m=g.map(u=>{let q=0;fine.forEach(a=>{if(u<=c(a))q+=2*a/c(a);});return q/fine.length;});
+    Plotly.react(B,[{x:g,y:m,mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],S3.layout2(t===0?"y₂":t===1?"u = y₁y₂":"in between","marginal density",[0,1],2.2),S3.cfg);
+    let p=0;fine.forEach(a=>{const k=c(a);p+=2*a*Math.max(0,1-.5/k);});p/=fine.length;
+    const h=c(.5);
+    document.getElementById("t3").innerHTML="at y₁ = 0.5 the floor is <b>"+h.toFixed(2)+"</b> long and the roof <b>"+z(.5).toFixed(2)+"</b> high; P(right variable > 0.5) = <b>"+p.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Move the slider from 0 to 1. Each slice at a fixed $y_1$ keeps its area: its length is multiplied by $y_1$, its height divided by $y_1$. The sloping roof ends flat.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+An internet outage lasts $Y$ hours, with
+$$F(y) = 1 - \frac{1}{(1 + y)^2}, \qquad y \ge 0.$$
+The provider's compensation, in thousand manat, is $C = \ln(1 + Y)$.
+
+**Five minutes, in pairs:**
+
+1. Find a function $G$ so that $G(U)$ has this distribution when $U$ is uniform on $(0, 1)$.
+2. A generator returns $0.19$, $0.64$ and $0.96$. Turn them into three outages.
+3. Find the density of $C$ and name the distribution. What is the mean compensation?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 30px"}
+1. Solve $u = 1 - (1 + y)^{-2}$ for $y$: $\;G(u) = (1 - u)^{-1/2} - 1.$
+
+::: {.fragment}
+2. $G(0.19) = \frac{1}{0.9} - 1 = 0.11$, $\;G(0.64) = \frac{1}{0.6} - 1 = 0.67$, $\;G(0.96) = \frac{1}{0.2} - 1 = 4$ hours. A draw close to 1 is a long outage.
+:::
+
+::: {.fragment}
+3. $f_Y(y) = 2(1 + y)^{-3}$. The map $c = \ln(1 + y)$ is increasing, with $y = e^c - 1$ and $dy/dc = e^c$:
+$$f_C(c) = 2e^{-3c}\cdot e^{c} = 2e^{-2c}, \qquad c \ge 0.$$
+Exponential with mean $\tfrac12$: on average 500 manat per outage.
+:::
+
+::: {.fragment}
+The outage has a heavy tail. The logarithm in the contract turns it into a light one.
+:::
+:::
+
+---
+
+## 💰 Case Study: Are Wages Lognormal?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+If $Y = \ln(\text{wage})$ were normal, the wage $U = e^Y$ would have the density of Example 2.
+
+1. Does that density fit the wages of real workers?
+2. How large are the errors for high wages?
+3. What does the probability integral transform show?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Survey:** US Current Population Survey, March 1988 (dataset `CPS1988`, R package `AER`)
+
+**Sample:** 28,155 men aged 18 to 70, neither self-employed nor working without pay
+
+**Variable:** weekly wage in 1992 US dollars
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Fit, Transform, Compare {.tight}
+
+```{r}
+#| label: case-fit
+#| results: hold
+#| code-fold: false
+wage <- read.csv("data/cps_wage.csv")$wage
+y <- log(wage)
+m <- mean(y); s <- sd(y)
+fU <- function(u) dnorm(log(u), m, s) / u        # transformation method
+v  <- pnorm(y, m, s)                             # F(Y): flat if the model is right
+
+a <- c(200, 500, 1000, 2000)                     # P(wage > a), data and model
+tail_tab <- data.frame(over = a, data = sapply(a, function(k) mean(wage > k)),
+                       model = 1 - pnorm(log(a), m, s))
+c(n = length(y), mean_log = round(m, 3), sd_log = round(s, 3))
+round(tail_tab, 3)
+```
+
+::: {style="font-size: 28px"}
+Two numbers from the logs give a whole curve for the wage. Does it deserve trust?
+:::
+
+---
+
+## 💰 Case Study: The Wage Curve and the Flat Test {.tight .nostretch}
+
+```{r}
+#| label: case-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+#| out-width: "980px"
+library(patchwork)
+bg <- theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), plot.title = element_text(size = 17))
+a <- ggplot(data.frame(wage), aes(wage)) +
+  geom_histogram(aes(y = after_stat(density)), breaks = seq(0, 2400, 60), fill = "#4f74a8", alpha = .5) +
+  geom_function(fun = fU, colour = "#8b2635", linewidth = 1.4, xlim = c(20, 2400)) +
+  scale_y_continuous(labels = NULL) + scale_x_continuous(breaks = c(0, 500, 1000, 1500, 2000)) + labs(x = "weekly wage, dollars", y = "density", title = "Wages and the transformed normal") + bg
+b <- ggplot(data.frame(v), aes(v)) +
+  geom_histogram(aes(y = after_stat(density)), breaks = seq(0, 1, .05), fill = "#d99a00", alpha = .65, colour = "#fbf9f6") +
+  geom_hline(yintercept = 1, colour = "#8b2635", linewidth = 1.4) +
+  labs(x = "F(log wage)", y = "density", title = "Probability integral transform") + bg
+a + b + plot_annotation(theme = bg)
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the shape is right, a hump and a long right tail, but the transformed data are not flat. The model puts `r sprintf("%.1f%%", 100*tail_tab$model[3])` of men above 1000 dollars and the data `r sprintf("%.1f%%", 100*tail_tab$data[3])`. Very low wages are also too common for it. The logs are skewed to the left, not normal.
+:::
+
+---
+
+## 🏛️ Economics Option: Random Utility {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 29px"}
+A commuter chooses between the metro and a taxi. Good $j$ costs $p_j$ manat and gives utility $U_j = v_j + \varepsilon_j$ with $v_j = q_j - \tfrac12 p_j$. The taste shocks are independent with the **Gumbel** distribution
+$$F(\varepsilon) = \exp(-e^{-\varepsilon}), \qquad -\infty < \varepsilon < \infty.$$
+
+**The problem:** choose $j$ to maximise $U_j$. The shocks are known to the commuter, not to us, so for us the choice is **random**.
+
+::: {.fragment}
+**Make a shock from a uniform.** Solve $w = \exp(-e^{-\varepsilon})$ for $\varepsilon$: $\;\varepsilon = F^{-1}(W) = -\ln(-\ln W)$ with $W$ uniform on $(0, 1)$.
+:::
+
+::: {.fragment}
+**When is the metro chosen?** When $v_M + \varepsilon_M > v_T + \varepsilon_T$, that is, when $\varepsilon_T - \varepsilon_M < v_M - v_T$. For Gumbel shocks this has the **logit** probability
+$$P(\text{metro}) = \frac{e^{v_M}}{e^{v_M} + e^{v_T}}.$$
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+```{r}
+#| label: econ-gumbel
+#| code-fold: false
+set.seed(2027)
+gumbel <- function(n) -log(-log(runif(n)))             # inverse transform
+v <- function(q, p) q - 0.5 * p
+share <- function(taxi_fare, n = 1e6)
+  mean(v(0, 0.6) + gumbel(n) > v(2, taxi_fare) + gumbel(n))   # who picks the metro
+logit <- function(taxi_fare) plogis(v(0, 0.6) - v(2, taxi_fare))
+
+rbind(simulated = c("fare 5" = share(5), "fare 7" = share(7)),
+      formula   = c(logit(5), logit(7))) |> round(3)
+```
+
+::: {style="font-size: 29px"}
+The metro costs 0.60 manat, and $q_M = 0$, $q_T = 2$. When the taxi fare rises from 5 to 7 manat, the metro's share rises from 55% to 77%. A small price change moves only commuters who were nearly indifferent, so demand is a smooth curve.
+
+**The statistical point:** a rule for choosing the best good, plus shocks made from uniform numbers by $F^{-1}$, produces a demand curve.
+:::
+
+---
+
+## 📝 Quiz #1: Read the Factor {.quiz-question}
+
+$Y$ has density $f_Y$ and $U = 5Y + 2$. Which is the density of $U$?
+
+- [$\frac15 f_Y\!\left(\frac{u - 2}{5}\right)$]{.correct data-explanation="✅ The inverse is y = (u − 2)/5, and its derivative is 1/5. The axis is stretched five times, so the density is five times lower."}
+- $5 f_Y\!\left(\frac{u - 2}{5}\right)$
+- $f_Y\!\left(\frac{u - 2}{5}\right)$
+- $\frac15 f_Y(5u + 2)$
+
+---
+
+## 📝 Quiz #2: May We Use the Formula? {.quiz-question}
+
+For which $Y$ can the density of $U = Y^2$ be found by one use of the transformation formula?
+
+- [$Y$ exponential with mean 3]{.correct data-explanation="✅ The exponential lives on y > 0, where y² is increasing. The other three put probability on both sides of zero, where y² folds."}
+- $Y$ standard normal
+- $Y$ uniform on $(-1, 2)$
+- $Y$ uniform on $(-1, 1)$
+
+---
+
+## 📝 Quiz #3: Build a Draw {.quiz-question}
+
+$F(y) = y^3$ on $[0, 1]$. A uniform generator returns $u = 0.512$. Which value of $Y$ does the inverse transform give?
+
+- [$0.8$]{.correct data-explanation="✅ Solve y³ = 0.512: y is the cube root, 0.8. Here F⁻¹(u) = u^(1/3)."}
+- $0.134$
+- $0.512$
+- $0.716$
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | Formula | When |
+|---|---|---|
+| transformation | $f_U(u) = f_Y[h^{-1}(u)]\left\lvert\dfrac{dh^{-1}}{du}\right\rvert$ | $h$ monotone on the support |
+| linear map | $U = aY + b$: $\;\dfrac{1}{\lvert a\rvert} f_Y\!\left(\dfrac{u - b}{a}\right)$ | $a \ne 0$ |
+| uniform from any | $F(Y) \sim \text{uniform}(0, 1)$ | $F$ continuous |
+| any from uniform | $F^{-1}(U)$ has distribution function $F$ | $U$ uniform on $(0, 1)$ |
+| two variables | $g(y_1, u) = f(y_1, h^{-1}(u))\left\lvert\dfrac{dh^{-1}}{du}\right\rvert$, then $\int g\,dy_1$ | $u$ monotone in $y_2$ |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A transformation moves probability along an axis. It does not create or destroy any
+
+- Where the map stretches the axis the density falls, where it squeezes the density rises
+
+- Always write the range of $u$, and check that $h$ is monotone on the support
+
+- $F(Y)$ is uniform, and $F^{-1}(U)$ has distribution $F$: the first tests models, the second simulates them
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** a sum of ten claims is a function of ten variables, and holding nine of them still is slow work. There is a function that turns the sum into a **product** (Wackerly §6.5).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §6.4:** Exercises 6.23 to 6.36. Start with 6.23, 6.24, 6.28, 6.32 and 6.33. From §6.3, Exercises 6.17 and 6.18 practise the inverse transform.
+
+**To hand yourself:**
+
+- For the client's money, find the density of the gross yearly return $U/100$ and its median. *(Answer: 1.062)*
+
+- $Y$ is exponential with mean 2. Find the density of $W = e^{-Y/2}$ and name it.
+
+- A price $P$ is uniform on $(1, 4)$ and demand is $Q = 8/P$. Find the density of $Q$ and $P(Q > 4)$. *(Answer: $\tfrac13$)*
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D322
+
+Slides and readings: **sorujov.net/teaching**
+:::

@@ -1,0 +1,684 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 13: Countries and Shocks"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Countries and Shocks"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(AER)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+gr <- read.csv("data/growth.csv")
+wd <- read.csv("data/world.csv")
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Read** a growth regression, and turn its slope into a speed of convergence
+
+- **Show** how a coefficient moves, and even changes sign, as controls are added
+
+- **Separate** "poor countries grow faster" from "countries become alike"
+
+- **Build** a shift-share variable, and say which part of it must be as good as random
+:::
+
+---
+
+## 🔁 Warm-up: Last Time {.quiz-question}
+
+Very tall parents have children who are, on average, less extreme than they are. It follows that
+
+- [Nothing about the spread: heights can stay just as unequal, generation after generation]{.correct data-explanation="✅ Regression to the mean goes with a constant or even growing spread. Today countries take the place of families, and the same mistake waits for us."}
+- Heights are converging to one common value
+- Height is not inherited
+- Short parents must have even shorter children
+
+---
+
+## ❓ Do Poor Countries Catch Up?
+
+::: {style="font-size: 30px"}
+GDP per person, in dollars of equal purchasing power (Gapminder):
+
+| | 1952 | 2007 | growth per year |
+|---|---|---|---|
+| **Ghana** | 911 | 1,328 | 0.7% |
+| **South Korea** | 1,031 | 23,348 | 5.7% |
+
+In 1952 the two were neighbours in the table. What did Korea have that Ghana lacked: schools, investment, institutions, luck?
+
+::: {.fragment}
+The natural reaction is to collect all countries and run a regression. For twenty years a good part of macroeconomics did just that, following Barro (1991).
+:::
+
+::: {.fragment}
+We have about 100 countries, no lottery, and more theories than countries. **What can such a regression tell us?**
+:::
+:::
+
+---
+
+## 📐 The Growth Regression {.tight}
+
+::: {style="font-size: 28px"}
+$$g_i = a + b\,\ln y_{i0} + Z_i'\delta + u_i, \qquad g_i = \frac{100}{T}\,(\ln y_{iT} - \ln y_{i0}) \;\; (\%\text{ per year})$$
+
+::: {.callout-note}
+## β-convergence
+**Unconditional:** $b < 0$ without controls; poorer countries grow faster. **Conditional:** $b < 0$ given $Z_i$; a country grows faster the further it is below **its own** target.
+:::
+
+**From slope to speed.** Near its long-run level $y_i^*$, the Solow model closes a gap at rate $\lambda$:
+$$\ln y_{iT} = (1 - e^{-\lambda T}) \ln y_i^* + e^{-\lambda T} \ln y_{i0}.$$
+Subtract $\ln y_{i0}$ and multiply by $100/T$:
+$$b = -\frac{100}{T}\,(1 - e^{-\lambda T}), \qquad \lambda = -\frac{1}{T}\ln\!\left(1 + \frac{bT}{100}\right).$$
+
+**Example.** With $T = 25$ and $\lambda = 0.02$: $e^{-0.5} = 0.607$, $b = -1.57$. Half-life $\ln 2/0.02 = 35$ years.
+:::
+
+---
+
+## 🔬 Interactive: Choose Your Countries {.tight}
+
+```{r}
+#| label: world-data
+#| echo: false
+#| results: asis
+W <- reshape(wd, idvar = c("country", "continent"), timevar = "year", direction = "wide"); W <- W[W$country != "Kuwait", ]
+cat(sprintf('<script>window.WLD={n:%s,c:[%s],g:{%s}};</script>\n', jsonlite::toJSON(W$country),
+  paste0('"', W$continent, '"', collapse = ","),
+  paste(sapply(seq(1952, 2007, 5), function(y) sprintf('"%d":[%s]', y, paste(W[[paste0("gdpPercap.", y)]], collapse = ","))), collapse = ",")))
+```
+
+```{=html}
+<div class="s3row"><div id="c1"></div></div>
+<div class="s3ctl"><label for="c2">countries</label><select id="c2"><option value="all">all 141</option><option value="Africa">Africa</option><option value="Americas">Americas</option><option value="Asia">Asia</option><option value="Europe">Europe</option><option value="end">the 25 richest in 2007</option><option value="start">the 25 richest at the start</option></select><label for="c3">start year</label><input id="c3" type="range" min="1952" max="1992" step="5" value="1952" style="width:200px"></div>
+<div class="s3ctl"><span id="c4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),m=document.getElementById("c2"),s=document.getElementById("c3"),D=WLD,N=D.n.length;
+  const rank=v=>{const o=v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]).slice(0,25).map(z=>z[1]);return new Set(o)};
+  function draw(){
+    const y0=D.g[s.value],y1=D.g["2007"],T=2007-(+s.value),X=y0.map(Math.log),Y=X.map((x,i)=>100/T*(Math.log(y1[i])-x));
+    const S=m.value==="end"?rank(y1):m.value==="start"?rank(y0):null,inn=i=>S?S.has(i):(m.value==="all"||D.c[i]===m.value);
+    const I=[...Array(N).keys()].filter(inn),O=[...Array(N).keys()].filter(i=>!inn(i)),n=I.length;
+    const mx=I.reduce((a,i)=>a+X[i],0)/n,my=I.reduce((a,i)=>a+Y[i],0)/n,sxx=I.reduce((a,i)=>a+(X[i]-mx)**2,0),b=I.reduce((a,i)=>a+(X[i]-mx)*(Y[i]-my),0)/sxx;
+    const se=Math.sqrt(I.reduce((a,i)=>a+(Y[i]-my-b*(X[i]-mx))**2,0)/(n-2)/sxx),r=[Math.min(...I.map(i=>X[i])),Math.max(...I.map(i=>X[i]))];
+    const pts=(J,col,sz,op)=>({type:"scatter",mode:"markers",x:J.map(i=>X[i]),y:J.map(i=>Y[i]),text:J.map(i=>D.n[i]),hovertemplate:"%{text}: %{y:.1f}% a year<extra></extra>",marker:{size:sz,color:col,opacity:op}});
+    const t=[300,1000,3000,10000,30000,100000],L=S3.layout2("GDP per person at the start, $ (log scale)","growth to 2007, % a year",[5.2,10.9],8,{w:1080,h:390});
+    L.yaxis.range=[-5.5,8];L.xaxis.tickvals=t.map(Math.log);L.xaxis.ticktext=t.map(v=>v.toLocaleString("en-US"));
+    L.annotations=["Ghana","Korea, Rep.","United States","Singapore"].map(k=>{const i=D.n.indexOf(k);return{x:X[i],y:Y[i],text:k==="Korea, Rep."?"Korea":k,showarrow:false,yshift:k==="Ghana"||k==="United States"?-17:17,font:{size:17,color:inn(i)?"#8b2635":"#8a8175"}}});
+    Plotly.react(A,[pts(O,"#c9c1b4",7,.55),pts(I,S3.RED,10,.8),{type:"scatter",mode:"lines",x:r,y:r.map(x=>my+b*(x-mx)),line:{color:S3.DARK,width:5},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("c4").innerHTML=s.value+" to 2007, "+n+" countries: &nbsp;slope b = <b>"+b.toFixed(2).replace("-","−")+"</b> (s.e. "+se.toFixed(2)+")";
+  }
+  S3.hold(A);S3.hold(m);S3.hold(s);m.addEventListener("change",draw);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Pick the countries that are rich **today**: strong convergence, for whoever was poor and is now rich must have grown fast. Pick by the **start**, and it is gone: DeLong's (1988) reply to Baumol (1986). Kuwait is left out: at \$108,000 in 1952, that one point would set the slope.
+:::
+
+---
+
+## 💰 Case Study: Growth and Its Companions
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 🌍 The question
+
+1. Given schooling, health, investment and policy, do poorer countries grow faster?
+2. How much does the answer depend on the **list** of controls?
+
+The unit is a country over a decade: 1965–75 or 1975–85.
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**161** country-decades
+
+**Start of the decade:** log GDP per person, secondary schooling, life expectancy
+
+**During it:** investment, public consumption, black-market premium on foreign exchange, instability, terms of trade
+
+**Source:** Barro and Lee; R package `quantreg`
+:::
+:::
+::::
+
+::: {style="font-size: 28px"}
+Mean growth is 1.9% a year. Note that investment is measured **during** the decade it should explain.
+:::
+
+---
+
+## 💰 Case Study: One Coefficient, Six Regressions {.tight}
+
+```{r}
+#| label: ladder
+#| code-fold: false
+steps <- c("initial income only"  = "log_gdp0",       "+ male schooling" = "school_m",
+           "+ life expectancy"    = "log_life",       "+ investment"     = "invest",
+           "+ policy"             = "gov + black_mkt + instability",
+           "+ terms of trade, decade" = "terms_trade + decade")
+ladder <- t(sapply(seq_along(steps), function(k) {
+  m <- lm(reformulate(steps[1:k], "growth"), gr);  b <- coef(m)[["log_gdp0"]]
+  c(b = b, se = sqrt(vcovCL(m, cluster = gr$country)["log_gdp0", "log_gdp0"]),
+    speed = if (b < 0) -100 * log(1 + b / 10) / 10 else NA, R2 = summary(m)$r.squared) }))
+ladder <- data.frame(ladder, row.names = names(steps));  round(ladder, 2)
+```
+
+::: {style="font-size: 28px"}
+The slope goes from $+0.24$ to $-2.88$. The last value closes 3.4% of the gap to the **own** long-run level every year ($T = 10$). Errors are clustered by country.
+:::
+
+---
+
+## 🔬 Interactive: A Plane Through the Countries {.tight}
+
+```{r}
+#| label: plane-data
+#| echo: false
+#| results: asis
+sp <- list(c(), "school_m", c("school_m", "log_life", "invest"), c("school_m", "log_life", "invest", "gov", "black_mkt", "instability", "terms_trade", "d85"))
+gr$d85 <- as.numeric(gr$decade == "1975-85")
+J <- lapply(sp, function(v) { m <- lm(reformulate(c("log_gdp0", v), "growth"), gr); k <- coef(m); ex <- setdiff(v, "school_m")
+  adj <- if (length(ex)) as.vector(scale(as.matrix(gr[ex]), scale = FALSE) %*% k[ex]) else 0
+  s <- if ("school_m" %in% v) k[["school_m"]] else 0
+  list(a = k[[1]] + if (length(ex)) sum(colMeans(gr[ex]) * k[ex]) else 0, b = k[["log_gdp0"]], s = s, z = round(gr$growth - adj, 3)) })
+cat("<script>window.PLN=", jsonlite::toJSON(list(n = paste(gr$country, gr$decade), x = round(gr$log_gdp0, 4), y = gr$school_m, m = J), auto_unbox = TRUE, digits = 5), ";</script>\n", sep = "")
+```
+
+```{=html}
+<div class="s3row"><div id="p1"></div></div>
+<div class="s3ctl"><label for="p2">controls</label><select id="p2"><option value="0">none: initial income only</option><option value="1" selected>male schooling</option><option value="2">+ life expectancy, investment</option><option value="3">+ policy, terms of trade, decade</option></select><button id="p3">turn the view</button></div>
+<div class="s3ctl"><span id="p4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p1"),m=document.getElementById("p2"),D=PLN,X=[5.8,9.55],Y=[0,4.3],t=[500,1500,4000,12000];
+  const views=[{eye:{x:1.5,y:-1.32,z:.62},center:{x:.03,y:.03,z:-.24}},{eye:{x:.05,y:-1.85,z:.12},center:{x:0,y:0,z:-.08}},{eye:{x:-1.45,y:-1.15,z:.55},center:{x:0,y:0,z:-.16}}];let v=0;
+  const tag={"Korea 1965-75":"Korea","United States 1975-85":"USA","Zambia 1975-85":"Zambia","Botswana 1975-85":"Botswana"};
+  function draw(){
+    const M=D.m[+m.value],f=(x,y)=>M.a+M.b*x+M.s*y,up=[],dn=[];
+    D.x.forEach((x,i)=>(M.z[i]>=f(x,D.y[i])?up:dn).push(i));
+    const pt=(I,col)=>({type:"scatter3d",mode:"markers",x:I.map(i=>D.x[i]),y:I.map(i=>D.y[i]),z:I.map(i=>M.z[i]),text:I.map(i=>D.n[i]),hovertemplate:"%{text}<br>%{z:.1f}% a year<extra></extra>",marker:{size:5,color:col}});
+    const K=D.n.map((n,i)=>i).filter(i=>tag[D.n[i]]);
+    const lab={type:"scatter3d",mode:"markers+text",x:K.map(i=>D.x[i]),y:K.map(i=>D.y[i]),z:K.map(i=>M.z[i]),text:K.map(i=>tag[D.n[i]]),textposition:K.map(i=>tag[D.n[i]]==="Zambia"?"bottom center":"top center"),textfont:{size:18,color:S3.DARK},marker:{size:8,color:S3.GOLD},hoverinfo:"skip"};
+    const L=S3.layout3("initial GDP per person, $","schooling, years","growth, %",10,{w:1040,h:415,x:{title:{text:"initial GDP, $",font:{size:20}},tickvals:t.map(Math.log),ticktext:t.map(q=>q.toLocaleString("en-US")),range:X},y:{range:Y},camera:views[v]});
+    L.scene.zaxis.range=[-7,10];L.scene.aspectratio={x:1.35,y:1.15,z:.8};L.uirevision=undefined;
+    Plotly.react(A,[S3.surface(S3.seq(X[0],X[1],12),S3.seq(Y[0],Y[1],12),f,{opacity:.55,cmin:-4,cmax:8,contours:{x:{show:true,color:"#fff",width:1},y:{show:true,color:"#fff",width:1},z:{show:false}}}),
+      pt(up,S3.RED),pt(dn,"#4f74a8"),lab],L,S3.cfg);
+    const sg=(q,d)=>(q>=0?"+":"−")+Math.abs(q).toFixed(d);
+    document.getElementById("p4").innerHTML="slope along income <b>"+sg(M.b,2)+"</b>, &nbsp;slope along schooling <b>"+(+m.value?sg(M.s,2):"not included")+"</b>";
+  }
+  S3.hold(A);S3.hold(m);m.addEventListener("change",draw);document.getElementById("p3").addEventListener("click",()=>{v=(v+1)%3;draw()});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Red points lie above the plane, blue below. As controls are added the plane tips over: at given schooling, richer means slower. (Further controls are held at their means.)
+:::
+
+---
+
+## 💰 Case Study: What the Data Say {.tight .nostretch}
+
+```{r}
+#| label: ladder-fig
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 3.7
+#| out-width: "940px"
+ladder$k <- factor(names(steps), levels = rev(names(steps)))
+ggplot(ladder, aes(b, k)) + geom_vline(xintercept = 0, colour = "grey55") +
+  geom_errorbarh(aes(xmin = b - 1.96 * se, xmax = b + 1.96 * se), height = 0, linewidth = 1.3, colour = "#8b2635") +
+  geom_point(size = 4.5, colour = "#8b2635") + geom_text(aes(label = sub("-", "−", sprintf("%+.2f", b))), vjust = -.75, size = 5.6) +
+  labs(x = "slope on log initial income, 95% interval", y = NULL) + theme(panel.grid.major.y = element_blank())
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** poor countries do not catch up with rich ones. They do grow faster than rich ones with the same schooling, health and policies.
+
+**Where the model fails.** The first and the last interval do not even overlap: each row answers a **different question**. And a low black-market premium may be a result of growth, not a cause of it.
+:::
+
+---
+
+## 📐 Galton Among the Nations {.tight .nostretch}
+
+::: {style="font-size: 28px"}
+Let $\ln y_{iT} = a + (1+B)\ln y_{i0} + u_i$, with $B = bT/100$ and $\operatorname{Cov}(u_i, \ln y_{i0}) = 0$. Then
+$$\sigma_T^2 = (1+B)^2\,\sigma_0^2 + \sigma_u^2.$$
+Even if $-1 < B < 0$, new shocks keep it up: **β-convergence does not imply a falling spread** (σ-convergence).
+:::
+
+```{r}
+#| label: sigma
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 2.8
+#| out-width: "900px"
+s1 <- aggregate(log(gdpPercap) ~ continent + year, wd, sd); names(s1)[3] <- "s"
+s0 <- aggregate(log(gdpPercap) ~ year, wd, sd); names(s0)[2] <- "s"; s0$continent <- "World"
+q <- rbind(s1[s1$continent != "Oceania", ], s0[names(s1)])
+co <- c(World = "#14130f", Asia = "#d99a00", Africa = "#8b2635", Americas = "#7d8f69", Europe = "#4f74a8")
+ggplot(q, aes(year, s, colour = continent)) + geom_line(aes(linewidth = continent == "World")) + scale_linewidth_manual(values = c(1.1, 2.2), guide = "none") +
+  geom_text(data = q[q$year == 2007, ], aes(label = continent), hjust = 0, nudge_x = .7, size = 5.6) + scale_colour_manual(values = co, guide = "none") +
+  scale_x_continuous(limits = c(1952, 2014), breaks = seq(1952, 2007, 11)) + expand_limits(y = .4) + labs(x = NULL, y = "sd of log GDP")
+```
+
+::: {style="font-size: 28px"}
+In Europe poorer countries grew faster ($b = -0.29$), yet the spread was 0.61 in 1952 and 0.59 in 2007. In the world as a whole it rose from 1.04 to 1.36.
+:::
+
+---
+
+## 💻 I Just Ran 8,192 Regressions
+
+::: {style="font-size: 28px"}
+Which controls belong? Sala-i-Martin (1997) ran two million regressions to see which variables survive. Our small version: **every** subset of 13 variables.
+:::
+
+```{r}
+#| label: all-subsets
+#| code-fold: false
+X <- as.matrix(gr[, 4:16]);  y <- gr$growth
+every <- function(v) {                   # v is always in; the other 12 come and go
+  o <- setdiff(colnames(X), v)
+  t(sapply(0:(2^12 - 1), function(k) {
+    Z <- cbind(1, X[, c(v, o[bitwAnd(k, 2^(0:11)) > 0])]); f <- .lm.fit(Z, y)
+    V <- chol2inv(f$qr[1:ncol(Z), ]) * sum(f$residuals^2) / (length(y) - ncol(Z))
+    c(f$coefficients[2], f$coefficients[2] / sqrt(V[2, 2])) })) }          # slope, t
+R <- sapply(c("log_gdp0", "invest", "school_f"), every, simplify = FALSE)
+sapply(R, function(r) c(signif_neg = mean(r[, 2] < -1.96), signif_pos = mean(r[, 2] > 1.96))) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+Each column: the 4,096 regressions with that variable. For **female schooling** one can publish either sign.
+:::
+
+---
+
+## 📊 Robust, Robust, Up to You {.tight .nostretch}
+
+```{r}
+#| label: subsets-fig
+#| echo: false
+#| fig-width: 11
+#| fig-height: 3.9
+#| out-width: "1060px"
+lab <- c(log_gdp0 = "log initial income", invest = "investment / GDP", school_f = "female schooling")
+h <- do.call(rbind, lapply(names(R), function(n) data.frame(b = R[[n]][, 1], t = R[[n]][, 2], v = lab[[n]])))
+h$v <- factor(h$v, lab); h$k <- factor(ifelse(h$t < -1.96, "significant, negative", ifelse(h$t > 1.96, "significant, positive", "not significant")), c("significant, negative", "not significant", "significant, positive"))
+ggplot(h, aes(b, fill = k)) + geom_histogram(bins = 36, boundary = 0) + geom_vline(xintercept = 0, linewidth = 1) + facet_wrap(~v, scales = "free") +
+  scale_fill_manual(values = c("significant, negative" = "#8b2635", "not significant" = "#cfc8bc", "significant, positive" = "#4f74a8"), name = NULL) +
+  labs(x = "coefficient", y = "regressions") + theme(legend.position = "top", strip.text = element_text(size = 18, face = "bold"), panel.spacing = unit(1.6, "lines"))
+```
+
+::: {style="font-size: 28px"}
+Conditional convergence and investment keep their sign in nearly every specification. Female schooling does not. A table with one chosen column hides this; the picture shows it.
+
+**But** a robust sign is not a cause. Investment may be high **because** growth is expected, in all 4,096 regressions alike.
+:::
+
+---
+
+## ⚠️ Why the Coefficients Are Not Effects
+
+::: {style="font-size: 28px"}
+| Problem | Example | What helps, and its price |
+|---|---|---|
+| **Reverse causality** | growth finances schools and investment | values from **before**; expectations remain |
+| **Omitted variables** | geography, institutions, history | country effects; they remove everything that is constant |
+| **One slope for all** | a school year in Niger and in Norway | sub-groups; few countries in each |
+| **Noisy data** | GDP of 1965 enters **both** sides | better data; noise alone creates false convergence |
+
+::: {.fragment}
+**Do country effects save us?** Here 71 countries appear in both decades. Between the two, log income correlates 0.98 and male schooling 0.86, so little variation is left. With country effects alone the income slope jumps to $-5.3$, partly an artefact of $T = 2$.
+:::
+:::
+
+---
+
+## 🌊 From Countries to Shocks
+
+::: {style="font-size: 29px"}
+A different idea: do not explain **levels**. Follow one shock that nobody in the sample caused, and compare those who were **exposed** with those who were not.
+
+$$\Delta y_i = \alpha + \beta\,(\text{exposure}_i \times \text{shock}) + e_i$$
+
+- **Yang (2008).** Filipino families have members abroad. In 1997 the peso fell, by very different amounts against different currencies. The migrant's country decides the shock to the family's income.
+
+- **Giuliano and Spilimbergo (2014).** People who lived through a regional recession in early adulthood hold different views on luck and redistribution later.
+
+::: {.fragment}
+The shock has a date, and exposure was fixed before it. This is differences-in-differences with a **dose**, and it needs parallel trends: without the shock, the more exposed would have moved like the less exposed.
+:::
+:::
+
+---
+
+## 📐 Shift-Share: Many Shocks at Once {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Shift-share (Bartik) variable
+Region $i$ has the share $s_{ik}$ of its jobs in industry $k$ **before** the shock ($\sum_k s_{ik} = 1$). Industry $k$ grows by $g_k$ in the rest of the country. Then $B_i = \sum_k s_{ik}\, g_k$ is the growth of region $i$ **if each of its industries did as elsewhere**.
+:::
+
+**Example.** Two regions, one national recession.
+
+| | construction | manufacturing | everything else | $B_i$ |
+|---|---|---|---|---|
+| national growth $g_k$ | −17% | −14% | −1% | |
+| region A, share | 0.12 | 0.10 | 0.78 | **−4.2%** |
+| region B, share | 0.05 | 0.04 | 0.91 | **−2.3%** |
+
+$-17(0.12) - 14(0.10) - 1(0.78) = -4.22$. Region A did not choose the recession; it inherited its shares. $B_i$ then serves as an **instrument** for actual job growth.
+:::
+
+---
+
+## 🔬 Interactive: Fifty States, One Recession {.tight}
+
+```{r}
+#| label: bartik
+#| echo: false
+#| results: asis
+S <- read.csv("data/states.csv"); E <- read.csv("data/state_industry.csv")
+us <- E[E$state == "United States", ]; x <- merge(E[E$state != "United States" & !is.na(E$jobs2007) & !is.na(E$jobs2009), ], us, by = "industry", suffixes = c("", "_us"))
+x$share <- 100 * x$jobs2007 / S$jobs2007[match(x$state, S$state)]
+x$shock <- (x$jobs2009_us - x$jobs2009) / (x$jobs2007_us - x$jobs2007) - 1
+x$part <- x$share * x$shock
+S$B <- tapply(x$part, x$state, sum)[S$state]; S$jobs <- 100 * (S$jobs2009 / S$jobs2007 - 1)
+g8 <- c("Construction" = "Construction", "Manufacturing" = "Manufacturing", "Wholesale trade" = "Trade", "Retail trade" = "Trade", "Finance and insurance" = "Finance", "Mining, oil and gas" = "Mining, oil", "Health care" = "Health", "Government" = "Government")
+x$g <- ifelse(x$industry %in% names(g8), g8[x$industry], "All other")
+ord <- c("Manufacturing", "Construction", "Trade", "All other", "Government", "Health", "Finance", "Mining, oil")
+z <- aggregate(cbind(share, part) ~ state + g, x, sum); st <- c("Michigan", "Indiana", "Nevada", "Florida", "New York", "Texas", "North Dakota", "Alaska")
+z <- z[z$state %in% st, ]
+cat("<script>window.BRT=", jsonlite::toJSON(list(st = st, ind = ord, i = match(z$state, st) - 1, j = match(z$g, ord) - 1, share = round(z$share, 2), part = round(-z$part, 3), B = round(S$B[match(st, S$state)], 2), y = round(S$jobs[match(st, S$state)], 2)), digits = 5), ";</script>\n", sep = "")
+```
+
+```{=html}
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="b2">height</label><select id="b2"><option value="part">jobs lost: share × shock</option><option value="share">share of jobs in 2007</option></select><label for="b3">state</label><select id="b3"></select></div>
+<div class="s3ctl"><span id="b4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),h=document.getElementById("b2"),s=document.getElementById("b3"),D=BRT;
+  D.st.forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;s.appendChild(o)});
+  function draw(){
+    const q=+s.value,k=h.value,V=D[k],on=[],off=[],gain=[],O=D.st.map((_,i)=>i).filter(i=>i!==q).concat([q]);
+    D.i.forEach((i,n)=>{const c={x:O.indexOf(i),y:D.j[n],h:V[n]};(i===q?on:(k==="part"&&V[n]<0?gain:off)).push(c)});
+    const share=k==="share",L=S3.layout3("","",share?"% of jobs":"jobs lost per 100",1,{w:1060,h:425,camera:{eye:{x:1.62,y:-1.3,z:.95},center:{x:.03,y:.03,z:-.26}},
+      x:{tickvals:D.st.map((_,i)=>i),ticktext:O.map(i=>D.st[i].replace("North Dakota","N. Dakota")),tickfont:{size:15}},y:{tickvals:D.ind.map((_,i)=>i),ticktext:D.ind.map(n=>n==="Manufacturing"?"Factories":n),tickfont:{size:15}}});
+    L.scene.zaxis.range=share?[0,42]:[-.8,2.7];L.scene.aspectratio={x:1.35,y:1.35,z:.7};
+    const T=[S3.bars(off,.34,"#b9c8de"),S3.bars(on,.34,S3.RED)];if(gain.length)T.push(S3.bars(gain,.34,"#9db58f"));
+    Plotly.react(A,T,L,S3.cfg);
+    const m=x=>(x<0?"−":"+")+Math.abs(x).toFixed(1)+"%";
+    document.getElementById("b4").innerHTML=D.st[q]+", 2007 to 2009: &nbsp;predicted from its industries <b>"+m(D.B[q])+"</b>, &nbsp;actual <b>"+m(D.y[q])+"</b>";
+  }
+  S3.hold(A);[h,s].forEach(e=>{S3.hold(e);e.addEventListener("change",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+The chosen state stands in front, in red; its bars add up to the predicted loss $-B_i$. Compare Michigan (factories) with Nevada (building sites). Green bars point **down**: those industries grew.
+:::
+
+---
+
+## 💻 Does the Prediction Work? {.tight}
+
+```{r}
+#| label: shift-share
+#| code-fold: false
+S$before <- 100 * (S$jobs2007 / S$jobs2004 - 1)          # job growth 2004-07
+S$income <- 100 * (S$income2009 / S$income2007 - 1)      # income per person
+m <- list(first_stage = lm(jobs ~ B, S), before_2007 = lm(before ~ B, S),
+          OLS_income = lm(income ~ jobs, S), IV_income = ivreg(income ~ jobs | B, data = S))
+t(sapply(m, function(f) { se <- sqrt(vcovHC(f, "HC1")[2, 2])
+  c(estimate = coef(f)[[2]], se = se, t = coef(f)[[2]] / se) })) |> round(2)
+```
+
+::: {style="font-size: 28px"}
+- **First stage:** one point more of predicted loss, two points more of actual loss. $F = 22$.
+
+- **Before 2007:** no clear relation with earlier growth, but the estimate is imprecise.
+
+- **IV:** one per cent fewer jobs lowers income per person by about 1%. OLS says the same.
+
+Why two for one? Perhaps the dismissed buy less from their neighbours: a multiplier.
+:::
+
+---
+
+## 📊 Predicted and Actual {.tight .nostretch}
+
+```{r}
+#| label: bartik-fig
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 4
+#| out-width: "980px"
+nm <- c("Nevada", "Michigan", "Texas", "Louisiana", "North Dakota", "Florida", "Alaska", "New York", "Indiana", "Arizona", "Wyoming", "South Dakota")
+S$hi <- S$state %in% nm
+ggplot(S, aes(B, jobs)) + geom_smooth(method = "lm", se = FALSE, colour = "#14130f", linewidth = 1.4) +
+  geom_point(aes(colour = hi), size = 3.6) + scale_colour_manual(values = c("#9fb3d1", "#8b2635"), guide = "none") +
+  ggrepel::geom_text_repel(data = S[S$hi, ], aes(label = state), size = 5.4, seed = 1, box.padding = .5) +
+  labs(x = "predicted job growth 2007–09 from industry shares, %", y = "actual, %")
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** states with the wrong industries lost more. **Where it fails:** industry shares explain only 22% of the variation. Nevada and Florida fell further, after a housing boom; Texas and North Dakota, with their oil, did not fall. If such luck goes together with the shares, the IV is biased.
+:::
+
+---
+
+## 🧭 What Must Be Random? {.tight}
+
+::: {style="font-size: 28px"}
+One of the two ingredients of $B_i = \sum_k s_{ik}\,g_k$ must be exogenous.
+
+| | Shares exogenous | Shocks exogenous |
+|---|---|---|
+| **Claim** | industrial states would have moved like the others | industries were hit for unrelated reasons |
+| **Think of** | differences-in-differences with a dose | a lottery among **industries** |
+| **Check** | earlier trends | **many** industries, none dominant |
+
+Left: Goldsmith-Pinkham, Sorkin and Swift (2020). Right: Borusyak, Hull and Jaravel (2022).
+
+::: {.fragment}
+**In our example** the correlation between $B_i$ and the manufacturing part alone is 0.70. We are really comparing industrial states with the rest, so the first reading must be defended.
+:::
+
+::: {.fragment}
+**Standard errors.** States with similar industries share shocks, however far apart they are. The usual robust errors can be far too small (Adão, Kolesár and Morales, 2019).
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A bank in Baku has branches in many districts. In a year when the oil price collapses, you want the effect of lost jobs on **loan arrears**.
+
+**Five minutes, in pairs:**
+
+1. Arrears and job losses rise together across districts. Why is this not the effect?
+2. Write a shift-share instrument. What are the shares, the shocks, and the year of the shares?
+3. District A has 20% of jobs in oil services, 10% in construction. District B has 2% and 8%. Oil services shrink by 25%, construction by 15%, the rest stays. Compute $B_A$ and $B_B$.
+4. Name one reason why the exclusion could fail, and one check.
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 28px"}
+1. Arrears can close firms (reverse), and weak districts have both (omitted variables).
+
+::: {.fragment}
+2. Shares: jobs by industry in the district, from a year **before** the fall. Shocks: job growth of each industry in the **other** districts.
+:::
+
+::: {.fragment}
+3. $B_A = 0.20(-25) + 0.10(-15) = -6.5\%$. $\;B_B = 0.02(-25) + 0.08(-15) = -1.7\%$.
+:::
+
+::: {.fragment}
+4. If oil districts borrowed more in dollars, a devaluation raises their arrears **without** any job loss. Check: control for the share of dollar loans, and test whether $B$ predicts arrears in the calm years before.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: The Wrong Sample {.quiz-question}
+
+A study takes today's rich countries and finds that those which were poor in 1900 grew fastest. The finding
+
+- [Follows from the way the sample was chosen]{.correct data-explanation="✅ Poor in 1900 and rich today means fast growth, by selection. Choose the sample by the starting year, not by the outcome."}
+- Proves that poor countries catch up
+- Shows that growth is random
+- Is biased because the sample is small
+
+---
+
+## 📝 Quiz #2: Speed {.quiz-question}
+
+Over $T = 10$ years a growth regression gives $b = -1.81$ on log initial income (growth in % a year). The implied speed of convergence is about
+
+- [2% a year]{.correct data-explanation="✅ λ = −ln(1 − 0.181)/10 = 0.020."}
+- 18% a year
+- 1.81% of GDP a year
+- 0.2% a year
+
+---
+
+## 📝 Quiz #3: Shift-Share {.quiz-question}
+
+You read a shift-share design as "the shares are as good as random". Which finding would worry you most?
+
+- [Regions with a high predicted loss were already on a different path before the shock]{.correct data-explanation="✅ It is the parallel-trends problem of differences-in-differences, now with shares as the dose."}
+- The shocks differ greatly between industries
+- The shares were measured before the shock
+- The instrument is strongly correlated with actual job growth
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | |
+|---|---|
+| Growth regression | $g_i = a + b\ln y_{i0} + Z_i'\delta + u_i$ |
+| Speed of convergence | $\lambda = -\dfrac{1}{T}\ln\!\left(1 + \dfrac{bT}{100}\right)$, half-life $\dfrac{\ln 2}{\lambda}$ |
+| Spread | $\sigma_T^2 = (1+B)^2\sigma_0^2 + \sigma_u^2$, $\;B = bT/100$ |
+| Exposure design | $\Delta y_i = \alpha + \beta\,(\text{exposure}_i \times \text{shock}) + e_i$ |
+| Shift-share | $B_i = \sum_k s_{ik}\,g_k$, with $\sum_k s_{ik} = 1$ |
+| IV with $B_i$ | $\hat\beta = \dfrac{\widehat{\operatorname{Cov}}(B_i, \Delta y_i)}{\widehat{\operatorname{Cov}}(B_i, \Delta x_i)}$ |
+:::
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 29px"}
+- Across all countries the poor do not catch up; given schooling, health and policy, they do
+
+- "Poorer grow faster" and "countries become alike" are different claims, as Galton's families showed
+
+- With few countries and many controls, show **all** the regressions and not the best one
+
+- A shock with a date and an exposure fixed in advance is more convincing than a list of controls
+
+- In a shift-share design, say whether shares or shocks are random, and defend that claim
+
+**Next lecture:** we tried all 8,192 lists of controls by hand. Can an algorithm choose the list, and what can it never tell us?
+:::
+
+---
+
+## 📚 Practice and Reading {.tight}
+
+::: {style="font-size: 26px"}
+1. A regression over $T = 25$ years gives $b = -1.2$. Find $\lambda$ and the half-life. *(1.4% a year; 49 years)*
+2. With `growth.csv`, run the last regression of the case study for each decade alone. Is $b$ stable?
+3. With `states.csv` and `state_industry.csv`, rebuild $B_i$ **without** manufacturing. What happens to the first stage?
+
+**Reading**
+
+- Durlauf, S., Johnson, P. and Temple, J. (2005). Growth econometrics. *Handbook of Economic Growth* 1, 555–677.
+- Sala-i-Martin, X. (1997). I just ran two million regressions. *American Economic Review* 87(2), 178–183.
+- Yang, D. (2008). International migration, remittances and household investment. *Economic Journal* 118, 591–630.
+- Goldsmith-Pinkham, P., Sorkin, I. and Swift, H. (2020). Bartik instruments: what, when, why, and how. *American Economic Review* 110(8), 2586–2624.
+
+Topics follow Patrick Gaulé's course; the slides, the code and any errors are mine.
+:::

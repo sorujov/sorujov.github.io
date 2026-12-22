@@ -1,0 +1,1 @@
+S&P 500 daily close, FRED series `SP500` (S&P Dow Jones Indices via Federal Reserve Bank of St. Louis), https://fred.stlouisfed.org/series/SP500, 26 September 2016 to 18 September 2026, downloaded 27 September 2026.

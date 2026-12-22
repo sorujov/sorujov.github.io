@@ -1,0 +1,745 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 14: Prediction, Not Causation"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Prediction, Not Causation"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2); library(glmnet); library(ranger); library(gbm); library(rpart)
+theme_set(theme_minimal(base_size = 18) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA)))
+js <- function(v, d = 3) paste0("[", paste(ifelse(is.na(v), "null", formatC(v, digits = d, format = "f")), collapse = ","), "]")
+jm <- function(M, d = 3) paste0("[", paste(apply(M, 1, js, d = d), collapse = ","), "]")
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Separate** a prediction question from a causal one
+
+- **Measure** prediction error honestly, with data the model has not seen
+
+- **Tune** a lasso, a forest or a boosted model by cross-validation
+
+- **Use** the lasso to choose controls without spoiling a causal estimate
+:::
+
+---
+
+## 🔁 Warm-up: Last Time {.quiz-question}
+
+A growth regression has **72 countries** and **42** candidate determinants, all plausible. You put all of them in. What is the main trouble with the estimates?
+
+- [They are very imprecise: about 30 degrees of freedom are left for 42 correlated regressors]{.correct data-explanation="✅ Least squares still computes an answer, but small changes in the sample move it a lot. Today: methods built for many regressors, and what they can and cannot tell us."}
+- Least squares cannot be computed with 42 regressors
+- They are biased, because too many variables were included
+- The R² will be close to zero
+
+---
+
+## ❓ Two Questions About One House {.tight}
+
+::: {style="font-size: 29px"}
+A mortgage desk looks at a house without central air conditioning.
+
+| | **What will it sell for?** | **What would installing it add?** |
+|---|---|---|
+| kind of question | prediction | causation |
+| object | $\hat y$, one number per house | $\hat\tau$, one effect |
+| judged by | error on **new** houses | absence of selection bias |
+| correlation is | useful, wherever it comes from | the enemy |
+
+::: {.fragment}
+Old houses often lack air conditioning, and also have small rooms and old wiring. For the first question that is **information**. For the second it is **confounding**.
+:::
+
+::: {.fragment}
+Thirteen lectures were about the second column. Today we take the first one seriously, and then ask whether its tools can serve the second.
+:::
+:::
+
+---
+
+## 📐 What Makes a Prediction Bad? {.tight}
+
+::: {style="font-size: 28px"}
+Let $Y = f(x) + e$ with $E(e) = 0$, $V(e) = \sigma^2$. A rule $\hat f$ was fitted on **other** data, so it is independent of $e$. Write $m(x) = E\,\hat f(x)$ and split the error at $x$:
+$$Y - \hat f = e + (f - m) + (m - \hat f).$$
+
+::: {.fragment}
+Square and take expectations. Each cross term is zero, because $e$ and $m - \hat f$ have mean zero and are independent:
+
+::: {.callout-note}
+## Expected prediction error
+$$E\,(Y - \hat f)^2 = \underbrace{\sigma^2}_{\text{noise}} + \underbrace{(f - m)^2}_{\text{bias}^2} + \underbrace{V(\hat f)}_{\text{variance}}$$
+:::
+:::
+
+::: {.fragment}
+Flexible rules have little bias and much variance, rigid ones the reverse. **Unbiasedness is not the target**: a little bias is worth buying if it removes much variance.
+:::
+
+::: {.fragment}
+On the data used for fitting, $\hat f$ has already seen $e$: the training error is too optimistic.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Memorising Thirty Houses {.tight}
+
+```{r}
+#| label: poly-data
+#| echo: false
+#| results: asis
+h  <- read.csv("data/ames.csv", stringsAsFactors = TRUE)
+set.seed(2027); train <- sample(nrow(h), 1000)
+set.seed(2); i <- sample(train, 30)
+x <- h$Gr_Liv_Area / 1000; p <- h$Sale_Price / 1000
+te <- setdiff(which(x >= min(x[i]) & x <= max(x[i])), i); gx <- seq(min(x[i]), max(x[i]), length.out = 161)
+fit <- lapply(0:9, function(k) if (k == 0) lm(p ~ 1, data.frame(p = p[i], x = x[i])) else lm(p ~ poly(x, k), data.frame(p = p[i], x = x[i])))
+pr  <- function(m, x) predict(m, data.frame(x = x))
+rm1 <- sapply(fit, function(m) sqrt(mean(resid(m)^2))); rm2 <- sapply(fit, function(m) sqrt(mean((p[te] - pr(m, x[te]))^2)))
+stopifnot(length(te) == 2256, which.min(rm2) == 2)
+cat(sprintf('<script>window.PO={x:%s,y:%s,g:%s,f:%s,a:%s,b:%s};</script>\n', js(x[i]), js(p[i], 1), js(gx), jm(t(sapply(fit, pr, x = gx)), 1), js(rm1, 1), js(rm2, 1)))
+```
+
+```{=html}
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><label for="a3">degree of the polynomial</label><input id="a3" type="range" min="0" max="9" step="1" value="1"><span id="a4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("a1"),B=document.getElementById("a2"),s=document.getElementById("a3"),K=PO.a.map((_,i)=>i);
+  function draw(){
+    const k=+s.value,L=S3.layout2("living area, 1000 sq ft","price, $1000",[.75,2.95],520,{w:640,h:420}),M=S3.layout2("degree","typical error, $1000",[-.4,9.4],100,{w:470,h:420});
+    L.margin.l=70;
+    Plotly.react(A,[{type:"scatter",mode:"markers",x:PO.x,y:PO.y,marker:{size:10,color:"#4f74a8"},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:PO.g,y:PO.f[k],line:{color:S3.RED,width:4},hoverinfo:"skip"}],L,S3.cfg);
+    Plotly.react(B,[{type:"scatter",mode:"lines+markers",x:K,y:PO.a,line:{color:"#4f74a8",width:3},marker:{size:7},hoverinfo:"skip"},{type:"scatter",mode:"lines+markers",x:K,y:PO.b,line:{color:S3.RED,width:3},marker:{size:7},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[k,k],y:[PO.a[k],PO.b[k]],marker:{size:16,color:["#4f74a8",S3.RED]},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[4.2,3.3],y:[29,74],text:["the 30 houses","2,256 other houses"],textfont:{size:20,color:["#4f74a8",S3.RED]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("a4").innerHTML="degree "+k+": &nbsp;error <b>"+PO.a[k].toFixed(0)+"</b> on the 30, <b>"+PO.b[k].toFixed(0)+"</b> on the others";
+  }
+  [A,B,s].forEach(S3.hold);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The blue error can only fall. The red one falls, then explodes, as the curve starts to chase single houses. This is **overfitting**, and only new data reveal it.
+:::
+
+---
+
+## 📐 Cross-Validation: Every House Is New Once {.tight .nostretch}
+
+```{r}
+#| label: folds
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.5
+#| out-width: "1000px"
+g <- expand.grid(fold = 1:5, round = 1:5); g$k <- ifelse(g$fold == g$round, "predict", "fit")
+ggplot(g, aes(fold, 6 - round, fill = k)) + geom_tile(colour = "#fbf9f6", linewidth = 3) + geom_text(aes(label = k), colour = "white", size = 5.6) +
+  scale_fill_manual(values = c(fit = "#8ba3c7", predict = "#8b2635"), guide = "none") +
+  scale_y_continuous(breaks = 5:1, labels = paste("round", 1:5)) + scale_x_continuous(position = "top", breaks = 1:5, labels = paste("fold", 1:5)) +
+  labs(x = NULL, y = NULL) + theme(panel.grid = element_blank())
+```
+
+::: {style="font-size: 28px"}
+1. Split the training data at random into $K$ folds, usually 5 or 10.
+2. For each value of a tuning parameter, predict each fold with a model fitted on the others.
+3. Average the squared errors and keep the value with the smallest average.
+4. Refit on all training data.
+
+**Keep a test set outside all this.** The winner of a contest looks a little better than it is. Its honest error comes from data used for nothing else.
+:::
+
+---
+
+## 📐 The Lasso {.tight}
+
+::: {style="font-size: 28px"}
+::: {.callout-note}
+## Definition
+With standardised regressors and a penalty $\lambda \ge 0$, the **lasso** solves
+$$\min_{\beta}\ \frac{1}{2n}\sum_{i=1}^n (y_i - x_i'\beta)^2 + \lambda\sum_{j=1}^p |\beta_j|.$$
+**Ridge** replaces the penalty by $(\lambda/2)\sum\beta_j^2$.
+:::
+
+If the regressors are uncorrelated, each is solved from its own least-squares value $b$. With $\lambda = 0.2$:
+
+| | formula | $b = 0.90$ | $b = -0.30$ | $b = 0.10$ |
+|---|---|---|---|---|
+| lasso | $\operatorname{sign}(b)\,\max(\lvert b\rvert - \lambda,\ 0)$ | 0.70 | −0.10 | **0** |
+| ridge | $b/(1 + \lambda)$ | 0.75 | −0.25 | 0.08 |
+
+Lasso subtracts and stops at zero: it **selects**. Ridge only shrinks.
+:::
+
+---
+
+## 🔬 Interactive: Why the Lasso Lands on a Corner {.tight}
+
+```{=html}
+<div class="s3row"><div id="l1"></div><div id="l2"></div></div>
+<div class="s3ctl"><select id="l5"><option value="1">lasso: |β₁| + |β₂| ≤ t</option><option value="2">ridge: β₁² + β₂² ≤ t²</option></select><label for="l3">budget t</label><input id="l3" type="range" min="0.2" max="2.4" step="0.1" value="0.8" style="width:240px"><span id="l4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("l1"),B=document.getElementById("l2"),s=document.getElementById("l3"),d=document.getElementById("l5");
+  const b=[1.6,.6],r=.5,Q=(x,y)=>(x-b[0])**2+2*r*(x-b[0])*(y-b[1])+(y-b[1])**2,G=S3.seq(-1.6,2.6,60),TH=S3.seq(0,2*Math.PI,720),ZM=9;
+  const edge=(t,k)=>TH.map(a=>{const c=Math.cos(a),v=Math.sin(a),n=k===1?Math.abs(c)+Math.abs(v):1;return [t*c/n,t*v/n]});
+  function best(t,k){const inside=k===1?Math.abs(b[0])+Math.abs(b[1])<=t:Math.hypot(b[0],b[1])<=t;if(inside)return b;return edge(t,k).reduce((a,p)=>Q(p[0],p[1])<Q(a[0],a[1])?p:a)}
+  const ell=c=>{const w=S3.seq(0,2*Math.PI,90),q=Math.sqrt(c/(1+r)),u=Math.sqrt(c/(1-r));return [w.map(a=>b[0]+(q*Math.cos(a)+u*Math.sin(a))/Math.SQRT2),w.map(a=>b[1]+(q*Math.cos(a)-u*Math.sin(a))/Math.SQRT2)]};
+  function draw(){
+    const t=+s.value,k=+d.value,E=edge(t,k),m=best(t,k),zm=Q(m[0],m[1]),X=E.map(p=>p[0]),Y=E.map(p=>p[1]),Z=E.map(p=>p[0]<-1.6||p[1]<-1.6||Q(p[0],p[1])>ZM?null:Q(p[0],p[1]));
+    const surf={type:"surface",x:G,y:G,z:G.map(y=>G.map(x=>Q(x,y))),showscale:false,opacity:.5,hoverinfo:"skip",cmin:0,cmax:ZM,colorscale:[[0,"#dfe6f1"],[1,"#4f74a8"]],
+      contours:{z:{show:true,start:.5,end:8.5,size:1,color:"#4f74a8",width:2},x:{show:false},y:{show:false}}};
+    const base={type:"mesh3d",x:X.concat(0),y:Y.concat(0),z:X.map(()=>.01).concat(.01),i:X.slice(1).map((_,i)=>i),j:X.slice(1).map((_,i)=>i+1),k:X.slice(1).map(()=>X.length),color:S3.GOLD,opacity:.75,hoverinfo:"skip"};
+    Plotly.react(A,[surf,base,S3.sheet(X,Y,Z,S3.GOLD,.32),S3.line3(X,Y,Z,S3.GOLD,8),S3.line3([m[0],m[0]],[m[1],m[1]],[0,zm],S3.RED,6),{type:"scatter3d",mode:"markers",x:[m[0],b[0]],y:[m[1],b[1]],z:[zm+.05,.05],marker:{size:[10,7],color:[S3.RED,S3.DARK]},hoverinfo:"skip"}],
+      S3.layout3("β₁","β₂","loss",ZM,{w:640,h:415,x:{range:[-1.6,2.6],tickvals:[-1,0,1,2]},y:{range:[-1.6,2.6],tickvals:[-1,0,1,2]},camera:{eye:{x:.35,y:-1.75,z:1.15},center:{x:0,y:0,z:-.12}}}),S3.cfg);
+    const rings=[.15,.5,1.2,2.2,3.6].map(c=>{const e=ell(c);return {type:"scatter",mode:"lines",x:e[0],y:e[1],line:{color:"#8ba3c7",width:2},hoverinfo:"skip"}}),hit=ell(Math.max(zm,.001));
+    const L=S3.layout2("β₁","β₂",[-1.5,2.7],1,{w:440,h:415});L.yaxis.range=[-1.5,2.7];L.xaxis.zeroline=L.yaxis.zeroline=true;L.yaxis.scaleanchor="x";L.margin={l:56,r:8,t:8,b:54};
+    Plotly.react(B,rings.concat([{type:"scatter",mode:"lines",x:X,y:Y,fill:"toself",fillcolor:"rgba(217,154,0,.35)",line:{color:S3.GOLD,width:3},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:hit[0],y:hit[1],line:{color:S3.RED,width:3},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[m[0],b[0]],y:[m[1],b[1]],marker:{size:[16,12],color:[S3.RED,S3.DARK]},hoverinfo:"skip"}]),L,S3.cfg);
+    const f=v=>Math.abs(v)<.005?"0":v.toFixed(2);
+    document.getElementById("l4").innerHTML="t = "+t.toFixed(1)+": &nbsp;β = (<b>"+f(m[0])+"</b>, <b>"+f(m[1])+"</b>)";
+  }
+  [A,B,s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The bowl is the squared error, lowest at least squares (black). Inside the gold fence the best point is red. A diamond has corners **on the axes**, so for $t \le 1$ the lasso sets $\beta_2 = 0$. A circle has none.
+:::
+
+---
+
+## 💰 Case Study: Pricing Houses in Ames
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A mortgage desk needs the market value of a house **before** it is sold.
+
+1. Which method predicts new sales best?
+2. What does cross-validation choose, and does its promise hold on the test set?
+3. May we read the coefficients?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Houses:** 2,413 normal sales in Ames, Iowa, 2006–2010
+
+**Outcome:** log of the sale price
+
+**Regressors:** 42 characteristics, from area and year built to neighbourhood and fence
+
+**Split:** 1,000 houses for training, 1,413 for the test
+
+**Source:** city assessor's records, compiled by De Cock (2011)
+:::
+:::
+::::
+
+---
+
+## 💻 Least Squares Against the Lasso {.tight}
+
+```{r}
+#| label: ols-lasso
+#| code-fold: false
+y   <- log(h$Sale_Price); H <- h[names(h) != "Sale_Price"]
+num <- names(H)[sapply(H, is.numeric)]             # 22 numeric characteristics
+f   <- reformulate(c(".", paste0("(", paste(num, collapse = "+"), ")^2"),
+                     paste0("I(", num, "^2)")))
+X   <- model.matrix(f, H)[, -1]                    # dummies, products and squares
+X   <- X[, apply(X[train, ], 2, sd) > 0]
+b   <- coef(lm.fit(cbind(1, X[train, ]), y[train])); b[is.na(b)] <- 0
+set.seed(2027); cv <- cv.glmnet(X[train, ], y[train])                    # ten folds
+rmse <- function(yhat, s) sqrt(mean((y[s] - yhat)^2))
+ols  <- function(s) rmse(cbind(1, X[s, ]) %*% b, s)
+las  <- function(s) rmse(predict(cv, X[s, ], s = "lambda.min"), s)
+round(rbind("least squares" = c(terms = ncol(X), training = ols(train), test = ols(-train)),
+            lasso = c(cv$nzero[cv$index["min", ]], las(train), las(-train))), 3)
+```
+
+::: {style="font-size: 28px"}
+Least squares wins on the houses it has seen and is almost **six times worse** on the others. The lasso keeps under half of the terms, and typically misses by about 11%.
+:::
+
+---
+
+## 🔬 Interactive: A Tree Is a Staircase {.tight}
+
+```{r}
+#| label: tree-data
+#| echo: false
+#| results: asis
+d2 <- data.frame(p = p, area = h$Gr_Liv_Area, yr = h$Year_Built)[train, ]
+set.seed(2027); t2 <- rpart(p ~ area + yr, d2, cp = 0, minsplit = 10); ct <- t2$cptable
+rows <- sapply(c(0, 1, 2, 3, 4, 5, 7, 11, 17, 26, 50, 90), function(k) which.min(abs(ct[, 2] - k)))
+ex <- seq(500, 3500, 100); ey <- seq(1880, 2010, 5); mid <- function(v) (head(v, -1) + tail(v, -1)) / 2
+two <- function(v) c(v[1], rep(v[2:(length(v) - 1)], each = 2), v[length(v)])
+G <- expand.grid(area = mid(ex), yr = mid(ey))
+Z <- sapply(rows, function(r) predict(prune(t2, cp = ct[r, 1] * (1 + 1e-9)), G))
+lv <- sapply(rows, function(r) sum(prune(t2, cp = ct[r, 1] * (1 + 1e-9))$frame$var == "<leaf>"))
+stopifnot(lv == ct[rows, 2] + 1)
+sdp <- sqrt(mean((d2$p - mean(d2$p))^2))
+zz <- paste(apply(Z, 2, function(z) jm(t(matrix(z, length(ex) - 1)), 0)), collapse = ",")
+cat(sprintf('<script>window.TR={x:%s,y:%s,z:[%s],l:%s,a:%s,b:%s};</script>\n', js(two(ex), 0), js(two(ey), 0), zz, js(lv, 0), js(sdp * sqrt(ct[rows, 3]), 1), js(sdp * sqrt(ct[rows, 4]), 1)))
+```
+
+```{=html}
+<div class="s3row"><div id="t1"></div><div id="t2"></div></div>
+<div class="s3ctl"><label for="t3">more leaves</label><input id="t3" type="range" min="0" max="11" step="1" value="3"><span id="t4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("t1"),B=document.getElementById("t2"),s=document.getElementById("t3"),dup=r=>r.reduce((a,v)=>(a.push(v,v),a),[]);
+  function draw(){
+    const k=+s.value,z=dup(TR.z[k].map(dup)),L=S3.layout3("living area, sq ft","year built","price, $1000",480,{w:660,h:425,x:{tickvals:[1000,2000,3000]},y:{tickvals:[1900,1950,2000]},camera:{eye:{x:-1.3,y:-1.4,z:.8},center:{x:0,y:0,z:-.17}}});L.scene.zaxis.tickvals=[200,400];
+    Plotly.react(A,[{type:"surface",x:TR.x,y:TR.y,z:z,showscale:false,hoverinfo:"skip",cmin:80,cmax:420,colorscale:[[0,"#dfe6f1"],[.4,"#8ba3c7"],[1,"#8b2635"]],lighting:{ambient:.75,diffuse:.6,specular:.05},contours:{x:{show:false},y:{show:false},z:{show:false}}}],
+      L,S3.cfg);
+    const M=S3.layout2("leaves","typical error, $1000",[-.05,2.05],75,{w:470,h:425});M.xaxis.type="log";M.xaxis.tickvals=[1,3,10,30,100];
+    Plotly.react(B,[{type:"scatter",mode:"lines+markers",x:TR.l,y:TR.a,line:{color:"#4f74a8",width:3},marker:{size:7},hoverinfo:"skip"},{type:"scatter",mode:"lines+markers",x:TR.l,y:TR.b,line:{color:S3.RED,width:3},marker:{size:7},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[TR.l[k],TR.l[k]],y:[TR.a[k],TR.b[k]],marker:{size:15,color:["#4f74a8",S3.RED]},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[9,33],y:[25,55],text:["training","cross-validated"],textfont:{size:20,color:["#4f74a8",S3.RED]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("t4").innerHTML=TR.l[k]+(TR.l[k]===1?" leaf":" leaves")+": &nbsp;training <b>"+TR.a[k].toFixed(0)+"</b>, cross-validated <b>"+TR.b[k].toFixed(0)+"</b>";
+  }
+  [A,B,s].forEach(S3.hold);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+A **regression tree** cuts the data in two at the best place, again and again, and predicts the mean of each piece. Interactions come free: with 4 leaves, the year built matters only for houses of middle size.
+:::
+
+---
+
+## 📐 From One Tree to Many {.tight}
+
+::: {style="font-size: 29px"}
+A single tree is unstable: change a few houses and the cuts move. So use many.
+
+::: {.callout-note}
+## Random forest
+Grow large trees on bootstrap samples, allow a random subset of variables at each cut, and **average**. Averaging $B$ trees with variance $\sigma^2$ and pairwise correlation $\rho$ leaves
+$$V = \rho\,\sigma^2 + \frac{1 - \rho}{B}\,\sigma^2, \qquad \text{and the random subsets lower } \rho.$$
+:::
+
+::: {.callout-note}
+## Boosting
+Grow small trees **one after another**. Each is fitted to the residuals of the sum so far and added with a small weight, the **learning rate**.
+:::
+
+::: {.fragment}
+More trees never spoil a forest. In boosting they eventually do, so the number of trees and the learning rate must be tuned **together**.
+:::
+:::
+
+---
+
+## 🔬 Interactive: The Valley of Cross-Validation {.tight}
+
+```{r}
+#| label: cv-surface-data
+#| echo: false
+#| results: asis
+s3 <- read.csv("data/cv_boost.csv"); tr <- sort(unique(s3$trees)); ra <- sort(unique(s3$rate))
+M <- function(v) matrix(s3[[v]][order(s3$rate, s3$trees)], nrow = length(ra), byrow = TRUE)
+stopifnot(length(ra) == 7, M("cv")[3, which(tr == 480)] == s3$cv[s3$rate == .05 & s3$trees == 480])
+cat(sprintf('<script>window.CV={t:%s,r:%s,cv:%s,training:%s};</script>\n', js(tr, 0), js(ra, 2), jm(M("cv"), 4), jm(M("training"), 4)))
+```
+
+```{=html}
+<div class="s3row"><div id="c1"></div><div id="c2"></div></div>
+<div class="s3ctl"><select id="c5"><option value="cv">cross-validated error</option><option value="training">training error</option></select><label for="c3">learning rate</label><input id="c3" type="range" min="0" max="6" step="1" value="3" style="width:240px"><span id="c4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("c1"),B=document.getElementById("c2"),s=document.getElementById("c3"),d=document.getElementById("c5"),lt=CV.t.map(Math.log10),R=CV.r.map((_,i)=>i);
+  function draw(){
+    const k=+s.value,w=d.value,Z=CV[w],j=Z[k].indexOf(Math.min(...Z[k])),J=Z.map(r=>r.indexOf(Math.min(...r)));
+    Plotly.react(A,[{type:"surface",x:lt,y:R,z:Z,showscale:false,opacity:.95,hoverinfo:"skip",cmin:0,cmax:.36,colorscale:[[0,"#2f5a96"],[.32,"#a9bcd8"],[.55,"#efe3d5"],[1,"#8b2635"]],contours:{x:{show:false},y:{show:false},z:{show:true,start:.02,end:.36,size:.02,color:"rgba(20,19,15,.3)",width:1}}},
+      S3.line3(lt,lt.map(()=>k),Z[k].map(v=>v+.004),S3.DARK,8)].concat(R.map(i=>({type:"scatter3d",mode:"markers",x:[lt[J[i]]],y:[i],z:[Z[i][J[i]]+.006],marker:{size:i===k?9:5,color:S3.GOLD},hoverinfo:"skip"}))),
+      Object.assign(S3.layout3("trees","learning rate","error",.38,{w:680,h:405,x:{tickvals:[1,2,3],ticktext:["10","100","1000"]},y:{tickvals:[0,2,4,6],ticktext:["","0.05","0.2","0.7"]},camera:{eye:{x:1.25,y:1.3,z:.95},center:{x:0,y:0,z:-.2}}})),S3.cfg);
+    const M=S3.layout2("trees","error in log price",[.6,3.4],.38,{w:450,h:405});M.xaxis.type="log";M.xaxis.tickvals=[10,100,1000];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:CV.t,y:CV.training[k],line:{color:"#4f74a8",width:3},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:CV.t,y:CV.cv[k],line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"markers",x:[CV.t[j]],y:[Z[k][j]],marker:{size:15,color:S3.GOLD},hoverinfo:"skip"},
+      {type:"scatter",mode:"text",x:[420,420],y:[.33,.29],text:["cross-validated","training"],textfont:{size:20,color:[S3.RED,"#4f74a8"]},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("c4").innerHTML="rate "+CV.r[k]+": &nbsp;lowest at <b>"+CV.t[j]+"</b> trees, error <b>"+Z[k][j].toFixed(3)+"</b>";
+  }
+  [A,B,s,d].forEach(S3.hold);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Gold marks the best number of trees for each rate, along the floor of a **diagonal valley**: a fast learner must stop early. The training error has no valley, only a slope down.
+:::
+
+---
+
+## 💻 Case Study: The Race on the Test Set {.tight .nostretch}
+
+```{r}
+#| label: race
+#| code-summary: "📦 Seven rules, one test set of 1,413 houses"
+D  <- cbind(y = y, H); L1 <- function(m) rmse(m, -train)
+set.seed(2027)
+tree   <- rpart(y ~ ., D[train, ], cp = 0); cp <- tree$cptable
+tree   <- prune(tree, cp = cp[which.min(cp[, "xerror"]), "CP"])
+ridge  <- cv.glmnet(X[train, ], y[train], alpha = 0)
+forest <- ranger(y ~ ., D[train, ], num.trees = 1000, seed = 2027)
+boost  <- gbm(y ~ ., data = D[train, ], distribution = "gaussian", n.trees = 480, interaction.depth = 4, shrinkage = 0.05)
+race <- c("mean price" = L1(mean(y[train])), "least squares, all terms" = L1(cbind(1, X[-train, ]) %*% b), "one tree" = L1(predict(tree, D[-train, ])),
+          "random forest" = L1(predict(forest, D[-train, ])$predictions), "ridge" = L1(predict(ridge, X[-train, ], s = "lambda.min")),
+          "lasso" = L1(predict(cv, X[-train, ], s = "lambda.min")), "boosting" = L1(predict(boost, D[-train, ], n.trees = 480)))
+```
+
+```{r}
+#| label: race-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.8
+#| out-width: "1000px"
+g <- data.frame(m = factor(names(race), levels = names(sort(race, decreasing = TRUE))), v = race)
+ggplot(g, aes(v, m)) + geom_col(aes(fill = v < .11), width = .68) + geom_text(aes(label = sprintf("%.3f", v)), hjust = -.15, size = 6) +
+  scale_fill_manual(values = c("FALSE" = "#8ba3c7", "TRUE" = "#8b2635"), guide = "none") + scale_x_continuous(limits = c(0, .7)) +
+  labs(x = "root mean squared error of log price, test set", y = NULL) + theme(panel.grid.major.y = element_blank())
+```
+
+::: {style="font-size: 27px"}
+**What the data say:** boosting wins narrowly over the two penalised regressions, and all three beat the forest. In logs a price is close to a sum of parts, which suits a linear model. Cross-validation promised 0.114 for boosting; it kept its word.
+
+**Where it fails:** the test houses come from the same town and years as the training houses. Nothing here says how the model would price Baku, or 2027.
+:::
+
+---
+
+## ⚠️ Same Predictions, Different Stories {.tight .nostretch}
+
+```{r}
+#| label: stability
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: "1000px"
+X1 <- model.matrix(~ ., H)[, -1]; X1 <- X1[, apply(X1[train, ], 2, sd) > 0]
+set.seed(2027)
+S <- replicate(10, { i <- sample(train, 500); m <- cv.glmnet(X1[i, ], y[i])
+  c(rmse(predict(m, X1[-train, ], s = "lambda.min"), -train), as.matrix(coef(m, s = "lambda.min"))[-1, 1]) })
+on <- S[-1, ] != 0; ac <- S["Central_AirY", ]
+stopifnot(ncol(X1) == 143, sum(rowSums(on) == 10) == 35, sum(rowSums(on) == 0) == 10, min(ac) > 0, round(range(ac), 3) == c(.002, .106), round(range(S[1, ]), 2) == c(.10, .13))
+g <- data.frame(v = rep(rank(-rowSums(on), ties.method = "first"), 10), r = rep(1:10, each = nrow(on)), on = c(on))
+ggplot(g, aes(v, r, fill = on)) + geom_tile(colour = "#fbf9f6", linewidth = .4) + scale_fill_manual(values = c("FALSE" = "#ebe5da", "TRUE" = "#8b2635"), guide = "none") +
+  scale_y_continuous(breaks = c(1, 5, 10)) + labs(x = "143 regressors, most often selected first (red = in the model)", y = "random half") + theme(panel.grid = element_blank())
+```
+
+::: {style="font-size: 28px"}
+Ten lassos, each on a random half of the training houses. Their test errors lie between 0.10 and 0.13. Their **models** differ far more: 35 regressors are always in, 10 never, and 98 come and go.
+
+The coefficient on central air conditioning ranges from 0.002 to 0.106. Among correlated regressors the lasso picks whichever helps in this sample. **It was built for $\hat y$, not for $\hat\beta$.**
+:::
+
+---
+
+## 📐 Why the Lasso Drops the Wrong Control {.tight}
+
+::: {style="font-size: 28px"}
+Now $D$ is a treatment and $X$ a long list of possible controls: $Y = \tau D + X'\beta + e$.
+
+Tempting: run one lasso of $Y$ on $D$ and $X$, and keep what survives.
+
+::: {.fragment}
+Take an $X_1$ **strongly** related to $D$ and **weakly** to $Y$. $D$ already carries its information, so for predicting $Y$ it is nearly redundant and is dropped. By Lecture 1 the bias is $\gamma\,\delta = (\text{small}) \times (\text{large})$.
+:::
+
+::: {.fragment}
+::: {.callout-note}
+## Double selection (Belloni, Chernozhukov and Hansen, 2014)
+1. Lasso of $Y$ on $X$. Keep the set $S_Y$.
+2. Lasso of $D$ on $X$. Keep the set $S_D$.
+3. Least squares of $Y$ on $D$ and all of $S_Y \cup S_D$, with robust standard errors.
+
+The usual confidence interval for $\tau$ is valid in large samples **if** $D$ is as good as random given $X$, **and** a few $X$'s approximate both $E(Y \mid X)$ and $E(D \mid X)$ well.
+:::
+:::
+
+::: {.fragment}
+A confounder must now be missed **twice**.
+:::
+:::
+
+---
+
+## 💻 Double Selection in a Laboratory {.tight .nostretch}
+
+```{r}
+#| label: ds-sim
+#| code-summary: "📦 500 samples: n = 400, 100 controls, true effect 0.5"
+pick <- function(X, v, D = NULL) {                        # lasso with a theory-based penalty
+  n <- nrow(X); p <- ncol(X); Z <- cbind(D, X); w <- c(rep(0, length(D) > 0), rep(1, p)); s <- sd(v)
+  for (k in 1:3) { g <- glmnet(Z, v, penalty.factor = w, lambda = 1.1 * s * qnorm(1 - .05 / (2 * p)) / sqrt(n)); s <- sd(v - predict(g, Z)) }
+  setdiff(which(as.matrix(coef(g))[-1] != 0) - (length(D) > 0), 0) }
+one <- function() {
+  X <- matrix(rnorm(400 * 100), 400)
+  D <- drop(X[, 1:5] %*% rep(0.6, 5) + rnorm(400))        # five controls drive D strongly
+  y <- drop(0.5 * D + X[, 1:5] %*% rep(0.15, 5) + X[, 6:8] %*% rep(1, 3) + rnorm(400))
+  est <- function(S) { m <- summary(lm(y ~ D + X[, S]))$coef["D", 1:2]; c(m[[1]], abs(m[[1]] - 0.5) < 1.96 * m[[2]]) }
+  c(est(pick(X, y, D)), est(union(pick(X, y), pick(X, D)))) }
+set.seed(2027); R <- replicate(500, one())
+```
+
+```{r}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: "1000px"
+stopifnot(abs(mean(R[1, ]) - .66) < .005, abs(mean(R[3, ]) - .50) < .005, mean(R[2, ]) < .01, abs(mean(R[4, ]) - .95) < .012)
+g <- data.frame(e = c(R[1, ], R[3, ]), k = rep(c("one lasso", "double selection"), each = 500))
+ggplot(g, aes(e, fill = k)) + geom_density(alpha = .75, colour = NA) + geom_vline(xintercept = .5, linewidth = 1.2, linetype = "dashed") +
+  scale_fill_manual(values = c("one lasso" = "#8ba3c7", "double selection" = "#8b2635"), guide = "none") +
+  annotate("text", x = c(.725, .40), y = c(10.5, 6.5), label = c("one lasso", "double\nselection"), colour = c("#4f74a8", "#8b2635"), size = 6.5, lineheight = .9) +
+  annotate("text", x = .507, y = 13.2, label = "truth", size = 6, hjust = 0) + labs(x = "estimate of the effect", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+::: {style="font-size: 28px"}
+One lasso centres on 0.66, with a narrow spread, and its 95% interval almost **never** covers the truth. Double selection centres on 0.50 and covers it in about 95% of samples.
+:::
+
+---
+
+## 💻 The Last Test: LaLonde Again {.tight}
+
+```{r}
+#| label: lalonde-ds
+#| code-fold: false
+d <- subset(read.csv("data/lalonde.csv"), group != "experimental control")
+W <- model.matrix(~ (age + educ + black + hisp + married + nodegree + re75 + I(re75 == 0))^2
+                    + I(age^2) + I(educ^2) + I(re75^2) + I(age^3) + I(re75^3), d)[, -1]
+W <- W[, apply(W, 2, sd) > 0]; set.seed(2027)
+keep <- function(v) which(as.matrix(coef(cv.glmnet(W, v), s = "lambda.1se"))[-1] != 0)
+Sy <- keep(d$re78); Sd <- keep(d$treat)
+fit <- function(S) { m <- lm(d$re78 ~ cbind(treat = d$treat, W[, S]))
+  c(controls = length(S), effect = coef(m)[[2]], se = sqrt(sandwich::vcovHC(m, "HC1")[2, 2])) }
+round(rbind("no controls" = fit(NULL), "one lasso, Y only" = fit(Sy),
+            "double selection" = fit(union(Sy, Sd)), "all controls" = fit(1:ncol(W))))
+```
+
+::: {style="font-size: 28px"}
+The lottery said **+886**. Double selection removes most of the bias and still gives **−1,797**, three standard errors away. No candidate records motivation. **An algorithm can only choose among the variables you have.**
+:::
+
+---
+
+## 🧰 Where Prediction Helps Causal Work {.tight}
+
+::: {style="font-size: 28px"}
+| Task | Why it is a prediction task |
+|---|---|
+| choosing controls | predict $Y$ and $D$ from $X$: double selection |
+| propensity score | predict who is treated (Lecture 3) |
+| first stage with many instruments | predict $D$ from $Z$ (Lecture 4) |
+| measurement | turn text or images into a variable |
+| policy targeting | "Which firms will default?" when the action is already decided |
+
+::: {.fragment}
+In each case the job was **always** prediction. The lever still comes from the design.
+:::
+
+::: {.fragment}
+Growth regressions are the opposite case. Sala-i-Martin (1997) ran about two million regressions on combinations of a long list, and Varian (2014) gave the same data to the lasso. Both rank predictors of growth. Neither ranking says what a government should **change**.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A Baku bank fits a boosted model to 40,000 past loans. It predicts default very well. The most important variable is the **interest rate**: loans above 24% default three times as often. A manager proposes: "Cut all rates to 18% and defaults will fall by two thirds."
+
+**Five minutes, in pairs:**
+
+1. Who was given the high rates, and why? Is this a problem for the **predictions**?
+2. Which claim of the manager is causal? Name the bias and its sign.
+3. The model was trained on loans that were **granted**. For which applicants should you not trust it?
+4. Design a study that would answer the manager's question. Where would the model help?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution {.tight}
+
+::: {style="font-size: 28px"}
+1. Loan officers gave high rates to applicants who looked risky. No problem for prediction: the rate carries the officer's judgement, and that is real information **as long as officers go on setting rates in the same way**.
+
+::: {.fragment}
+2. "Cutting rates will reduce defaults." Risky borrowers have high rates **and** would default more at any rate, so selection makes the gap too large. A lower rate may help, but by much less than two thirds.
+:::
+
+::: {.fragment}
+3. The **rejected** ones, and anyone like them. They never appear in the data.
+:::
+
+::: {.fragment}
+4. Offer randomly chosen applicants a lower rate, or use a cutoff in the credit score at which the rate jumps (Lecture 8). The model can sort applicants into risk groups first, so that we learn **for whom** a lower rate matters.
+:::
+
+::: {.fragment}
+If the bank adopts the policy, officers stop using the rate as a signal, and the old model fails. **A prediction can be broken by acting on it.**
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Two Errors {.quiz-question}
+
+A model has an error of 2% on the data used to fit it and 19% on new data from the same source. The best description is
+
+- [overfitting: high variance, so penalise it or simplify it]{.correct data-explanation="✅ The gap between training and new-data error is the signature of a model that has learned the noise."}
+- omitted variable bias in the coefficients
+- underfitting: the model needs more flexibility
+- a training sample that is too large
+
+---
+
+## 📝 Quiz #2: Soft Thresholding {.quiz-question}
+
+Regressors are uncorrelated and standardised. Least squares gives $b = (0.50,\ -0.15)$. The lasso with $\lambda = 0.2$ gives
+
+- [$(0.30,\ 0)$]{.correct data-explanation="✅ Subtract 0.2 from each absolute value and stop at zero: 0.50 − 0.20 = 0.30, and 0.15 < 0.20 gives 0."}
+- $(0.30,\ 0.05)$
+- $(0.42,\ -0.13)$
+- $(0.50,\ 0)$
+
+---
+
+## 📝 Quiz #3: What Did the Lasso Prove? {.quiz-question}
+
+You study the effect of an export subsidy on firm sales with 200 candidate controls. One lasso of sales on the subsidy and the controls drops **firm age**. You conclude that
+
+- [nothing yet: age may still predict who gets the subsidy, so run a second lasso for the subsidy]{.correct data-explanation="✅ Being useless for predicting Y given D does not make a variable harmless. If it predicts D, dropping it can bias the effect."}
+- firm age has no effect on sales
+- firm age is not a confounder and can be left out
+- the subsidy effect is now free of selection bias
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 28px"}
+| | |
+|---|---|
+| prediction error at $x$ | $\sigma^2 + \text{bias}^2 + \text{variance}$ |
+| cross-validation | $\text{CV}(\lambda) = \frac1n\sum_i \bigl(y_i - \hat f_\lambda^{(-k(i))}(x_i)\bigr)^2$, where $k(i)$ is the fold of $i$ |
+| lasso | $\min_\beta \frac{1}{2n}\sum_i (y_i - x_i'\beta)^2 + \lambda\sum_j\lvert\beta_j\rvert$ |
+| lasso, uncorrelated $x$ | $\operatorname{sign}(b_j)\max(\lvert b_j\rvert - \lambda, 0)$ |
+| ridge, uncorrelated $x$ | $b_j/(1 + \lambda)$ |
+| average of $B$ trees | $\rho\sigma^2 + (1 - \rho)\sigma^2/B$ |
+| double selection | least squares of $Y$ on $D$ and $S_Y \cup S_D$ |
+:::
+
+---
+
+## 📋 Summary, and the End of the Course {.tight}
+
+::: {style="font-size: 29px"}
+- Prediction asks for $\hat y$ on new data. Causation asks for $\hat\tau$ in a world we do not see
+
+- Training error flatters. Cross-validate to choose, and keep a test set to report
+
+- The lasso selects because its constraint has corners. Trees find interactions, and averages of trees are steadier
+
+- A selected variable is not a cause, and a dropped one is not harmless
+
+- Double selection chooses well **among the controls you have**. It cannot create the one you lack
+
+::: {.fragment}
+**Lecture 1 asked** what goes wrong without a lever. Fourteen lectures later the answer stands: no method, old or new, replaces knowing **what moved $D$**.
+:::
+
+::: {.fragment}
+**What comes next is yours:** one question, one dataset, one lever, and an honest list of the ways it could fail.
+:::
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- Mullainathan, S. and Spiess, J. (2017). Machine learning: an applied econometric approach. *Journal of Economic Perspectives* 31(2), 87–106.
+- Belloni, A., Chernozhukov, V. and Hansen, C. (2014). High-dimensional methods and inference on structural and treatment effects. *Journal of Economic Perspectives* 28(2), 29–50.
+- Varian, H. (2014). Big data: new tricks for econometrics. *Journal of Economic Perspectives* 28(2), 3–28.
+- Sala-i-Martin, X. (1997). I just ran two million regressions. *American Economic Review* 87(2), 178–183.
+
+**Practice**
+
+1. Show that $\rho\sigma^2 + (1 - \rho)\sigma^2/B$ is the variance of a mean of $B$ correlated trees.
+2. Refit the Ames lasso with `lambda.1se`. What does it cost on the test set?
+3. Use double selection for the effect of central air conditioning on log price. Name two confounders missing from the data.
+
+The structure follows Patrick Gaulé's course. The slides, the code and any errors are mine.
+:::

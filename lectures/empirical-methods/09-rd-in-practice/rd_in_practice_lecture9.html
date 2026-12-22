@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../lib/quarto/clipboard/clipboard.min.js"></script>
+<script src="../lib/quarto/quarto-html/tabby.min.js"></script>
+<script src="../lib/quarto/quarto-html/popper.min.js"></script>
+<script src="../lib/quarto/quarto-html/tippy.umd.min.js"></script>
+<link href="../lib/quarto/quarto-html/tippy.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/light-border.css" rel="stylesheet">
+<link href="../lib/quarto/quarto-html/quarto-syntax-highlighting-eb42d0c4d57015192adbc64b047abdd5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
+
+  <meta name="author" content="Samir Orujov, PhD">
+  <title>Empirical Methods</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../lib/quarto/revealjs/dist/theme/quarto-4f02619004d2f74a2c5c949149ed41b2.css">
+  <link href="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.css" rel="stylesheet">
+  <link href="../lib/quarto/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="../lib/quarto/countdown-0.6.0/countdown.css" rel="stylesheet">
+  <script src="../lib/quarto/countdown-0.6.0/countdown.js"></script>
+  <link rel="stylesheet" href="../lib/fonts.css">
+  <script src="../lib/plotly-gl3d.min.js"></script>
+  <script src="../lib/surf3d.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Empirical Methods</h1>
+  <p class="subtitle">Lecture 9: Regression Discontinuity in Practice</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Samir Orujov, PhD
+</div>
+        <p class="quarto-title-affiliation">
+            Open lecture notes, after Patrick Gaulé’s course at CERGE-EI (2016)
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>🎯 Learning Objectives</h2>
+<div style="font-size: 32px">
+<p>By the end of this lecture, you will be able to:</p>
+<ul>
+<li><p><strong>Choose</strong> a bandwidth by trading bias against variance, and report an honest interval</p></li>
+<li><p><strong>Judge</strong> an estimate by how it moves with the bandwidth and the order of the polynomial</p></li>
+<li><p><strong>Detect</strong> manipulation of the score from its density, and know when the test misleads</p></li>
+<li><p><strong>Estimate</strong> an effect when the cutoff changes only the <strong>probability</strong> of treatment</p></li>
+</ul>
+</div>
+</section>
+<section id="warm-up-from-last-time" class="slide level2 quiz-question">
+<h2>🔁 Warm-up: From Last Time</h2>
+<p>Outcomes rise with the score on both sides of the cutoff, and the treatment works. You compare the mean just above with the mean just below, in a window of width <span class="math inline">\(h\)</span> on each side. The difference is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ The excess is about h/2 times the sum of the two slopes, for scores spread evenly.">too large, and the excess shrinks with <span class="math inline">\(h\)</span></span></li>
+<li>too small, and the error grows with <span class="math inline">\(h\)</span></li>
+<li>exactly the jump, whatever <span class="math inline">\(h\)</span></li>
+<li>too large by an amount that does not depend on <span class="math inline">\(h\)</span></li>
+</ul>
+</section>
+<section id="seven-points-or-fourteen" class="slide level2">
+<h2>❓ Seven Points, or Fourteen?</h2>
+<div style="font-size: 30px">
+<p>Last time: holding a Senate seat is worth about 7 points at the next election. We used a window of 15 points and straight lines, and gave no reason for either.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Window</th>
+<th>Curve on each side</th>
+<th>Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>±18</td>
+<td>straight line</td>
+<td>7.4</td>
+</tr>
+<tr class="even">
+<td>±8</td>
+<td>straight line</td>
+<td>9.2</td>
+</tr>
+<tr class="odd">
+<td>±14</td>
+<td>cubic</td>
+<td>13.2</td>
+</tr>
+<tr class="even">
+<td>±60</td>
+<td>constant (means)</td>
+<td>13.9</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Same data, same design. A reader who sees one number in a paper cannot know which row it came from.</p>
+</div>
+<div class="fragment">
+<p>Today we choose the window <strong>by a rule</strong>, show the other rows, and then attack the design itself.</p>
+</div>
+</div>
+</section>
+<section id="local-linear-regression" class="slide level2 tight">
+<h2>📐 Local Linear Regression</h2>
+<div style="font-size: 30px">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition</strong></p>
+</div>
+<div class="callout-content">
+<p>On each side of <span class="math inline">\(c\)</span>, fit a line by weighted least squares, with weights that fall to zero at distance <span class="math inline">\(h\)</span>: <span class="math display">\[\min_{a,\,b}\; \sum_{i} K\!\left(\frac{X_i - c}{h}\right)\bigl(Y_i - a - b\,(X_i - c)\bigr)^2, \qquad K(u) = \max(0,\, 1 - |u|).\]</span> The estimate is <span class="math inline">\(\hat\tau = \hat a_{\text{right}} - \hat a_{\text{left}}\)</span>. The number <span class="math inline">\(h\)</span> is the <strong>bandwidth</strong>.</p>
+</div>
+</div>
+</div>
+<ul>
+<li>The <strong>triangular</strong> weights <span class="math inline">\(K\)</span> trust the closest units most. A unit at <span class="math inline">\(h/2\)</span> counts half.</li>
+<li>We want the value of a curve at the <strong>end</strong> of its range. Averages lag behind a slope there. A line does not.</li>
+</ul>
+<div class="fragment">
+<p>The kernel matters little. The bandwidth matters a great deal.</p>
+</div>
+</div>
+</section>
+<section id="the-price-of-a-wide-window" class="slide level2">
+<h2>📐 The Price of a Wide Window</h2>
+<div style="font-size: 29px">
+<p>Suppose the two regression functions have continuous second derivatives. For small <span class="math inline">\(h\)</span> and large <span class="math inline">\(nh\)</span>, <span class="math display">\[\text{bias} \approx B h^2, \qquad \text{variance} \approx \frac{V}{n h}.\]</span> <span class="math inline">\(B\)</span> reflects the <strong>curvature</strong> a line cannot follow, <span class="math inline">\(V\)</span> the noise and the density of scores at <span class="math inline">\(c\)</span>.</p>
+<div class="fragment">
+<p>Minimise the mean squared error <span class="math inline">\(M(h) = B^2 h^4 + V/(nh)\)</span>, with <span class="math inline">\(B \neq 0\)</span>: <span class="math display">\[M'(h) = 4B^2h^3 - \frac{V}{nh^2} = 0 \quad\Longrightarrow\quad h^* = \left(\frac{V}{4B^2\,n}\right)^{1/5}.\]</span></p>
+</div>
+<div class="fragment">
+<p><strong>At the optimum</strong> <span class="math inline">\(V/(nh^*) = 4B^2h^{*4}\)</span>: the variance is four times the squared bias. So the bias is <strong>half a standard error</strong>, however large the sample.</p>
+</div>
+</div>
+</section>
+<section id="worked-example-three-windows" class="slide level2 tight">
+<h2>✏️ Worked Example: Three Windows</h2>
+<div style="font-size: 29px">
+<p>A bank studies its credit-score cutoff with <span class="math inline">\(n = 1{,}000\)</span> firms, <span class="math inline">\(B = 0.0025\)</span> and <span class="math inline">\(V = 80{,}000\)</span>. The outcome is sales growth in per cent. <span class="math display">\[h^* = \left(\frac{80\,000}{4 \times 0.0025^2 \times 1000}\right)^{1/5} = (3\,200\,000)^{1/5} = 20 \text{ points}.\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(h\)</span></th>
+<th>Bias <span class="math inline">\(Bh^2\)</span></th>
+<th><span class="math inline">\(\sqrt{V/(nh)}\)</span></th>
+<th>Root of the MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>0.25</td>
+<td>2.83</td>
+<td>2.84</td>
+</tr>
+<tr class="even">
+<td><strong>20</strong></td>
+<td><strong>1.00</strong></td>
+<td><strong>2.00</strong></td>
+<td><strong>2.24</strong></td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>4.00</td>
+<td>1.41</td>
+<td>4.24</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>More data?</strong> With 32 times as many firms <span class="math inline">\(h^*\)</span> halves, since <span class="math inline">\(32^{1/5} = 2\)</span>. Then <span class="math inline">\(nh\)</span> grows 16-fold and the standard error falls by a factor of 4, not <span class="math inline">\(\sqrt{32} \approx 5.7\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="interactive-the-estimate-as-a-landscape" class="slide level2 tight">
+<h2>🔬 Interactive: The Estimate as a Landscape</h2>
+<div class="cell" data-layout-align="center">
+<script>window.LND={e:[[8.315,8.320,8.706,8.998,9.260,9.490,9.714,9.978,10.210,10.459,10.671,10.855,11.049,11.248,11.450,11.673,11.891,12.105,12.314,12.522,12.716,12.904,13.088,13.261,13.433,13.604,13.772,13.928],[10.782,9.223,7.985,7.687,7.506,7.429,7.400,7.270,7.209,7.100,7.150,7.244,7.279,7.272,7.243,7.131,7.022,6.909,6.803,6.706,6.627,6.553,6.480,6.417,6.338,6.246,6.154,6.075],[14.668,13.170,11.922,10.544,9.485,8.836,8.295,8.164,8.043,7.986,7.677,7.419,7.335,7.340,7.376,7.557,7.692,7.810,7.891,7.911,7.901,7.883,7.867,7.839,7.853,7.886,7.904,7.905],[11.009,14.290,14.896,14.152,13.247,12.146,11.216,10.280,9.818,9.155,9.191,9.060,8.710,8.357,8.032,7.598,7.408,7.304,7.291,7.378,7.468,7.576,7.679,7.770,7.798,7.805,7.772,7.788],[11.009,12.044,13.222,14.980,15.059,14.998,14.336,13.755,12.846,12.068,11.126,10.630,10.584,10.424,10.126,10.056,9.736,9.329,8.795,8.266,7.967,7.737,7.587,7.477,7.504,7.552,7.623,7.619]],s:[[1.250,1.109,1.000,0.925,0.871,0.831,0.799,0.772,0.751,0.734,0.718,0.704,0.692,0.682,0.673,0.666,0.660,0.656,0.652,0.649,0.647,0.645,0.643,0.642,0.642,0.641,0.641,0.641],[2.360,2.051,1.839,1.709,1.610,1.528,1.450,1.380,1.330,1.283,1.239,1.202,1.169,1.142,1.119,1.098,1.081,1.066,1.053,1.038,1.026,1.015,1.004,0.995,0.986,0.978,0.970,0.963],[3.328,2.905,2.678,2.480,2.302,2.170,2.054,1.964,1.903,1.834,1.773,1.722,1.676,1.638,1.598,1.560,1.527,1.501,1.473,1.442,1.419,1.398,1.379,1.363,1.348,1.335,1.320,1.309],[4.657,3.817,3.377,3.127,2.973,2.835,2.678,2.564,2.467,2.352,2.267,2.198,2.142,2.093,2.038,1.996,1.962,1.932,1.894,1.855,1.828,1.800,1.776,1.754,1.733,1.711,1.685,1.668],[6.594,5.085,4.356,3.878,3.562,3.358,3.215,3.111,3.001,2.893,2.813,2.714,2.634,2.553,2.474,2.419,2.375,2.332,2.277,2.235,2.209,2.174,2.144,2.115,2.088,2.060,2.028,2.011]]};</script>
+</div>
+<div class="s3row"><div id="l1"></div><div id="l2"></div></div>
+<div class="s3ctl"><label for="l3">bandwidth h</label><input id="l3" type="range" min="6" max="60" step="2" value="18" style="width:300px"><label for="l5">order</label><select id="l5"><option value="0">0, means</option><option value="1" selected="">1, lines</option><option value="2">2, quadratics</option><option value="3">3, cubics</option><option value="4">4, quartics</option></select></div>
+<div class="s3ctl"><span id="l4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("l1"),B=document.getElementById("l2"),r=document.getElementById("l3"),d=document.getElementById("l5"),H=S3.seq(6,60,27);
+  function draw(){
+    const h=+r.value,p=+d.value,i=(h-6)/2,e=LND.e[p],s=LND.s[p];
+    const lines=[0,1,2,3,4].map(k=>S3.line3(H,H.map(()=>k),LND.e[k].map(v=>v+.12),k===p?S3.RED:"#7a8fb0",k===p?10:3));
+    Plotly.react(A,[{type:"surface",x:H,y:[0,1,2,3,4],z:LND.e,showscale:false,opacity:.85,hoverinfo:"skip",colorscale:[[0,"#e8edf5"],[.45,"#8ba3c7"],[1,"#d99a00"]],cmin:5,cmax:15}].concat(lines,
+      [{type:"scatter3d",mode:"markers",x:[h],y:[p],z:[e[i]+.2],marker:{size:9,color:S3.DARK},hoverinfo:"skip"}]),
+      S3.layout3("bandwidth h","order","estimate",17,{w:660,h:395,y:{tickvals:[0,1,2,3,4]},camera:{eye:{x:1.36,y:-1.24,z:.78},center:{x:0,y:0,z:-.17}}}),S3.cfg);
+    const up=e.map((v,k)=>v+1.96*s[k]),lo=e.map((v,k)=>v-1.96*s[k]),L=S3.layout2("bandwidth h","jump, points",[5,61],25,{w:480,h:395});
+    L.yaxis.range=[-3,25];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:H.concat([...H].reverse()),y:up.concat([...lo].reverse()),fill:"toself",fillcolor:"rgba(139,38,53,.16)",line:{width:0},hoverinfo:"skip"},
+      {type:"scatter",mode:"lines",x:H,y:e,line:{color:S3.RED,width:4},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:[h,h],y:[lo[i],up[i]],line:{color:S3.DARK,width:3},hoverinfo:"skip"},
+      {type:"scatter",mode:"markers",x:[h],y:[e[i]],marker:{size:13,color:S3.DARK},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("l4").innerHTML="h = "+h+", order "+p+": &nbsp;jump <b>"+e[i].toFixed(1)+"</b>, &nbsp;standard error "+s[i].toFixed(1)+", &nbsp;95% interval "+lo[i].toFixed(1).replace("-","−")+" to "+up[i].toFixed(1);
+  }
+  [A,B,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 27px">
+<p>The Senate data. Along order 1 the ground is nearly flat: from <span class="math inline">\(h = 10\)</span> to 40 the jump stays between 6.9 and 8.0. The gold hills are wide means and wiggly curves. Gelman and Imbens (2019) advise against orders above two.</p>
+</div>
+</section>
+<section id="the-interval-is-in-the-wrong-place" class="slide level2">
+<h2>📐 The Interval Is in the Wrong Place</h2>
+<div style="font-size: 29px">
+<p>At <span class="math inline">\(h^*\)</span> the bias is half a standard error. The usual interval <span class="math inline">\(\hat\tau \pm 1.96\,\text{se}\)</span> then covers the truth with probability <span class="math display">\[P(|Z + 0.5| \le 1.96) = \Phi(1.46) - \Phi(-2.46) = 0.928 - 0.007 = 0.921 .\]</span></p>
+<div class="fragment">
+<p>Not 95%. More data will not help, because the ratio does not depend on <span class="math inline">\(n\)</span>.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Robust bias correction (Calonico, Cattaneo and Titiunik, 2014)</strong></p>
+</div>
+<div class="callout-content">
+<p>Estimate the bias with a curve of one order more, subtract it, and <strong>widen the standard error</strong> for the noise in that estimate. The interval is centred at the corrected estimate.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>Report the estimate from <span class="math inline">\(h^*\)</span>, the robust interval, and <span class="math inline">\(h^*\)</span> itself.</p>
+</div>
+</div>
+</section>
+<section id="a-data-driven-answer" class="slide level2 tight">
+<h2>💻 A Data-Driven Answer</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a><span class="fu">library</span>(rdrobust)</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>r <span class="ot">&lt;-</span> <span class="fu">rdrobust</span>(<span class="at">y =</span> s<span class="sc">$</span>next_vote, <span class="at">x =</span> s<span class="sc">$</span>margin, <span class="at">c =</span> <span class="dv">0</span>)      <span class="co"># line, MSE-optimal h</span></span>
+<span id="cb1-3"><a href="" aria-label="3"></a><span class="fu">c</span>(<span class="at">h =</span> r<span class="sc">$</span>bws[<span class="dv">1</span>, <span class="dv">1</span>], <span class="at">n_left =</span> r<span class="sc">$</span>N_h[<span class="dv">1</span>], <span class="at">n_right =</span> r<span class="sc">$</span>N_h[<span class="dv">2</span>]) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      h  n_left n_right 
+  17.75  360.00  323.00 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">estimate =</span> r<span class="sc">$</span>coef, r<span class="sc">$</span>ci), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Coeff CI Lower CI Upper
+Conventional    7.41     4.56    10.27
+Bias-Corrected  7.51     4.65    10.37
+Robust          7.51     4.09    10.92</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a><span class="fu">round</span>(<span class="fu">rd</span>(s<span class="sc">$</span>next_vote, s<span class="sc">$</span>margin, <span class="at">h =</span> r<span class="sc">$</span>bws[<span class="dv">1</span>, <span class="dv">1</span>]), <span class="dv">2</span>)    <span class="co"># our own weighted regression</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   est     se      n 
+  7.41   1.46 683.00 </code></pre>
+</div>
+</div>
+<div style="font-size: 28px">
+<p>The rule picks a window of about ±18 points and a jump of <strong>7.4</strong>. The robust interval runs from <strong>4.1 to 10.9</strong>. It is wider than the conventional one, and slightly shifted. Our own regression gives the same estimate.</p>
+</div>
+</section>
+<section id="when-people-push-the-score" class="slide level2 tight">
+<h2>🕵️ When People Push the Score</h2>
+<div style="font-size: 29px">
+<p>The design needs luck. It fails when somebody can place a unit on the chosen side.</p>
+<ul>
+<li>A family reports an income just under the limit for a lower tuition fee.</li>
+<li>A loan officer rounds 618 up to 620 for a client he knows.</li>
+<li>A firm stops hiring at 49 employees, because the rules change at 50.</li>
+</ul>
+<div class="fragment">
+<p>Then the two sides differ in <strong>who had the means to push</strong>: selection bias again.</p>
+</div>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>The footprint (McCrary, 2008)</strong></p>
+</div>
+<div class="callout-content">
+<p>Pushing takes units from one side of the cutoff and stacks them on the other. Without it, the <strong>density of the score</strong> is continuous at <span class="math inline">\(c\)</span>. Test <span class="math display">\[\theta = \ln f(c^+) - \ln f(c^-) = 0 .\]</span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="interactive-catching-the-manipulators" class="slide level2 tight">
+<h2>🔬 Interactive: Catching the Manipulators</h2>
+<div class="s3row"><div id="m1"></div><div id="m2"></div></div>
+<div class="s3ctl"><label for="m3">share who push</label><input id="m3" type="range" min="0" max="0.9" step="0.1" value="0.6" style="width:300px"><label for="m5">who?</label><select id="m5"><option value="1">the well connected</option><option value="0">anybody</option></select></div>
+<div class="s3ctl"><span id="m4"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("m1"),B=document.getElementById("m2"),r=document.getElementById("m3"),d=document.getElementById("m5"),b=.6;
+  const ph=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),W=S3.seq(-2.6,2.6,36),lg=w=>1/(1+Math.exp(-3*w));
+  // units at -a in (-b,0) move to +a with probability 2*m*(1-a/b)*g(w), where g averages one half
+  const F=S3.seq(-8,8,800);let EwL=0;F.forEach(w=>EwL+=w*lg(w)*ph(w)*.02);
+  function draw(){
+    const m=+r.value,c=+d.value,g=w=>c?lg(w):.5,q=(x,w)=>{const a=Math.abs(x);return a<b?m*(1-a/b)*g(w):0;};
+    const f=(x,w)=>ph(x)*ph(w)*(x<0?1-q(x,w):1+q(x,w));
+    const part=(u,v,n,c0,c1,op)=>({type:"surface",x:S3.seq(u,v,n),y:W,z:W.map(w=>S3.seq(u,v,n).map((x,k)=>{const t=(v===0&&k===n)?-1e-9:x;return f(t,w);})),showscale:false,opacity:op,hoverinfo:"skip",colorscale:[[0,c0],[1,c1]],cmin:0,cmax:.24});
+    Plotly.react(A,[part(-2.6,-b,18,"#e2ddd2","#a39b8c",.95),part(-b,0,12,"#c5d3e8","#4f74a8",1),part(0,b,12,"#e9ccd0","#8b2635",1),part(b,2.6,18,"#e2ddd2","#a39b8c",.95)],
+      S3.layout3("score","connections","density",.27,{w:650,h:390,camera:{eye:{x:-.66,y:-1.5,z:.85},center:{x:0,y:0,z:-.2}}}),S3.cfg);
+    const X=S3.seq(-2.6,0,130),Y=X.map(x=>-x).reverse(),dn=X.map(x=>ph(x)*(1-(Math.abs(x)<b?m/2*(1+x/b):0))),up=Y.map(x=>ph(x)*(1+(x<b?m/2*(1-x/b):0)));
+    const L=S3.layout2("score minus cutoff","density of the score",[-2.6,2.6],.64,{w:490,h:390}),fl=(x,y,col,fc)=>({type:"scatter",mode:"lines",x:[x[0],...x,x[x.length-1]],y:[0,...y,0],fill:"toself",fillcolor:fc,line:{color:col,width:4},hoverinfo:"skip"});
+    Plotly.react(B,[fl(X,dn,"#4f74a8","rgba(79,116,168,.25)"),fl(Y,up,S3.RED,"rgba(139,38,53,.22)")],L,S3.cfg);
+    const th=Math.log((1+m/2)/(1-m/2)),wl=c?-m*EwL/(1-m/2):0,wr=c?m*EwL/(1+m/2):0,n=v=>(Math.abs(v)<.005?"0.00":v.toFixed(2)).replace("-","−");
+    document.getElementById("m4").innerHTML="log density gap θ = <b>"+n(th)+"</b>, &nbsp;mean connections just below "+n(wl)+", just above "+n(wr);
+  }
+  [A,B,r,d].forEach(S3.hold);r.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+<div style="font-size: 27px">
+<p>A trench on one side, a ridge on the other. If the <strong>well connected</strong> push, the types differ too. If <strong>anybody</strong> pushes, connections stay balanced and only the density gives it away. Run both checks.</p>
+</div>
+</section>
+<section id="a-density-test-on-real-applicants" class="slide level2 tight">
+<h2>💻 A Density Test on Real Applicants</h2>
+<div style="font-size: 28px">
+<p>Uruguay’s <strong>PANES</strong> paid transfers to households with an income score <strong>below</strong> a cutoff. We have 52,549 scores (Manacorda, Miguel and Vigorito, 2011).</p>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-label="1"></a>b <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/panes_counts.csv"</span>); b<span class="sc">$</span>mid <span class="ot">&lt;-</span> b<span class="sc">$</span>from <span class="sc">+</span> <span class="fl">0.0005</span>; N <span class="ot">&lt;-</span> <span class="fu">sum</span>(b<span class="sc">$</span>n)</span>
+<span id="cb7-2"><a href="" aria-label="2"></a>density_test <span class="ot">&lt;-</span> <span class="cf">function</span>(h, <span class="at">c =</span> <span class="dv">0</span>) {</span>
+<span id="cb7-3"><a href="" aria-label="3"></a>  edge <span class="ot">&lt;-</span> <span class="cf">function</span>(side) {              <span class="co"># height of the histogram at c, from one side</span></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>    x <span class="ot">&lt;-</span> b<span class="sc">$</span>mid <span class="sc">-</span> c; i <span class="ot">&lt;-</span> side <span class="sc">*</span> x <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">abs</span>(x) <span class="sc">&lt;</span> h</span>
+<span id="cb7-5"><a href="" aria-label="5"></a>    <span class="fu">lm.wfit</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, x[i]), b<span class="sc">$</span>n[i], <span class="dv">1</span> <span class="sc">-</span> <span class="fu">abs</span>(x[i]) <span class="sc">/</span> h)<span class="sc">$</span>coefficients[[<span class="dv">1</span>]] <span class="sc">/</span> (N <span class="sc">*</span> <span class="fl">0.001</span>)</span>
+<span id="cb7-6"><a href="" aria-label="6"></a>  }</span>
+<span id="cb7-7"><a href="" aria-label="7"></a>  f <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">edge</span>(<span class="sc">-</span><span class="dv">1</span>), <span class="fu">edge</span>(<span class="dv">1</span>)); theta <span class="ot">&lt;-</span> <span class="fu">log</span>(f[<span class="dv">2</span>] <span class="sc">/</span> f[<span class="dv">1</span>])</span>
+<span id="cb7-8"><a href="" aria-label="8"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">24</span> <span class="sc">/</span> <span class="dv">5</span> <span class="sc">/</span> (N <span class="sc">*</span> h) <span class="sc">*</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> f))</span>
+<span id="cb7-9"><a href="" aria-label="9"></a>  <span class="fu">c</span>(<span class="at">h =</span> h, <span class="at">below =</span> f[<span class="dv">1</span>], <span class="at">above =</span> f[<span class="dv">2</span>], <span class="at">theta =</span> theta, <span class="at">z =</span> theta <span class="sc">/</span> se)</span>
+<span id="cb7-10"><a href="" aria-label="10"></a>}</span>
+<span id="cb7-11"><a href="" aria-label="11"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.005</span>, <span class="fl">0.01</span>, <span class="fl">0.03</span>), density_test)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         h  below above  theta      z
+[1,] 0.005 11.248 9.512 -0.168 -2.815
+[2,] 0.010 10.906 9.377 -0.151 -3.549
+[3,] 0.030  9.725 9.488 -0.025 -0.982</code></pre>
+</div>
+</div>
+<div style="font-size: 27px">
+<p>Narrow windows find <strong>more</strong> households where the money is. Have we caught somebody?</p>
+</div>
+</section>
+<section id="first-test-the-test" class="slide level2 tight nostretch">
+<h2>🩺 First, Test the Test</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="rd_in_practice_lecture9_files/figure-revealjs/panes-fig-1.png" class="quarto-figure quarto-figure-center" width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p>The histogram is <strong>lumpy everywhere</strong>, as scores computed from survey answers often are. Run the same test (<span class="math inline">\(h = 0.01\)</span>) at 50 places where nothing happens: it rejects at 46% of them, not 5%. At 30% the statistic is larger in size than at the true cutoff. So the rejection is a reason to ask how the score was made. It is not proof of fraud.</p>
+</div>
+</section>
+<section id="cutoffs-that-do-not-exist" class="slide level2 tight nostretch">
+<h2>🩺 Cutoffs That Do Not Exist</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="rd_in_practice_lecture9_files/figure-revealjs/placebo-1.png" class="quarto-figure quarto-figure-center" width="1030"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p>Move the cutoff to margins where no seat changes hands, using winners only or losers only. All eight intervals cover zero. At the real cutoff the same window gives 8.0 with an interval from 4.4 to 11.6. The fake jumps still reach 5 points either way: a fair picture of the noise in one such estimate.</p>
+</div>
+</section>
+<section id="when-the-line-only-nudges" class="slide level2 tight">
+<h2>📐 When the Line Only Nudges</h2>
+<div style="font-size: 29px">
+<p>Some eligible people never apply. Some others get in by another door.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Fuzzy regression discontinuity</strong></p>
+</div>
+<div class="callout-content">
+<p>The <strong>probability</strong> of treatment jumps at <span class="math inline">\(c\)</span>, by less than one. Suppose that at the cutoff</p>
+<ol type="1">
+<li>crossing it affects <span class="math inline">\(Y\)</span> <strong>only through</strong> the treatment (exclusion)</li>
+<li>crossing it makes <strong>nobody less</strong> likely to be treated (monotonicity)</li>
+<li>shares of types and their average potential outcomes are continuous in <span class="math inline">\(x\)</span></li>
+</ol>
+<p>Then <span class="math display">\[\frac{\lim_{x \downarrow c} E(Y \mid X = x) - \lim_{x \uparrow c} E(Y \mid X = x)}{\lim_{x \downarrow c} E(D \mid X = x) - \lim_{x \uparrow c} E(D \mid X = x)} = E(Y_1 - Y_0 \mid \text{complier},\, X = c).\]</span></p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The <strong>Wald ratio</strong> of Lecture 4, at one point. Being above the line is the instrument.</p>
+</div>
+</div>
+</section>
+<section id="worked-example-grants-for-scientists" class="slide level2 tight">
+<h2>✏️ Worked Example: Grants for Scientists</h2>
+<div style="font-size: 29px">
+<p>In 1993 emergency grants went to Soviet scientists with at least <strong>three</strong> top publications in the preceding five years. Ganguli studied them with a fuzzy design, since many eligible scientists did not apply. With invented numbers:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Just below</th>
+<th>Just above</th>
+<th>Jump</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>received a grant</td>
+<td>5%</td>
+<td>45%</td>
+<td><strong>0.40</strong></td>
+</tr>
+<tr class="even">
+<td>still in science years later</td>
+<td>52%</td>
+<td>60%</td>
+<td><strong>0.08</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[\hat\tau = \frac{0.08}{0.40} = 0.20 .\]</span></p>
+<div class="fragment">
+<p>Crossing the line raises survival in science by 8 points for the <strong>average</strong> scientist there. The grant raises it by 20 points for those who took it <strong>because</strong> they crossed.</p>
+</div>
+<div class="fragment">
+<p>Why divide? The 60% whom the line did not move contribute nothing to the 8 points: <span class="math inline">\(0.40 \times 0.20 + 0.60 \times 0 = 0.08\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="case-study-mortgages-for-veterans" class="slide level2">
+<h2>💰 Case Study: Mortgages for Veterans</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📈 The question</strong></p>
+</div>
+<div class="callout-content">
+<p>US veterans could borrow for a house on <strong>subsidised terms</strong>. Did that raise home ownership?</p>
+<p><strong>Score:</strong> quarter of birth. Men born after a certain quarter came of age too late for the Korean War.</p>
+<p><strong>Treatment:</strong> being a veteran, hence eligible</p>
+<p><strong>Outcome:</strong> owning a home</p>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>📊 The data</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Units:</strong> 214,144 men in the 1960 US census, born in 84 consecutive quarters</p>
+<p><strong>Window:</strong> 12 quarters on each side, 56,901 men</p>
+<p><strong>Source:</strong> Fetter (2013), as distributed in the R package <code>causaldata</code>; we use counts by cell</p>
+</div>
+</div>
+</div>
+</div></div>
+<div style="font-size: 28px">
+<p>Not every man of the right age served, and some younger men did. The design is <strong>fuzzy</strong>. Here the treatment is <strong>below</strong> the line.</p>
+</div>
+</section>
+<section id="case-study-two-jumps-and-a-ratio" class="slide level2 tight">
+<h2>💰 Case Study: Two Jumps and a Ratio</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="" aria-label="1"></a>g <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/gi_bill.csv"</span>); g<span class="sc">$</span>late <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(g<span class="sc">$</span>quarter <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb9-2"><a href="" aria-label="2"></a>est <span class="ot">&lt;-</span> <span class="cf">function</span>(h) {</span>
+<span id="cb9-3"><a href="" aria-label="3"></a>  d <span class="ot">&lt;-</span> g[<span class="fu">abs</span>(g<span class="sc">$</span>quarter) <span class="sc">&lt;</span> h, ]; d <span class="ot">&lt;-</span> d[<span class="fu">rep</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(d)), d<span class="sc">$</span>n), ]    <span class="co"># one row per man</span></span>
+<span id="cb9-4"><a href="" aria-label="4"></a>  f  <span class="ot">&lt;-</span> <span class="er">~</span> late <span class="sc">*</span> quarter <span class="sc">+</span> nonwhite <span class="sc">+</span> <span class="fu">factor</span>(qob)</span>
+<span id="cb9-5"><a href="" aria-label="5"></a>  se <span class="ot">&lt;-</span> <span class="cf">function</span>(m, v) <span class="fu">sqrt</span>(<span class="fu">vcovCL</span>(m, d<span class="sc">$</span>quarter)[v, v])      <span class="co"># by quarter of birth</span></span>
+<span id="cb9-6"><a href="" aria-label="6"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">update</span>(f, veteran <span class="sc">~</span> .), d); m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">update</span>(f, owner <span class="sc">~</span> .), d)</span>
+<span id="cb9-7"><a href="" aria-label="7"></a>  iv <span class="ot">&lt;-</span> AER<span class="sc">::</span><span class="fu">ivreg</span>(owner <span class="sc">~</span> veteran <span class="sc">+</span> quarter <span class="sc">+</span> late<span class="sc">:</span>quarter <span class="sc">+</span> nonwhite <span class="sc">+</span> <span class="fu">factor</span>(qob) <span class="sc">|</span></span>
+<span id="cb9-8"><a href="" aria-label="8"></a>                     late <span class="sc">+</span> quarter <span class="sc">+</span> late<span class="sc">:</span>quarter <span class="sc">+</span> nonwhite <span class="sc">+</span> <span class="fu">factor</span>(qob), <span class="at">data =</span> d)</span>
+<span id="cb9-9"><a href="" aria-label="9"></a>  <span class="fu">c</span>(<span class="at">h =</span> h, <span class="at">first =</span> <span class="fu">coef</span>(m1)[[<span class="st">"late"</span>]], <span class="at">se1 =</span> <span class="fu">se</span>(m1, <span class="st">"late"</span>),</span>
+<span id="cb9-10"><a href="" aria-label="10"></a>    <span class="at">reduced =</span> <span class="fu">coef</span>(m2)[[<span class="st">"late"</span>]], <span class="at">se2 =</span> <span class="fu">se</span>(m2, <span class="st">"late"</span>),</span>
+<span id="cb9-11"><a href="" aria-label="11"></a>    <span class="at">effect =</span> <span class="fu">coef</span>(iv)[[<span class="st">"veteran"</span>]], <span class="at">se3 =</span> <span class="fu">se</span>(iv, <span class="st">"veteran"</span>))</span>
+<span id="cb9-12"><a href="" aria-label="12"></a>}</span>
+<span id="cb9-13"><a href="" aria-label="13"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">16</span>), est)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      h  first   se1 reduced   se2 effect   se3
+[1,]  6 -0.087 0.013  -0.032 0.007  0.364 0.112
+[2,] 12 -0.160 0.021  -0.030 0.007  0.185 0.052
+[3,] 16 -0.170 0.018  -0.027 0.007  0.159 0.043</code></pre>
+</div>
+</div>
+<div style="font-size: 27px">
+<p>At <span class="math inline">\(h = 12\)</span>, being born too late cuts veterans by 16 points and owners by 3. The ratio: eligibility raises ownership by about <strong>18 points</strong> among compliers, give or take 10.</p>
+</div>
+</section>
+<section id="case-study-the-picture" class="slide level2 tight nostretch">
+<h2>💰 Case Study: The Picture</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="rd_in_practice_lecture9_files/figure-revealjs/gi-fig-1.png" class="quarto-figure quarto-figure-center" width="1020"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 27px">
+<p><strong>What the data say:</strong> ownership falls with youth and steps down a little at the line. <strong>Where the model fails:</strong> the share of veterans slides over about five quarters, so the ratio depends on the window: 0.36 at <span class="math inline">\(h = 6\)</span>, 0.16 at <span class="math inline">\(h = 16\)</span>. And military service changes more than access to a mortgage, which strains exclusion.</p>
+</div>
+</section>
+<section id="thinkpairshare" class="slide level2 tight">
+<h2>🧠 Think–Pair–Share</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<countdown-timer class="countdown" id="timer_ca4c7cb0" minutes="5" seconds="0" warn-when="30" update-every="1" tabindex="0" style="top:0;right:0;--countdown-font-size:2em;"></countdown-timer>
+</div>
+</div>
+<div style="font-size: 30px">
+<p>An agency offers export training to firms that score at least <strong>70</strong> in an assessment. Just above the line 80% of firms are trained, just below 30%. A year later exports average 125 thousand manat just above and 110 thousand just below.</p>
+<p><strong>Five minutes, in pairs:</strong></p>
+<ol type="1">
+<li>What is the effect of training on exports? For which firms?</li>
+<li>The number of firms at scores 68, 69, 70, 71 is 28, 12, 31, 29. What do you suspect? Whom would you ask?</li>
+<li>A colleague reports <span class="math inline">\(h = 5\)</span>, “because it is significant”. At <span class="math inline">\(h = 8\)</span>, 10 and 15 it is not. What should the paper show?</li>
+<li>Someone proposes to drop the firms at 69 and 70 and estimate again. What does that fix, and what does it cost?</li>
+</ol>
+</div>
+</section>
+<section id="thinkpairshare-solution" class="slide level2 tight">
+<h2>✅ Think–Pair–Share: Solution</h2>
+<div style="font-size: 29px">
+<ol type="1">
+<li><span class="math inline">\(\hat\tau = (125 - 110)/(0.80 - 0.30) = 15/0.5 = 30\)</span> thousand manat, for <strong>compliers at 70</strong>: firms that train if they pass the line and not otherwise.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li>Assessors seem to have lifted firms from 69 to 70. About 16 firms are missing at 69, but only 2 or 3 extra appear at 70, so some may have been moved further up. Ask the assessors, and look at the firms’ exports <strong>before</strong> the assessment.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>The estimate at a bandwidth chosen by a <strong>rule fixed in advance</strong>, the robust interval, and a graph of the estimate over all bandwidths. Choosing <span class="math inline">\(h\)</span> by its p-value is specification searching.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="4" type="1">
+<li>This is a <strong>doughnut</strong> estimate. It removes the units most likely to have been pushed. In return the lines must now bridge a gap with no data, so the answer leans harder on their shape.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="quiz-1-bias-and-bandwidth" class="slide level2 quiz-question">
+<h2>📝 Quiz #1: Bias and Bandwidth</h2>
+<p>A local linear estimate has <span class="math inline">\(\text{bias} \approx Bh^2\)</span> and <span class="math inline">\(\text{variance} \approx V/(nh)\)</span>. You double the bandwidth. Approximately</p>
+<ul>
+<li><span class="correct" data-explanation="✅ (2h)² = 4h², and V/(2nh) is half of V/(nh).">the bias is multiplied by 4 and the variance by 1/2</span></li>
+<li>the bias is multiplied by 2 and the variance by 1/4</li>
+<li>both are halved</li>
+<li>the bias stays the same and the variance is halved</li>
+</ul>
+</section>
+<section id="quiz-2-a-hole-below-the-line" class="slide level2 quiz-question">
+<h2>📝 Quiz #2: A Hole Below the Line</h2>
+<p>A scholarship goes to students with at least 60 points. Few students have 58 or 59 points, and very many have 60 or 61. What is the main worry?</p>
+<ul>
+<li><span class="correct" data-explanation="✅ If graders or students could push scores over the line, crossing it was not luck.">Those just above 60 may differ from those just below in unobserved ways</span></li>
+<li>The estimate has too little data on the left, and is otherwise fine</li>
+<li>The scholarship has no effect</li>
+<li>The design has become fuzzy, so we must divide by the first stage</li>
+</ul>
+</section>
+<section id="quiz-3-the-fuzzy-ratio" class="slide level2 quiz-question">
+<h2>📝 Quiz #3: The Fuzzy Ratio</h2>
+<p>At a cutoff the share of households with a mortgage subsidy jumps from 20% to 45%. Home ownership jumps from 50% to 53%. The effect of the subsidy on compliers is</p>
+<ul>
+<li><span class="correct" data-explanation="✅ 0.03 / 0.25 = 0.12.">12 percentage points</span></li>
+<li>3 percentage points</li>
+<li>25 percentage points</li>
+<li>0.75 percentage points</li>
+</ul>
+</section>
+<section id="key-formulas" class="slide level2 tight">
+<h2>📋 Key Formulas</h2>
+<div style="font-size: 28px">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Kernel weight</strong></td>
+<td><span class="math inline">\(K = \max\left(0,\, 1 - \lvert X_i - c\rvert / h\right)\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>Mean squared error</strong></td>
+<td><span class="math inline">\(B^2h^4 + V/(nh)\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Optimal bandwidth</strong></td>
+<td><span class="math inline">\(h^* = \left(V / (4B^2 n)\right)^{1/5}\)</span>, where bias <span class="math inline">\(= \tfrac12\,\)</span>se</td>
+</tr>
+<tr class="even">
+<td><strong>Density gap</strong></td>
+<td><span class="math inline">\(\hat\theta = \ln \hat f(c^+) - \ln \hat f(c^-)\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Its standard error</strong></td>
+<td><span class="math inline">\(\sqrt{\tfrac{24}{5}\cdot\tfrac{1}{nh}\left(1/\hat f(c^+) + 1/\hat f(c^-)\right)}\)</span>, triangular kernel</td>
+</tr>
+<tr class="even">
+<td><strong>Fuzzy design</strong></td>
+<td><span class="math inline">\(\tau = \text{jump in } E(Y \mid X) \,/\, \text{jump in } E(D \mid X)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" style="font-size: 28px">
+<p><strong>Checklist:</strong> the picture; the rule for <span class="math inline">\(h\)</span>; the estimate over all <span class="math inline">\(h\)</span>; the density of the score; earlier characteristics; false cutoffs.</p>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>📋 Summary</h2>
+<div style="font-size: 30px">
+<ul>
+<li><p>A wide window buys precision with bias. The rule <span class="math inline">\(h^*\)</span> balances them and shrinks like <span class="math inline">\(n^{-1/5}\)</span></p></li>
+<li><p>At <span class="math inline">\(h^*\)</span> the usual interval is off centre; report the robust one</p></li>
+<li><p>Lines in a window, not high-order polynomials over all the data</p></li>
+<li><p>A jump in the density of the score is a warning. Check how often the test fires where nothing happens</p></li>
+<li><p>If the rule only nudges, divide the jump in the outcome by the jump in treatment: compliers at the cutoff</p></li>
+<li><p><strong>Next question:</strong> here the line was drawn on a scale. In financial markets it is drawn in time: news arrives, and prices jump within minutes. How do we measure that jump, and against what?</p></li>
+</ul>
+</div>
+</section>
+<section id="reading-and-practice" class="slide level2 tight">
+<h2>📚 Reading and Practice</h2>
+<div style="font-size: 26px">
+<ul>
+<li>Cattaneo, M. D., Idrobo, N. and Titiunik, R. (2020). <em>A Practical Introduction to Regression Discontinuity Designs: Foundations</em>. Cambridge UP.</li>
+<li>Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). <em>Econometrica</em> 82(6), 2295–2326.</li>
+<li>McCrary, J. (2008). <em>Journal of Econometrics</em> 142(2), 698–714.</li>
+<li>Gelman, A. and Imbens, G. (2019). <em>Journal of Business &amp; Economic Statistics</em> 37(3), 447–456.</li>
+</ul>
+<p><strong>Practice</strong></p>
+<ol type="1">
+<li>Show that at <span class="math inline">\(h^*\)</span> the root mean squared error is <span class="math inline">\(\sqrt{5}\,\lvert B\rvert h^{*2}\)</span>, and that it falls like <span class="math inline">\(n^{-2/5}\)</span>.</li>
+<li>With <code>data/senate.csv</code>, drop all margins within 1, 2 and 3 points of zero and re-estimate. What happens to the jump, and to its interval?</li>
+<li>Adapt <code>density_test</code> to the Senate margins, in bins of one point. Do parties push elections over the line?</li>
+</ol>
+<p>The questions follow Patrick Gaulé’s course (CERGE-EI, 2016). The slides, the code and any errors are mine.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Empirical Methods — Regression Discontinuity in Practice</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../lib/quarto/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../lib/quarto/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/reveal-quiz/quiz.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../lib/quarto/revealjs/plugin/notes/notes.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/search/search.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../lib/quarto/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'chalkboard': {"buttons":true},
+'quiz': {"checkKey":"c","resetKey":"r","shuffleKey":"s","allowNumberKeys":true,"disableOnCheck":false,"shuffleOptions":true,"defaultCorrect":"✅ Correct! Well done.","defaultIncorrect":"❌ Not quite. Try again or check the explanation.","includeScore":true,"disableReset":false},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, RevealQuiz, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

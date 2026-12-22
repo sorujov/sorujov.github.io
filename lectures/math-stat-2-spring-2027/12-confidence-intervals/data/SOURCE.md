@@ -1,0 +1,1 @@
+2,380 Boston-area mortgage applications (1990) from the Home Mortgage Disclosure Act data used by Munnell, Tootell, Browne and McEneaney (American Economic Review, 1996); data set `HMDA` in the R package AER, from the online complements to Stock and Watson (2007), https://cran.r-project.org/package=AER, obtained 22 December 2026.

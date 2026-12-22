@@ -1,0 +1,1 @@
+Scrap rates (per 100 items) of 54 Michigan manufacturing firms in 1987 and 1988 and receipt of a training grant in 1988: data set `jtrain` in the R package wooldridge (https://cran.r-project.org/package=wooldridge), from Holzer, Block, Cheatham and Knott (1993), Industrial and Labor Relations Review 46, 625-636; change = log(scrap88) - log(scrap87); exported 22 December 2026.

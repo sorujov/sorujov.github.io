@@ -1,0 +1,693 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 7: Staggered Adoption"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Staggered Adoption"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA),
+                                                panel.grid.minor = element_blank()))
+castle <- read.csv("data/castle.csv")
+castle$first[is.na(castle$first)] <- Inf
+castle$D <- as.numeric(castle$year >= castle$first)
+castle$y <- log(castle$homicide)
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Define** the effect for one cohort in one year, $ATT(g,t)$
+
+- **Decompose** the two-way fixed effects estimate into simple comparisons, and name the forbidden ones
+
+- **Estimate** staggered effects with clean controls only
+
+- **Read** an event-study plot, including what a flat past does not prove
+:::
+
+---
+
+## 🔁 Warm-up: Last Lecture {.quiz-question}
+
+Without the policy, the treated cities would have grown by 5% and the controls by 3%. The policy adds 1% to the treated. Difference-in-differences reports
+
+- [3%]{.correct data-explanation="✅ The treated grow by 6%, the controls by 3%. The estimate is the effect, 1%, plus the difference in drifts, 2%."}
+- 1%
+- 2%
+- 6%
+
+---
+
+## ❓ Twenty-One States, Five Dates {.tight}
+
+::: {style="font-size: 30px"}
+Between 2005 and 2009, 21 US states passed **castle-doctrine** laws, which make it easier to use lethal force in self-defence. Do such laws deter crime, or cause more deaths?
+
+| First full year with the law | 2006 | 2007 | 2008 | 2009 | 2010 | none by 2010 |
+|---|---|---|---|---|---|---|
+| **States** | 1 | 13 | 4 | 2 | 1 | 29 |
+
+::: {.fragment}
+Most policies arrive like this. A television network reached Brazil region by region; an early computer network joined universities one by one; Craigslist opened city after city.
+:::
+
+::: {.fragment}
+Last lecture there was one "before" and one "after". Now 2008 is **after** for Florida, **before** for Ohio, and neither for New York. Who should be compared with whom?
+:::
+:::
+
+---
+
+## 📐 One Effect per Cohort and Year
+
+::: {style="font-size: 30px"}
+A **cohort** $g$ is the set of units first treated in year $g$; the never treated have $g = \infty$. Once treated, a unit stays treated.
+
+::: {.callout-note}
+## Group-time effect
+$$ATT(g,t) = E\big[\,Y_{it}(g) - Y_{it}(\infty) \mid G_i = g\,\big], \qquad t \ge g,$$
+the effect in year $t$ on units first treated in year $g$.
+:::
+
+::: {.fragment}
+**Event time** is $e = t - g$, the years since adoption. Effects may grow or fade with $e$, and may differ between cohorts.
+:::
+
+::: {.fragment}
+Assumptions as before: no anticipation, and **parallel trends for every cohort** in the untreated outcome $Y_{it}(\infty)$.
+:::
+:::
+
+---
+
+## 📐 The Regression Everybody Ran
+
+::: {style="font-size: 30px"}
+For thirty years, applied papers estimated one number from
+$$Y_{it} = \alpha_i + \lambda_t + \delta\,D_{it} + e_{it}, \qquad D_{it} = 1 \text{ if } t \ge G_i,$$
+and read $\hat\delta$ as "the average effect of the policy".
+
+::: {.fragment}
+With **one** adoption date and a balanced panel, that reading is right.
+:::
+
+::: {.fragment}
+With several dates it is right if the effect is the **same** for all cohorts and all years.
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+## Otherwise
+$\hat\delta$ is still a weighted average of effects, but some weights can be **negative**. Every unit may benefit from a policy, and $\hat\delta$ may say that it does harm.
+:::
+:::
+:::
+
+---
+
+## ✏️ The Smallest Example {.tight}
+
+::: {style="font-size: 30px"}
+A bank gives a new app to its Early branch in year 2 and to its Late branch in year 3. Without the app nothing would change, so the outcome **is** the effect.
+
+| | year 1 | year 2 | year 3 |
+|---|---|---|---|
+| **Early** | 0 | **1** | **4** |
+| **Late** | 0 | 0 | **1** |
+
+Customers learn to use the app, so the effect grows. Every effect is positive, and their average is $(1 + 4 + 1)/3 = 2$.
+
+```{r}
+#| label: smallest
+#| code-fold: false
+p <- data.frame(unit = rep(c("Early", "Late"), each = 3), year = rep(1:3, 2),
+                Y = c(0, 1, 4,  0, 0, 1),  D = c(0, 1, 1,  0, 0, 1))
+coef(lm(Y ~ D + unit + factor(year), p))[["D"]]
+```
+
+::: {.fragment}
+The regression reports **−0.5**. There is no noise and no violation of parallel trends: this is an exact property of two-way fixed effects.
+:::
+:::
+
+---
+
+## ✏️ Where −0.5 Comes From {.tight}
+
+::: {style="font-size: 29px"}
+Subtract unit and year means from $D$ and add the overall mean:
+
+| $\tilde D_{it}$ | year 1 | year 2 | year 3 |
+|---|---|---|---|
+| **Early** | $-1/6$ | $\phantom{-}1/3$ | $-1/6$ |
+| **Late** | $\phantom{-}1/6$ | $-1/3$ | $\phantom{-}1/6$ |
+
+::: {.fragment}
+Then $\hat\delta = \sum \tilde D_{it} Y_{it} \big/ \sum \tilde D_{it}^2$ with $\sum \tilde D_{it}^2 = 1/3$. Collecting terms,
+$$\hat\delta = \tfrac12\underbrace{\big[(Y_{E2} - Y_{E1}) - (Y_{L2} - Y_{L1})\big]}_{\text{Early against Late, not yet treated: } 1}
+ + \tfrac12\underbrace{\big[(Y_{L3} - Y_{L2}) - (Y_{E3} - Y_{E2})\big]}_{\text{Late against Early, already treated: } 1 - 3 = -2}$$
+:::
+
+::: {.fragment}
+The second bracket is the **forbidden comparison**. Early's outcome still rises by 3 because of its own treatment, and the regression subtracts that rise as if it were a common trend.
+:::
+:::
+
+---
+
+## 🔬 The Landscape of Comparisons {.tight}
+
+```{=html}
+<div class="s3row"><div id="lc1"></div><div id="lc2"></div></div>
+<div class="s3ctl"><label for="lc3">compare</label><select id="lc3"><option value="0">early with never</option><option value="1">late with never</option><option value="2">early with late, not yet treated</option><option value="3" selected>late with early, already treated</option></select><label for="lc4">growth per year</label><input id="lc4" type="range" min="0" max="1.5" step="0.25" value="1" style="width:230px"></div>
+<div class="s3ctl"><span id="lc5"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("lc1"), B=document.getElementById("lc2"), d=document.getElementById("lc3"), s=document.getElementById("lc4");
+  const T=11, g=[99,8,4], lev=[2,2.5,3], yrs=S3.seq(1,T,T-1);       // rows: 0 never (front), 1 late, 2 early (back)
+  const N=v=>(v<0?"−":"")+Math.abs(v).toFixed(2), mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  // pairs: treated row, control row, first and last year used, first treated year
+  const P=[[2,0,1,11,4],[1,0,1,11,8],[2,1,1,7,4],[1,2,4,11,8]], lab=["early / never","late / never","early / late","late / early"];
+  const Db=[0,4/11,8/11], n=1/3;
+  const W0=[ (2*n)**2*.25*Db[2]*(1-Db[2]), (2*n)**2*.25*Db[1]*(1-Db[1]),
+    (2*n*(1-Db[1]))**2*.25*(Db[2]-Db[1])/(1-Db[1])*(1-Db[2])/(1-Db[1]), (2*n*Db[2])**2*.25*Db[1]/Db[2]*(Db[2]-Db[1])/Db[2] ];
+  const W=W0.map(w=>w/W0.reduce((a,b)=>a+b,0));
+  function draw(){
+    const c=+s.value, k=+d.value, Y=(r,t)=>lev[r]+.12*t+(t>=g[r]?2+c*(t-g[r]):0);
+    const did=q=>{const [a,b,lo,hi,st]=P[q],pre=yrs.filter(t=>t>=lo&&t<st),po=yrs.filter(t=>t>=st&&t<=hi),D=r=>mean(po.map(t=>Y(r,t)))-mean(pre.map(t=>Y(r,t)));return D(a)-D(b);};
+    const E=[0,1,2,3].map(did), twfe=E.reduce((a,e,i)=>a+e*W[i],0);
+    const ef=[]; [1,2].forEach(r=>yrs.forEach(t=>{if(t>=g[r])ef.push(2+c*(t-g[r]));})); const truth=mean(ef);
+    const [a,b,lo,hi]=P[k], gr={off:[],tr:[],co:[],bad:[]};
+    [0,1,2].forEach(r=>yrs.forEach(t=>{const on=t>=lo&&t<=hi; const key=on&&r===a?"tr":on&&r===b?(t>=g[r]?"bad":"co"):"off"; gr[key].push({x:t,y:r,h:Y(r,t)});}));
+    const L=S3.layout3("year","","outcome",17,{w:690,h:390,camera:{eye:{x:-.6,y:-1.5,z:.8},center:{x:0,y:0,z:-.16},projection:{type:"orthographic"}},
+      x:{tickvals:[1,4,8,11],range:[.3,11.7]},y:{tickvals:[],range:[-.6,2.6]}});
+    L.scene.aspectratio={x:2.2,y:1.2,z:1.1};
+    const X=(y,t,col)=>({x:11.7,y,z:0,text:t,showarrow:false,xanchor:"left",xshift:14+y*24,font:{size:18,color:col}});
+    L.scene.annotations=[X(0,"never",S3.DARK),X(1,"late (8)",S3.DARK),X(2,"early (4)",S3.DARK)];
+    Plotly.react(A,[S3.bars(gr.off,.4,"#ded7cb"),S3.bars(gr.tr,.4,S3.RED),S3.bars(gr.co,.4,"#4f74a8"),S3.bars(gr.bad,.4,S3.GOLD)],L,S3.cfg);
+    const M=S3.layout2("weight in the regression, %","comparison's estimate",[8,46],9,{w:470,h:390}); M.yaxis.range=[-3,8.2]; M.yaxis.zeroline=true;
+    const rows=E.map((e,i)=>({x:100*W[i],y:e}));
+    M.annotations=rows.map((r,i)=>({x:r.x,y:r.y,text:lab[i],showarrow:false,xshift:i===1?-34:0,yshift:i===3||i===1?-20:20,font:{size:17,color:i===k?S3.DARK:"#8a8175"}}))
+      .concat([{x:46,y:twfe,text:"regression",showarrow:false,xanchor:"right",yshift:-13,font:{size:18,color:S3.RED}},{x:46,y:truth,text:"true average",showarrow:false,xanchor:"right",yshift:c<.5?28:13,font:{size:18,color:"#3f7d52"}}]);
+    const ln=(y,col,ds)=>({type:"scatter",mode:"lines",x:[8,46],y:[y,y],line:{color:col,width:4,dash:ds},hoverinfo:"skip"});
+    Plotly.react(B,[ln(twfe,S3.RED,"solid"),ln(truth,"#3f7d52","dash"),{type:"scatter",mode:"markers",x:rows.map(r=>r.x),y:rows.map(r=>r.y),marker:{size:rows.map((r,i)=>i===k?20:13),color:rows.map((r,i)=>i===3?S3.GOLD:"#4f74a8"),line:{color:S3.DARK,width:rows.map((r,i)=>i===k?3:0)}},hoverinfo:"skip"}],M,S3.cfg);
+    document.getElementById("lc5").innerHTML="this comparison: <b>"+N(E[k])+"</b> &nbsp; regression: <b>"+N(twfe)+"</b> &nbsp; true average effect: <b>"+N(truth)+"</b>";
+  }
+  [A,d,s].forEach(S3.hold); d.addEventListener("change",draw); s.addEventListener("input",draw); draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: treated group. Blue: clean controls. **Gold: controls already treated.** At growth 0 all four comparisons agree. As it grows, the gold one falls below zero.
+:::
+
+---
+
+## 📐 The Decomposition {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Theorem (Goodman-Bacon, 2021)
+In a balanced panel where treatment is never switched off and no unit is treated from the first period, the two-way fixed effects estimate without covariates is
+$$\hat\delta = \sum_{j} s_j\,\hat\delta_j, \qquad s_j \ge 0, \quad \sum_j s_j = 1,$$
+where $j$ runs over all two-group comparisons: each cohort with the never treated, and each pair of cohorts twice, once with each as the control.
+:::
+
+::: {.fragment}
+The weights $s_j$ grow with the **size** of the two groups and with the **variance of treatment** inside the comparison. A cohort treated near the middle of the sample gets the most weight.
+:::
+
+::: {.fragment}
+So the weights depend on where the panel starts and stops. Add two years of data and the "average effect" changes, even if no effect does.
+:::
+:::
+
+---
+
+## 📐 What the Forbidden Comparison Measures
+
+::: {style="font-size: 30px"}
+Cohort $k$ adopts early, cohort $l$ late. When $l$ adopts, $k$ is the control:
+$$\underbrace{\Delta Y_l}_{ATT_l \,+\, \text{trend}} - \underbrace{\Delta Y_k}_{\text{trend} \,+\, \Delta ATT_k}
+ = ATT_l - \Delta ATT_k.$$
+
+$\Delta ATT_k$ is the **change in the early cohort's effect** over the window.
+
+::: {.fragment}
+- **Constant effects:** $\Delta ATT_k = 0$ and the comparison is valid.
+- **Growing effects:** the estimate is too small, and may be negative.
+- **Fading effects:** the estimate is too large.
+:::
+
+::: {.fragment}
+In the figure, $ATT_l = 2 + 1.5\gamma$ and $\Delta ATT_k = 4\gamma$, where $\gamma$ is the growth per year. With $\gamma = 1$ the comparison gives $3.5 - 4 = -0.5$.
+:::
+:::
+
+---
+
+## 🔬 Which Cells Count, and Which Count Against {.tight}
+
+```{=html}
+<div class="s3row"><div id="wt1"></div></div>
+<div class="s3ctl"><label for="wt2">never-treated states kept</label><input id="wt2" type="range" min="0" max="29" step="1" value="0"><span id="wt3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("wt1"), s=document.getElementById("wt2"), G=[2006,2007,2008,2009,2010], n=[1,13,4,2,1], Y=S3.seq(2000,2010,10);
+  function draw(){
+    const nv=+s.value, N=21+nv, Dg=G.map(g=>(2011-g)/11), Dt=Y.map(t=>G.reduce((a,g,i)=>a+(t>=g?n[i]:0),0)/N), D0=G.reduce((a,g,i)=>a+n[i]*Dg[i],0)/N;
+    const c=[]; let S=0,K=0; G.forEach((g,i)=>Y.forEach((t,j)=>{if(t>=g){const w=1-Dg[i]-Dt[j]+D0;c.push({g,t,i,w,n:n[i]});S+=n[i]*w;K+=n[i];}}));
+    c.forEach(z=>z.r=z.w/(S/K));
+    const mk=f=>c.filter(f).map(z=>({x:z.t,y:z.i,h:z.r}));
+    const L=S3.layout3("year","","weight (1 = fair share)",9,{w:1040,h:400,camera:{eye:{x:-.45,y:-1.6,z:.5},center:{x:0,y:0,z:-.2},projection:{type:"orthographic"}},
+      x:{tickvals:[],title:{text:""},range:[2005.4,2010.6]},y:{tickvals:[],range:[-.6,4.6]}});
+    L.scene.zaxis.range=[-2,8.2]; L.scene.aspectratio={x:2.3,y:1.7,z:1.35};
+    L.scene.annotations=G.map((g,i)=>({x:2010.6,y:i,z:0,text:"cohort "+g,showarrow:false,xanchor:"left",xshift:14+i*26,font:{size:17,color:"#2b2721"}})).concat(G.map(t=>({x:t,y:-.6,z:-2,text:""+t,showarrow:false,yshift:-14,font:{size:17,color:"#6f675b"}})));
+    const fl={type:"surface",x:[2005.4,2010.6],y:[-.6,4.6],z:[[0,0],[0,0]],showscale:false,opacity:.35,hoverinfo:"skip",colorscale:[[0,"#cfc4b3"],[1,"#cfc4b3"]]};
+    const pos=mk(z=>z.r>=0),neg=mk(z=>z.r<0),tr=[fl]; tr.push(S3.bars(pos,.36,"#4f74a8")); tr.push(S3.bars(neg.length?neg:[{x:2006,y:0,h:0}],.36,S3.RED));
+    Plotly.react(A,tr,L,S3.cfg);
+    const m=c.reduce((a,z)=>z.r<a.r?z:a), k=c.filter(z=>z.r<-1e-9).length;
+    document.getElementById("wt3").innerHTML=nv+", &nbsp;negative cells: <b>"+k+"</b> of 15, &nbsp;Florida 2010: <b>"+(c.find(z=>z.g===2006&&z.t===2010).r).toFixed(2).replace("-","−")+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+The 15 treated cells of the castle-law panel, with the weight that two-way fixed effects gives to **one state** in each. Without never-treated states, late years of early cohorts count **against** the effect (red). Keep all 29 and every weight is positive, though still unequal.
+:::
+
+---
+
+## 📐 The Event-Study Regression {.tight}
+
+::: {style="font-size: 30px"}
+A single number hides the path. Replace $D_{it}$ by one dummy for each event time, leaving out $e = -1$:
+$$Y_{it} = \alpha_i + \lambda_t + \sum_{e \neq -1} \beta_e\,\mathbf 1\{t - G_i = e\} + e_{it}.$$
+
+- **Lags** ($e \ge 0$) show how the effect builds up or fades.
+- **Leads** ($e \le -2$) are placebo effects. They should be near zero.
+
+::: {.fragment}
+::: {.callout-warning}
+## The same illness, milder
+If the path of the effect differs **between cohorts**, each $\beta_e$ mixes in effects from other event times. A lead can be non-zero although trends are parallel, and zero although they are not (Sun and Abraham, 2021).
+:::
+:::
+
+::: {.fragment}
+The cure is the same for both regressions: estimate each cohort separately with clean controls, then average **with weights that you choose**.
+:::
+:::
+
+---
+
+## 📐 The Modern Recipe {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-tip}
+## Step 1: one clean comparison per cohort and year
+Let $C$ be the never treated, or the units not yet treated in year $t$. Under no anticipation and parallel trends between cohort $g$ and $C$,
+$$ATT(g,t) = E[Y_t - Y_{g-1} \mid G = g] - E[Y_t - Y_{g-1} \mid C], \qquad t \ge g.$$
+:::
+
+It is last lecture's difference-in-differences, with the **last untreated year** as "before".
+
+::: {.fragment}
+::: {.callout-tip}
+## Step 2: average as the question requires
+**Overall:** every treated unit-year counts once. **By event time:** with $n_g$ units in cohort $g$,
+$$\theta(e) = \sum_g n_g\,ATT(g, g+e) \Big/ \sum_g n_g \quad \text{over cohorts observed at } e.$$
+:::
+:::
+:::
+
+---
+
+## 💰 Case Study: Do Castle Laws Deter?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A burglar who may be shot could think twice. A quarrel in which both sides may shoot could end worse.
+
+1. Did homicide fall or rise after the laws?
+2. How much of the regression rests on forbidden comparisons?
+3. Do clean estimators agree with it?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Outcome:** log of homicides per 100,000 inhabitants
+
+**Units:** 50 US states, 2000–2010; 21 adopt, 29 do not
+
+**Treatment:** starts in the first full year with the law
+
+**Source:** Cheng and Hoekstra (2013), FBI crime reports, from the R package `causaldata`
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Two Averages {.tight}
+
+```{r}
+#| label: castle-est
+#| code-fold: false
+twfe <- lm(y ~ D + factor(state) + factor(year), castle)
+se   <- sqrt(sandwich::vcovCL(twfe, ~state)["D", "D"])
+
+Y     <- with(castle, tapply(y, list(state, year), mean))       # 50 states x 11 years
+g     <- with(castle, tapply(first, state, min))
+never <- colMeans(Y[g == Inf, ])
+effect <- function(s) { gap <- Y[s, ] - never                   # gap to the never treated
+  base <- gap[as.character(g[s] - 1)]                           # its value in the last year before
+  data.frame(state = s, e = 2000:2010 - g[s], v = gap - base) }
+att <- do.call(rbind, lapply(names(g)[g < Inf], effect))
+
+round(c(twfe = coef(twfe)[["D"]], twfe_se = se, clean = mean(att$v[att$e >= 0])), 3)
+```
+
+::: {style="font-size: 29px"}
+The regression says homicide rose by about 7%, with a standard error of 6 points. The clean average says 2%. Neither shows deterrence. But why do they differ?
+:::
+
+::: {.fragment style="font-size: 29px"}
+The easy guess is "forbidden comparisons". We can check.
+:::
+
+---
+
+## 💰 Case Study: Is It the Forbidden Comparisons? {.tight .nostretch}
+
+```{r}
+#| label: bacon
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.35
+#| out-width: "1060px"
+yr <- 2000:2010; ns <- table(g) / 50; nn <- setNames(as.numeric(ns), names(ns)); G <- setdiff(names(nn), "Inf")
+A <- sapply(yr, function(t) tapply(Y[, as.character(t)], g, mean)); colnames(A) <- yr
+Db <- sapply(G, function(k) mean(yr >= as.numeric(k)))
+dd <- function(a, b, pre, post) (mean(A[a, yr %in% post]) - mean(A[a, yr %in% pre])) - (mean(A[b, yr %in% post]) - mean(A[b, yr %in% pre]))
+bac <- NULL; add <- function(type, w, b) bac <<- rbind(bac, data.frame(type, w, b))
+for (k in G) { kk <- as.numeric(k); add("with never treated", nn[k] * nn["Inf"] * Db[k] * (1 - Db[k]), dd(k, "Inf", yr[yr < kk], yr[yr >= kk]))
+  for (l in G[G > k]) { ll <- as.numeric(l); q <- nn[k] * nn[l]
+    add("early with not yet treated", q * (Db[k] - Db[l]) * (1 - Db[k]), dd(k, l, yr[yr < kk], yr[yr >= kk & yr < ll]))
+    add("late with already treated", q * Db[l] * (Db[k] - Db[l]), dd(l, k, yr[yr >= kk & yr < ll], yr[yr >= ll])) } }
+bac$w <- bac$w / sum(bac$w); stopifnot(abs(sum(bac$w * bac$b) - coef(twfe)[["D"]]) < 1e-8)
+sh <- 100 * tapply(bac$w, bac$type, sum)
+bac$type <- factor(bac$type, c("with never treated", "early with not yet treated", "late with already treated"))
+ggplot(bac, aes(100 * w, b, colour = type, shape = type)) + geom_hline(yintercept = 0, colour = "grey70") +
+  geom_hline(yintercept = coef(twfe)[["D"]], colour = "#8b2635", linewidth = 1, linetype = 2) + geom_point(size = 5, alpha = 0.8) +
+  annotate("text", x = 45, y = coef(twfe)[["D"]] + 0.035, label = "regression: 0.069", colour = "#8b2635", size = 6) +
+  annotate("text", x = 61, y = 0.015, label = "2007 cohort", colour = "#4f74a8", size = 6) +
+  scale_colour_manual(values = c("#4f74a8", "#14130f", "#d99a00"), name = NULL) + scale_shape_manual(values = c(16, 17, 15), name = NULL) +
+  xlim(0, 67) + labs(x = "Weight, %", y = "Estimate") + theme(legend.position = "top")
+```
+
+::: {style="font-size: 29px"}
+No. The 25 comparisons add up exactly to 0.069, and `r sprintf("%.0f", sh["with never treated"])`% of the weight is on comparisons with never-treated states. The forbidden ones carry `r sprintf("%.1f", sh["late with already treated"])`%.
+:::
+
+::: {.fragment style="font-size: 29px"}
+Twenty-nine never-treated states protect this regression. Without them it gives **−0.011**: another sign, from the same laws.
+:::
+
+---
+
+## 💰 Case Study: The Event Study {.tight .nostretch}
+
+```{r}
+#| label: event-fig
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.2
+#| out-width: "1060px"
+ev <- function(Yb, gb) { nb <- colMeans(Yb[gb == Inf, ]); tr <- which(gb < Inf)
+  M <- sapply(-5:3, function(e) sapply(tr, function(i) { t <- gb[i] + e; if (t > 2010) return(NA)
+    (Yb[i, as.character(t)] - nb[as.character(t)]) - (Yb[i, as.character(gb[i] - 1)] - nb[as.character(gb[i] - 1)]) })); colMeans(M, na.rm = TRUE) }
+th <- ev(Y, g); it <- which(g < Inf); iu <- which(g == Inf)
+bt <- replicate(500, { i <- c(sample(it, replace = TRUE), sample(iu, replace = TRUE)); ev(Y[i, ], g[i]) })
+z <- data.frame(e = -5:3, th, s = apply(bt, 1, sd))
+ggplot(z, aes(e, th)) + geom_hline(yintercept = 0, colour = "grey60") + geom_vline(xintercept = -0.5, linetype = 2, colour = "grey50") +
+  geom_errorbar(aes(ymin = th - 1.96 * s, ymax = th + 1.96 * s), width = 0.12, linewidth = 1, colour = "#8ba3c7") +
+  geom_point(aes(colour = e >= 0), size = 5) + scale_colour_manual(values = c("#4f74a8", "#8b2635"), guide = "none") +
+  scale_x_continuous(breaks = -5:3) + labs(x = "Years since the law (−1 is the reference)", y = "Log homicide,\ngap to never treated")
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** after the law the gap is close to zero. Before it, **all** earlier years lie below the reference year. Homicide was unusually high just before the law.
+
+**Where the design is weak:** states may pass such laws **because** violence has just risen. Then parallel trends fails exactly when it matters. The intervals (bootstrap over states) are wide.
+:::
+
+---
+
+## 💡 The Baseline Is a Choice
+
+```{r}
+#| label: baselines
+#| echo: false
+allpre <- mean(unlist(lapply(names(g)[g < Inf], function(s) { gp <- Y[s, ] - never; (gp - mean(gp[yr < g[s]]))[yr >= g[s]] })))
+un <- subset(castle, D == 0); tt <- subset(castle, D == 1)
+imp <- mean(tt$y - predict(lm(y ~ factor(state) + factor(year), un), tt))
+nonev <- coef(lm(y ~ D + factor(state) + factor(year), subset(castle, first < Inf)))[["D"]]
+clean <- mean(att$v[att$e >= 0])
+f <- function(v) gsub("-", "−", sprintf("%.3f", v))
+```
+
+::: {style="font-size: 29px"}
+| Estimator | "Before" is | Estimate |
+|---|---|---|
+| Two-way fixed effects | all years, treated ones too | `r f(coef(twfe)[["D"]])` |
+| Clean controls, last year before | year $g - 1$ | `r f(clean)` |
+| Clean controls, all years before | mean of all years up to $g-1$ | `r f(allpre)` |
+| Imputation from untreated cells | all untreated cells | `r f(imp)` |
+
+::: {.fragment}
+Two of the three clean answers sit next to the old one. The third does not, and the reason is the spike in year $g-1$.
+:::
+
+::: {.fragment}
+If trends are parallel in **all** earlier years, use them all: less noise. If only the recent past is comparable, use $g-1$. The data cannot choose for you. **Report both.**
+:::
+:::
+
+---
+
+## ⚠️ A Flat Past Is Not a Proof {.tight}
+
+::: {style="font-size: 29px"}
+Suppose a violation is real: the treated drift up by 0.03 a year, so after three years the bias is 0.09. Each lead has standard error 0.05.
+
+The lead two years before the reference should show $-0.06$. Its test statistic is centred at $-1.2$, and
+$$P(|Z - 1.2| > 1.96) = P(Z > 0.76) + P(Z < -3.16) \approx `r sprintf("%.2f", 1 - pnorm(0.76) + pnorm(-3.16))`.$$
+
+::: {.fragment}
+We would **miss** the violation three times out of four, and then report a biased estimate with a reassuring picture.
+:::
+
+::: {.fragment}
+::: {.callout-tip}
+## What to do instead
+- Show the intervals, not only the stars. Ask which drifts they cannot exclude.
+- Ask what drift would be needed to explain the result, as with the slider last week.
+- Give a reason, from the history of the policy, why its **date** was arbitrary.
+:::
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+A mobile operator opens service centres in **Ganja** in 2023 and in **Sumgait** in 2024. Customer satisfaction, on a scale to 100 (an invented example):
+
+| | 2022 | 2023 | 2024 |
+|---|---|---|---|
+| **Ganja** | 60 | 63 | 67 |
+| **Sumgait** | 58 | 59 | 62 |
+
+Without the centres, both cities would have gained 1 point a year.
+
+**Five minutes, in pairs:**
+
+1. Find the three true effects and their average.
+2. Compute the two comparisons and the two-way fixed effects estimate.
+3. Can the effect in Sumgait be estimated from this table alone?
+4. The operator still has 30 towns to serve. What rollout would you propose?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. Ganja: $63 - 61 = 2$, then $67 - 62 = 5$. Sumgait: $62 - 60 = 2$. The average is **3**.
+
+::: {.fragment}
+2. Ganja against Sumgait, 2022–23: $3 - 1 = 2$. Sumgait against Ganja, 2023–24: $3 - 4 = -1$. The regression gives $\tfrac12(2) + \tfrac12(-1) = \mathbf{0.5}$, one sixth of the truth.
+:::
+
+::: {.fragment}
+3. No. In 2024 every city is treated, so no clean control is left. One would have to **assume** something, such as an effect that no longer changes in Ganja.
+:::
+
+::: {.fragment}
+4. Draw the order of the towns **by lot**, over several dates, and leave some towns until after the study ends. Then the dates are random, and there are clean controls in every year.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Spot the Forbidden One {.quiz-question}
+
+A bank closes branches in region A in 2015 and in region B in 2020. Region C never closes any. Which comparison can be biased even if untreated trends are parallel?
+
+- [B with A as the control, before and after 2020]{.correct data-explanation="✅ In 2015–2025 region A is already treated. If its effect is still changing after 2020, that change is subtracted from B's effect."}
+- A with C as the control, before and after 2015
+- B with C as the control, before and after 2020
+- A with B as the control, before and after 2015, using years up to 2019
+
+---
+
+## 📝 Quiz #2: Positive Weights, Wrong Sign {.quiz-question}
+
+All weights in Goodman-Bacon's decomposition are positive and all true effects are positive. How can the two-way fixed effects estimate still be negative?
+
+- [Some of the comparisons it averages subtract the growth of an earlier cohort's effect]{.correct data-explanation="✅ The weights on the two-group comparisons are positive, but a forbidden comparison equals ATT of the late cohort minus the change in ATT of the early one, and that can be negative."}
+- It cannot: a positive average of positive effects is positive
+- Because the standard errors are not clustered
+- Only if parallel trends fails
+
+---
+
+## 📝 Quiz #3: Reading the Leads {.quiz-question}
+
+An event-study plot has four leads near zero, each with a 95% interval from −0.15 to 0.15. The effect after the policy is 0.10. The best reading is
+
+- [The past is compatible with parallel trends, but also with drifts as large as the effect]{.correct data-explanation="✅ An interval that contains zero also contains many violations. Here the leads are too noisy to reassure anyone."}
+- Parallel trends is confirmed
+- Parallel trends is rejected
+- The leads are irrelevant once the effect is significant
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 28px"}
+| | |
+|---|---|
+| Group-time effect | $ATT(g,t) = E[Y_t(g) - Y_t(\infty) \mid G = g]$ |
+| Clean estimate | $E[Y_t - Y_{g-1} \mid G = g] - E[Y_t - Y_{g-1} \mid C]$ |
+| Decomposition | $\hat\delta_{TWFE} = \sum_j s_j\,\hat\delta_j$, with $s_j \ge 0$ and $\sum_j s_j = 1$ |
+| Forbidden comparison | $ATT_l - \Delta ATT_k$, with $k$ early and $l$ late |
+| Weight on one treated cell | proportional to $1 - \bar D_i - \bar D_t + \bar D$ |
+| Event-time effect | $\theta(e)$ = average of $ATT(g, g+e)$, weighted by cohort size |
+:::
+
+---
+
+## 📋 Summary {.tight}
+
+::: {style="font-size: 30px"}
+- With many adoption dates there are many effects; name the one you want before you estimate
+
+- Two-way fixed effects averages all two-group comparisons, including late adopters against units already treated
+
+- If effects change over time, those comparisons are biased, and the sign can flip
+
+- Clean controls cure this. A large never-treated group makes the problem small
+
+- Castle laws: no sign of deterrence in homicide; the size depends on the baseline year
+
+**Next lecture:** we give up trends. When a rule treats everybody above a cutoff, compare those just above with those just below: regression discontinuity.
+:::
+
+---
+
+## 📚 Reading and Practice {.tight}
+
+::: {style="font-size: 26px"}
+- Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. *Journal of Econometrics* 225(2), 254–277.
+- Callaway, B. and Sant'Anna, P. (2021). Difference-in-differences with multiple time periods. *Journal of Econometrics* 225(2), 200–230.
+- Sun, L. and Abraham, S. (2021). *Journal of Econometrics* 225(2), 175–199. Roth, J. (2022), on pre-trend tests. *AER: Insights* 4(3), 305–322.
+- Cheng, C. and Hoekstra, M. (2013). *Journal of Human Resources* 48(3), 821–854.
+
+**Exercises**
+
+1. In the smallest example, replace Early's 4 by 1. Recompute $\hat\delta$ by hand and explain.
+2. Rebuild the landscape in R with $\gamma = 0.5$ and check the regression line.
+3. Repeat the castle study without Montana and Florida. What moves?
+
+The examples of staggered adoption (television, Bitnet, Craigslist) come from Patrick Gaulé's course (2016). The slides, code and errors are mine.
+:::

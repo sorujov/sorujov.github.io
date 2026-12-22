@@ -1,0 +1,493 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "The Central Limit Theorem: One Shape for Every Average"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-02-20"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Central Limit Theorem"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## ⏱️ Quiz I First (30 Minutes)
+
+::: {.callout-important}
+## Before anything else
+Quiz I takes the first **30 minutes**. Phones and notes away, calculator and pen on the desk.
+:::
+
+::: {style="font-size: 32px"}
+When time is up, pass the papers to the end of the row and leave your seat for two minutes.
+
+The lecture that follows has a single theorem. It is the reason why the methods of the rest of this course work outside the textbook.
+:::
+
+---
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **State** the central limit theorem with its conditions (Theorem 7.4)
+
+- **See** the standardised mean of a very non-normal population turn normal as $n$ grows
+
+- **Approximate** probabilities about averages and totals
+
+- **Judge** how good the approximation is, and in which tail it errs
+:::
+
+::: {.fragment style="font-size: 28px"}
+Last time every result was exact and needed a normal population. Today the population may have almost any shape, and the results are approximate.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A normal population has $\sigma = 10$. For a random sample of size $n = 25$, what is $P(\bar Y - \mu > 4)$?
+
+- [$0.023$]{.correct data-explanation="✅ The standard deviation of the mean is 10/√25 = 2, so this is P(Z > 2) = 0.023 (Theorem 7.1)."}
+- $0.345$
+- $0.050$
+- $0.460$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## An insurer's strange customers
+In a year most car policies in Baku claim nothing, some claim a little, and a few claim a fortune. The distribution of one claim looks nothing like a bell.
+
+The insurer never pays "one claim". It pays the **total** of thousands. What does the distribution of a total, or an average, look like?
+:::
+
+::: {.fragment style="font-size: 30px"}
+We already know two things about $\bar Y$, for **any** population with variance $\sigma^2$: $E(\bar Y) = \mu$ and $V(\bar Y) = \sigma^2/n$. The centre and the width are settled. What is missing is the **shape**.
+:::
+
+---
+
+## 📐 Theorem 7.4: Central Limit Theorem {.tight}
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Theorem 7.4 (Central Limit Theorem)
+Let $Y_1, \ldots, Y_n$ be independent and identically distributed random variables with $E(Y_i) = \mu$ and $V(Y_i) = \sigma^2 < \infty$. Define
+$$U_n = \frac{\sum_{i=1}^n Y_i - n\mu}{\sigma\sqrt n} = \frac{\bar Y - \mu}{\sigma/\sqrt n}.$$
+Then the distribution function of $U_n$ converges to the standard normal distribution function:
+$$\lim_{n\to\infty} P(U_n \le u) = \int_{-\infty}^{u} \frac{1}{\sqrt{2\pi}}\,e^{-t^2/2}\,dt \qquad \text{for all } u.$$
+:::
+
+::: {.fragment}
+The shape of the population does not appear in the conclusion. Skewed, two-humped, discrete: the limit is the same. All that survives of the population is $\mu$ and $\sigma$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Every Row Is a Sample Size {.tight}
+
+```{=html}
+<div class="s3row"><div id="a1"></div><div id="a2"></div></div>
+<div class="s3ctl"><select id="ad"><option value="e">skewed population</option><option value="u">two-humped population</option><option value="r">flat population</option></select><label for="as">n</label><input id="as" type="range" min="0" max="7" step="1" value="3" style="width:230px"><span id="at"></span></div>
+<script>
+(function(){
+  const N=[1,2,3,5,8,12,20,30], A=document.getElementById("a1"),B=document.getElementById("a2"),s=document.getElementById("as"),d=document.getElementById("ad");
+  const x=S3.seq(-3.5,3.5,140), nd=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI);
+  const simp=(f,a,b,n)=>{const h=(b-a)/n;let q=f(a)+f(b);for(let i=1;i<n;i++)q+=f(a+i*h)*(i%2?4:2);return q*h/3};
+  const Phi=t=>.5+simp(nd,0,t,80);
+  // exact density of the standardised mean, tabulated on a fine grid
+  const cache={};
+  function build(k){
+    if(cache[k])return cache[k]; const out={};
+    if(k==="e"){                                        // exponential parent: the sum is gamma(n)
+      N.forEach(n=>{let lf=0;for(let i=2;i<n;i++)lf+=Math.log(i);const r=Math.sqrt(n);
+        out[n]=u=>{const t=n+r*u;return t<=0?0:r*Math.exp((n-1)*Math.log(t)-t-lf)}});
+      out.lo=n=>-Math.sqrt(n);
+    }else{                                              // parents on [0,1]: repeated convolution
+      const m=200,h=1/m,p=Array.from({length:m},(_,i)=>{const y=(i+.5)*h;return k==="u"?12*(y-.5)*(y-.5)*h:h}),t=p.reduce((a,b)=>a+b),P=p.map(v=>v/t),sg=Math.sqrt(k==="u"?.15:1/12);
+      let q=P.slice();
+      for(let n=1;n<=30;n++){
+        if(n>1){const r=new Float64Array(q.length+m-1);for(let i=0;i<q.length;i++)for(let j=0;j<m;j++)r[i+j]+=q[i]*P[j];q=r}
+        if(N.includes(n)){const Q=q,r=sg*Math.sqrt(n);out[n]=u=>{const c=(n*.5+u*r)/h-n*.5,i=Math.floor(c);if(i<0||i+1>=Q.length)return (c>-.5&&i<0)?Q[0]/h*r:0;return (Q[i]+(c-i)*(Q[i+1]-Q[i]))/h*r}}
+      }
+      out.lo=n=>-n*.5/(sg*Math.sqrt(n));
+    }
+    return cache[k]=out;
+  }
+  function gap(F,n){const lo=F.lo(n),h=.01;let c=0,g=Phi(lo),i=0,r=0;for(let u=lo;u<4;u+=h){const nx=u+h;c+=h*(F[n](u+h*.25)+F[n](u+h*.75))/2;g=Math.max(g,Math.abs(c-Phi(nx)));if(nx<=1.6449)r=c+0;}
+    let rt=0;for(let u=1.6449;u<7;u+=h)rt+=h*(F[n](u+h*.25)+F[n](u+h*.75))/2;return{g,rt}}
+  function draw(){
+    const k=d.value,F=build(k),j=+s.value,n=N[j],zm=1.05,R=N.length-1;
+    const L=S3.layout3("standardised mean","n","",zm,{h:415,x:{tickvals:[-2,0,2]},y:{tickvals:N.map((_,i)=>R-i).reverse(),ticktext:N.map(String).reverse(),range:[-.4,R+.4]},camera:{eye:{x:.68,y:-1.54,z:.84},center:{x:.04,y:0,z:-.27}}});
+    const T=[];N.forEach((m,i)=>{const y=x.map(()=>R-i),z=x.map(u=>Math.min(zm,F[m](u))),on=i===j;T.push(S3.sheet(x,y,z,on?S3.RED:"#a9bcd8",on?.95:.8),S3.line3(x,y,z,on?S3.DARK:"#4f74a8",on?7:4))});
+    Plotly.react(A,T,L,S3.cfg);
+    const M=S3.layout2("standardised mean","density",[-3.5,3.5],zm,{h:400});M.margin.l=74;
+    Plotly.react(B,[{x,y:x.map(u=>F[n](u)),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.28)",line:{color:S3.RED,width:4},hoverinfo:"skip"},
+      {x,y:x.map(nd),mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"}],M,S3.cfg);
+    const e=gap(F,n);
+    document.getElementById("at").innerHTML=n+", &nbsp;P(U > 1.645) = <b>"+e.rt.toFixed(3)+"</b>, &nbsp;largest gap <b>"+e.g.toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 27px"}
+Back row: the population, standardised. In front of it: the exact density of $U_n$ for larger $n$. Dashed: the normal, for which $P(Z > 1.645) = 0.050$. The gap is the largest error in any $P(U_n \le u)$. The humps have faded by $n = 12$; skewness fades slowly.
+:::
+
+---
+
+## 🧭 What the Theorem Says, and What It Does Not
+
+::: {style="font-size: 30px"}
+- **The mean is normal, not the data.** A large sample of skewed claims is still skewed. Only the average, over repeated samples, becomes bell-shaped.
+
+- **We magnify first.** $\bar Y$ itself collapses onto $\mu$. Dividing by $\sigma/\sqrt n$ keeps the width at 1, and then the shape can be seen.
+
+- **No $n$ is given.** "More than 30" is a rule of thumb. Symmetric populations need far less, very skewed ones far more.
+
+::: {.fragment}
+- **$\sigma^2$ must be finite.** The average of $n$ Cauchy variables ($t$ with 1 df) has the same Cauchy distribution as one of them, for every $n$. Averaging does not help at all.
+:::
+
+::: {.fragment}
+- **Independence is assumed.** One hailstorm that hits a thousand cars is closer to one claim than to a thousand.
+:::
+:::
+
+---
+
+## 🏠 Worked Example: The Mortgage Desk {.tight}
+
+::: {style="font-size: 30px"}
+A mortgage desk checks files one after another. The time per file has mean 25 minutes and standard deviation 20 minutes, and the distribution is strongly skewed. What is the chance that 64 files take **more than 30 hours**?
+
+::: {.fragment}
+Thirty hours is 1800 minutes, so the question is about the average:
+$$P\left(\sum Y_i > 1800\right) = P\left(\bar Y > \frac{1800}{64}\right) = P(\bar Y > 28.125).$$
+:::
+
+::: {.fragment}
+By Theorem 7.4, with $\sigma/\sqrt n = 20/8 = 2.5$,
+$$P(\bar Y > 28.125) \approx P\left(Z > \frac{28.125 - 25}{2.5}\right) = P(Z > 1.25) = 0.106.$$
+:::
+
+::: {.fragment}
+We used the mean and the standard deviation of one file, and nothing else about its distribution.
+:::
+:::
+
+---
+
+## 💻 How Good Is the Approximation? {.tight}
+
+::: {style="font-size: 28px"}
+For an exponential population the total is a gamma variable, so the exact answer is available for comparison.
+:::
+
+```{r}
+#| label: check-clt
+#| code-fold: false
+n <- c(5, 10, 30, 100, 500)
+F_n <- function(u, n) pgamma(n + sqrt(n) * u, shape = n)      # exact P(U_n <= u)
+u <- seq(-4, 6, 0.001)
+round(rbind(right_tail = 1 - F_n(1.645, n),                   # normal: 0.050
+            left_tail  = F_n(-1.645, n),                      # normal: 0.050
+            worst_gap  = sapply(n, function(m) max(abs(F_n(u, m) - pnorm(u))))) |>
+        `colnames<-`(paste0("n=", n)), 3)
+```
+
+::: {style="font-size: 28px"}
+At $n = 30$ the right tail is 0.059 instead of 0.050, and the left tail is 0.037. A right-skewed population leaves its mark: large averages are **more** likely than the normal says, small ones less. The worst gap shrinks like $1/\sqrt n$, so ten times more accuracy costs a hundred times more data.
+:::
+
+---
+
+## 🧠 Think-Pair-Share: Outage Minutes {.tight}
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 4, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 28px"}
+An internet provider has 100 outages a year. An outage lasts 40 minutes on average, with standard deviation 50 minutes.
+
+1. Approximate the probability of more than 75 hours of outages in a year.
+2. Which yearly total is exceeded with probability 0.05?
+3. Which assumption of Theorem 7.4 would you question first?
+
+::: {.fragment}
+**✅ Solution**
+
+1. The total has mean $100 \times 40 = 4000$ and standard deviation $50\sqrt{100} = 500$ minutes. Since 75 hours is 4500 minutes, the answer is $P(Z > 1) = 0.159$.
+2. $4000 + 1.645 \times 500 = 4822$ minutes, or 80.4 hours.
+3. **Independence.** One storm or one cut cable causes many outages together, and then the total varies more than 500 minutes suggests.
+:::
+:::
+
+---
+
+## 💰 Case Study: Card Spending
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A bank estimates average monthly card spending from a random sample of applicants. Most spend little, a few spend thousands.
+
+1. How skewed is one applicant's spending?
+2. How large must $n$ be before the normal approximation can be trusted?
+3. In which tail does it fail first?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Source:** `CreditCard` in the R package `AER`, from Greene, *Econometric Analysis* (Table F21.4)
+
+**Units:** 1,319 credit card applicants
+
+**Variable:** average monthly card expenditure, US dollars
+
+We treat the 1,319 as the **population**, so $\mu$ and $\sigma$ are known, and draw samples from it with replacement
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Twenty Thousand Samples {.tight}
+
+```{r}
+#| label: case-resample
+#| results: hold
+#| code-summary: "📦 Standardised means of samples of size 1, 5, 30, 100, 400"
+y  <- read.csv("data/card_spending.csv")$expenditure
+mu <- mean(y); sigma <- sqrt(mean((y - mu)^2))      # population values
+skew <- function(v) mean((v - mean(v))^3) / mean((v - mean(v))^2)^1.5
+ns <- c(1, 5, 30, 100, 400)
+U  <- lapply(ns, function(n) (replicate(20000, mean(sample(y, n, replace = TRUE))) - mu) / (sigma / sqrt(n)))
+cat("mu =", round(mu), "  sigma =", round(sigma), "  median =", round(median(y)),
+    "  share spending 0:", round(mean(y == 0), 2), "\n\n")
+tab <- t(sapply(U, function(u) c(right_tail = mean(u > 1.645), left_tail = mean(u < -1.645), skewness = skew(u))))
+print(data.frame(n = ns, round(tab, 3)), row.names = FALSE)
+```
+
+::: {style="font-size: 28px"}
+Under the normal, both tails would be 0.050 and the skewness 0. The population's skewness is `r sprintf("%.1f", skew(y))`; the skewness of the mean is that number divided by $\sqrt n$.
+:::
+
+---
+
+## 💰 Case Study: Watch the Left Tail {.tight}
+
+```{r}
+#| label: case-json
+#| echo: false
+#| results: asis
+br <- 0.235 * (-15:23)                      # 1.645 is an edge
+H <- sapply(U, function(u) hist(pmin(pmax(u, -3.5), 5.4), breaks = br, plot = FALSE)$density)
+arr <- function(v, f) paste0("[", paste(sprintf(f, v), collapse = ","), "]")
+cat(sprintf('<script>window.CARD={n:%s,l:%s,r:%s,k:%s,h:[%s]};</script>\n', arr(ns, "%d"), arr(tab[, 2], "%.3f"), arr(tab[, 1], "%.3f"), arr(tab[, 3], "%.2f"),
+            paste(apply(H, 2, arr, f = "%.4f"), collapse = ",")))
+```
+
+```{=html}
+<div class="s3row"><div id="b1"></div></div>
+<div class="s3ctl"><label for="bs">sample size</label><input id="bs" type="range" min="0" max="4" step="1" value="2"><span id="bt"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("b1"),s=document.getElementById("bs"),x=S3.seq(-3.5,5.5,180),nd=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI);
+  const step=(h,f)=>{const a=[],b=[];h.forEach((v,i)=>{const w=.235,l=w*(i-15);if(!f(l+w/2))return;a.push(l,l,l+w,l+w);b.push(0,v,v,0)});return[a,b]};
+  function draw(){
+    const j=+s.value,h=CARD.h[j],tr=(f,c,w)=>{const q=step(h,f);return{x:q[0],y:q[1],mode:"lines",fill:"tozeroy",fillcolor:c,line:{color:"#fbf9f6",width:1.5},hoverinfo:"skip"}};
+    const L=S3.layout2("standardised average spending","density",[-3.5,5.5],j===0?1.6:.62,{w:1080,h:375});
+    Plotly.react(A,[tr(()=>true,"#8ba3c7"),tr(v=>v>1.645,S3.RED),tr(v=>v<-1.645,S3.RED),{x,y:x.map(nd),mode:"lines",line:{color:S3.DARK,width:4,dash:"dash"},hoverinfo:"skip"},
+      {x:[-1.645,-1.645,null,1.645,1.645],y:[0,.3,null,0,.3],mode:"lines",line:{color:S3.GOLD,width:3},hoverinfo:"skip"}],L,S3.cfg);
+    document.getElementById("bt").innerHTML="n = <b>"+CARD.n[j]+"</b>, &nbsp;left tail <b>"+CARD.l[j].toFixed(3)+"</b>, &nbsp;right tail <b>"+CARD.r[j].toFixed(3)+"</b>, &nbsp;skewness <b>"+CARD.k[j].toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** the theorem works, but not at $n = 30$. There the average falls in the left tail (red) in `r sprintf("%.1f%%", 100*tab[3,2])` of samples, less than half the promised 5%. By $n = 400$ the tails are `r sprintf("%.1f%%", 100*tab[5,2])` and `r sprintf("%.1f%%", 100*tab[5,1])`. We knew $\sigma$ here; a real bank must estimate it as well.
+:::
+
+---
+
+## 🏛️ Economics Option: How Large a Pool? {.tight}
+
+[optional: use this or the case study]{.eyebrow}
+
+::: {style="font-size: 28px"}
+Yearly losses are independent with $\mu = 200$ and $\sigma = 800$ AZN. A mutual insurer of $n$ members collects a premium $\pi$ from each and must cover all losses with probability 0.99. By the CLT
+$$P\left(\sum Y_i \le n\pi\right) \approx P\left(Z \le \frac{\pi - \mu}{\sigma/\sqrt n}\right) = 0.99 \;\Longrightarrow\; \pi = \mu + \frac{2.326\,\sigma}{\sqrt n}.$$
+
+::: {.fragment}
+The second term is a **safety loading**. Pooling shrinks it, but a larger pool is costlier to monitor: suppose this adds $0.01n$ AZN per member. The insurer solves
+$$\min_n \; C(n) = \mu + \frac{2.326\,\sigma}{\sqrt n} + 0.01n.$$
+:::
+
+::: {.fragment}
+**The members' side.** A risk-averse person (mean-variance utility) pays up to $\mu + \tfrac a2\sigma^2$ to be rid of the risk. With $a = 0.0005$ that is $200 + 0.00025 \times 640{,}000 = 360$ AZN.
+
+Which $n$ is cheapest, and which $n$ is too small to attract anyone?
+:::
+:::
+
+---
+
+## 🏛️ Economics Option: Solution {.tight}
+
+::: {style="font-size: 28px"}
+**First-order condition**, with $2.326 \times 800 = 1861$:
+$$C'(n) = -\frac{1861}{2n^{3/2}} + 0.01 = 0 \;\Longrightarrow\; n^* = \left(\frac{1861}{0.02}\right)^{2/3} \approx 2053.$$
+Since $C''(n) > 0$, this is the minimum: $C(n^*) = 200 + 41.1 + 20.5 = 261.6$ AZN each.
+
+::: {.fragment}
+| Pool size $n$ | Safety loading | Total $C(n)$ | Accepted at 360? |
+|---|---|---|---|
+| 100 | 186.1 | 387.1 | no |
+| 138 | 158.4 | 359.8 | just |
+| 2,053 | 41.1 | 261.6 | yes, gain of 98.4 |
+:::
+
+::: {.fragment}
+A pool with fewer than 138 members never starts: its cost exceeds what members will pay.
+:::
+
+::: {.fragment}
+**The statistical point:** the loading falls like $1/\sqrt n$, so a pool four times larger halves it. This rests on independence: an earthquake makes losses come together.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: What Becomes Normal? {.quiz-question}
+
+A bank's deposits are strongly right-skewed. As the sample size $n$ grows, which of these approaches a normal shape?
+
+- [the distribution of the standardised sample mean over repeated samples]{.correct data-explanation="✅ The CLT is about the sampling distribution of the mean. The data keep the shape of the population."}
+- the histogram of the $n$ deposits in the sample
+- the distribution of deposits in the whole bank
+- the distribution of the largest deposit in the sample
+
+---
+
+## 📝 Quiz #2: Use It {.quiz-question}
+
+Claims have mean 300 AZN and standard deviation 600 AZN. For 144 independent claims, the probability that the average exceeds 400 AZN is approximately
+
+- [$0.023$]{.correct data-explanation="✅ The standard deviation of the mean is 600/12 = 50, so z = (400 − 300)/50 = 2 and P(Z > 2) = 0.023. With right-skewed claims the true value is a little larger."}
+- $0.434$
+- $0.159$
+- $0.006$
+
+---
+
+## 📋 Key Formulas and Summary {.tight}
+
+::: {style="font-size: 29px"}
+| For i.i.d. $Y_i$ with $\sigma^2 < \infty$ and large $n$ | Approximately normal with |
+|---|---|
+| average $\bar Y$ | mean $\mu$, variance $\sigma^2/n$ |
+| total $\sum Y_i$ | mean $n\mu$, variance $n\sigma^2$ |
+
+- Centre and width of $\bar Y$ are exact for every $n$; the bell shape is a limit
+
+- The approximation is best in the middle and for symmetric populations
+
+- Right skewness makes the right tail too heavy and the left tail too light
+
+- The conditions that matter are independence and a finite variance
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** *why* does every population lead to the same curve? A proof by moment-generating functions, then coins and loan defaults (Wackerly §§7.4 to 7.6).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §7.3:** Exercises 7.40 to 7.63. Start with 7.42, 7.45, 7.49, 7.55, 7.57 and 7.62.
+
+**To try on your own:**
+
+- A branch pays out 500 AZN per client on average, with standard deviation 300. It holds 5,000 AZN for 9 clients. Approximate the probability that it runs short, and say why you do not trust the answer. *(Answer: 0.289; n is only 9)*
+
+- Waiting times have mean 12 and standard deviation 18 minutes. Find $P(\bar Y > 15)$ for 144 customers. *(Answer: 0.023)*
+
+- How many observations put $\bar Y$ within 1 unit of $\mu$ with probability 0.90 if $\sigma = 8$? *(Answer: 174)*
+:::
+
+::: {style="font-size: 26px"}
+Questions: **sorujov@ada.edu.az**, Building D, Room D322. Slides and readings: **sorujov.net/teaching**
+:::

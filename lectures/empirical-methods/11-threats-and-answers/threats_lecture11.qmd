@@ -1,0 +1,609 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 11: Threats and Answers"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../deck.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — Threats and Answers"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="../lib/fonts.css">
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+library(estimatr)
+theme_set(theme_minimal(base_size = 19) + theme(plot.background = element_rect(fill = "#fbf9f6", colour = NA), plot.margin = margin(0, 5, 0, 5), legend.margin = margin(0, 0, 0, 0)))
+h <- read.csv("data/pension401k.csv")
+```
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **Design** a placebo test that your own story could fail
+
+- **Compute** how strong an omitted variable must be to explain an estimate away
+
+- **Correct** a family of tests with Bonferroni, Holm and Benjamini–Hochberg
+
+- **Recognise** a specification search, in other people's papers and in your own
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+In an event study of merger announcements, the average cumulative abnormal return of the target over days −10 to −2 is large and positive. The most natural reading is that
+
+- [news leaked before the announcement, or the event date is wrong]{.correct data-explanation="✅ Before the event there should be nothing to see. Days before the event are a built-in placebo test, today's first tool."}
+- the market model has the wrong slope for every target
+- the merger will create value
+- abnormal returns are never zero on average
+
+---
+
+## ❓ A Letter From the Referee
+
+::: {style="font-size: 29px"}
+In 1991 some US employers offered a tax-favoured pension account, the **401(k)**. Households whose employer offered it held \$18,900 more in net financial assets. With income, age and family controlled for, the gap is still \$9,400.
+
+::: {.callout-important}
+## "Interesting, but I am not convinced"
+1. Perhaps people who like to save **choose** employers with a pension plan.
+2. You control for income. What about everything you **do not** observe?
+3. How many regressions did you run before this one?
+:::
+
+None of this can be settled by a larger sample. But each objection can be turned into a **calculation**. That is the subject of today.
+:::
+
+---
+
+## 🗺️ Four Threats, Four Answers {.tight}
+
+::: {style="font-size: 30px"}
+| The threat | The answer | What it delivers |
+|---|---|---|
+| the comparison is broken | **placebo test** | an "effect" where none can exist |
+| something is left out | **sensitivity analysis** | how strong it would have to be |
+| many outcomes were tested | **multiple-testing correction** | a threshold that fits the number of tests |
+| many regressions were tried | **show them all** | the estimate as a distribution |
+
+Every design in this course needs these checks. They do not prove that an estimate is causal. They give it a chance to **fail**, and an estimate that has survived such chances deserves more trust.
+:::
+
+---
+
+## 📐 Placebo Tests {.tight}
+
+::: {style="font-size: 29px"}
+::: {.callout-note}
+## Definition
+Repeat the analysis where the treatment **cannot** have had an effect, but where the suspected bias **would** show. An estimate far from zero is evidence against the design.
+:::
+
+**Three things can be replaced**
+
+- the **outcome**, by one that was fixed before the treatment began
+- the **date or the place**, by one where nothing happened
+- the **treatment**, by a harmless twin
+
+**Both halves of the definition matter.** If the treatment could have an effect, a failure means nothing. If the bias would not show, a pass means nothing. So name the suspected bias first, and only then look for the placebo.
+:::
+
+---
+
+## 🌍 Two Placebos From the Literature
+
+::: {style="font-size: 29px"}
+**Did non-compete clauses drive inventors away?** Michigan began to enforce them, and Marx, Singh and Fleming (2015) follow inventors who leave the state. *The suspicion:* they left because the car industry was in decline. *The placebo:* pretend that **Ohio**, with similar industries, changed its law on the same date. If car makers are the reason, Ohio shows an "effect" too.
+
+**Did hate radio cause violence in Rwanda?** Yanagizawa-Drott (2014) compares villages with good and bad reception, which depends on hills. *The suspicion:* villages with good reception differ in other ways. *The placebo:* reception of the **other** station, which did not call for violence.
+
+::: {.callout-tip}
+## What the two have in common
+The placebo carries the suspected flaw and lacks the suspected cause. That takes knowledge of the setting, not of statistics.
+:::
+:::
+
+---
+
+## 💻 A Placebo That Fails
+
+```{r}
+#| label: placebo-lalonde
+#| code-fold: false
+d <- read.csv("data/lalonde.csv")                      # job training, Lectures 1 and 3
+x <- c("age", "I(age^2)", "educ", "black", "hisp", "married", "nodegree")
+placebo <- function(drop) {
+  m <- lm_robust(reformulate(c("treat", x), "re75"), subset(d, group != drop))
+  round(c(effect_on_1975 = coef(m)[["treat"]], se = m$std.error[["treat"]], n = m$nobs))
+}
+rbind("against the survey"          = placebo("experimental control"),
+      "against the lottery losers"  = placebo("survey comparison"))
+```
+
+::: {style="font-size: 28px"}
+Training began **after** 1975. It cannot have changed 1975 earnings. Against the survey it "lowers" them by \$5,900: the comparison is broken, and we learn this **without** the lottery.
+
+Against the lottery losers the placebo passes. Look at the standard error too. A placebo passes easily when the data are few and noisy. **Always report the interval.**
+:::
+
+---
+
+## 📐 Sensitivity: How Strong Must It Be? {.tight}
+
+::: {style="font-size: 28px"}
+We omit $Z$. By Lecture 1 the bias is $\gamma\,\delta$: the slope of $Y$ on $Z$ given $D, X$, times the slope of $Z$ on $D$ given $X$. Let $Z$ explain a share $R_D^2$ of the variation of $D$ left after $X$, and a share $R_Y^2$ of that of $Y$ left after $D, X$.
+
+::: {.callout-note}
+## Bias in terms of two shares (Cinelli and Hazlett, 2020)
+With SE and df from the regression **without** $Z$: $\qquad|\text{bias}| = \text{SE}\,\sqrt{\text{df}}\;\sqrt{\dfrac{R_Y^2\,R_D^2}{1 - R_D^2}}.$
+:::
+
+**Derivation.** For residual standard deviations $s$, $\;s(Z \mid D, X) = s(Z \mid X)\sqrt{1 - R_D^2}$, and
+$$|\gamma| = R_Y\,\frac{s(Y \mid D, X)}{s(Z \mid D, X)}, \quad |\delta| = R_D\,\frac{s(Z \mid X)}{s(D \mid X)}, \quad |\gamma\delta| = \frac{R_Y R_D}{\sqrt{1 - R_D^2}}\cdot\frac{s(Y \mid D, X)}{s(D \mid X)}.$$
+The last ratio is $\text{SE}\sqrt{\text{df}}$, by the usual formula for a standard error. $\blacksquare$
+:::
+
+---
+
+## 🏦 The Broker and the Robustness Value {.tight}
+
+::: {style="font-size: 29px"}
+At a mortgage desk, borrowers who come through a broker pay 0.30 points less interest, given income and loan size. SE $= 0.06$, df $= 2500$. Careful borrowers may be more likely to use a broker.
+
+**A confounder with $R_D^2 = 0.05$ and $R_Y^2 = 0.10$:**
+$$|\text{bias}| = 0.06 \times 50 \times \sqrt{\frac{0.10 \times 0.05}{0.95}} = 0.218, \qquad \text{which leaves at worst } 0.08.$$
+
+::: {.callout-note}
+## Robustness value
+The common strength $R_D^2 = R_Y^2 = \text{RV}$ that brings the estimate to zero. With $f = |t|/\sqrt{\text{df}}$, $\;\text{RV} = \tfrac12\big(\sqrt{f^4 + 4f^2} - f^2\big)$.
+:::
+
+Here $t = 5$, $f = 0.1$, so $\text{RV} = \tfrac12(\sqrt{0.0401} - 0.01) = 0.095$. Carefulness would have to explain 9.5% of what is left of **both** broker use and the rate.
+:::
+
+---
+
+## 📐 Many Tests at Once {.tight}
+
+::: {style="font-size: 29px"}
+Test $m$ true null hypotheses at 5%, independently. The chance of at least one false alarm is $1 - 0.95^m$: 23% for 5 tests, 64% for 20.
+
+::: {.callout-note}
+## Bonferroni
+Reject only when $p_j \le \alpha/m$. Then the probability of **any** false rejection, the *family-wise error rate*, is at most $\alpha$, whatever the dependence between the tests.
+:::
+
+**Proof.** Let $T$ be the set of true nulls. For each of them $P(p_j \le \alpha/m) \le \alpha/m$. The probability of a union is at most the sum:
+$$P\Big(\bigcup_{j \in T}\{p_j \le \alpha/m\}\Big) \le \sum_{j \in T} \frac{\alpha}{m} \le \alpha. \qquad \blacksquare$$
+
+The price is power. With 20 outcomes the threshold is 0.0025, that is $|t| > 3.02$ in place of 1.96.
+:::
+
+---
+
+## 📐 Two Better Rules {.tight}
+
+::: {style="font-size: 29px"}
+Sort the p-values: $p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}$.
+
+::: {.callout-note}
+## Holm
+Start at $i = 1$. Reject while $p_{(i)} \le \alpha/(m - i + 1)$, and stop at the first failure. The family-wise error rate is at most $\alpha$, whatever the dependence. It never rejects less than Bonferroni.
+:::
+
+::: {.callout-note}
+## Benjamini–Hochberg
+Find the largest $i$ with $p_{(i)} \le i\,\alpha/m$ and reject ranks 1 to $i$. For independent tests, the expected **share** of false alarms among the rejections, or *false discovery rate*, is at most $\alpha$.
+:::
+
+The promises differ. Holm: probably **no** false claim at all. Benjamini–Hochberg: few false claims on average. Use Holm when one wrong claim is a disaster, Benjamini–Hochberg for a list of leads.
+:::
+
+---
+
+## 🧮 Six Outcomes, Three Rules {.tight}
+
+::: {style="font-size: 28px"}
+A consumer-credit reform is tested on six outcomes, with $\alpha = 0.05$.
+
+| rank $i$ | 1 | 2 | 3 | 4 | 5 | 6 | rejected |
+|--------------|---|---|---|---|---|---|-----|
+| $p_{(i)}$ | 0.001 | 0.009 | 0.012 | 0.030 | 0.041 | 0.200 | |
+| Bonferroni | 0.0083 | 0.0083 | 0.0083 | 0.0083 | 0.0083 | 0.0083 | **1** |
+| Holm | 0.0083 | 0.0100 | 0.0125 | 0.0167 | 0.0250 | 0.0500 | **3** |
+| B.–Hochberg | 0.0083 | 0.0167 | 0.0250 | 0.0333 | 0.0417 | 0.0500 | **5** |
+
+**Holm.** $0.001 \le 0.0083$, $\;0.009 \le 0.0100$, $\;0.012 \le 0.0125$, but $0.030 > 0.0167$. Stop after three.
+
+**Benjamini–Hochberg.** Read from the right: $0.200 > 0.0500$, but $0.041 \le 0.0417$. Reject ranks 1 to 5.
+
+The data are the same in every row. Name the rule **before** you see the p-values, or the choice of rule becomes one more fork in the road.
+:::
+
+---
+
+## 🔬 Interactive: A Hundred Tests
+
+```{=html}
+<div class="s3row"><div id="t4a"></div></div>
+<div class="s3ctl"><select id="t4m"><option value="raw">each at 5%</option><option value="bon">Bonferroni</option><option value="holm">Holm</option><option value="bh">Benjamini–Hochberg</option></select><label for="t4s">real effects</label><input id="t4s" type="range" min="0" max="50" step="10" value="0" style="width:210px"><span id="t4t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("t4a"),s=document.getElementById("t4s"),r=document.getElementById("t4m");
+  let sd=2028; const u=()=>{sd=(sd*16807)%2147483647;return sd/2147483647}, g=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u()); for(let i=0;i<20;i++)u();
+  const Z=Array.from({length:100},g);
+  function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),y=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?y:2-y}
+  const pv=z=>erfc(Math.abs(z)/Math.SQRT2);
+  function rej(p,m){const n=p.length,o=p.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]);let k=0;
+    if(m==="raw")k=o.filter(q=>q[0]<=.05).length; if(m==="bon")k=o.filter(q=>q[0]<=.05/n).length;
+    if(m==="holm"){while(k<n&&o[k][0]<=.05/(n-k))k++}
+    if(m==="bh")o.forEach((q,i)=>{if(q[0]<=.05*(i+1)/n)k=i+1});
+    const R=new Set(o.slice(0,k).map(q=>q[1])); return R}
+  function draw(){
+    const K=+s.value, T=Z.map((z,i)=>i<K?Math.abs(z+3):Math.abs(z)), R=rej(T.map(pv),r.value), a=[],b=[],c=[],d=[];
+    T.forEach((h,i)=>{const q={x:i%10,y:9-Math.floor(i/10),h};(R.has(i)?(i<K?b:a):(i<K?d:c)).push(q)});
+    const L=S3.layout3("","","|t|",6,{w:1000,h:425,x:{showticklabels:false,range:[-.6,9.6]},y:{showticklabels:false,range:[-.6,9.6]},camera:{eye:{x:.6,y:-1.72,z:1.08},center:{x:0,y:0,z:-.2}}});L.scene.aspectratio={x:2.1,y:1.3,z:.75};
+    const D=[];[[c,"#c3cfe0"],[d,"#ead9ae"],[b,S3.GOLD],[a,S3.RED]].forEach(q=>{if(q[0].length)D.push(S3.bars(q[0],.36,q[1]))});
+    Plotly.react(A,D,L,S3.cfg);
+    document.getElementById("t4t").innerHTML=K+": &nbsp;found <b>"+b.length+"</b>, false alarms <b>"+a.length+"</b>";
+  }
+  S3.hold(A);[s,r].forEach(z=>S3.hold(z));s.addEventListener("input",draw);r.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Red: false alarm. Gold: real effect found; pale gold: real but missed. With no real effect at all, 5% still raises some red bars. Bonferroni removes them, and many gold ones too.
+:::
+
+---
+
+## 🍴 The Garden of Forking Paths
+
+```{r}
+#| label: forking
+#| code-fold: false
+search <- function(n = 400) {
+  D <- rbinom(n, 1, 0.5); young <- rbinom(n, 1, 0.5)          # D has no effect on anything
+  common  <- rnorm(n)
+  sales   <- common + rnorm(n); profit <- common + rnorm(n)   # two related outcomes
+  p <- function(y, k) t.test(y[k & D == 1], y[k & D == 0])$p.value
+  all <- rep(TRUE, n)
+  tries <- c(p(sales, all),  p(sales, young == 1),  p(sales, young == 0),
+             p(profit, all), p(profit, young == 1), p(profit, young == 0))
+  c(planned = tries[1] < 0.05, best_of_six = min(tries) < 0.05)
+}
+rowMeans(replicate(5000, search()))
+```
+
+::: {style="font-size: 29px"}
+Two outcomes, three groups: six honest regressions. Report the best one, and "5%" becomes about one in five, with nothing invented and nobody cheating.
+
+The danger is greater when the search is **silent**: "the effect was in young firms, so we looked at young firms". Had the data been different, the path would have been different.
+:::
+
+---
+
+## 🧰 Four Habits That Help {.tight}
+
+::: {style="font-size: 30px"}
+1. **Write the plan first.** Outcome, sample, specification, before seeing the outcome. Field experiments are registered publicly, for example in the AEA RCT Registry. With observational data, write it down anyway.
+
+2. **Separate the two kinds of result.** What was planned is a test. What was found on the way is a **hypothesis** for the next data set.
+
+3. **Show the whole curve.** List every reasonable specification, run all, and plot all the estimates (*specification curve*).
+
+4. **Say the number.** "We tested nine outcomes; two are significant at 5%, one after Holm."
+
+::: {.callout-tip}
+## A null result is a result
+If only significant estimates are published, the literature is itself a best-of-many. Readers then see a pile of t-statistics just above 1.96.
+:::
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 5, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 29px"}
+An internet provider replaced routers in some districts. Complaints there fell by 12 per 1,000 customers compared with other districts (SE 3, df 900). The provider chose the districts itself.
+
+**Five minutes, in pairs:**
+
+1. Propose one placebo **outcome** and one placebo **date**. What bias would each reveal?
+2. Compute the robustness value.
+3. A confounder has $R_D^2 = R_Y^2 = 0.05$. How much of the 12 is left at worst?
+4. The report lists eight outcomes. The p-values are 0.008, 0.012, 0.014 and five above 0.30. What do Holm and Benjamini–Hochberg say at 5%?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution {.tight}
+
+::: {style="font-size: 29px"}
+1. *Outcome:* complaints about **billing**. Routers cannot change them, but a district with calmer customers would show fewer. *Date:* pretend that the routers came a year earlier. A "fall" then means that complaints were already falling where the provider invested.
+
+2. $t = 4$, $f = 4/\sqrt{900} = 0.1333$, $f^2 = 0.01778$, so
+$$\text{RV} = \tfrac12\left(\sqrt{0.000316 + 0.07111} - 0.01778\right) = 0.125.$$
+
+3. $|\text{bias}| = 3 \times 30 \times \sqrt{0.05^2/0.95} = 4.6$. At worst 7.4 of the 12 is left.
+
+4. **Holm:** the first threshold is $0.05/8 = 0.00625 < 0.008$. Stop: nothing is rejected. **Benjamini–Hochberg:** the third threshold is $3 \times 0.05/8 = 0.01875 \ge 0.014$, so the first three are rejected, although the first one misses its own threshold. "Significant" depends on what was promised.
+:::
+
+---
+
+## 💰 Case Study: Do Pension Accounts Create Savings?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+A **401(k)** lets employees save before tax, often with a contribution from the employer. Eligibility comes with the job.
+
+1. Do eligible households hold more wealth **because** they are eligible?
+2. Which omitted variable could undo the answer?
+3. Does the answer depend on the regression we happened to choose?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Rows:** 9,275 US households, 1991, head aged 25 to 64
+
+**Outcome:** net financial assets, \$1000
+
+**Treatment:** `eligible`, employer offers a 401(k)
+
+**Controls:** income, age, marriage, family size, sex
+
+**Source:** Survey of Income and Program Participation, file `k401ksubs` in the R package `wooldridge`
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Estimate and Its Placebo {.tight}
+
+```{r}
+#| label: main
+#| code-summary: "📦 Three regressions"
+x    <- c("income", "I(income^2)", "age", "I(age^2)", "married", "family_size", "male")
+raw  <- lm_robust(net_assets ~ eligible, h)
+adj  <- lm_robust(reformulate(c("eligible", x), "net_assets"), h)
+ira  <- lm_robust(reformulate(c("eligible", x), "I(100 * has_ira)"), h)
+mar  <- lm_robust(reformulate(c("eligible", setdiff(x, "married")), "I(100 * married)"), h)
+row  <- function(m) c(coef(m)[["eligible"]], m$std.error[["eligible"]], m$p.value[["eligible"]])
+p3   <- function(p) ifelse(p < 0.001, "0.000", sprintf("%.3f", p))
+tab  <- rbind("net assets, $1000, no controls" = row(raw), "net assets, $1000, all controls" = row(adj),
+  "**placebo:** has a private pension account, %" = row(ira), "**balance:** married, %" = row(mar))
+knitr::kable(data.frame(sprintf("%.2f", tab[, 1]), sprintf("%.2f", tab[, 2]), p3(tab[, 3]), row.names = rownames(tab)), align = "rrr",
+  col.names = c("eligible − not", "standard error", "p-value"))
+```
+
+::: {style="font-size: 28px"}
+**The placebo.** Anyone may open a private account (an IRA). If eligible households were simply **keener savers**, at equal income they would have more of them. The gap is one point, interval −0.7 to 2.9.
+
+**The warning.** At equal income and age, eligible households are two points less often married. So the groups do differ. And the placebo is not airtight: a 401(k) may **replace** a private account and hide a taste for saving.
+:::
+
+---
+
+## 🔬 Case Study: When Does the Estimate Reach Zero?
+
+```{r}
+#| label: sens
+#| echo: false
+#| results: asis
+full <- lm(reformulate(c("eligible", x), "net_assets"), h); tt <- summary(full)$coef["eligible", ]
+part <- function(y, drop, ctr) { a <- deviance(lm(reformulate(ctr, y), h)); b <- deviance(lm(reformulate(setdiff(ctr, drop), y), h)); (b - a) / b }
+bm <- sapply(list(inc = x[1:2], age = x[3:4]), function(v) c(part("eligible", v, x), part("net_assets", v, c("eligible", x))))
+f2 <- tt[[3]]^2 / full$df.residual; RV <- (sqrt(f2^2 + 4 * f2) - f2) / 2
+cat(sprintf('<script>window.SE={b:%.5f,k:%.5f,inc:[%.5f,%.5f],age:[%.5f,%.5f]};</script>\n', tt[[1]], tt[[2]] * sqrt(full$df.residual), bm[1, 1], bm[2, 1], bm[1, 2], bm[2, 2]))
+```
+
+```{=html}
+<div class="s3row"><div id="z5a"></div><div id="z5b"></div></div>
+<div class="s3ctl"><label for="z5d">R²<sub>D</sub></label><input id="z5d" type="range" min="0" max="0.15" step="0.005" value="0.03" style="width:190px"><label for="z5y">R²<sub>Y</sub></label><input id="z5y" type="range" min="0" max="0.3" step="0.01" value="0.05" style="width:190px"><span id="z5t"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("z5a"),B=document.getElementById("z5b"),sd=document.getElementById("z5d"),sy=document.getElementById("z5y");
+  const e=(d,y)=>SE.b-SE.k*Math.sqrt(y*d/(1-d)), X=S3.seq(0,.15,60), Y=S3.seq(0,.3,60), zy=d=>(SE.b/SE.k)**2*(1-d)/d;
+  const q=S3.seq(.001,.15,300).filter(d=>zy(d)<=.3);
+  function draw(){
+    const d=+sd.value,y=+sy.value,v=e(d,y), pt=(a,b,c,z)=>({type:"scatter3d",mode:"markers",x:[a],y:[b],z:[e(a,b)+.4],marker:{size:z,color:c},hoverinfo:"skip"});
+    const S=S3.surface(X,Y,e,{opacity:.93,cmin:-17,cmax:10,colorscale:[[0,"#8b2635"],[.625,"#e9c9ce"],[.632,"#dfe6f1"],[1,"#4f74a8"]]});
+    const P={type:"surface",x:[0,.15],y:[0,.3],z:[[0,0],[0,0]],showscale:false,opacity:.35,hoverinfo:"skip",colorscale:[[0,"#d9b45a"],[1,"#d9b45a"]]};
+    const L=S3.layout3("R²D","R²Y","estimate",10,{w:640,h:415,x:{tickvals:[0,.05,.1,.15]},y:{tickvals:[.1,.2,.3]},camera:{eye:{x:1.25,y:1.2,z:.95},center:{x:0,y:0,z:-.14}}});L.scene.aspectratio={x:1.1,y:1.1,z:.9};
+    L.scene.zaxis.range=[-18,11];L.scene.zaxis.tickvals=[-10,0,10];
+    Plotly.react(A,[S,P,S3.line3(q,q.map(zy),q.map(()=>.3),S3.GOLD,10),S3.line3([d,d],[y,y],[0,v],S3.DARK,7),pt(d,y,S3.DARK,8)],L,S3.cfg);
+    const M=S3.layout2("R²D, share of eligibility explained","R²Y, share of assets",[0,.15],.3,{w:500,h:405});M.margin.l=76;M.yaxis.nticks=4;
+    const dot=(p,c)=>({type:"scatter",mode:"markers",x:[p[0]],y:[p[1]],marker:{size:15,color:c},hoverinfo:"skip"});
+    M.annotations=[{x:SE.inc[0],y:SE.inc[1],text:"as income",showarrow:false,xanchor:"left",xshift:12,yshift:4,font:{size:20,color:"#8b2635"}},{x:SE.age[0],y:SE.age[1],text:"as age",showarrow:false,xanchor:"left",xshift:12,font:{size:20,color:"#4f74a8"}},{x:.092,y:.27,text:"estimate below 0",showarrow:false,font:{size:20,color:"#8b2635"}}];
+    Plotly.react(B,[{type:"scatter",mode:"lines",x:[q[0]].concat(q,[.15,.15]),y:[.3].concat(q.map(zy),[zy(.15),.3]),fill:"toself",fillcolor:"rgba(139,38,53,.12)",line:{color:"rgba(0,0,0,0)"},hoverinfo:"skip"},{type:"scatter",mode:"lines",x:q,y:q.map(zy),line:{color:S3.GOLD,width:5},hoverinfo:"skip"},dot(SE.inc,S3.RED),dot(SE.age,"#4f74a8"),dot([d,y],S3.DARK)],M,S3.cfg);
+    document.getElementById("z5t").innerHTML="R²<sub>D</sub> = "+d.toFixed(3)+", R²<sub>Y</sub> = "+y.toFixed(2)+": left <b>"+(v<0?"−":"")+"$"+Math.round(1000*Math.abs(v)).toLocaleString("en-US")+"</b>";
+  }
+  S3.hold(A);[sd,sy].forEach(z=>{S3.hold(z);z.addEventListener("input",draw)});draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Gold: where the estimate reaches zero. RV = `r sprintf("%.1f", 100 * RV)`%. A hidden trait as strong as **age** leaves \$`r format(round(1000 * (tt[[1]] - tt[[2]] * sqrt(full$df.residual) * sqrt(bm[2, 2] * bm[1, 2] / (1 - bm[1, 2])))), big.mark = ",")`. One as strong as **income** wipes out everything.
+:::
+
+---
+
+## 💰 Case Study: Every Regression at Once {.tight .nostretch}
+
+```{r}
+#| label: spec-curve
+#| code-summary: "📦 96 specifications: 3 forms of income × 16 sets of controls × 2 samples"
+#| fig-width: 10
+#| fig-height: 3.4
+#| out-width: 82%
+inc  <- list("no income control" = NULL, "income" = "income", "income and its square" = c("income", "I(income^2)"))
+rest <- list("age + I(age^2)", "married", "family_size", "male")
+sets <- lapply(0:15, function(k) unlist(rest[bitwAnd(k, c(1, 2, 4, 8)) > 0]))
+g <- do.call(rbind, lapply(names(inc), function(i) do.call(rbind, lapply(sets, function(z)
+  do.call(rbind, lapply(c(Inf, 100), function(top) {
+    m <- lm_robust(reformulate(c("eligible", inc[[i]], z), "net_assets"), subset(h, income < top))
+    data.frame(i = i, b = coef(m)[["eligible"]], lo = m$conf.low[["eligible"]], hi = m$conf.high[["eligible"]]) }))))))
+g <- g[order(g$b), ]; g$k <- seq_len(nrow(g)); g$i <- factor(g$i, names(inc))
+ggplot(g, aes(k, b, colour = i)) + geom_hline(yintercept = 0) +
+  geom_linerange(aes(ymin = lo, ymax = hi), alpha = 0.45, linewidth = 1.3) + geom_point(size = 2.4) +
+  scale_colour_manual(values = c("#d99a00", "#4f74a8", "#8b2635"), name = NULL) +
+  scale_x_continuous(breaks = c(1, 32, 64, 96)) + labs(x = "specification, from the smallest estimate to the largest", y = "effect, $1000") +
+  theme(legend.position = "top")
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** all `r nrow(g)` intervals lie above zero. One choice matters: with income in the regression the estimates run from `r sprintf("%.1f", min(g$b[g$i != "no income control"]))` to `r sprintf("%.1f", max(g$b[g$i != "no income control"]))`, without it from `r sprintf("%.1f", min(g$b[g$i == "no income control"]))` to `r sprintf("%.1f", max(g$b[g$i == "no income control"]))`. **Where it fails:** all 96 omit the same hidden variables.
+:::
+
+---
+
+## 📝 Quiz #1: Choose the Placebo {.quiz-question}
+
+A city claims that new street lights raised shop sales in the lit streets. The worry is that lights were put where business was already growing. Which test speaks to this worry?
+
+- [Estimate the "effect" of the lights on sales growth in the two years before they were installed]{.correct data-explanation="✅ The lights cannot change the past, and faster growth in the chosen streets would show up. Both halves of the definition hold."}
+- Estimate the effect on the number of street lights
+- Add more shops from the same streets to the sample
+- Report the effect with robust standard errors
+
+---
+
+## 📝 Quiz #2: Reading a Robustness Value {.quiz-question}
+
+A study reports RV = 2%, and income alone explains 10% of the leftover variation in both the treatment and the outcome. This means that
+
+- [a hidden variable much weaker than income could explain the whole estimate]{.correct data-explanation="✅ Strength of 2% on both sides is enough. Something with a fifth of income's strength is easy to imagine."}
+- 2% of the estimate is due to omitted variables
+- the estimate is significant at the 2% level
+- income is a bad control
+
+---
+
+## 📝 Quiz #3: Which Rule? {.quiz-question}
+
+A fund screens 200 trading signals and will study the selected ones on new data. It can tolerate some duds in the list. Which rule fits?
+
+- [Benjamini–Hochberg, because it limits the expected share of duds]{.correct data-explanation="✅ A screening step followed by new data is the natural use of the false discovery rate."}
+- Holm, because one false signal is a disaster
+- No correction, since the signals will be checked later anyway
+- Keep the single signal with the smallest p-value
+
+---
+
+## 📋 Key Formulas {.tight}
+
+::: {style="font-size: 30px"}
+| Tool | Formula |
+|---|---|
+| Bias from a hidden variable | $\text{SE}\sqrt{\text{df}}\,\sqrt{R_Y^2 R_D^2/(1 - R_D^2)}$ |
+| Robustness value, $f = \lvert t\rvert/\sqrt{\text{df}}$ | $\tfrac12\big(\sqrt{f^4 + 4f^2} - f^2\big)$ |
+| Chance of a false alarm in $m$ independent tests | $1 - (1 - \alpha)^m$ |
+| Bonferroni | reject if $p_j \le \alpha/m$ |
+| Holm, from the smallest $p$, until the first failure | $p_{(i)} \le \alpha/(m - i + 1)$ |
+| Benjamini–Hochberg, the largest $i$ with | $p_{(i)} \le i\,\alpha/m$ |
+
+All of these can be computed from a published table.
+:::
+
+---
+
+## 📋 Summary {.tight}
+
+::: {style="font-size: 30px"}
+- A placebo looks for an effect where there can be none, and where the bias would show
+
+- Sensitivity analysis turns "something may be missing" into two numbers, to be compared with variables we do observe
+
+- The more tests, the stricter the threshold. Holm for claims, Benjamini–Hochberg for leads
+
+- Plan before looking; report every specification you would defend
+
+- The 401(k) gap survives a placebo and 96 regressions, but not a hidden trait as strong as income
+
+**The question that remains.** So far we mostly assumed that one person's treatment does not touch another. What if the treatment **is** other people?
+
+**Next lecture:** peers, networks and mobility.
+:::
+
+---
+
+## 📚 Exercises and Reading {.tight}
+
+::: {style="font-size: 27px"}
+1. Show that setting $R_D^2 = R_Y^2 = r$ and $|\text{bias}| = |\hat\tau|$ gives $r^2 = f^2(1 - r)$, and solve for the RV.
+2. In `search()`, add a third outcome. Predict the new rate, then run it.
+3. Compute the RV of the LaLonde regression in Lecture 1 with all controls. Which observed variable is stronger than that?
+
+**Reading**
+
+- Cinelli and Hazlett (2020), *Journal of the Royal Statistical Society B* 82(1): sensitivity.
+- Benjamini and Hochberg (1995), *JRSS B* 57(1); Holm (1979), *Scandinavian Journal of Statistics* 6(2).
+- Simmons, Nelson and Simonsohn (2011), *Psychological Science* 22(11): forking paths.
+- Marx, Singh and Fleming (2015), *Research Policy* 44(2); Yanagizawa-Drott (2014), *QJE* 129(4).
+
+The two placebo stories follow Patrick Gaulé's course. Slides, code and errors are mine.
+:::
