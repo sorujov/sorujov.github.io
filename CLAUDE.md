@@ -364,6 +364,21 @@ Read the dates from the course page, not from here.
   captions) on `guide.html` (10 Dec). Filmed with Playwright from the live page:
   JPEG frames with durations, one encode, narration placed clip by clip.
 
+## Spring 2027 decks and lecture cards (22 December 2026)
+
+- `lectures/math-stat-2-spring-2027/` (26 decks) and `lectures/empirical-methods/`
+  (14 decks) use `deck.scss`, not `slide-fit.scss`. Quarto's libraries, fonts,
+  Plotly and `surf3d.js` are shared in each course's `lib/`; a deck has no
+  `_files/libs` of its own.
+- The course pages draw their cards with `_includes/lecture-cards.html` from
+  `_data/lectures_mathstat2.yml` and `_data/lectures_empirical.yml`; card
+  pictures are in each course's `thumbs/`, styles in `_sass/layout/_lectures.scss`.
+- `practice/problems_lectureN.pdf` is one version of the WeBWorK set, without
+  solutions. Sets, zips and answer sidecars stay out of the repository.
+- **Never leave `{%` or `{{` in a `.qmd`.** GitHub Pages reads it as a Liquid tag
+  and the whole site build fails, while the push itself succeeds. Check the
+  "pages build and deployment" run after every push.
+
 ## Conventions
 
 - Prose on this site is written, not generated-sounding. Short sentences, no

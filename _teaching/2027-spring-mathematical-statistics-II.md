@@ -25,7 +25,7 @@ description: "From probability to inference: functions of random variables, samp
   <img class="lec-hero__img" src="/lectures/math-stat-2-spring-2027/thumbs/hero.jpg" alt="A regression plane and other three-dimensional figures from the slides" width="960" height="600">
 </div>
 
-<p>Every lecture is a set of slides that opens in the browser. The arrow keys move between slides and <code>F</code> gives full screen. The three-dimensional figures turn when you drag them, and each lecture has a case study on real data, an economics example and quiz questions that check themselves.</p>
+<p>Every lecture is a set of slides that opens in the browser. The arrow keys move between slides and <code>F</code> gives full screen. The three-dimensional figures turn when you drag them, and each lecture has a case study on real data, an economics example and quiz questions that check themselves. <em>Problems</em> opens twenty practice problems for that lecture.</p>
 
 <h2 id="lectures">Lectures</h2>
 
