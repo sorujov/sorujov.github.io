@@ -127,6 +127,7 @@ details summary{cursor:pointer; font-weight:500; font-size:14px}
 .kv{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; font-size:14px}
 .kv > div:nth-child(odd){color:var(--muted)}
 .kv > div:nth-child(even){font-family:var(--f-mono); text-align:right; font-variant-numeric:tabular-nums}
+.kv .g12{display:block; font-size:12px; color:var(--muted)}
 .foot{color:var(--muted); font-size:12.5px; padding-block:6px 30px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -968,6 +969,9 @@ function fN(x, dp = 6) {
 }
 function full(x) { if (!Number.isFinite(x)) return '—'; if (x === 0) return '0'; return trimZ(Number(x.toPrecision(12)).toString().includes('e') ? x.toPrecision(12) : Number(x.toPrecision(12)).toString()); }
 const copyBtn = t => `<button type="button" class="copy" data-copy="${esc(t)}">Copy</button>`;
+// An expected value shown to 6 decimals can keep too few significant figures (0.000335268805 reads 0.000335);
+// show the 12-digit value with a Copy button whenever the short form differs from it.
+function fG(x) { const s = fN(x); if (!Number.isFinite(x) || x === 0) return s; const f = full(x); return Number(s.replace(' × 10^', 'e')) === Number(f) ? s : `${s}<span class="g12">12 digits: ${f} ${copyBtn(f)}</span>`; }
 function answer(q, x, extra = '') {
   return `<div class="answer"><div class="q">${tx(q)}</div><div class="v">${fP(x)}</div><div class="full"><span>12 digits: ${full(x)}</span>${copyBtn(full(x))}${extra}</div></div>`;
 }
@@ -1139,7 +1143,7 @@ function calcDist() {
     try {
       const g = compileG(gs); const r = expectG(d, g); $('d-g').classList.remove('err');
       const sup = d.hi === Infinity ? `${d.lo}:${Math.max(d.lo + 200, Math.ceil(d.mean + 40 * d.sd))}` : `${d.lo}:${d.hi}`;
-      html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = Σ g(y) p(y)', fN(r.e)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fN(r.v)], ['σ of g(Y)', fN(Math.sqrt(r.v))]])}<pre class="r">y &lt;- ${esc(sup)}; g &lt;- function(y) ${esc(toR(gs))}\nsum(g(y) * ${esc(Rf.dy)})</pre></div>`;
+      html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = Σ g(y) p(y)', fG(r.e)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fG(r.v)], ['σ of g(Y)', fG(Math.sqrt(r.v))]])}<pre class="r">y &lt;- ${esc(sup)}; g &lt;- function(y) ${esc(toR(gs))}\nsum(g(y) * ${esc(Rf.dy)})</pre></div>`;
     } catch (e) { $('d-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }
   } else $('d-g').classList.remove('err');
   // solver
@@ -1298,7 +1302,7 @@ function calcPmf() {
     html = answer(`P(${Number.isFinite(a) ? fN(a) + ' ≤ ' : ''}Y${Number.isFinite(b) ? ' ≤ ' + fN(b) : ''})`, pr) + html;
   }
   const gs = $('m-g').value.trim();
-  if (gs) { try { const g = compileG(gs); const gv = ys.map(g); const eg = gv.reduce((s, x, i) => s + x * ps[i], 0), eg2 = gv.reduce((s, x, i) => s + x * x * ps[i], 0); $('m-g').classList.remove('err'); html += `<div class="block"><p class="sub">g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)]', fN(eg)], ['V[g(Y)]', fN(Math.max(0, eg2 - eg * eg))], ['g(E Y), for comparison', fN(g(mu))]])}</div>`; } catch (e) { $('m-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); } }
+  if (gs) { try { const g = compileG(gs); const gv = ys.map(g); const eg = gv.reduce((s, x, i) => s + x * ps[i], 0), eg2 = gv.reduce((s, x, i) => s + x * x * ps[i], 0); $('m-g').classList.remove('err'); html += `<div class="block"><p class="sub">g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)]', fG(eg)], ['V[g(Y)]', fG(Math.max(0, eg2 - eg * eg))], ['g(E Y), for comparison', fG(g(mu))]])}</div>`; } catch (e) { $('m-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); } }
   const c = val('m-c'), d = val('m-d'), k = val('m-k');
   const rows = [];
   if (Number.isFinite(c) && Number.isFinite(d)) rows.push([`E(W) = ${fN(c)} + ${fN(d)}·E(Y)`, fN(c + d * mu)], ['V(W) = d²·V(Y)', fN(d * d * v)], ['σ_W = |d|·σ', fN(Math.abs(d) * sd)]);
@@ -1797,7 +1801,7 @@ function calcCont() {
       const gLo = Number.isFinite(d.lo) ? d.lo : d.q(1e-13), gHi = Number.isFinite(d.hi) ? d.hi : d.qUpper(1e-13);
       const [e1, e2] = integrateV(y => { const pv = d.pdf(y); if (!(pv > 0)) return [0, 0]; const v = g(y); return [v * pv, v * v * pv]; }, gLo, gHi, 2);
       const v = Math.max(0, e2 - e1 * e1);
-      html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = ∫ g(y) f(y) dy', fN(e1)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fN(v)], ['σ of g(Y)', fN(Math.sqrt(v))]])}<pre class="r">g &lt;- function(y) ${esc(toR2(gs))}\nintegrate(function(y) g(y) * ${esc(Rf.d('y'))}, ${rNum(d.lo)}, ${rNum(d.hi)})</pre></div>`;
+      html += `<div class="block"><p class="sub">Payoff g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)] = ∫ g(y) f(y) dy', fG(e1)], ['V[g(Y)] = E[g(Y)²] − (E[g(Y)])²', fG(v)], ['σ of g(Y)', fG(Math.sqrt(v))]])}<pre class="r">g &lt;- function(y) ${esc(toR2(gs))}\nintegrate(function(y) g(y) * ${esc(Rf.d('y'))}, ${rNum(d.lo)}, ${rNum(d.hi)})</pre></div>`;
     } catch (e) { $('k-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }
   } else $('k-g').classList.remove('err');
   const k = val('k-k', { blankOk: true });
@@ -1903,7 +1907,7 @@ function calcDens() {
     html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">f &lt;- function(y) ${esc(rf)}\n${q === 'pct' ? `<span class="c"># percentile: solve F(y) = p</span>\nuniroot(function(t) integrate(f, ${rNum(D.lo)}, t)$value - ${esc(fN(numOf($('f-a').value)))}, c(${esc(Number.isFinite(D.lo) ? fN(D.lo, 12) : '-100')}, ${esc(Number.isFinite(D.hi) ? fN(D.hi, 12) : '100')}))$root` : esc(rInt('f', lo, hi))}\n${esc(rInt('function(y) y * f(y)', D.lo, D.hi))}   <span class="c"># E(Y)</span></pre></div>`;
     const gs = $('f-g').value.trim();
     if (gs) {
-      try { const g = compileG(gs); $('f-g').classList.remove('err'); const [, e1, e2] = D.moments(g); const vv = Math.max(0, e2 - e1 * e1); html += `<div class="block"><p class="sub">g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)]', fN(e1)], ['V[g(Y)]', fN(vv)], ['σ of g(Y)', fN(Math.sqrt(vv))]])}</div>`; }
+      try { const g = compileG(gs); $('f-g').classList.remove('err'); const [, e1, e2] = D.moments(g); const vv = Math.max(0, e2 - e1 * e1); html += `<div class="block"><p class="sub">g(Y) = ${esc(gs)}</p>${kv([['E[g(Y)]', fG(e1)], ['V[g(Y)]', fG(vv)], ['σ of g(Y)', fG(Math.sqrt(vv))]])}</div>`; }
       catch (e) { $('f-g').classList.add('err'); html += errBox('g(y): ' + esc(e.message)); }
     } else $('f-g').classList.remove('err');
     const kk = val('f-k', { blankOk: true });
@@ -2010,7 +2014,7 @@ function calcJD() {
   html += `<details class="block"><summary>E(Y | X = x) for every x, and V(Y) = E[V(Y | X)] + V[E(Y | X)]</summary><div class="tw"><table class="t"><thead><tr><th>x</th><th>p₁(x)</th><th>E(Y | x)</th><th>V(Y | x)</th></tr></thead><tbody>${rowsIE.map(r => `<tr><td>${fN(r[0])}</td><td>${fP(r[1])}</td><td>${fN(r[2])}</td><td>${fN(r[3])}</td></tr>`).join('')}</tbody></table></div>${kv([['E[E(Y | X)] = E(Y)', fN(Em)], ['E[V(Y | X)]', fN(EEV)], ['V[E(Y | X)]', fN(VE)], ['sum = V(Y)', fN(EEV + VE)]])}</details>`;
   // g(x, y)
   const gs = $('j-g').value.trim();
-  if (gs) { try { const G = parseExpr(gs); $('j-g').classList.remove('err'); const g = (x, y) => evalF(G, { x, y, X: x, Y: y }); const e1 = E(g), e2 = E((x, y) => g(x, y) ** 2); html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = Σ Σ g(x, y) p(x, y)', fN(e1)], ['V[g(X, Y)]', fN(Math.max(0, e2 - e1 * e1))]])}</div>`; } catch (e) { $('j-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('j-g').classList.remove('err');
+  if (gs) { try { const G = parseExpr(gs); $('j-g').classList.remove('err'); const g = (x, y) => evalF(G, { x, y, X: x, Y: y }); const e1 = E(g), e2 = E((x, y) => g(x, y) ** 2); html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = Σ Σ g(x, y) p(x, y)', fG(e1)], ['V[g(X, Y)]', fG(Math.max(0, e2 - e1 * e1))]])}</div>`; } catch (e) { $('j-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('j-g').classList.remove('err');
   const rv = a => a.map(v => fN(v, 12)).join(', ');
   html += `<div class="block"><p class="sub">Same numbers in R</p><pre class="r">x &lt;- c(${rv(xs)}); y &lt;- c(${rv(ys)})\np &lt;- matrix(c(${(hasK ? P.map(r => rv(r)) : JP.map(r => r.map(c => toR2(c.trim() || '0')).join(', '))).join(',\n              ')}), nrow = ${ys.length}, byrow = TRUE)   <span class="c"># rows are y</span>\npx &lt;- colSums(p); py &lt;- rowSums(p)\nEX &lt;- sum(x * px); EY &lt;- sum(y * py)\nEXY &lt;- sum(outer(y, x) * p); EXY - EX * EY   <span class="c"># covariance</span>${evs ? `\nX &lt;- matrix(x, ${ys.length}, ${xs.length}, byrow = TRUE); Y &lt;- matrix(y, ${ys.length}, ${xs.length})\nsum(p[${esc(toR2(evs).replace(/\bx\b/g, 'X').replace(/\by\b/g, 'Y'))}])` : ''}</pre></div>`;
   out.innerHTML = html;
@@ -2109,7 +2113,7 @@ function calcJC() {
     }
     html += `<div class="block"><p>${indHtml}</p></div>`;
     const gs = $('q-g').value.trim();
-    if (gs) { try { const G = parseExpr(gs); $('q-g').classList.remove('err'); const [e0, e1, e2] = integ2((x, y) => { const v = f(x, y), g = evalF(G, { x, y, X: x, Y: y }); return [v, g * v, g * g * v]; }, xa, xb, ya.f, yb.f, 3); const m = e1 / e0; html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = ∫∫ g f dy dx', fN(m)], ['V[g(X, Y)]', fN(Math.max(0, e2 / e0 - m * m))]])}</div>`; } catch (e) { $('q-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('q-g').classList.remove('err');
+    if (gs) { try { const G = parseExpr(gs); $('q-g').classList.remove('err'); const [e0, e1, e2] = integ2((x, y) => { const v = f(x, y), g = evalF(G, { x, y, X: x, Y: y }); return [v, g * v, g * g * v]; }, xa, xb, ya.f, yb.f, 3); const m = e1 / e0; html += `<div class="block"><p class="sub">g(X, Y) = ${esc(gs)}</p>${kv([['E[g(X, Y)] = ∫∫ g f dy dx', fG(m)], ['V[g(X, Y)]', fG(Math.max(0, e2 / e0 - m * m))]])}</div>`; } catch (e) { $('q-g').classList.add('err'); html += errBox('g(x, y): ' + esc(e.message)); } } else $('q-g').classList.remove('err');
     // R
     const fR = toR2($('q-f').value).replace(/\bk\b/g, `(${fN(J.k, 12)})`);
     const mx2 = (a, b) => a && b ? `max(${a}, ${b})` : (a || b);
