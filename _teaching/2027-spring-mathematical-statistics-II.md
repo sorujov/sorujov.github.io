@@ -54,6 +54,8 @@ description: "From probability to inference: functions of random variables, samp
     <div class="info-item"><span class="info-label">Teaching assistants</span><span class="info-value">Ayla Jamalova &middot; Asgar Asgarov</span></div>
   </div>
 
+  <p><a href="/lectures/math-stat-2-spring-2027/syllabus/mathstat2_syllabus.docx">Download the syllabus (Word)</a></p>
+
   <div class="prereq-box"><strong>Prerequisite:</strong> Mathematical Statistics I (STAT-2311)</div>
 </div>
 
