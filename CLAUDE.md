@@ -375,8 +375,9 @@ Read the dates from the course page, not from here.
   pictures are in each course's `thumbs/`, styles in `_sass/layout/_lectures.scss`.
 - `practice/problems_lectureN.pdf` is one version of the WeBWorK set, without
   solutions. Sets, zips and answer sidecars stay out of the repository.
-- **Never leave `{%` or `{{` in a `.qmd`.** GitHub Pages reads it as a Liquid tag
-  and the whole site build fails, while the push itself succeeds. Check the
+- **Never leave an opening curly bracket followed by a percent sign or by a second
+  curly bracket in a `.qmd` or `.md` file, this one included.** GitHub Pages reads
+  it as a Liquid tag and the whole site build fails, while the push itself succeeds. Check the
   "pages build and deployment" run after every push.
 
 ## Conventions
