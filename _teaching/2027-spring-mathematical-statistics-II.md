@@ -104,10 +104,12 @@ description: "From probability to inference: functions of random variables, samp
   </div>
 
   <div class="bonus-callout">
-    <strong>Bonus:</strong> up to 5% for tutorial attendance. There is no final examination; Midterm Examination II on the last day of classes closes the assessment.
+    <strong>Attendance bonus:</strong> up to 5%, for lectures and tutorials together. The 26 lectures and 14 weekly tutorials count equally: attending 30 of the 40 gives 3.75%. There is no final examination; Midterm Examination II on the last day of classes closes the assessment.
   </div>
 
   <p>Every quiz and examination is written on WeBWorK during the regular class period of each section. Rooms are announced on Blackboard.</p>
+
+  <p><strong>Tutorials</strong> run every week from the week of 25 January, led by the teaching assistants, with none in the Novruz week. Day, time and room are announced on Blackboard in the first week of classes.</p>
 </div>
 
 <h2 id="schedule">Course plan</h2>
