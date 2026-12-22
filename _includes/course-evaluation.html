@@ -46,4 +46,23 @@
 </div>
 {%- endfor %}
 </div>
+{%- if ev.comments %}
+<div class="ev-all">
+<h3 class="ev-group">All written answers</h3>
+<p class="ev-note">Every answer, as the students wrote it. Open a question to read them.</p>
+{%- for q in ev.comments %}
+<details class="ev-question"><summary><span>{{ q.question | escape }}</span><span class="ev-count">{{ q.answers | size }} answers</span></summary>
+<ol class="ev-answers">
+{%- for a in q.answers %}<li>{{ a | escape }}</li>{%- endfor -%}
+</ol></details>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if ev.downloads %}
+<div class="ev-downloads">
+{%- for f in ev.downloads %}
+<a class="ev-download" href="{{ f.url | relative_url }}" download><i class="fas fa-download" aria-hidden="true"></i><span><strong>{{ f.label }}</strong><small>{{ f.detail }}</small></span></a>
+{%- endfor %}
+</div>
+{%- endif %}
 </div>
