@@ -10,7 +10,8 @@ raw_body: true
 {% include base_path %}
 
 {% assign courses = site.teaching | sort: 'date' | reverse %}
-{% assign live = courses | where_exp: "c", "c.archived != true" %}
+{% assign next = courses | where: "upcoming", true %}
+{% assign live = courses | where_exp: "c", "c.archived != true" | where_exp: "c", "c.upcoming != true" %}
 {% assign past = courses | where: "archived", true %}
 
 {% if live.size > 0 %}
@@ -19,6 +20,28 @@ raw_body: true
 
   <div class="course-list">
     {% for course in live %}
+      <a class="course-card" href="{{ base_path }}{{ course.url }}">
+        <div class="course-card__main">
+          <span class="eyebrow">{{ course.term | default: course.type }}</span>
+          <h3>{{ course.title }}</h3>
+          {% if course.description %}<p class="course-card__desc">{{ course.description }}</p>{% endif %}
+        </div>
+        <div class="course-card__side">
+          <p class="course-card__meta">{{ course.type }}<br>{{ course.venue }}</p>
+          <span class="course-card__cta">Course page &rarr;</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if next.size > 0 %}
+<section class="section">
+  <div class="rule-heading"><h2>Next semester</h2></div>
+
+  <div class="course-list">
+    {% for course in next %}
       <a class="course-card" href="{{ base_path }}{{ course.url }}">
         <div class="course-card__main">
           <span class="eyebrow">{{ course.term | default: course.type }}</span>

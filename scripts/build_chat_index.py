@@ -667,6 +667,8 @@ def site_chunks() -> list[dict]:
         if path == COURSE:
             continue
         meta, body = load_page(path)
+        if meta.get("upcoming"):   # next semester's dates must not answer this semester's questions
+            continue
         title = f"{meta.get('title', path.stem)} ({meta.get('term', '')})".replace(" ()", "")
         url = collection_url("teaching", path, meta)
         if meta.get("description"):
@@ -771,7 +773,7 @@ def extract_site_facts() -> list[dict]:
     courses = []
     pages = [load_page(p)[0] for p in TEACHING.glob("*.md")]
     for m in sorted(pages, key=lambda m: str(m.get("date", "")), reverse=True):
-        state = "current" if m.get("current") else "concluded" if m.get("archived") else ""
+        state = "current" if m.get("current") else "concluded" if m.get("archived") else "next semester" if m.get("upcoming") else ""
         courses.append(f"{m.get('title', '')} ({m.get('term', '')}{', ' + state if state else ''})")
     if courses:
         add("site-teaching", ["what does he teach", "which courses", "courses he teaches",
