@@ -1,0 +1,620 @@
+---
+title: "Mathematical Statistics II"
+subtitle: "Marginal and Conditional Distributions: Slices of a Surface"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "ADA University, School of Business"
+      - name: "Information Communication Technologies Agency, Statistics Unit"
+date: "2027-01-23"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../slide-fit.scss]
+    logo: ADA.png
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Mathematical Statistics II - Marginal and Conditional Distributions"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+        <style>
+          .s3row{display:flex;justify-content:center;align-items:center;gap:14px}
+          .s3ctl{display:flex;justify-content:center;align-items:center;gap:18px;font-size:28px;margin:6px 0 0}
+          .s3ctl input[type=range]{width:460px;height:34px;accent-color:#8b2635}
+          .s3ctl select{font-size:26px;padding:4px 10px}
+          .s3ctl b{color:#8b2635}
+        </style>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2027)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## 🎬 The Idea in 90 Seconds
+
+::: {style="text-align:center"}
+```{=html}
+<video controls preload="metadata" poster="video/lecture1_intuition.jpg" style="width:880px;max-width:100%;aspect-ratio:16/9;background:#111" src="video/lecture1_intuition.mp4"><track kind="captions" src="video/lecture1_intuition.vtt" srclang="en" label="English"></video>
+```
+[Cut the surface, weigh the slice, stretch it back to area 1. Captions: CC button.]{style="font-size:28px"}
+:::
+
+---
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **See** a joint density as a surface, a marginal as slice areas, and a conditional as one slice rescaled
+
+- **Compute** $f_1(y_1)$ by integrating the joint density, with limits read off the support
+
+- **Compute** $f(y_1 \mid y_2)$ and probabilities from it (Definition 5.7)
+
+- **Rebuild** a joint density from a marginal and a conditional, then **reverse** the conditioning
+:::
+
+::: {.fragment style="font-size: 28px"}
+The definitions are from Mathematical Statistics I. What is new is the geometry, and the reversal.
+:::
+
+---
+
+## 🔁 Warm-up {.quiz-question}
+
+A joint table has $p(0,0)=0.45$, $p(0,1)=0.15$, $p(1,0)=0.10$, $p(1,1)=0.30$. What is $P(Y_2 = 1 \mid Y_1 = 1)$?
+
+- [$0.75$]{.correct data-explanation="✅ Keep the row y1 = 1, whose total is 0.10 + 0.30 = 0.40, and divide: 0.30 / 0.40 = 0.75."}
+- $0.30$
+- $0.67$
+- $0.45$
+
+---
+
+## ❓ Motivating Question
+
+::: {.callout-important}
+## A credit desk with two dials
+For each customer a Baku bank records $Y_1$, the share of the **card limit** in use, and $Y_2$, the share of the **overdraft** in use. Both lie between 0 and 1.
+
+A customer walks in with 80% of the card limit used. What should the desk now believe about the overdraft?
+:::
+
+::: {.fragment style="font-size: 30px"}
+Before the customer arrives, the answer is a **marginal** distribution. Once $Y_1 = 0.8$ is known, it is a **conditional** one. Suppose the pair has density
+$$f(y_1, y_2) = y_1 + y_2, \qquad 0 \le y_1 \le 1,\; 0 \le y_2 \le 1.$$
+:::
+
+---
+
+## 🏔️ The Joint Density Is a Surface
+
+```{=html}
+<div class="s3row"><div id="p1"></div></div>
+<script>
+(function(){
+  const x=S3.seq(0,1,24), f=(a,b)=>a+b, el=document.getElementById("p1");
+  Plotly.newPlot(el,[S3.surface(x,x,f,{opacity:.95,contours:{x:{show:true,start:0,end:1,size:.125,color:"#fff",width:1},y:{show:true,start:0,end:1,size:.125,color:"#fff",width:1}}})],
+    S3.layout3("y₁ card","y₂ overdraft","f",2.05,{w:900,h:440}),S3.cfg); S3.hold(el);
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+**Drag to turn it.** Probability is **volume** under this roof, and the total volume is 1. The height at one point is not a probability: here it climbs to 2.
+:::
+
+---
+
+## 📐 Definition 5.4(b): Marginal Density
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 5.4(b)
+If $Y_1, Y_2$ are jointly continuous with density $f(y_1, y_2)$, the marginal densities are
+$$f_1(y_1) = \int_{-\infty}^{\infty} f(y_1, y_2)\,dy_2, \qquad f_2(y_2) = \int_{-\infty}^{\infty} f(y_1, y_2)\,dy_1.$$
+:::
+
+Fix $y_1$ and cut the surface there. The integral is the **area of the cut**.
+
+::: {.fragment}
+At the credit desk:
+$$f_1(y_1) = \int_0^1 (y_1 + y_2)\,dy_2 = y_1 + \tfrac12, \qquad 0 \le y_1 \le 1.$$
+:::
+
+::: {.fragment}
+So $P(Y_1 \le 0.5) = \int_0^{0.5} (y_1 + \tfrac12)\,dy_1 = 0.125 + 0.25 = 0.375$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Slide the Cut
+
+```{=html}
+<div class="s3row"><div id="p2a"></div><div id="p2b"></div></div>
+<div class="s3ctl"><label for="s2">card use y₁</label><input id="s2" type="range" min="0" max="1" step="0.05" value="0.2"><span id="t2"></span></div>
+<script>
+(function(){
+  const g=S3.seq(0,1,24), f=(a,b)=>a+b, A=document.getElementById("p2a"), B=document.getElementById("p2b"), s=document.getElementById("s2");
+  function draw(){
+    const c=+s.value, h=g.map(v=>f(c,v)), m=c+.5;
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:.45}),S3.sheet(g.map(()=>c),g,h,S3.RED,.9),S3.line3(g.map(()=>c),g,h,S3.DARK,7)],
+      S3.layout3("y₁ card","y₂ overdraft","f",2.05),S3.cfg);
+    Plotly.react(B,[{x:g,y:h,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:g,y:h.map(v=>v/m),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      S3.layout2("y₂ overdraft","height",[0,1],2.05),S3.cfg);
+    document.getElementById("t2").innerHTML="y₁ = "+c.toFixed(2)+", &nbsp;area of the cut f₁ = <b>"+m.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Right: the cut as it stands (dashed) and divided by its area (red). The red area is always 1.
+:::
+
+---
+
+## 📐 Definition 5.7: Conditional Density
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition 5.7
+For any $y_1$ with $f_1(y_1) > 0$, the conditional density of $Y_2$ given $Y_1 = y_1$ is
+$$f(y_2 \mid y_1) = \frac{f(y_1, y_2)}{f_1(y_1)}.$$
+:::
+
+The slice, divided by its own area. At the credit desk, $f(y_2 \mid y_1) = \dfrac{y_1 + y_2}{y_1 + 1/2}$ on $0 \le y_2 \le 1$.
+
+::: {.fragment}
+For the customer at $y_1 = 0.8$: $\;P(Y_2 > 0.5 \mid 0.8) = \displaystyle\int_{0.5}^{1} \frac{0.8 + y_2}{1.3}\,dy_2 = \frac{0.4 + 0.375}{1.3} = 0.596.$
+
+Before the visit it was $1 - 0.375 = 0.625$: a heavy card user leans slightly **less** on the overdraft.
+:::
+:::
+
+---
+
+## 💻 Check It in R
+
+```{r}
+#| label: check-desk
+#| code-fold: false
+f  <- function(y1, y2) y1 + y2
+f1 <- function(y1) sapply(y1, function(a) integrate(function(b) f(a, b), 0, 1)$value)
+
+c(total_volume = integrate(f1, 0, 1)$value,
+  f1_at_0.8    = f1(0.8),
+  P_uncond     = 1 - integrate(f1, 0, 0.5)$value,     # f is symmetric, so f2 = f1
+  P_given_0.8  = integrate(function(b) f(0.8, b) / f1(0.8), 0.5, 1)$value) |> round(3)
+```
+
+::: {style="font-size: 28px"}
+Integrate the slice for the marginal, divide by it for the conditional. The same four lines work for any density you can type.
+:::
+
+---
+
+## 🧱 When the Support Is Not a Square
+
+::: {style="font-size: 30px"}
+A company is granted a share $Y_2$ of the credit line it asked for and draws a share $Y_1$. It cannot draw more than it was granted, and
+$$f(y_1, y_2) = 2, \qquad 0 \le y_1 \le y_2 \le 1 \quad (0 \text{ elsewhere}).$$
+
+::: {.fragment}
+The roof is **flat**. Everything interesting is in the floor plan:
+$$f_2(y_2) = \int_0^{y_2} 2\,dy_1 = 2y_2, \qquad f_1(y_1) = \int_{y_1}^{1} 2\,dy_2 = 2(1 - y_1).$$
+:::
+
+::: {.fragment}
+$$f(y_1 \mid y_2) = \frac{2}{2y_2} = \frac{1}{y_2}, \qquad 0 \le y_1 \le y_2.$$
+Given the grant, the amount drawn is **uniform** on $[0, y_2]$.
+:::
+:::
+
+---
+
+## 🔬 Interactive: A Flat Roof
+
+```{=html}
+<div class="s3row"><div id="p3a"></div><div id="p3b"></div></div>
+<div class="s3ctl"><label for="s3">granted y₂</label><input id="s3" type="range" min="0.15" max="1" step="0.05" value="0.75"><span id="t3"></span></div>
+<script>
+(function(){
+  const A=document.getElementById("p3a"), B=document.getElementById("p3b"), s=document.getElementById("s3");
+  const tri={type:"mesh3d",x:[0,0,1,0,0,1],y:[0,1,1,0,1,1],z:[0,0,0,2,2,2],i:[0,3,0,0,1,1,0,0],j:[1,4,1,4,2,5,2,5],k:[2,5,4,3,5,4,5,3],color:"#7f9cc7",opacity:.38,flatshading:true,hoverinfo:"skip"};
+  const edge=S3.line3([0,0,1,0],[0,1,1,0],[2,2,2,2],"#4f74a8",5);
+  function draw(){
+    const c=+s.value, g=S3.seq(0,c,8);
+    Plotly.react(A,[tri,edge,S3.sheet(g,g.map(()=>c),g.map(()=>2),S3.RED,.95)],
+      S3.layout3("y₁ drawn","y₂ granted","f",3,{x:{range:[0,1]},y:{range:[0,1]},camera:{eye:{x:.95,y:-1.3,z:.85},center:{x:0,y:0,z:-.1}}}),S3.cfg);
+    Plotly.react(B,[{x:[0,0,c,c],y:[0,1/c,1/c,0],mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      S3.layout2("y₁ drawn","f(y₁ | y₂)",[0,1.02],7),S3.cfg);
+    const p=Math.min(1,.5/c);
+    document.getElementById("t3").innerHTML="y₂ = "+c.toFixed(2)+", &nbsp;area 2y₂ = <b>"+(2*c).toFixed(2)+"</b>, &nbsp;P(Y₁ ≤ 0.5 | y₂) = <b>"+p.toFixed(3)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Every slice has the same height and a different **width**. Knowing $y_2$ changes which $y_1$ are possible.
+:::
+
+---
+
+## 🏢 Known Grant, Unknown Grant
+
+::: {style="font-size: 30px"}
+What is the chance the company draws at most half of what it asked for?
+
+| What we know | Calculation | Probability |
+|---|---|---|
+| nothing | $\int_0^{0.5} 2(1 - y_1)\,dy_1$ | **0.750** |
+| $Y_2 = 0.75$ | $\int_0^{0.5} \frac{1}{0.75}\,dy_1$ | **0.667** |
+| $Y_2 = 0.40$ | all of $[0, 0.4]$ lies below 0.5 | **1** |
+
+::: {.fragment}
+The last row needs no integral. Read the **support** first, then integrate.
+:::
+
+::: {.fragment}
+A uniform on $[0, y_2]$ has mean $y_2/2$ and variance $y_2^2/12$. A larger grant raises the expected draw **and** makes it harder to predict. That conditional mean will become our regression line in May.
+:::
+:::
+
+---
+
+## 🔄 Reversing the Condition
+
+::: {style="font-size: 29px"}
+Analysts usually know things in the convenient direction. Let $Y_1$ be an economic **stress** index and $Y_2$ the **share of a loan lost**, both in $[0, 1]$. The risk team supplies
+
+$$f_1(y_1) = 2(1 - y_1), \qquad f(y_2 \mid y_1) = 1 + (2y_1 - 1)(2y_2 - 1).$$
+
+Severe stress is rare, and stress tilts losses upward. The regulator asks the opposite question: having **seen** the loss, how stressed was the economy?
+
+::: {.fragment}
+1. **Multiply** to get the joint: $\;f(y_1, y_2) = f_1(y_1)\, f(y_2 \mid y_1)$
+
+2. **Integrate out** $y_1$: $\;f_2(y_2) = \displaystyle\int_0^1 f_1(y_1)\, f(y_2 \mid y_1)\,dy_1$
+
+3. **Divide**: $\;f(y_1 \mid y_2) = f(y_1, y_2) / f_2(y_2)$
+:::
+
+::: {.fragment}
+This is Bayes' rule from Mathematical Statistics I, with an integral in place of the sum.
+:::
+:::
+
+---
+
+## 🔄 Reversing the Condition: Solution
+
+::: {style="font-size: 29px"}
+**Step 2.** Since $\int_0^1 2(1-y_1)(2y_1 - 1)\,dy_1 = -\tfrac13$,
+$$f_2(y_2) = 1 - \tfrac13(2y_2 - 1) = \frac{4 - 2y_2}{3}.$$
+
+::: {.fragment}
+**Step 3**, for an observed loss of $y_2 = 0.8$, where $f_2(0.8) = 0.8$:
+$$f(y_1 \mid 0.8) = \frac{2(1 - y_1)\,(0.4 + 1.2y_1)}{0.8} = (1 - y_1)(1 + 3y_1), \qquad 0 \le y_1 \le 1.$$
+:::
+
+::: {.fragment}
+| | $P(Y_1 > 0.5)$ |
+|---|---|
+| before seeing the loss | $\int_{0.5}^1 2(1 - y_1)\,dy_1 = 0.250$ |
+| after a loss of 0.8 | $\int_{0.5}^1 (1 + 2y_1 - 3y_1^2)\,dy_1 = 0.375$ |
+
+A large loss raises the probability of high stress by half.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Cut Either Way
+
+```{=html}
+<div class="s3row"><div id="p4a"></div><div id="p4b"></div></div>
+<div class="s3ctl"><select id="d4"><option value="l">fix the loss y₂</option><option value="s">fix the stress y₁</option></select><input id="s4" type="range" min="0" max="0.95" step="0.05" value="0.8"><span id="t4"></span></div>
+<script>
+(function(){
+  const g=S3.seq(0,1,24), f=(a,b)=>2*(1-a)*(1+(2*a-1)*(2*b-1)), A=document.getElementById("p4a"), B=document.getElementById("p4b"), s=document.getElementById("s4"), d=document.getElementById("d4");
+  function draw(){
+    const c=+s.value, L=d.value==="l", h=g.map(v=>L?f(v,c):f(c,v)), m=L?(4-2*c)/3:2*(1-c), k=g.map(()=>c);
+    const px=L?g:k, py=L?k:g, prior=g.map(v=>L?2*(1-v):(4-2*v)/3);
+    Plotly.react(A,[S3.surface(g,g,f,{opacity:.45}),S3.sheet(px,py,h,S3.RED,.9),S3.line3(px,py,h,S3.DARK,7)],
+      S3.layout3("y₁ stress","y₂ loss","f",4,{camera:{eye:{x:1.15,y:-1.1,z:.72},center:{x:0,y:0,z:-.1}}}),S3.cfg);
+    Plotly.react(B,[{x:g,y:prior,mode:"lines",line:{color:S3.DARK,width:3,dash:"dash"},hoverinfo:"skip"},
+      {x:g,y:h.map(v=>v/m),mode:"lines",fill:"tozeroy",fillcolor:"rgba(139,38,53,.3)",line:{color:S3.RED,width:4},hoverinfo:"skip"}],
+      S3.layout2(L?"y₁ stress":"y₂ loss","density",[0,1],2.1),S3.cfg);
+    document.getElementById("t4").innerHTML=(L?"y₂ = ":"y₁ = ")+c.toFixed(2)+", &nbsp;area of the cut = <b>"+m.toFixed(2)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);S3.hold(d);s.addEventListener("input",draw);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Dashed: the marginal, before anything is known. Red: the conditional, after the cut.
+:::
+
+---
+
+## 🧠 Think-Pair-Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 4, seconds = 0, top = 0, right = 0,
+                     font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+$Y_1$ is the number of late payments in a year; $Y_2 = 1$ if the loan then defaults. One entry was lost.
+
+| $p(y_1, y_2)$ | $y_1 = 0$ | $y_1 = 1$ | $y_1 = 2$ |
+|---|---|---|---|
+| $y_2 = 0$ | 0.45 | 0.25 | 0.10 |
+| $y_2 = 1$ | 0.03 | **?** | 0.07 |
+
+**Four minutes, in pairs:**
+
+1. Recover the missing entry, then find both marginals.
+2. Find the default probability given 0, 1 and 2 late payments.
+3. Of the loans that defaulted, what share had two late payments?
+:::
+
+---
+
+## ✅ Think-Pair-Share: Solution
+
+::: {style="font-size: 30px"}
+1. All entries add to 1, so the gap is $1 - 0.90 = 0.10$. Then $p_1 = (0.48,\ 0.35,\ 0.17)$ and $p_2(1) = 0.03 + 0.10 + 0.07 = 0.20$.
+
+::: {.fragment}
+2. Divide each default entry by its column total:
+$$p(1 \mid 0) = \tfrac{0.03}{0.48} = 0.063, \quad p(1 \mid 1) = \tfrac{0.10}{0.35} = 0.286, \quad p(1 \mid 2) = \tfrac{0.07}{0.17} = 0.412$$
+:::
+
+::: {.fragment}
+3. Condition the other way, on the default row: $0.07 / 0.20 = 0.35$.
+:::
+
+::: {.fragment}
+Parts 2 and 3 use the **same** entry, 0.07, with different denominators. The denominator is the total of whatever is given.
+:::
+:::
+
+---
+
+## 💰 Case Study: Fear and Returns
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+What does yesterday's fear index tell us about the **size** of today's market move?
+
+1. What does the joint distribution look like?
+2. How does the conditional distribution of the move change with fear?
+3. How much does the chance of a move above 2% change?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Series:** S&P 500 close (FRED `SP500`) and VIX close (FRED `VIXCLS`)
+
+**Period:** 26 September 2016 to 22 September 2026
+
+**Variables:** $Y_1$ = yesterday's VIX band; $Y_2$ = band of today's absolute log return
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: The Joint Table
+
+```{r}
+#| label: case-joint
+#| results: hold
+#| code-summary: "📦 Joint relative frequencies, then conditionals"
+m <- read.csv("data/sp_vix.csv")
+m$close <- suppressWarnings(as.numeric(m$close))   # FRED marks holidays "."
+m$vix   <- suppressWarnings(as.numeric(m$vix))
+m <- na.omit(m)
+n <- nrow(m)
+d <- data.frame(vix = m$vix[-n], move = 100 * abs(diff(log(m$close))))
+d$fear <- cut(d$vix,  c(0, 15, 20, 25, 30, Inf), right = FALSE,
+              labels = c("<15", "15-20", "20-25", "25-30", "30+"))
+d$size <- cut(d$move, c(0, 0.5, 1, 1.5, 2, Inf), right = FALSE,
+              labels = c("<0.5", "0.5-1", "1-1.5", "1.5-2", "2+"))
+joint <- prop.table(table(fear = d$fear, size = d$size))
+cond  <- joint / rowSums(joint)          # each row divided by its own total
+cat("days:", nrow(d), "\n")
+round(cbind(p1 = rowSums(joint), cond), 3)
+```
+
+::: {style="font-size: 28px"}
+First column: the marginal of fear. The other five: the conditional distribution of the move, one row per fear band.
+:::
+
+---
+
+## 💰 Case Study: The Table in 3D
+
+```{r}
+#| label: case-3d
+#| echo: false
+#| results: asis
+js <- function(M) paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.5f", r), collapse = ","), "]")), collapse = ","), "]")
+cat(sprintf('<script>window.CASE={joint:%s,cond:%s};</script>\n', js(joint), js(cond)))
+over2 <- cond[, "2+"]
+```
+
+```{=html}
+<div class="s3row"><div id="p5"></div></div>
+<div class="s3ctl"><label for="d5">bar height</label><select id="d5"><option value="joint">joint p(y₁, y₂)</option><option value="cond">conditional p(y₂ | y₁)</option></select></div>
+<script>
+(function(){
+  const A=document.getElementById("p5"), d=document.getElementById("d5"), col=["#a9bcd8","#8ba3c7","#c9a3a9","#a9505e","#8b2635"];
+  function draw(){
+    const M=CASE[d.value];
+    const tr=M.map((r,i)=>S3.bars(r.map((h,j)=>({x:i,y:j,h})),.36,col[i]));
+    Plotly.react(A,tr,S3.layout3("yesterday's VIX","move, %","p",d.value==="joint"?.3:.75,{w:900,h:420,camera:{eye:{x:1.1,y:1.4,z:.8},center:{x:0,y:0,z:-.17}},
+      x:{tickvals:[0,1,2,3,4],ticktext:["<15","15-20","20-25","25-30","30+"]},y:{tickvals:[0,1,2,3,4],ticktext:["<0.5","0.5-1","1-1.5","1.5-2","2+"]}}),S3.cfg);
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+**What the data say:** a move above 2% followed `r sprintf("%.1f%%", 100*over2["<15"])` of the calmest days and `r sprintf("%.0f%%", 100*over2["30+"])` of the most fearful. The joint view hides this, because fearful days are rare. One caution: 28 of the 59 large moves in the last row came in March and April 2020, so one crisis shapes it.
+:::
+
+---
+
+## 📝 Quiz #1: What Is the Denominator? {.quiz-question}
+
+Geometrically, $f_1(y_1)$ in the formula $f(y_2 \mid y_1) = f(y_1, y_2)/f_1(y_1)$ is
+
+- [the area of the slice of the joint surface at that value of $y_1$]{.correct data-explanation="✅ The slice is the curve f(y1, ·). Its area is the marginal density at y1, and dividing by it makes the area 1."}
+- the height of the surface at its highest point
+- the volume under the surface to the left of $y_1$
+- the probability that $Y_1 = y_1$
+
+---
+
+## 📝 Quiz #2: Read the Support {.quiz-question}
+
+$f(y_1, y_2) = 2$ on $0 \le y_1 \le y_2 \le 1$. What is $P(Y_1 \le 0.3 \mid Y_2 = 0.6)$?
+
+- [$0.50$]{.correct data-explanation="✅ Given y2 = 0.6, Y1 is uniform on [0, 0.6], so the probability is 0.3 / 0.6 = 0.5."}
+- $0.30$
+- $0.51$
+- $0.60$
+
+---
+
+## 📝 Quiz #3: Reverse It {.quiz-question}
+
+You know $f_1(y_1)$ and $f(y_2 \mid y_1)$. Which expression gives $f(y_1 \mid y_2)$?
+
+- [$f_1(y_1) f(y_2 \mid y_1) \big/ \int f_1(t) f(y_2 \mid t)\,dt$]{.correct data-explanation="✅ Multiply for the joint, integrate out y1 for the marginal of Y2, then divide."}
+- $f(y_2 \mid y_1) \big/ f_1(y_1)$
+- $f_1(y_1) \big/ f(y_2 \mid y_1)$
+- $f_1(y_1) f(y_2 \mid y_1)$
+
+---
+
+## 📋 Key Formulas
+
+::: {style="font-size: 30px"}
+| | Formula | Picture |
+|---|---|---|
+| marginal | $f_1(y_1) = \int f(y_1, y_2)\,dy_2$ | area of the slice at $y_1$ |
+| conditional | $f(y_2 \mid y_1) = f(y_1, y_2)/f_1(y_1)$ | that slice, rescaled to area 1 |
+| joint | $f(y_1, y_2) = f_1(y_1)\,f(y_2 \mid y_1)$ | slices put back in place |
+| reversal | $f(y_1 \mid y_2) = \dfrac{f_1(y_1)\,f(y_2 \mid y_1)}{\int f_1(t)\,f(y_2 \mid t)\,dt}$ | cut the other way |
+:::
+
+---
+
+## 📋 Summary and Next Class
+
+::: {style="font-size: 30px"}
+- A joint density is a surface; probability is volume under it
+
+- A marginal density records the **area** of every slice
+
+- A conditional density is **one** slice divided by its area
+
+- Sketch the support before writing any limits
+
+- A marginal and a conditional rebuild the joint, and the joint can be cut either way
+:::
+
+::: {.fragment style="font-size: 28px"}
+**Next class:** what if every slice, once rescaled, has the same shape? That is **independence** (Wackerly §5.4).
+:::
+
+---
+
+## 📚 Practice Problems
+
+::: {style="font-size: 30px"}
+**Wackerly, 7th edition, §5.3:** Exercises 5.19 to 5.38. Start with 5.22, 5.25, 5.27, 5.32 and 5.33.
+
+**To hand yourself:**
+
+- For the credit desk, find $P(Y_1 + Y_2 \le 1)$. Sketch the region first. *(Answer: 1/3)*
+
+- For the credit line, find $f(y_2 \mid y_1)$ and name the distribution.
+
+- For the stress example, find $P(Y_1 > 0.5 \mid Y_2 = 0.2)$ and compare it with 0.25.
+:::
+
+::: {style="font-size: 24px"}
+Several examples adapt exercises from Patrick Gaulé's statistics lecture notes (Lectures 3 and 4), with new settings and numbers.
+:::
+
+---
+
+## 🙏 Thank You
+
+::: {style="font-size: 34px"}
+**Dr. Samir Orujov**
+
+📧 sorujov@ada.edu.az\
+🏢 Building D, Room D325
+
+Slides and readings: **sorujov.net/teaching**
+:::

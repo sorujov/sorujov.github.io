@@ -1,0 +1,618 @@
+---
+title: "Empirical Methods"
+subtitle: "Lecture 1: The Selection Problem"
+author:
+  - name: "Samir Orujov, PhD"
+    affiliations:
+      - name: "Open lecture notes, after Patrick Gaulé's course at CERGE-EI (2016)"
+format:
+  revealjs:
+    theme: [default, ../slide-fit.scss]
+    transition: slide
+    slide-number: c/t
+    chalkboard: true
+    controls: true
+    navigation-mode: linear
+    width: 1280
+    height: 720
+    footer: "Empirical Methods — The Selection Problem"
+    highlight-style: tango
+    code-fold: true
+    menu: true
+    history: true
+    include-in-header:
+      text: |
+        <script src="../lib/plotly-gl3d.min.js"></script>
+        <script src="../lib/surf3d.js"></script>
+        <style>
+          .s3row{display:flex;justify-content:center;align-items:center;gap:14px}
+          .s3ctl{display:flex;justify-content:center;align-items:center;gap:18px;font-size:28px;margin:6px 0 0}
+          .s3ctl input[type=range]{width:460px;height:34px;accent-color:#8b2635}
+          .s3ctl select{font-size:26px;padding:4px 10px}
+          .s3ctl b{color:#8b2635}
+        </style>
+    quiz:
+      checkKey: 'c'
+      resetKey: 'r'
+      shuffleKey: 's'
+      allowNumberKeys: true
+      disableOnCheck: false
+      disableReset: false
+      shuffleOptions: true
+      defaultCorrect: "✅ Correct! Well done."
+      defaultIncorrect: "❌ Not quite. Try again or check the explanation."
+      includeScore: true
+revealjs-plugins:
+  - quiz
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 150
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2026)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18))
+d <- read.csv("data/lalonde.csv")
+```
+
+## 🎬 The Idea in 2 Minutes
+
+::: {style="text-align:center"}
+```{=html}
+<video controls preload="metadata" style="width:880px;max-width:100%;aspect-ratio:16/9;background:#111" poster="video/lecture1_intuition.jpg" src="video/lecture1_intuition.mp4"><track kind="captions" src="video/lecture1_intuition.vtt" srclang="en" label="English"></video>
+```
+[A short film with the intuition. Watch it before the slides, or after. Captions: CC button.]{style="font-size:28px"}
+:::
+
+---
+
+## 🎯 Learning Objectives
+
+::: {style="font-size: 32px"}
+By the end of this lecture, you will be able to:
+
+- **State** a causal question with potential outcomes
+
+- **Split** a naive comparison into a causal effect and a selection bias
+
+- **Explain** why random assignment removes the bias
+
+- **Compute** omitted variable bias, and sign it before seeing any data
+
+- **Recognise** a control variable that makes things worse
+:::
+
+---
+
+## 🗺️ The Course in One Picture
+
+::: {style="font-size: 30px"}
+Every empirical paper in this course has three parts.
+
+| Part | Question it answers |
+|---|---|
+| **Question** | What is the effect of $D$ on $Y$? |
+| **Data** | Where do we see $D$ and $Y$ together? |
+| **Lever** | What moved $D$ for reasons unrelated to $Y$? |
+
+::: {.fragment}
+The first two are familiar. The third, the **identification strategy**, is what the course is about: randomisation, matching, instruments, differences-in-differences, regression discontinuity.
+:::
+
+::: {.fragment}
+Today: what goes wrong without a lever.
+:::
+:::
+
+---
+
+## ❓ Do Hospitals Make People Ill?
+
+::: {.callout-important}
+## A comparison that is easy to make
+Ask a large sample of people whether they stayed in a hospital last year, and how healthy they feel today. Those who stayed in a hospital report **worse** health.
+:::
+
+::: {style="font-size: 30px"}
+Hospitals can harm: infections and surgical errors are real. Yet nobody reads the comparison as "hospitals make people ill".
+
+::: {.fragment}
+People go to hospital **because** they are ill. The two groups differed before anyone was treated.
+:::
+
+::: {.fragment}
+The example is easy because the answer is obvious. Most interesting questions have the same flaw and no such warning.
+:::
+:::
+
+---
+
+## 📐 Potential Outcomes
+
+::: {style="font-size: 30px"}
+::: {.callout-note}
+## Definition
+For person $i$ and a treatment $D_i \in \{0, 1\}$, let $Y_{1i}$ be the outcome **if treated** and $Y_{0i}$ the outcome **if not**. The causal effect on person $i$ is $Y_{1i} - Y_{0i}$. We observe
+$$Y_i = D_i\,Y_{1i} + (1 - D_i)\,Y_{0i}.$$
+:::
+
+We see **one** of the two outcomes, never both. The missing one is the **counterfactual**.
+
+::: {.fragment}
+Individual effects are out of reach. An average may not be, such as the effect of the treatment on the treated:
+$$\text{ATT} = E(Y_{1i} - Y_{0i} \mid D_i = 1).$$
+:::
+:::
+
+---
+
+## 📐 The Decomposition
+
+::: {style="font-size: 29px"}
+Compare the two groups, then add and subtract $E(Y_{0i} \mid D_i = 1)$:
+
+$$\begin{aligned}
+&E(Y_i \mid D_i = 1) - E(Y_i \mid D_i = 0) \\
+&\quad = \underbrace{E(Y_{1i} - Y_{0i} \mid D_i = 1)}_{\text{effect on the treated}}
+ + \underbrace{E(Y_{0i} \mid D_i = 1) - E(Y_{0i} \mid D_i = 0)}_{\text{selection bias}}
+\end{aligned}$$
+
+::: {.fragment}
+**Selection bias** is the gap that would exist **even if nobody were treated**.
+:::
+
+::: {.fragment}
+- Hospitals: patients would be in worse health without treatment. The bias is negative.
+- A degree and income: students who finish may have earned more anyway. The bias is positive.
+:::
+
+::: {.fragment}
+More data does not help. The bias is a feature of **who** is compared, not of how many.
+:::
+:::
+
+---
+
+## 🎲 What Randomisation Buys
+
+::: {style="font-size: 30px"}
+Suppose $D_i$ is decided by a coin. Then $D_i$ is independent of $(Y_{0i}, Y_{1i})$, so
+$$E(Y_{0i} \mid D_i = 1) = E(Y_{0i} \mid D_i = 0)$$
+and the selection bias is **zero**.
+
+::: {.fragment}
+The controls show what would have happened to the treated. The difference in means estimates the ATT, which here equals the effect for everybody.
+:::
+
+::: {.fragment}
+::: {.callout-tip}
+## A benchmark, not a method for every question
+We cannot randomise wars, recessions or the country of birth. But we can always ask: **which experiment would answer my question, and how far is my comparison from it?**
+:::
+:::
+:::
+
+---
+
+## 💰 Case Study: Does Job Training Work?
+
+:::: columns
+::: {.column width="50%"}
+::: {.callout-note}
+## 📈 The question
+
+In the mid-1970s the US **National Supported Work** programme gave disadvantaged workers a year of supervised work. Applicants were admitted **by lottery**.
+
+1. What did the programme do to earnings in 1978?
+2. What would we conclude **without** the lottery?
+:::
+:::
+
+::: {.column width="50%"}
+::: {.callout-tip}
+## 📊 The data
+
+**Trained:** 297 men admitted to the programme
+
+**Experimental controls:** 425 men who applied and lost the lottery
+
+**Survey comparison:** 2,490 male household heads from a national survey, the PSID
+
+**Source:** LaLonde (1986); files from R. Dehejia's page
+:::
+:::
+::::
+
+---
+
+## 💰 Case Study: Two Answers
+
+```{r}
+#| label: two-answers
+#| code-fold: false
+m <- tapply(d$re78, d$group, mean)
+round(m)
+
+c(experiment = m[["trained"]] - m[["experimental control"]],
+  survey     = m[["trained"]] - m[["survey comparison"]]) |> round()
+```
+
+::: {.fragment style="font-size: 30px"}
+The lottery says training **raised** annual earnings by about \$886. The survey comparison says it **lowered** them by \$15,578.
+:::
+
+::: {.fragment style="font-size: 30px"}
+The programme is the same and so are the trained men. Only the comparison group changed.
+:::
+
+---
+
+## 💰 The Bias, Measured
+
+::: {style="font-size: 30px"}
+Usually $E(Y_{0i} \mid D_i = 1)$ is unknown. Here the lottery's losers reveal it.
+
+| | 1978 earnings |
+|---|---|
+| naive comparison, trained − survey | **−15,578** |
+| effect on the treated, trained − lottery losers | **+886** |
+| selection bias, lottery losers − survey | **−16,464** |
+
+$$-15{,}578 = 886 + (-16{,}464)$$
+
+::: {.fragment}
+The bias is almost **twenty times** the effect, and has the opposite sign.
+:::
+
+::: {.fragment}
+The experiment is not perfectly precise either: its standard error is \$488, so a 95% interval runs from about −\$70 to \$1,840.
+:::
+:::
+
+---
+
+## 🔬 Interactive: Who Is Being Compared?
+
+```{r}
+#| label: overlap-data
+#| echo: false
+#| results: asis
+ab <- cut(d$age, c(0, 20, 25, 30, 40, 50, Inf), right = FALSE)
+eb <- cut(d$re75 / 1000, c(-1, 0.001, 5, 10, 20, 30, Inf), right = FALSE)
+js <- function(g) { M <- prop.table(table(ab[d$group == g], eb[d$group == g]))
+  paste0("[", paste(apply(M, 1, function(r) paste0("[", paste(sprintf("%.4f", r), collapse = ","), "]")), collapse = ","), "]") }
+cat(sprintf('<script>window.WHO={t:%s,c:%s,s:%s};</script>\n', js("trained"), js("experimental control"), js("survey comparison")))
+```
+
+```{=html}
+<div class="s3row"><div id="w1"></div></div>
+<div class="s3ctl"><label for="w2">show</label><select id="w2"><option value="t">trained men</option><option value="c">lottery losers</option><option value="s">survey comparison</option></select></div>
+<script>
+(function(){
+  const A=document.getElementById("w1"), d=document.getElementById("w2"), col={t:"#8b2635",c:"#c98a94",s:"#4f74a8"};
+  function draw(){
+    const cells=[]; WHO[d.value].forEach((r,i)=>r.forEach((h,j)=>cells.push({x:i,y:j,h})));
+    Plotly.react(A,[S3.bars(cells,.38,col[d.value])],S3.layout3("age","1975 earnings, $1000","share",.32,{w:940,h:440,
+      camera:{eye:{x:1.25,y:-1.35,z:.8},center:{x:0,y:0,z:-.16}},
+      x:{tickvals:[0,1,2,3,4,5],ticktext:["<20","20-24","25-29","30-39","40-49","50+"]},
+      y:{tickvals:[0,1,2,3,4,5],ticktext:["0","0-5","5-10","10-20","20-30","30+"]}}),S3.cfg);
+  }
+  S3.hold(A);S3.hold(d);d.addEventListener("change",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Trained men and lottery losers have the same shape. The survey men stand in another corner: older, and earning far more **before** the programme began.
+:::
+
+---
+
+## 🩹 Can Regression Fix It?
+
+::: {style="font-size: 30px"}
+The natural reply is to **control** for the differences:
+$$Y_i = \alpha + \tau D_i + X_i'\gamma + e_i.$$
+
+$\tau$ is causal if, among people with the same $X_i$, treatment is as good as random:
+$$(Y_{0i}, Y_{1i}) \perp D_i \mid X_i \qquad \text{(selection on observables).}$$
+
+::: {.fragment}
+Here, unusually, we can **check**. Add controls to the survey comparison and see whether the estimate reaches the experimental one.
+:::
+:::
+
+---
+
+## 💻 Regression Against the Lottery
+
+```{r}
+#| label: reg-compare
+#| code-summary: "📦 The same regressions on both comparison groups"
+d$age2 <- d$age^2
+rhs <- c("none" = "treat",
+         "age, schooling, race" = "treat + age + age2 + educ + black + hisp",
+         "+ marriage, no degree" = "treat + age + age2 + educ + black + hisp + married + nodegree",
+         "+ 1975 earnings" = "treat + age + age2 + educ + black + hisp + married + nodegree + re75")
+est <- function(f, drop) coef(lm(as.formula(paste("re78 ~", f)), subset(d, group != drop)))[["treat"]]
+data.frame(controls   = names(rhs),
+           survey     = round(sapply(rhs, est, drop = "experimental control")),
+           experiment = round(sapply(rhs, est, drop = "survey comparison")), row.names = NULL)
+```
+
+::: {style="font-size: 28px"}
+**Experiment column:** controls hardly matter, as random assignment promises. **Survey column:** each step moves the answer by thousands of dollars, and the last one still has the wrong sign.
+:::
+
+---
+
+## 📊 The Same Table, Drawn
+
+```{r}
+#| label: reg-fig
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 4.3
+ci <- function(f, drop) { m <- lm(as.formula(paste("re78 ~", f)), subset(d, group != drop))
+  X <- model.matrix(m); u <- resid(m); B <- solve(crossprod(X))
+  V <- B %*% crossprod(X * u) %*% B * nrow(X) / (nrow(X) - ncol(X))
+  c(b = coef(m)[["treat"]], se = sqrt(V["treat", "treat"])) }
+g <- do.call(rbind, lapply(seq_along(rhs), function(i) rbind(
+  data.frame(t(ci(rhs[i], "experimental control")), k = names(rhs)[i], who = "survey comparison"),
+  data.frame(t(ci(rhs[i], "survey comparison")), k = names(rhs)[i], who = "experiment"))))
+g$k <- factor(g$k, levels = rev(names(rhs)))
+ggplot(g, aes(b / 1000, k, colour = who)) + geom_vline(xintercept = 0, colour = "grey60") +
+  geom_errorbarh(aes(xmin = (b - 1.96 * se) / 1000, xmax = (b + 1.96 * se) / 1000), height = 0.18, linewidth = 1.1,
+                 position = position_dodge(width = 0.45)) +
+  geom_point(size = 4, position = position_dodge(width = 0.45)) +
+  scale_colour_manual(values = c("experiment" = "#8b2635", "survey comparison" = "#4f74a8"), name = NULL) +
+  labs(x = "Estimated effect on 1978 earnings ($1000), 95% interval", y = NULL) + theme(legend.position = "top")
+```
+
+::: {style="font-size: 28px"}
+The blue intervals are narrow and wrong. A standard error measures sampling noise; it says nothing about selection.
+:::
+
+---
+
+## 📐 Omitted Variable Bias
+
+::: {style="font-size: 29px"}
+Suppose the right regression includes $W_i$, and we leave it out.
+
+$$\begin{aligned}
+\text{long:} \quad & Y_i = \alpha + \tau D_i + \gamma W_i + e_i \\
+\text{short:} \quad & Y_i = \alpha_s + \tau_s D_i + u_i
+\end{aligned}$$
+
+::: {.callout-note}
+## Omitted variable bias
+$$\tau_s = \tau + \gamma\,\delta, \qquad \delta = \text{slope from regressing } W_i \text{ on } D_i.$$
+:::
+
+::: {.fragment}
+Read it in words: **short = long + (effect of the omitted) × (omitted on included)**.
+:::
+
+::: {.fragment}
+The bias vanishes if $W$ does not affect $Y$ ($\gamma = 0$) or is unrelated to $D$ ($\delta = 0$). Randomisation delivers the second.
+:::
+:::
+
+---
+
+## 💻 The Formula Is Exact
+
+```{r}
+#| label: ovb
+#| code-fold: false
+s     <- subset(d, group != "experimental control")
+short <- coef(lm(re78 ~ treat, s))[["treat"]]
+long  <- coef(lm(re78 ~ treat + re75, s))
+delta <- coef(lm(re75 ~ treat, s))[["treat"]]
+
+round(c(short = short, long = long[["treat"]], gamma = long[["re75"]], delta = delta,
+        long_plus_bias = long[["treat"]] + long[["re75"]] * delta), 2)
+```
+
+::: {style="font-size: 28px"}
+Trained men earned \$15,997 **less** in 1975 ($\delta < 0$), and past earnings predict future ones ($\gamma > 0$). So leaving 1975 earnings out pushes the estimate **down**, as the signs told us in advance.
+:::
+
+---
+
+## 🔬 Interactive: The Naive Gap
+
+```{=html}
+<div class="s3row"><div id="q1"></div><div id="q2"></div></div>
+<div class="s3ctl"><label for="q3">selection δ</label><input id="q3" type="range" min="-1" max="1" step="0.1" value="-0.8"><span id="q4"></span></div>
+<script>
+(function(){
+  const N=S3.seq(-3.4,3.4,68), n=v=>Math.exp(-v*v/2)/Math.sqrt(2*Math.PI), A=document.getElementById("q1"), B=document.getElementById("q2"), s=document.getElementById("q3");
+  const tau=1, gam=2;
+  // plane Y = tau*D + gamma*W, with the two groups standing at different W
+  function draw(){
+    const c=+s.value, w0=-c/2, w1=c/2, D=[0,1], W=[-1,1];
+    const short=tau+gam*c;
+    const pl={type:"surface",x:D,y:W,z:W.map(w=>D.map(v=>tau*v+gam*w)),showscale:false,opacity:.45,hoverinfo:"skip",colorscale:[[0,"#c9d5e8"],[1,"#4f74a8"]]};
+    const pt=(x,y,col)=>({type:"scatter3d",mode:"markers",x:[x],y:[y],z:[tau*x+gam*y],marker:{size:9,color:col},hoverinfo:"skip"});
+    Plotly.react(A,[pl,pt(0,w0,"#4f74a8"),pt(1,w1,S3.RED),S3.line3([0,1],[w0,w1],[gam*w0,tau+gam*w1],S3.DARK,7),
+      S3.line3([0,1],[w0,w0],[gam*w0,tau+gam*w0],S3.GOLD,7)],
+      {width:600,height:420,margin:{l:0,r:0,t:0,b:0},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",
+       scene:{xaxis:{title:{text:"D treated",font:{size:20}},tickvals:[0,1],tickfont:{size:15}},yaxis:{title:{text:"W ability",font:{size:20}},tickfont:{size:15},nticks:4,range:[-1,1]},
+       zaxis:{title:{text:"Y",font:{size:20}},tickfont:{size:15},nticks:5,range:[-2.2,3.2]},aspectmode:"manual",aspectratio:{x:1,y:1.1,z:.8},camera:{eye:{x:1.35,y:-1.25,z:.6},center:{x:0,y:0,z:-.1}}}},S3.cfg);
+    const bar=(k,h,col)=>({type:"scatter",mode:"lines",x:[k-.32,k-.32,k+.32,k+.32,k-.32],y:[0,h,h,0,0],fill:"toself",fillcolor:col,line:{color:col,width:1},hoverinfo:"skip"});
+    Plotly.react(B,[bar(0,tau,S3.GOLD),bar(1,gam*c,"#8ba3c7"),bar(2,short,S3.DARK)],
+      {width:520,height:420,margin:{l:52,r:10,t:14,b:44},showlegend:false,paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
+       xaxis:{tickvals:[0,1,2],ticktext:["true effect","bias γδ","naive gap"],range:[-.55,2.55],tickfont:{size:20},fixedrange:true,showgrid:false},yaxis:{range:[-2.2,3.2],tickfont:{size:18},fixedrange:true,zeroline:true,zerolinewidth:2}},S3.cfg);
+    document.getElementById("q4").innerHTML="δ = "+c.toFixed(1)+", &nbsp;naive gap = 1 + 2 × ("+c.toFixed(1)+") = <b>"+short.toFixed(1)+"</b>";
+  }
+  S3.hold(A);S3.hold(s);s.addEventListener("input",draw);draw();
+})();
+</script>
+```
+
+::: {style="font-size: 28px"}
+Gold: move from untreated to treated **at the same** $W$, the true effect. Black: what we observe, which drifts along $W$ too. At $\delta = -0.5$ a helpful treatment looks useless.
+:::
+
+---
+
+## ⚠️ Controls That Hurt
+
+::: {style="font-size: 30px"}
+More controls are not always better.
+
+::: {.callout-warning}
+## Bad control
+A variable that the treatment itself changes. Holding it fixed removes part of the effect, and compares people who are no longer comparable.
+:::
+
+::: {.fragment}
+**Example.** You want the effect of a master's degree on salary. Should you control for **occupation**?
+
+- The degree opens better occupations, and that is part of its effect.
+- Someone who reached a top job **without** the degree is probably exceptional in ways you do not see.
+:::
+
+::: {.fragment}
+**Rule of thumb:** control for what was fixed **before** the treatment, not for what came after.
+:::
+:::
+
+---
+
+## 💻 A Bad Control in Action
+
+```{r}
+#| label: bad-control
+#| code-fold: false
+n       <- 1e5
+ability <- rnorm(n)
+degree  <- rbinom(n, 1, 0.5)                                # random: no selection at all
+topjob  <- as.numeric(degree + ability + rnorm(n) > 1)      # caused by both
+salary  <- 2 * degree + 2 * ability + 1 * topjob + rnorm(n)
+
+round(c(no_control       = coef(lm(salary ~ degree))[["degree"]],
+        control_topjob   = coef(lm(salary ~ degree + topjob))[["degree"]]), 2)
+```
+
+::: {style="font-size: 28px"}
+The degree is assigned by a coin, so the first number is the full effect: 2 directly, plus the better jobs. Adding `topjob` cuts it by about 40%, although nothing was wrong to begin with. Among people in top jobs, those without the degree have higher ability.
+:::
+
+---
+
+## 🧠 Think–Pair–Share
+
+```{r}
+#| label: tps-timer
+#| echo: false
+countdown::countdown(minutes = 4, top = 0, right = 0, font_size = "2em", warn_when = 30)
+```
+
+::: {style="font-size: 30px"}
+A bank offers small firms a free **financial literacy course**. A year later, firms that took it have 12% higher sales growth than firms that did not. The bank concludes that the course works.
+
+**Four minutes, in pairs:**
+
+1. Write the selection bias in words. What sign do you expect?
+2. The bank has each firm's sales growth from the year **before** the course. Would controlling for it raise or lower the estimate?
+3. Someone suggests controlling for whether the firm has **hired an accountant** since. Good idea?
+4. The course had 200 places and 500 applicants. What should the bank have done?
+:::
+
+---
+
+## ✅ Think–Pair–Share: Solution
+
+::: {style="font-size: 29px"}
+1. The gap in growth between takers and non-takers **had there been no course**. Ambitious owners sign up, so probably positive: the 12% is too large.
+
+::: {.fragment}
+2. **Lower**, if past growth predicts future growth ($\gamma > 0$) and takers grew faster before ($\delta > 0$). It removes only the part of ambition that past growth captures.
+:::
+
+::: {.fragment}
+3. **No.** Hiring an accountant may be a result of the course: a bad control.
+:::
+
+::: {.fragment}
+4. **Draw lots** among the 500 applicants, then compare winners with losers. Everyone in the comparison wanted the course. When places are scarce, a lottery is also a fair way to allocate them.
+:::
+:::
+
+---
+
+## 📝 Quiz #1: Name the Bias {.quiz-question}
+
+Selection bias in the comparison of treated and untreated people is
+
+- [$E(Y_{0i} \mid D_i = 1) - E(Y_{0i} \mid D_i = 0)$]{.correct data-explanation="✅ It is the gap in untreated outcomes: the difference that would exist even if nobody were treated."}
+- $E(Y_{1i} \mid D_i = 1) - E(Y_{0i} \mid D_i = 1)$
+- $E(Y_{1i}) - E(Y_{0i})$
+- the sampling error of the difference in means
+
+---
+
+## 📝 Quiz #2: Sign It {.quiz-question}
+
+You regress wages on years of schooling and omit ability. Ability raises wages, and abler people stay in school longer. The schooling coefficient is
+
+- [too large]{.correct data-explanation="✅ γ > 0 and δ > 0, so the bias γδ is positive: schooling takes credit for ability."}
+- too small
+- unbiased, because schooling is measured correctly
+- impossible to sign
+
+---
+
+## 📝 Quiz #3: What Does a Larger Sample Do? {.quiz-question}
+
+The survey comparison is repeated with 100 times more people, drawn in the same way. What happens to the estimate of the training effect?
+
+- [It becomes more precise, around the same wrong value]{.correct data-explanation="✅ The standard error shrinks but the selection bias does not depend on the sample size."}
+- It converges to the experimental estimate
+- Its bias falls by a factor of 10
+- It becomes less precise
+
+---
+
+## 📋 Summary
+
+::: {style="font-size: 30px"}
+- A causal effect compares two potential outcomes, and we see only one of them
+
+- Naive gap = effect on the treated + **selection bias**
+
+- Random assignment sets the bias to zero; it is the benchmark for every other design
+
+- Omitted variable bias = (effect of the omitted) × (omitted on included), so you can sign it in advance
+
+- Controls must be fixed before treatment; controlling for a consequence creates bias
+
+- LaLonde's lesson: with the wrong comparison group, a precise regression can be precisely wrong
+:::
+
+---
+
+## 📚 Reading
+
+::: {style="font-size: 27px"}
+- Angrist, J. D. and Pischke, J.-S. (2009). *Mostly Harmless Econometrics*. Princeton UP, ch. 1–2 and §3.2.
+- LaLonde, R. J. (1986). Evaluating the econometric evaluations of training programs with experimental data. *American Economic Review* 76(4), 604–620.
+- Angrist, J. D. and Pischke, J.-S. (2010). The credibility revolution in empirical economics. *Journal of Economic Perspectives* 24(2), 3–30.
+
+The hospital example is from Angrist and Pischke; the structure of the lecture follows Patrick Gaulé's course. The slides, the code and any errors are mine.
+
+**Next lecture:** when nature or an administrator flips the coin for us, and how to run the experiment ourselves.
+:::

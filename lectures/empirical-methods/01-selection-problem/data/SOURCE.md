@@ -1,0 +1,1 @@
+National Supported Work demonstration, LaLonde's (1986) male sample, and the PSID-1 comparison group: files `nsw_treated.txt`, `nsw_control.txt` and `psid_controls.txt` from Rajeev Dehejia's page, https://users.nber.org/~rdehejia/nswdata2.html, downloaded 22 Dec 2026. Earnings are annual, in 1982 US dollars.
