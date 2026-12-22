@@ -47,7 +47,7 @@ description: "Probability from the axioms upward: counting, conditional probabil
     <div class="info-item"><span class="info-label">Delivery</span><span class="info-value">Face to face, Baku</span></div>
     <div class="info-item"><span class="info-label">School</span><span class="info-value">School of Business</span></div>
     <div class="info-item"><span class="info-label">Instructor</span><span class="info-value">Dr. Samir Orujov</span></div>
-    <div class="info-item"><span class="info-label">Office</span><span class="info-value">Building D, Room D325</span></div>
+    <div class="info-item"><span class="info-label">Office</span><span class="info-value">Building D, Room D322</span></div>
     <div class="info-item"><span class="info-label">Office hours</span><span class="info-value">Wednesday, 16:00-18:00</span></div>
     <div class="info-item"><span class="info-label">Contact</span><span class="info-value"><a href="mailto:sorujov@ada.edu.az">sorujov@ada.edu.az</a></span></div>
     <div class="info-item"><span class="info-label">Teaching assistant</span><span class="info-value">Ayla Jamalova</span></div>
@@ -405,7 +405,7 @@ description: "Probability from the axioms upward: counting, conditional probabil
     </div>
     <div class="tech-item">
       <h4>Contact</h4>
-      <p>Individual questions by e-mail to <a href="mailto:sorujov@ada.edu.az">sorujov@ada.edu.az</a>, answered within 48 hours on working days. Office hours Wednesday 16:00-18:00, Building D, Room D325.</p>
+      <p>Individual questions by e-mail to <a href="mailto:sorujov@ada.edu.az">sorujov@ada.edu.az</a>, answered within 48 hours on working days. Office hours Wednesday 16:00-18:00, Building D, Room D322.</p>
     </div>
     <div class="tech-item">
       <h4>Attendance and grading</h4>
