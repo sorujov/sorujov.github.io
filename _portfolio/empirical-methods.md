@@ -19,7 +19,7 @@ share: false
   <img class="lec-hero__img" src="/lectures/empirical-methods/thumbs/hero.jpg" alt="Three-dimensional figures from the slides" width="960" height="600">
 </div>
 
-<p>The slides open in the browser. The arrow keys move between slides and <code>F</code> gives full screen. The three-dimensional figures turn when you drag them, the quiz questions check themselves, and every number comes from R code that runs on data shipped with the deck.</p>
+<p>The slides open in the browser. The arrow keys move between slides and <code>F</code> gives full screen. The three-dimensional figures turn when you drag them, the quiz questions check themselves, and every number comes from R code that runs on data shipped with the deck. Each lecture has a sheet of eight problems, with worked solutions in a separate file.</p>
 
 <h2 id="lectures">Lectures</h2>
 
